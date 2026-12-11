@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Runs forge inside the toolbox container, so the host needs only Docker.
+#   ./eqos list | build <recipe>... | image <image> | run <image> | test <image>
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# The toolbox tag follows its Containerfile, so editing it rebuilds the image.
+hash="$(shasum -a 256 "$root/toolbox/Containerfile" | cut -c1-12)"
+tag="equanticos-toolbox:$hash"
+if ! docker image inspect "$tag" >/dev/null 2>&1; then
+    docker build -t "$tag" -f "$root/toolbox/Containerfile" "$root/toolbox"
+fi
+
+tty=()
+if [ -t 0 ] && [ -t 1 ]; then tty=(-it); fi
+
+# Builds run in a tmpfs: it is fast, case-sensitive (the host volume may not
+# be) and takes no disk space. Only sources and packages land in out/.
+exec docker run --rm ${tty[@]+"${tty[@]}"} \
+    --volume "$root:/eqos" \
+    --tmpfs "/work:exec,size=${EQOS_WORK_SIZE:-12g}" \
+    --env FORGE_WORK=/work \
+    --env CARGO_HOME=/eqos/out/cargo-home \
+    --env CARGO_TARGET_DIR=/eqos/out/cargo-target \
+    --workdir /eqos \
+    "$tag" \
+    bash -c 'cargo build --quiet --release --manifest-path forge/Cargo.toml \
+             && exec "$CARGO_TARGET_DIR/release/forge" "$@"' forge "$@"

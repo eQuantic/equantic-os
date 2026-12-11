@@ -1,0 +1,37 @@
+name = "busybox"
+version = "1.38.0"
+depends = ["glibc"]
+# Shell and core tools for the first images. Linked dynamically against our
+# glibc, so a boot that reaches the shell proves the libc works too.
+build = '''
+b() { make ARCH=x86_64 CROSS_COMPILE="$CROSS_COMPILE" "$@"; }
+
+b defconfig
+# Link against our sysroot, not the cross compiler's own libraries.
+sed -i "s|^CONFIG_SYSROOT=.*|CONFIG_SYSROOT=\"$SYSROOT\"|" .config
+# tc does not build against current kernel headers (CBQ was removed).
+sed -i 's|^CONFIG_TC=y|# CONFIG_TC is not set|' .config
+# yes dies of SIGPIPE when oldconfig ends; that is not a failure.
+(yes '' || true) | b oldconfig >/dev/null
+grep -qxF "CONFIG_SYSROOT=\"$SYSROOT\"" .config
+grep -qxF '# CONFIG_TC is not set' .config
+
+b -j"$JOBS" busybox
+b busybox.links
+
+install -Dm755 busybox "$DESTDIR/usr/bin/busybox"
+# Every applet lives in /usr/bin (merged /usr).
+while read -r applet; do
+    name="${applet##*/}"
+    [ -e "$DESTDIR/usr/bin/$name" ] || ln -s busybox "$DESTDIR/usr/bin/$name"
+done < busybox.links
+
+# Loud check: it must be an x86_64 binary that loads our dynamic loader.
+file busybox | grep -q 'x86-64'
+file busybox | grep -q 'interpreter /lib64/ld-linux-x86-64.so.2'
+'''
+
+# sha256 from busybox.net's busybox-1.38.0.tar.bz2.sha256.
+[source]
+url = "https://busybox.net/downloads/busybox-1.38.0.tar.bz2"
+sha256 = "34f9ea6ff8636f2c9241153b9114eefa9e65674a45318ae1ef95bb5f31c53bb2"

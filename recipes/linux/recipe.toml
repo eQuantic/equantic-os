@@ -1,0 +1,31 @@
+name = "linux"
+version = "7.3.8"
+build = '''
+k() { make ARCH=x86_64 CROSS_COMPILE="$CROSS_COMPILE" "$@"; }
+
+k x86_64_defconfig
+k kvm_guest.config
+scripts/kconfig/merge_config.sh -m .config "$FILES/equanticos.config"
+k olddefconfig
+
+# Kconfig silently drops options whose dependencies are missing. Fail here
+# instead of finding out at boot.
+missing=0
+while IFS= read -r line; do
+    case "$line" in ''|'#'*) continue ;; esac
+    if ! grep -qxF "$line" .config; then
+        echo "kernel config lost: $line" >&2
+        missing=1
+    fi
+done < "$FILES/equanticos.config"
+[ "$missing" = 0 ]
+
+k -j"$JOBS" bzImage
+install -Dm644 arch/x86/boot/bzImage "$DESTDIR/boot/vmlinuz"
+install -Dm644 .config "$DESTDIR/boot/config"
+'''
+
+# sha256 from kernel.org's signed sha256sums.asc.
+[source]
+url = "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.8.tar.xz"
+sha256 = "92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec"

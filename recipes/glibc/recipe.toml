@@ -1,0 +1,43 @@
+name = "glibc"
+version = "2.44"
+depends = ["linux-headers"]
+build = '''
+mkdir build
+cd build
+# Merged /usr: everything goes to /usr/lib and /usr/bin.
+cat > configparms <<'EOF'
+slibdir=/usr/lib
+rtlddir=/usr/lib
+rootsbindir=/usr/bin
+EOF
+CC="${CROSS_COMPILE}gcc" CXX="${CROSS_COMPILE}g++" \
+../configure \
+    --prefix=/usr \
+    --libdir=/usr/lib \
+    --libexecdir=/usr/lib \
+    --sbindir=/usr/bin \
+    --host="$TARGET" \
+    --build="$(../scripts/config.guess)" \
+    --with-headers="$SYSROOT/usr/include" \
+    --enable-kernel=5.10 \
+    --disable-nscd \
+    --disable-werror \
+    libc_cv_slibdir=/usr/lib
+make -j"$JOBS"
+make install DESTDIR="$DESTDIR"
+
+# Some tools ignore --sbindir and land in /usr/sbin; fold them into /usr/bin.
+if [ -d "$DESTDIR/usr/sbin" ]; then
+    echo "moving from /usr/sbin:" $(ls "$DESTDIR/usr/sbin")
+    mv -n "$DESTDIR"/usr/sbin/* "$DESTDIR/usr/bin/"
+    rmdir "$DESTDIR/usr/sbin"
+fi
+
+# Loud check: the dynamic loader must be where the compiler points binaries.
+test -e "$DESTDIR/usr/lib/ld-linux-x86-64.so.2"
+'''
+
+# sha256 checked against two GNU mirrors (ftp.gnu.org, mirrors.kernel.org).
+[source]
+url = "https://ftp.gnu.org/gnu/glibc/glibc-2.44.tar.xz"
+sha256 = "37f600f2bef3c5e8300147059568b2a2e40a7ad6ccc65ce942556d49429cc667"

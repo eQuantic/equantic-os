@@ -1,0 +1,32 @@
+#!/bin/sh
+# PID 1 of the minimal image: mount the basics, prove the system works,
+# then power off (test boots) or open a shell.
+
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+mount -t tmpfs tmpfs /run
+mount -t tmpfs tmpfs /tmp
+hostname equanticos
+
+. /etc/os-release
+echo
+echo "Welcome to $PRETTY_NAME"
+
+# Run glibc itself: libc.so.6 prints its version when executed. The marker
+# is printed only when that works, so a broken libc fails the boot test.
+libc="$(/usr/lib/libc.so.6 2>&1 | head -n 1)"
+case "$libc" in
+    "GNU C Library"*)
+        echo "EQUANTICOS_BOOT_OK kernel=$(uname -r) libc=\"$libc\""
+        ;;
+    *)
+        echo "EQUANTICOS_BOOT_FAIL libc did not run: $libc"
+        ;;
+esac
+
+if grep -qw equanticos.test /proc/cmdline; then
+    poweroff -f
+fi
+
+exec setsid cttyhack sh -l

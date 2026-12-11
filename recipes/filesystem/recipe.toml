@@ -1,0 +1,18 @@
+name = "filesystem"
+version = "0.1"
+# The root layout. /usr is merged: /bin, /sbin, /lib and /lib64 are symlinks
+# into /usr, so no package may ship them as real directories.
+build = '''
+cd "$DESTDIR"
+mkdir -p usr/bin usr/lib usr/share etc dev proc sys run tmp root home var/lib var/log boot
+ln -s usr/bin bin
+ln -s usr/bin sbin
+ln -s usr/lib lib
+ln -s usr/lib lib64
+ln -s bin usr/sbin
+ln -s lib usr/lib64
+chmod 1777 tmp
+chmod 0700 root
+cp "$FILES/os-release" usr/lib/os-release
+ln -s ../usr/lib/os-release etc/os-release
+'''

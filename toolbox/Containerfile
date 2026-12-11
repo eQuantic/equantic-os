@@ -1,0 +1,20 @@
+# eQuanticOS toolbox: everything needed to build and boot the OS, so the
+# host only needs Docker. It runs natively on the host's architecture and
+# cross-compiles to x86_64, which is much faster than emulating x86_64.
+FROM debian:trixie
+
+ARG DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential \
+        gcc-x86-64-linux-gnu g++-x86-64-linux-gnu binutils-x86-64-linux-gnu \
+        bc bison flex gawk perl python3 texinfo \
+        libelf-dev libssl-dev \
+        cpio xz-utils bzip2 zstd gzip file rsync \
+        curl ca-certificates git \
+        cargo rustc \
+        qemu-system-x86 \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV CARGO_HOME=/opt/cargo
+WORKDIR /eqos

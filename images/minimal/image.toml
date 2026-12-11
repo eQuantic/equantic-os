@@ -1,0 +1,13 @@
+name = "minimal"
+kernel = "linux"
+# Unpacked in this order; filesystem first, it owns the merged-/usr symlinks.
+packages = ["filesystem", "glibc", "busybox"]
+cmdline = "console=ttyS0 panic=-1"
+strip_dev = true
+
+[test]
+pass = "EQUANTICOS_BOOT_OK"
+fail = ["EQUANTICOS_BOOT_FAIL", "Kernel panic"]
+timeout_secs = 300
+# /init powers the machine off after printing the marker.
+cmdline = "equanticos.test=1"
