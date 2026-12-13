@@ -19,11 +19,17 @@ if [ -t 0 ] && [ -t 1 ]; then tty=(-it); fi
 # which are stored by their build keys and so are the same whichever worktree built them. Without
 # this, every worktree would rebuild the whole system from nothing. Images are per image name, so two
 # worktrees testing the same image at once write the same out/images/<image>.
+#
+# forge itself is not shared: every tree mounts at /eqos, so cargo would see one source path for all
+# of them and decide by mtimes which forge is fresh. Each worktree keeps its own target directory.
 out="$root/out"
+cargo_target=/eqos/out/cargo-target
 git_dir="$(git -C "$root" rev-parse --path-format=absolute --git-dir 2>/dev/null || true)"
 common_dir="$(git -C "$root" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)"
-if [ -n "$common_dir" ] && [ "$git_dir" != "$common_dir" ]; then
+# Only a main checkout's .git: a bare repository has no checkout to hold out/.
+if [ -n "$common_dir" ] && [ "$git_dir" != "$common_dir" ] && [ "$(basename "$common_dir")" = .git ]; then
     out="$(dirname "$common_dir")/out"
+    cargo_target="/eqos/out/cargo-target-worktrees/$(basename "$git_dir")"
 fi
 mkdir -p "$out"
 
@@ -36,7 +42,7 @@ exec docker run --rm ${tty[@]+"${tty[@]}"} \
     --env FORGE_WORK=/work \
     --env FORGE_UPDATE_GOLDENS \
     --env CARGO_HOME=/eqos/out/cargo-home \
-    --env CARGO_TARGET_DIR=/eqos/out/cargo-target \
+    --env CARGO_TARGET_DIR="$cargo_target" \
     --workdir /eqos \
     "$tag" \
     bash -c 'cargo build --quiet --release --manifest-path forge/Cargo.toml \
