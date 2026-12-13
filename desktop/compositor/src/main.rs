@@ -10,6 +10,7 @@ mod input;
 mod marks;
 mod screen;
 mod state;
+mod text;
 
 use smithay::{
     backend::{
