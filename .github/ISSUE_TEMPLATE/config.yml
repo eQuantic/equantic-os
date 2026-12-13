@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://github.com/eQuantic/equantic-os/wiki
+    about: How to build, boot and test eQuanticOS, and how each part of it works.
+  - name: Security
+    url: https://github.com/eQuantic/equantic-os/security/advisories/new
+    about: Report a vulnerability privately.

@@ -1,0 +1,51 @@
+name: Bug report
+description: Something eQuanticOS or its build does that it should not, or does not do that it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. The commit you built, the command you ran and what it printed are
+        worth more than a long description.
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: The commit of `main` you built (`git rev-parse --short HEAD`).
+      placeholder: 017873b
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      description: Where does it happen?
+      multiple: true
+      options:
+        - A recipe's build (./eqos build)
+        - An image (./eqos image)
+        - A test boot (./eqos test)
+        - The disk image, updates or rollback
+        - The compositor or the desktop
+        - The toolbox (Docker)
+        - Real hardware
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you see, and what you expected. Paste output as text, not as a screenshot.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Output
+      description: The end of the failing command's output, or of `out/logs/<recipe>.log` or `out/images/<image>/boot.log`.
+      render: text
+  - type: textarea
+    id: host
+    attributes:
+      label: Host
+      description: The host's OS and architecture, and Docker's version (`docker version`).
