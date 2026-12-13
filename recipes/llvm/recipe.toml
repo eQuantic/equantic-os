@@ -1,0 +1,49 @@
+name = "llvm"
+version = "23.1.7"
+depends = ["glibc", "gcc-runtime", "llvm-native"]
+# LLVM, cross-compiled for x86_64, for Mesa's llvmpipe: one shared library, libLLVM, with the X86
+# target only (AMDGPU comes with radeonsi), RTTI on as distributions build it, nothing optional, no
+# tools, no linker plugin (libLTO, libRemarks) and no static archives. The build runs llvm-native's
+# tablegen, built for the build machine with the same options. Eight compilers at a time: the build
+# tree lives in the toolbox's tmpfs, which shares the machine's memory with them.
+build = '''
+cmake -G Ninja -S llvm -B build \
+    -DCMAKE_TOOLCHAIN_FILE="$CMAKE_CROSS_TOOLCHAIN" \
+    -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+    -DLLVM_HOST_TRIPLE=x86_64-linux-gnu -DLLVM_DEFAULT_TARGET_TRIPLE=x86_64-linux-gnu \
+    -DLLVM_TARGETS_TO_BUILD=X86 -DLLVM_TARGET_ARCH=X86 \
+    -DLLVM_NATIVE_TOOL_DIR="$SYSROOT/usr/lib/llvm-native/bin" \
+    -DLLVM_TABLEGEN="$SYSROOT/usr/lib/llvm-native/bin/llvm-tblgen" \
+    -DLLVM_BUILD_LLVM_DYLIB=ON -DLLVM_LINK_LLVM_DYLIB=ON -DLLVM_ENABLE_RTTI=ON \
+    -DLLVM_ENABLE_ZLIB=OFF -DLLVM_ENABLE_ZSTD=OFF -DLLVM_ENABLE_LIBXML2=OFF \
+    -DLLVM_ENABLE_LIBEDIT=OFF -DLLVM_ENABLE_LIBPFM=OFF -DLLVM_ENABLE_FFI=OFF \
+    -DLLVM_BUILD_TOOLS=OFF -DLLVM_BUILD_UTILS=OFF -DLLVM_INSTALL_UTILS=OFF \
+    -DLLVM_TOOL_LTO_BUILD=OFF -DLLVM_TOOL_REMARKS_SHLIB_BUILD=OFF \
+    -DLLVM_INCLUDE_TESTS=OFF -DLLVM_INCLUDE_BENCHMARKS=OFF -DLLVM_INCLUDE_EXAMPLES=OFF \
+    -DLLVM_INCLUDE_DOCS=OFF -DLLVM_ENABLE_BINDINGS=OFF \
+    -DLLVM_PARALLEL_COMPILE_JOBS=8 -DLLVM_PARALLEL_LINK_JOBS=2
+ninja -C build -j "$JOBS"
+DESTDIR="$DESTDIR" ninja -C build install/strip
+# Mesa links libLLVM: the component archives, the CMake package that names them and anything
+# installed under bin/ are build leftovers.
+find "$DESTDIR/usr/lib" -maxdepth 1 -name '*.a' -delete
+rm -rf "$DESTDIR/usr/lib/cmake" "$DESTDIR/usr/bin" "$DESTDIR/usr/share"
+
+# Fail loudly: the library must be x86_64 code and carry the X86 target, and only that one. (The
+# symbols go through a file: `nm | grep -q` can fail on SIGPIPE under pipefail, and a check negated
+# with ! never stops a bash -e script.)
+lib="$DESTDIR/usr/lib/libLLVM.so.${PKG_VERSION%.*}"
+file -L "$lib" | grep -q 'ELF 64-bit LSB shared object, x86-64'
+${CROSS_COMPILE}nm -D --defined-only "$lib" > symbols
+grep -qw LLVMInitializeX86Target symbols
+if grep -qw LLVMInitializeAArch64Target symbols; then
+    echo "libLLVM carries a target other than X86" >&2
+    exit 1
+fi
+test -e "$DESTDIR/usr/include/llvm/Config/llvm-config.h"
+'''
+
+# The same tarball as llvm-native's; see there how it was verified.
+[source]
+url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.7/llvm-project-23.1.7.src.tar.xz"
+sha256 = "dad1251bcc0b96000c6dc68097b571b7de9794cb77c30c0adbd35d297de6923c"

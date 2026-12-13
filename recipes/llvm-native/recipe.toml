@@ -1,0 +1,41 @@
+name = "llvm-native"
+version = "23.1.7"
+# LLVM's tools for the build machine, which no image ships: llvm-tblgen and llvm-min-tblgen, which
+# the llvm recipe's cross build runs, and an llvm-config that runs here and describes the x86_64
+# LLVM, which is how Mesa's build finds LLVM (its meson.build asks llvm-config only). llvm-config
+# derives its paths from its own location, so Mesa's recipe copies it into its sysroot's /usr/bin,
+# where it reports the sysroot's headers and libLLVM.
+#
+# Built with the toolbox's own compiler, and configured with the llvm recipe's options: the X86
+# target as the native one, the shared library, RTTI, nothing optional. llvm-config answers from
+# this configuration, so the two must agree; Mesa's recipe fails if they do not.
+build = '''
+cmake -G Ninja -S llvm -B build \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DLLVM_TARGETS_TO_BUILD=X86 -DLLVM_TARGET_ARCH=X86 \
+    -DLLVM_DEFAULT_TARGET_TRIPLE=x86_64-linux-gnu \
+    -DLLVM_BUILD_LLVM_DYLIB=ON -DLLVM_LINK_LLVM_DYLIB=ON -DLLVM_ENABLE_RTTI=ON \
+    -DLLVM_ENABLE_ZLIB=OFF -DLLVM_ENABLE_ZSTD=OFF -DLLVM_ENABLE_LIBXML2=OFF \
+    -DLLVM_ENABLE_LIBEDIT=OFF -DLLVM_ENABLE_LIBPFM=OFF -DLLVM_ENABLE_FFI=OFF \
+    -DLLVM_INCLUDE_TESTS=OFF -DLLVM_INCLUDE_BENCHMARKS=OFF -DLLVM_INCLUDE_EXAMPLES=OFF \
+    -DLLVM_INCLUDE_DOCS=OFF -DLLVM_ENABLE_BINDINGS=OFF
+ninja -C build -j "$JOBS" llvm-tblgen llvm-min-tblgen llvm-config
+for tool in llvm-tblgen llvm-min-tblgen llvm-config; do
+    install -Dm755 "build/bin/$tool" "$DESTDIR/usr/lib/llvm-native/bin/$tool"
+done
+
+# Fail loudly: llvm-config must describe the x86_64 LLVM, not the build machine's.
+config="$DESTDIR/usr/lib/llvm-native/bin/llvm-config"
+test "$("$config" --version)" = "$PKG_VERSION"
+test "$("$config" --targets-built)" = X86
+test "$("$config" --host-target)" = x86_64-unknown-linux-gnu
+test "$("$config" --has-rtti)" = YES
+'''
+
+# llvm-project-23.1.7.src.tar.xz.sig verified as a good signature by Douglas Yung
+# (FFB3368980F3E6BB5737145A316C56D064CACBA5), an LLVM release manager, against the keys published
+# at https://releases.llvm.org/release-keys.asc. This sha256 was taken from that tarball, and matches
+# the digest GitHub records for the release asset.
+[source]
+url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.7/llvm-project-23.1.7.src.tar.xz"
+sha256 = "dad1251bcc0b96000c6dc68097b571b7de9794cb77c30c0adbd35d297de6923c"
