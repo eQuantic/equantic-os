@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keyboard and indicators: variants and research</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:22px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;min-width:0}
+.scr{position:relative;height:260px;border-radius:14px;overflow:hidden;background:#0b1020}
+.cap{font-size:12.5px;line-height:18px;color:#c9d0e2}
+.kk{height:30px;border-radius:6px;background:rgba(255,255,255,.16);flex:1}
+.card{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card strong{font-size:14px}.card .src{font-size:11.5px;color:#a4acc0}.card .says{font-size:12.5px;line-height:18px;color:#c9d0e2}.card .so{font-size:12.5px;line-height:18px;color:#66A9EA}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:7px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="width:1440px;height:1520px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Keyboard and indicators · variants and research</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Split and floating keyboards, the accessibility keyboard, light mode, sizes, what others do, and decisions D40 to D43.</p>
+  </div>
+
+  <section class="panel" aria-label="Variants">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Variants</h2>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr">
+          <div style="position:absolute;left:10px;bottom:10px;width:150px;display:grid;grid-template-columns:repeat(5,1fr);gap:4px"><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span></div>
+          <div style="position:absolute;right:10px;bottom:10px;width:150px;display:grid;grid-template-columns:repeat(5,1fr);gap:4px"><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span></div>
+          <span class="mono" style="position:absolute;left:0;right:0;top:20px;text-align:center;color:#eef1f8">split · thumbs on a held tablet</span>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">Split.</strong> Spreading two fingers on the keyboard splits it to the edges for thumb typing on a held tablet; pinching joins it. Each half keeps its keys at 48 px.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr">
+          <div style="position:absolute;right:24px;bottom:30px;width:240px;padding:8px;border-radius:16px;background:rgba(28,34,54,.92);border:1px solid rgba(255,255,255,.18);display:flex;flex-direction:column;gap:5px">
+            <span style="height:4px;width:36px;border-radius:2px;background:rgba(255,255,255,.4);align-self:center"></span>
+            <div style="display:flex;gap:4px"><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span></div>
+            <div style="display:flex;gap:4px"><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span></div>
+            <div style="display:flex;gap:4px"><span class="kk"></span><span class="kk" style="flex:4"></span><span class="kk"></span></div>
+          </div>
+          <span class="mono" style="position:absolute;left:16px;top:20px;color:#eef1f8">floating · drag by the handle</span>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">Floating.</strong> A small keyboard that can be dragged anywhere, for one hand or for a window that needs the whole height. It snaps back to the bottom when dragged there.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr" style="padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;gap:6px"><span class="kk" style="box-shadow:inset 0 0 0 2px #66A9EA"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span></div>
+          <div style="display:flex;gap:6px"><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span><span class="kk"></span></div>
+          <span class="cap" style="font-size:12px">Dwell: rest the pointer 0.8 s on a key to type it. Scan: a switch steps through rows, then keys.</span>
+          <span class="mono">Settings › Accessibility › Keyboard</span>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">Accessibility keyboard.</strong> The same keyboard as a window for people who type with a pointer, a head mouse or a switch, with dwell typing and scanning.</span>
+      </div>
+    </div>
+  </section>
+
+  <div style="display:flex;gap:24px">
+    <section class="panel" aria-label="Measurements" style="flex:1">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Measurements</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:30%">Part</th><th scope="col">Value</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" style="font-weight:500">Keyboard, tablet</th><td>330 tall with suggestions; keys 56 tall, 7 apart, r 10</td></tr>
+          <tr><th scope="row" style="font-weight:500">Field clearance</th><td>16 px between the field and the keyboard, by moving the window</td></tr>
+          <tr><th scope="row" style="font-weight:500">Long press</th><td>450 ms for accents; ⇧ twice within 300 ms for capitals</td></tr>
+          <tr><th scope="row" style="font-weight:500">Indicator</th><td>300 × 52, r 26, 8 px under the status capsule</td></tr>
+          <tr><th scope="row" style="font-weight:500">Steps</th><td>16 per range, 64 with Shift Alt; brightness never below 1/64</td></tr>
+          <tr><th scope="row" style="font-weight:500">Timing</th><td>Leaves 1.5 s after the last key; held by the pointer</td></tr>
+          <tr><th scope="row" style="font-weight:500">Light mode</th><td>White glass 78 %, ink fill on the bar, ticks at ink 35 %</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="panel" aria-label="Sampling" style="flex:1.4">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Sampling</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:16%">System</th><th scope="col" style="width:52%">Keyboard · indicators</th><th scope="col">We take</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" style="font-weight:600">iPadOS</th><td>Floating and split keyboards, accents on a hold, three predictions · volume in a slim bar by the buttons</td><td>Floating, accents, three suggestions</td></tr>
+          <tr><th scope="row" style="font-weight:600">Android</th><td>Input types pick the layout; password fields turn off suggestions and learning</td><td>The keyboard follows the field</td></tr>
+          <tr><th scope="row" style="font-weight:600">Windows 11</th><td>Touch keyboard docks or floats · a flyout for volume and brightness</td><td>Docked by default, floating on request</td></tr>
+          <tr><th scope="row" style="font-weight:600">macOS</th><td>Accessibility Keyboard with dwell · volume and brightness overlays; Shift Option for quarter steps</td><td>Dwell keyboard, quarter steps</td></tr>
+          <tr><th scope="row" style="font-weight:600">GNOME</th><td>An on-screen keyboard in the shell · a centred indicator</td><td>Built into the shell, not an app</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <section aria-label="Theory" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+    <div class="card"><strong>Bigger keys, fewer slips</strong><span class="src">Parhi, Karlson &amp; Bederson, MobileHCI 2006</span><span class="says">Touch targets under about 9.6 mm raise error rates noticeably.</span><span class="so">So 56 px keys docked, 48 px when split, never smaller.</span></div>
+    <div class="card"><strong>Previews over the finger leak</strong><span class="src">Android inputType textPassword · Eiband et al., CHI 2017</span><span class="says">An enlarged key preview shows each character of a password to anyone nearby.</span><span class="so">So passwords get no preview, no suggestion and no learning.</span></div>
+    <div class="card"><strong>A level you can hear</strong><span class="src">macOS “Play feedback when volume is changed” · GNOME</span><span class="says">Both can play a short sound per volume step, so the level is judged by ear when nothing else is playing.</span><span class="so">So a tick per step when silent, none while a video plays, and 16 ticks you can count on the bar.</span></div>
+    <div class="card"><strong>Status without interruption</strong><span class="src">WCAG 2.2 · 4.1.3 Status Messages</span><span class="says">A status change must reach assistive technology without moving focus.</span><span class="so">So the indicator takes no focus and speaks once, politely.</span></div>
+  </section>
+
+  <section class="panel" aria-label="Decisions">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Decisions · continue the log on board 05</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:6%">#</th><th scope="col" style="width:46%">Decision</th><th scope="col" style="width:32%">Because</th><th scope="col" style="width:16%">Status</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">D40</th><td>The on-screen keyboard opens on a field only without a physical keyboard, moves the window so the field stays 16 px above it, and follows the field’s type</td><td>Nothing typed out of sight; Android input types</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D41</th><td>Passwords get no suggestions, corrections, capitals, previews or learning; accents on a 450 ms hold; corrections undone by ⌫</td><td>Privacy, and Portuguese typed without fighting it</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D42</th><td>One indicator under the status capsule, replaced in place, gone 1.5 s after the last key, held by the pointer, 16 steps and 64 with Shift Alt</td><td>Spatial link to the control centre; countable steps</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D43</th><td>Each output keeps its own volume; the microphone key leaves a mark until undone; indicators take no focus and speak once</td><td>WCAG 4.1.3; no loud surprise in headphones</td><td style="color:#F5B83D">Proposed</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1520}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

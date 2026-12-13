@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Volume, brightness and indicators</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
+.key{height:32px;padding:0 12px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:#141a2c;color:#eef1f8;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.key:active{transform:translateY(1px);box-shadow:none}
+.bar{position:relative;flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.18);cursor:pointer;touch-action:none}
+.key:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1180px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Volume, brightness and indicators</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Press the keys under the desktop: volume and brightness in 16 steps, finer with Shift Alt held, mute, the microphone key, Caps Lock, a layout switch. Rest the pointer on the indicator to keep it, drag its bar to set a value.</p>
+  </div>
+
+  <div style="position:relative;width:1328px;height:620px;border-radius:16px;overflow:hidden;background:#0b1020">
+    <div aria-hidden="true" style="{{dimVeil}}"></div>
+    <div aria-hidden="true" style="position:absolute;left:-80px;top:120px;width:620px;height:520px;border-radius:50%;background:#1F6FD1;filter:blur(110px);opacity:.42"></div>
+    <div aria-hidden="true" style="position:absolute;left:820px;top:-80px;width:540px;height:440px;border-radius:50%;background:#a23bff;filter:blur(120px);opacity:.25"></div>
+    <div aria-hidden="true" style="position:absolute;left:120px;top:90px;width:760px;height:430px;border-radius:18px;background:#141A2C;border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 70px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;color:#5D6680;font-size:14px">Tram 28 · video, 4:12</div>
+
+    <div style="position:absolute;left:0;right:0;top:0;height:28px;display:flex;align-items:center;gap:18px;padding:0 14px;font-size:13px;white-space:nowrap;background:rgba(255,255,255,.10);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);z-index:3">
+      <img src="/_blob/450307cfb3ec6f66202838ea08c10540" alt="System menu" width="22" height="22" style="display:block;margin:0 -2px">
+      <strong style="font-weight:600">Images</strong><span>File</span><span>View</span>
+      <span style="flex:1"></span>
+      <sc-if value="{{micOff}}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" aria-label="Microphone is off"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3M4 4l16 16" fill="none" stroke="#EEF1F8" stroke-width="1.8" stroke-linecap="round"/></svg></sc-if>
+      <span class="mono" style="color:#eef1f8">{{layoutShort}}</span>
+      <span style="height:24px;padding:0 8px;border-radius:12px;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.10)">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6.5a9 9 0 0 1 12 0M4.3 9a5.5 5.5 0 0 1 7.4 0M6.6 11.4a2 2 0 0 1 2.8 0" fill="none" stroke="#EEF1F8" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6h2l3-3v10l-3-3H3z" fill="#EEF1F8"/><path d="{{capVolPath}}" fill="none" stroke="#EEF1F8" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <span>78 %</span>
+      </span>
+      <span style="font-variant-numeric:tabular-nums">23:05</span>
+    </div>
+
+    <sc-if value="{{shown}}" hint-placeholder-val="{{ true }}">
+      <div aria-hidden="true" onMouseEnter="{{enter}}" onMouseLeave="{{leave}}" style="{{osdStyle}}">
+        <span style="width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;background:rgba(255,255,255,.12)"><svg width="18" height="18" viewBox="0 0 24 24"><path d="{{iconPath}}" fill="none" stroke="{{iconInk}}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <sc-if value="{{hasBar}}" hint-placeholder-val="{{ true }}">
+          <div style="flex:1;display:flex;flex-direction:column;gap:5px;min-width:0">
+            <div class="bar" onPointerDown="{{barDown}}" onPointerMove="{{barMove}}" onPointerUp="{{barUp}}"><span style="{{fill}}"></span><sc-for list="{{ticks}}" as="t" hint-placeholder-count="15"><span style="{{t}}"></span></sc-for></div>
+            <span style="font-size:11px;color:#a4acc0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{caption}}</span>
+          </div>
+          <span class="mono" style="width:40px;text-align:right;font-size:13px;color:#eef1f8">{{valueText}}</span>
+        </sc-if>
+        <sc-if value="{{isText}}" hint-placeholder-val="{{ false }}"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><strong style="font-size:13.5px">{{title}}</strong><span style="font-size:11.5px;color:#a4acc0">{{caption}}</span></span></sc-if>
+      </div>
+    </sc-if>
+    <div role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">{{announce}}</div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <span class="mono" style="color:#a4acc0;margin-right:4px">Keys</span>
+    <sc-for list="{{keys}}" as="k" hint-placeholder-count="12"><button class="key" aria-pressed="{{k.pressed}}" onClick="{{k.press}}" style="{{k.style}}">{{k.label}}</button></sc-for>
+  </div>
+  <div class="mono" style="color:#a4acc0;height:14px;margin-top:-8px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>Next to where it lives</strong><span>The indicator drops from the status capsule, top right, where the same setting sits in the control centre. It never covers the middle of a video or a document.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>16 steps, finer on demand</strong><span>Each press moves a sixteenth, so the ticks on the bar can be counted. Holding Shift Alt moves a quarter of a step for the quiet hours. The number is always shown too.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>One at a time, then gone</strong><span>A new indicator replaces the old one in place, never a stack. It leaves 1.5 s after the last press; the pointer on it keeps it, and its bar can be dragged.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Each output keeps its level</strong><span>Speakers and headphones remember their own volume. Plugging headphones in shows their level, not the loud one the speakers had.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>Privacy keys say what they did</strong><span>The microphone key shows Microphone off and leaves a crossed microphone in the top bar until it is on again, whatever app is listening.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>Never in the way</strong><span>It takes no focus and no clicks unless the pointer goes to it. A screen reader hears “Volume 56 %” once the keys stop, not every step.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+const STEP = 1 / 16, FINE = 1 / 64, HIDE_MS = 1500;
+const ICON = {
+  vol: 'M4 9h3l4-4v14l-4-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11',
+  volLow: 'M4 9h3l4-4v14l-4-4H4zM15.5 9a4 4 0 0 1 0 6',
+  mute: 'M4 9h3l4-4v14l-4-4H4zM16 9l5 6M21 9l-5 6',
+  sun: 'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  kbd: 'M3 7h18v10H3zM6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M7 14h10',
+  mic: 'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3',
+  micOff: 'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3M4 4l16 16',
+  caps: 'M12 4 5 12h4v4h6v-4h4zM9 20h6',
+  globe: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'
+};
+const LAYOUTS = [['PT', 'Português'], ['US', 'English (US)']];
+const clamp = (v) => Math.max(0, Math.min(1, Math.round(v * 64) / 64));
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { out: 'Speakers', vols: { Speakers: 0.5, Headphones: 0.25 }, muted: false, bright: 0.75, kbd: 0.5, mic: true, caps: false, layout: 0, fine: false, playing: true, osd: null, left: 0, hover: false, drag: false, announce: '', status: 'Nothing shown: indicators appear only when a key is pressed' };
+  }
+  componentDidMount() { this.loop(); }
+  componentWillUnmount() { this.dead = true; clearTimeout(this.t); }
+  loop() { this.t = setTimeout(() => { if (this.dead) return; this.tick(250); this.loop(); }, 250); }
+  tick(ms) {
+    const st = this.state;
+    if (!st.osd || st.hover || st.drag) return;
+    const left = st.left - ms;
+    if (left <= 0) { this.setState({ osd: null, left: 0, announce: this.speak(st), status: 'The indicator left · ' + this.speak(st) }); return; }
+    this.setState({ left });
+  }
+  speak(st) {
+    const o = st.osd;
+    if (o === 'vol') return st.muted ? 'Volume muted' : 'Volume ' + Math.round(st.vols[st.out] * 100) + ' %';
+    if (o === 'bright') return 'Brightness ' + Math.round(st.bright * 100) + ' %';
+    if (o === 'kbd') return 'Keyboard light ' + Math.round(st.kbd * 100) + ' %';
+    if (o === 'mic') return st.mic ? 'Microphone on' : 'Microphone off';
+    if (o === 'caps') return st.caps ? 'Caps Lock on' : 'Caps Lock off';
+    if (o === 'layout') return 'Keyboard ' + LAYOUTS[st.layout][1];
+    return '';
+  }
+  show(osd, patch, status) { this.setState(Object.assign({ osd, left: HIDE_MS }, patch, { status })); }
+  vol(dir) {
+    const st = this.state;
+    const step = st.fine ? FINE : STEP;
+    const cur = st.vols[st.out];
+    if (dir === 0) { this.show('vol', { muted: !st.muted }, st.muted ? 'Sound back at ' + Math.round(cur * 100) + ' %' : 'Muted'); return; }
+    const next = clamp(cur + dir * step);
+    const tick = !st.playing && next !== cur ? ' · tick' : '';
+    this.show('vol', { vols: Object.assign({}, st.vols, { [st.out]: next }), muted: next === 0 ? st.muted : false }, 'Volume ' + Math.round(next * 100) + ' % on ' + st.out + (st.fine ? ' · fine step' : '') + tick);
+  }
+  bright(dir) { const st = this.state; const next = clamp(st.bright + dir * (st.fine ? FINE : STEP)); this.show('bright', { bright: Math.max(next, 1 / 64) }, 'Brightness ' + Math.round(Math.max(next, 1 / 64) * 100) + ' %'); }
+  kbd(dir) { const st = this.state; const next = clamp(st.kbd + dir * STEP); this.show('kbd', { kbd: next }, 'Keyboard light ' + Math.round(next * 100) + ' %'); }
+  setFromBar(frac) {
+    const st = this.state;
+    const v = clamp(frac);
+    if (st.osd === 'vol') this.setState({ vols: Object.assign({}, st.vols, { [st.out]: v }), muted: false, status: 'Dragged to ' + Math.round(v * 100) + ' %' });
+    if (st.osd === 'bright') this.setState({ bright: Math.max(v, 1 / 64), status: 'Dragged to ' + Math.round(v * 100) + ' %' });
+    if (st.osd === 'kbd') this.setState({ kbd: v, status: 'Dragged to ' + Math.round(v * 100) + ' %' });
+  }
+  renderVals() {
+    const st = this.state;
+    const o = st.osd;
+    const value = o === 'vol' ? (st.muted ? 0 : st.vols[st.out]) : o === 'bright' ? st.bright : o === 'kbd' ? st.kbd : 0;
+    const hasBar = o === 'vol' || o === 'bright' || o === 'kbd';
+    const icon = o === 'vol' ? (st.muted || value === 0 ? ICON.mute : value < 0.4 ? ICON.volLow : ICON.vol) : o === 'bright' ? ICON.sun : o === 'kbd' ? ICON.kbd : o === 'mic' ? (st.mic ? ICON.mic : ICON.micOff) : o === 'caps' ? ICON.caps : ICON.globe;
+    const caption = o === 'vol' ? (st.muted ? 'Muted · ' : '') + st.out + (st.fine ? ' · fine steps' : '') : o === 'bright' ? 'Built-in display' + (st.fine ? ' · fine steps' : '') : o === 'kbd' ? 'Keyboard light' : o === 'mic' ? (st.mic ? 'Apps you allowed can hear you' : 'No app can hear you until it is on') : o === 'caps' ? 'Typing in capitals' : o === 'layout' ? 'Super Space switches back' : '';
+    const title = o === 'mic' ? (st.mic ? 'Microphone on' : 'Microphone off') : o === 'caps' ? (st.caps ? 'Caps Lock on' : 'Caps Lock off') : o === 'layout' ? LAYOUTS[st.layout][1] : '';
+    const barRect = { w: 196 };
+    const k = (id, label, fn, on) => ({ label, pressed: on ? 'true' : 'false', style: on ? 'background:#1F6FD1;border-color:#1F6FD1' : '', press: fn });
+    return {
+      dimVeil: 'position:absolute;inset:0;background:#000;pointer-events:none;z-index:2;opacity:' + ((1 - st.bright) * 0.6).toFixed(3),
+      micOff: !st.mic, layoutShort: LAYOUTS[st.layout][0],
+      capVolPath: st.muted || st.vols[st.out] === 0 ? 'M10.5 6.5l3 3m0-3-3 3' : 'M11 5.5a3.5 3.5 0 0 1 0 5',
+      shown: !!o,
+      osdStyle: 'position:absolute;right:96px;top:36px;width:300px;min-height:52px;box-sizing:border-box;border-radius:26px;padding:10px 14px 10px 12px;display:flex;align-items:center;gap:12px;z-index:5;color:#eef1f8;background:rgba(20,26,44,.78);-webkit-backdrop-filter:blur(40px) saturate(200%);backdrop-filter:blur(40px) saturate(200%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 14px 36px rgba(0,0,0,.45)',
+      iconPath: icon, iconInk: o === 'mic' && !st.mic ? '#F5B83D' : '#EEF1F8',
+      hasBar, isText: !!o && !hasBar,
+      fill: 'position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#EEF1F8;width:' + Math.round(value * 100) + '%;transition:width .08s',
+      ticks: Array.from({ length: 15 }, (_, i) => 'position:absolute;top:2px;bottom:2px;width:1px;left:' + ((i + 1) * 100 / 16) + '%;background:rgba(14,19,36,' + (((i + 1) / 16) <= value ? '.35' : '0') + ')'),
+      caption, title,
+      valueText: o === 'vol' && st.muted ? '—' : Math.round(value * 100) + '',
+      enter: () => this.setState({ hover: true }),
+      leave: () => this.setState({ hover: false, drag: false, left: HIDE_MS }),
+      barDown: (e) => { const r = e.currentTarget.getBoundingClientRect(); this.setState({ drag: true }); this.setFromBar((e.clientX - r.left) / (r.width || barRect.w)); },
+      barMove: (e) => { if (!this.state.drag) return; const r = e.currentTarget.getBoundingClientRect(); this.setFromBar((e.clientX - r.left) / (r.width || barRect.w)); },
+      barUp: () => this.setState({ drag: false }),
+      announce: st.announce,
+      keys: [
+        k('vdown', 'Volume −', () => this.vol(-1)), k('vup', 'Volume +', () => this.vol(1)), k('mute', 'Mute', () => this.vol(0), st.muted),
+        k('fine', 'Hold Shift Alt', () => this.setState({ fine: !st.fine, status: !st.fine ? 'Shift Alt held · quarter steps' : 'Shift Alt released' }), st.fine),
+        k('bdown', 'Brightness −', () => this.bright(-1)), k('bup', 'Brightness +', () => this.bright(1)),
+        k('kup', 'Keyboard light +', () => this.kbd(1)),
+        k('mic', 'Microphone key', () => this.show('mic', { mic: !st.mic }, st.mic ? 'Microphone off for every app' : 'Microphone on')),
+        k('caps', 'Caps Lock', () => this.show('caps', { caps: !st.caps }, st.caps ? 'Caps Lock off' : 'Caps Lock on'), st.caps),
+        k('layout', 'Super Space', () => this.show('layout', { layout: (st.layout + 1) % LAYOUTS.length }, 'Layout · ' + LAYOUTS[(st.layout + 1) % LAYOUTS.length][1])),
+        k('phones', st.out === 'Headphones' ? 'Unplug headphones' : 'Plug in headphones', () => { const out = st.out === 'Headphones' ? 'Speakers' : 'Headphones'; this.show('vol', { out, muted: false }, out + ' · ' + Math.round(st.vols[out] * 100) + ' %, the level they had'); }, st.out === 'Headphones'),
+        k('play', st.playing ? 'Pause the video' : 'Play the video', () => this.setState({ playing: !st.playing, status: st.playing ? 'Paused · volume keys now tick so you hear the level' : 'Playing · no tick, the video is the feedback' }), !st.playing),
+        k('wait', 'Wait 2 s', () => this.tick(2000))
+      ],
+      status: st.status
+    };
+  }
+}
+</script>
+</body>
+</html>

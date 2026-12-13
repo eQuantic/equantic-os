@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>On-screen keyboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
+.fld{width:100%;height:44px;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#eef1f8;padding:0 12px;font:400 15px Inter,system-ui,sans-serif;text-align:left;cursor:text;display:flex;align-items:center;gap:2px;overflow:hidden;white-space:pre}
+.k{height:56px;border:0;border-radius:10px;color:#eef1f8;font:400 20px Inter,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 0 rgba(0,0,0,.45);touch-action:none;user-select:none;-webkit-user-select:none;padding:0}
+.k:active{filter:brightness(1.4)}
+.sg{flex:1;height:36px;border:0;border-radius:8px;background:transparent;color:#eef1f8;font:400 15px Inter,system-ui,sans-serif;cursor:pointer}
+.acc{width:48px;height:52px;border:0;border-radius:9px;color:#eef1f8;font:400 22px Inter,system-ui,sans-serif;cursor:pointer}
+.sim{height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(255,255,255,.14);background:#141a2c;color:#eef1f8;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.fld:focus-visible,.k:focus-visible,.sg:focus-visible,.acc:focus-visible,.sim:focus-visible{outline:2px solid #66A9EA;outline-offset:1px}
+@keyframes blink{50%{opacity:0}}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1300px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">On-screen keyboard</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live, tablet posture. Tap a field: the keyboard comes up and the field stays in view. Type “amanha ” and watch it become “amanhã”, hold a vowel for accents, double-tap ⇧ for capitals, then try the email, number and password fields.</p>
+  </div>
+
+  <div style="position:relative;width:1328px;height:760px;border-radius:16px;overflow:hidden;background:#0b1020">
+    <div aria-hidden="true" style="position:absolute;left:-80px;top:120px;width:620px;height:520px;border-radius:50%;background:#1F6FD1;filter:blur(110px);opacity:.42"></div>
+    <div aria-hidden="true" style="position:absolute;left:820px;top:-80px;width:540px;height:440px;border-radius:50%;background:#D93B42;filter:blur(130px);opacity:.2"></div>
+    <div style="position:absolute;left:0;right:0;top:0;height:36px;display:flex;align-items:center;gap:20px;padding:0 16px;font-size:14px;background:rgba(255,255,255,.10);-webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px);z-index:3">
+      <img src="/_blob/450307cfb3ec6f66202838ea08c10540" alt="System menu" width="24" height="24" style="display:block;margin:0 -2px">
+      <strong style="font-weight:600">Calendar</strong>
+      <span style="flex:1"></span>
+      <sc-if value="{{hardware}}" hint-placeholder-val="{{ false }}"><button class="sim" aria-label="Show the on-screen keyboard" onClick="{{showKb}}" style="height:28px">⌨ Keyboard</button></sc-if>
+      <span style="font-variant-numeric:tabular-nums">22:50</span>
+    </div>
+
+    <section aria-label="New event" style="{{winStyle}}">
+      <div style="height:48px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:#c9d0e2;border-bottom:1px solid rgba(255,255,255,.06)">New event · Tram 28 photo walk</div>
+      <div style="padding:16px 22px;display:flex;flex-direction:column;gap:12px">
+        <sc-for list="{{fields}}" as="f" hint-placeholder-count="4">
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <span style="font-size:12.5px;color:#a4acc0">{{f.label}}</span>
+            <button class="fld" role="textbox" aria-label="{{f.label}}" onClick="{{f.focus}}" style="{{f.style}}"><span style="{{f.textStyle}}">{{f.shown}}</span><sc-if value="{{f.caret}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width:2px;height:22px;background:#66A9EA;animation:blink 1s steps(1) infinite"></span></sc-if><sc-if value="{{f.empty}}" hint-placeholder-val="{{ true }}"><span style="color:#5D6680">{{f.placeholder}}</span></sc-if></button>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <sc-if value="{{kbOpen}}" hint-placeholder-val="{{ true }}">
+      <div role="group" aria-label="On-screen keyboard" style="position:absolute;left:0;right:0;bottom:0;height:330px;box-sizing:border-box;padding:8px 10px 12px;display:flex;flex-direction:column;gap:8px;background:rgba(28,34,54,.86);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);border-top:1px solid rgba(255,255,255,.16);z-index:4">
+        <div role="toolbar" aria-label="Suggestions" style="height:36px;display:flex;align-items:center;gap:6px;padding:0 4px">
+          <sc-if value="{{hasSuggestions}}" hint-placeholder-val="{{ true }}">
+            <sc-for list="{{suggestions}}" as="s" hint-placeholder-count="3"><button class="sg" onClick="{{s.pick}}" style="{{s.style}}">{{s.word}}</button></sc-for>
+          </sc-if>
+          <sc-if value="{{noSuggestions}}" hint-placeholder-val="{{ false }}"><span class="mono" style="flex:1;text-align:center;color:#a4acc0">{{quietLine}}</span></sc-if>
+        </div>
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+          <div style="display:flex;gap:7px;justify-content:center">
+            <sc-for list="{{r.keys}}" as="k" hint-placeholder-count="10">
+              <button class="k" aria-label="{{k.aria}}" aria-pressed="{{k.pressed}}" onPointerDown="{{k.down}}" onPointerUp="{{k.up}}" onPointerLeave="{{k.up}}" onClick="{{k.press}}" style="{{k.style}}">{{k.label}}</button>
+            </sc-for>
+          </div>
+        </sc-for>
+        <sc-if value="{{hasPop}}" hint-placeholder-val="{{ false }}">
+          <div role="listbox" aria-label="Accents" style="{{popStyle}}">
+            <sc-for list="{{pop}}" as="a" hint-placeholder-count="5"><button class="acc" role="option" onClick="{{a.pick}}" style="{{a.style}}">{{a.ch}}</button></sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{hasPreview}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="{{previewStyle}}">{{preview}}</div></sc-if>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <span class="mono" style="color:#a4acc0;margin-right:4px">Simulate</span>
+    <sc-for list="{{sims}}" as="s" hint-placeholder-count="4"><button class="sim" aria-pressed="{{s.pressed}}" onClick="{{s.press}}" style="{{s.style}}">{{s.label}}</button></sc-for>
+  </div>
+  <div role="status" class="mono" style="color:#a4acc0;height:14px;margin-top:-8px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>The field stays in view</strong><span>When the keyboard comes up, the window moves so the field being typed into sits 16 px above it. Nothing is ever typed behind the keyboard.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>The keyboard fits the field</strong><span>Email gets @ and .pt, a number field gets a number pad, and Return says what it will do: Next, then Done on the last field.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Passwords stay private</strong><span>In a password field there are no suggestions, no corrections, no capital at the start, no key preview over the finger, and nothing typed is learned.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Accents on a hold</strong><span>Holding a vowel, c or n for 450 ms opens its accents above the key, in the order Portuguese uses them. Space fixes a word with a missing accent, and ⌫ right after undoes it.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>Shift once, twice for capitals</strong><span>⇧ capitalises one letter; two taps within 300 ms lock capitals, shown by a bar under the arrow. Sentences start with a capital by themselves.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>Out of the way with a real keyboard</strong><span>With a keyboard attached, it no longer opens on its own; a Keyboard button in the top bar brings it back, for people who type with the pointer.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+const FIELDS = [
+  { id: 'title', label: 'Event title', type: 'text', placeholder: 'What is it?' },
+  { id: 'email', label: 'Invite by email', type: 'email', placeholder: 'name@example.org' },
+  { id: 'guests', label: 'Guests', type: 'number', placeholder: 'How many?' },
+  { id: 'wifi', label: 'Wi-Fi password at the venue', type: 'password', placeholder: 'Password' }
+];
+const WORDS = ['amanhã', 'às', 'olá', 'obrigado', 'obrigada', 'fotografias', 'fotos', 'passeio', 'elétrico', 'tram', 'photo', 'photos', 'walk', 'Martim', 'Moniz', 'Ribeira', 'Lisboa', 'design', 'review', 'with', 'the', 'and', 'Ana', 'Rui', 'manhã', 'hoje'];
+const ACCENTS = { a: ['á', 'à', 'â', 'ã', 'ä'], e: ['é', 'è', 'ê', 'ë'], i: ['í', 'ì', 'î', 'ï'], o: ['ó', 'ò', 'ô', 'õ', 'ö'], u: ['ú', 'ù', 'û', 'ü'], c: ['ç', 'ć', 'č'], n: ['ñ'] };
+const LETTERS = [['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'], ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'ç'], ['z', 'x', 'c', 'v', 'b', 'n', 'm']];
+const SYMBOLS = [['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'], ['-', '/', ':', ';', '(', ')', '€', '&', '@', '"'], ['.', ',', '?', '!', "'"]];
+const KB_H = 330, SCENE_H = 760, GAP = 16, WIN_TOP = 70;
+function plain(s) { return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+function lastWord(v) { const m = /([^\s]*)$/.exec(v); return m ? m[1] : ''; }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const values = {};
+    FIELDS.forEach((f) => { values[f.id] = ''; });
+    this.state = { values, focus: null, open: false, page: 'letters', shift: 'off', lastShift: 0, pop: null, preview: null, hardware: false, undo: null, clock: 0, status: 'Tap a field to start typing' };
+  }
+  componentWillUnmount() { clearTimeout(this.holdT); }
+  field() { return FIELDS.find((f) => f.id === this.state.focus); }
+  focus(id) {
+    const f = FIELDS.find((x) => x.id === id);
+    const st = this.state;
+    const v = st.values[id];
+    const capital = f.type === 'text' && (v === '' || /[.!?]\s$/.test(v));
+    this.setState({ focus: id, open: !st.hardware, page: 'letters', shift: capital ? 'once' : 'off', pop: null, undo: null, status: st.hardware ? 'Typing on the attached keyboard' : 'Keyboard up for ' + f.label + (f.type === 'password' ? ' · private mode' : '') });
+  }
+  // One place computes the next text, so a key never reads state it has just set.
+  type(ch) {
+    const st = this.state;
+    const f = this.field();
+    if (!f) return;
+    let v = st.values[f.id];
+    let shift = st.shift;
+    let out = ch;
+    if (/^[a-zç]$/.test(ch) && shift !== 'off') out = ch.toUpperCase();
+    if (shift === 'once') shift = 'off';
+    let undo = null;
+    let status = st.status;
+    if (ch === ' ' && f.type === 'text') {
+      const w = lastWord(v);
+      const exact = WORDS.find((x) => x === w || x.toLowerCase() === w.toLowerCase());
+      const fix = !exact && w.length > 1 ? WORDS.find((x) => plain(x) === plain(w)) : null;
+      if (fix) {
+        const fixed = /^[A-Z]/.test(w) ? fix[0].toUpperCase() + fix.slice(1) : fix;
+        v = v.slice(0, v.length - w.length) + fixed;
+        undo = { from: w, to: fixed };
+        status = 'Corrected “' + w + '” to “' + fixed + '” · ⌫ undoes it';
+      }
+    }
+    v += out;
+    if (f.type === 'text' && /[.!?]\s$/.test(v)) shift = shift === 'lock' ? 'lock' : 'once';
+    if (f.type === 'number' && !/^[0-9]$/.test(ch)) return;
+    this.setState({ values: Object.assign({}, st.values, { [f.id]: v }), shift, undo, pop: null, preview: f.type === 'password' ? null : out, status });
+  }
+  back() {
+    const st = this.state;
+    const f = this.field();
+    if (!f) return;
+    let v = st.values[f.id];
+    if (st.undo && v.endsWith(st.undo.to + ' ')) {
+      v = v.slice(0, v.length - st.undo.to.length - 1) + st.undo.from + ' ';
+      this.setState({ values: Object.assign({}, st.values, { [f.id]: v }), undo: null, status: 'Kept “' + st.undo.from + '” as typed' });
+      return;
+    }
+    this.setState({ values: Object.assign({}, st.values, { [f.id]: v.slice(0, -1) }), undo: null, preview: null });
+  }
+  enter() {
+    const st = this.state;
+    const i = FIELDS.findIndex((f) => f.id === st.focus);
+    if (i < 0) return;
+    if (i === FIELDS.length - 1) { this.setState({ open: false, focus: null, status: 'Done · keyboard down' }); return; }
+    this.focus(FIELDS[i + 1].id);
+  }
+  shiftKey(now) {
+    const st = this.state;
+    const t = now != null ? now : Date.now();
+    if (st.shift === 'lock') { this.setState({ shift: 'off', lastShift: t }); return; }
+    if (st.shift === 'once' && t - st.lastShift < 300) { this.setState({ shift: 'lock', lastShift: t, status: 'Capitals locked · ⇧ again to unlock' }); return; }
+    this.setState({ shift: st.shift === 'off' ? 'once' : 'off', lastShift: t });
+  }
+  rows() {
+    const st = this.state;
+    const f = this.field();
+    if (!f) return [];
+    const K = (label, kind, w, extra) => Object.assign({ label, kind, w: w || 1 }, extra || {});
+    if (f.type === 'number') {
+      const D = (n) => K(n, 'digit', 1, { ch: n });
+      return [[D('1'), D('2'), D('3')], [D('4'), D('5'), D('6')], [D('7'), D('8'), D('9')], [K('hide', 'hide'), D('0'), K('⌫', 'back')], [K(this.returnLabel(), 'enter', 3)]].map((r) => ({ keys: r, num: true }));
+    }
+    const base = st.page === 'letters' ? LETTERS : SYMBOLS;
+    const up = st.shift !== 'off' && st.page === 'letters';
+    const r1 = base[0].map((c) => K(up ? c.toUpperCase() : c, 'char', 1, { ch: c })).concat([K('⌫', 'back', 1.5)]);
+    const r2 = base[1].map((c) => K(up ? c.toUpperCase() : c, 'char', 1, { ch: c })).concat([K(this.returnLabel(), 'enter', 1.7)]);
+    const tail = f.type === 'email' ? [K('@', 'char', 1, { ch: '@' }), K('.', 'char', 1, { ch: '.' })] : (st.page === 'letters' ? [K(',', 'char', 1, { ch: ',' }), K('.', 'char', 1, { ch: '.' })] : []);
+    const r3 = [K('⇧', 'shift', 1.5)].concat(base[2].map((c) => K(up ? c.toUpperCase() : c, 'char', 1, { ch: c }))).concat(tail).concat([K('⇧', 'shift', 1.5)]);
+    const r4 = [K(st.page === 'letters' ? '123' : 'ABC', 'page', 1.5), K('🌐', 'layout', 1)].concat(f.type === 'email' ? [K('.pt', 'text', 1.2, { ch: '.pt' })] : []).concat([K(f.type === 'password' ? 'space' : 'Português', 'space', 6), K('hide', 'hide', 1.5)]);
+    return [r1, r2, r3, r4].map((r) => ({ keys: r }));
+  }
+  returnLabel() { const i = FIELDS.findIndex((f) => f.id === this.state.focus); return i === FIELDS.length - 1 ? 'Done' : 'Next'; }
+  suggestionsFor() {
+    const st = this.state;
+    const f = this.field();
+    if (!f || f.type !== 'text') return [];
+    const w = lastWord(st.values[f.id]);
+    if (!w) return ['Ana', 'amanhã', 'às'];
+    const p = plain(w);
+    const found = WORDS.filter((x) => plain(x).startsWith(p) && x !== w).slice(0, 2);
+    return [w].concat(found).slice(0, 3);
+  }
+  renderVals() {
+    const st = this.state;
+    const f = this.field();
+    const open = st.open && !!f;
+    const pass = f && f.type === 'password';
+    const idx = FIELDS.findIndex((x) => x.id === st.focus);
+    // Field pitch: 17 label + 5 gap + 44 field + 12 between fields.
+    const fieldBottom = WIN_TOP + 48 + 16 + idx * 78 + 66;
+    const shiftUp = open ? Math.max(0, fieldBottom - (SCENE_H - KB_H - GAP)) : 0;
+    const sugg = this.suggestionsFor();
+    const keyBg = (kind) => kind === 'char' || kind === 'digit' || kind === 'space' || kind === 'text' ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.08)';
+    return {
+      hardware: st.hardware,
+      showKb: () => { if (this.state.focus) this.setState({ open: true, status: 'Keyboard shown on request' }); else this.setState({ status: 'Tap a field first' }); },
+      winStyle: 'position:absolute;left:304px;top:' + WIN_TOP + 'px;width:720px;height:420px;border-radius:18px;background:#141A2C;border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 70px rgba(0,0,0,.5);transition:transform .28s cubic-bezier(.2,.8,.2,1);transform:translateY(-' + shiftUp + 'px)',
+      fields: FIELDS.map((x) => {
+        const v = st.values[x.id];
+        const on = st.focus === x.id;
+        return {
+          label: x.label, placeholder: x.placeholder,
+          shown: x.type === 'password' ? '•'.repeat(v.length) : v,
+          empty: !v, caret: on,
+          textStyle: x.type === 'password' ? 'letter-spacing:2px' : '',
+          style: on ? 'border-color:#1F6FD1;box-shadow:0 0 0 3px rgba(31,111,209,.35)' : '',
+          focus: () => this.focus(x.id)
+        };
+      }),
+      kbOpen: open,
+      hasSuggestions: open && sugg.length > 0, noSuggestions: open && sugg.length === 0,
+      quietLine: pass ? 'Password field · no suggestions, no corrections, nothing learned' : (f && f.type === 'email' ? 'Addresses are not corrected' : ''),
+      suggestions: sugg.map((w, i) => ({ word: i === 0 && sugg.length > 1 ? '“' + w + '”' : w, style: i === 1 ? 'font-weight:600;background:rgba(255,255,255,.10)' : '', pick: () => this.pickSuggestion(w, i) })),
+      rows: this.rows().map((r) => ({
+        keys: r.keys.map((k) => {
+          const pressed = k.kind === 'shift' ? (st.shift !== 'off' ? 'true' : 'false') : 'false';
+          return {
+            label: k.kind === 'shift' && st.shift === 'lock' ? '⇪' : k.label, aria: k.kind === 'char' || k.kind === 'digit' ? k.ch : k.kind === 'space' ? 'space' : k.label,
+            pressed,
+            style: 'flex:' + k.w + ' 1 0;max-width:' + Math.round(k.w * (r.num ? 220 : 112)) + 'px;background:' + (k.kind === 'shift' && st.shift !== 'off' ? '#EEF1F8;color:#0E1324' : k.kind === 'enter' ? '#1F6FD1' : keyBg(k.kind)) + ';font-size:' + (k.kind === 'char' ? 21 : 15) + 'px' + (k.kind === 'shift' && st.shift === 'lock' ? ';box-shadow:inset 0 -3px 0 #1F6FD1' : ''),
+            down: () => { if (k.kind !== 'char' || !ACCENTS[k.ch]) return; clearTimeout(this.holdT); this.holdT = setTimeout(() => this.setState({ pop: k.ch, status: 'Accents for ' + k.ch }), 450); },
+            up: () => clearTimeout(this.holdT),
+            press: () => {
+              if (this.state.pop && this.state.pop === k.ch) return;
+              if (k.kind === 'char' || k.kind === 'text' || k.kind === 'digit') this.type(k.ch);
+              else if (k.kind === 'space') this.type(' ');
+              else if (k.kind === 'back') this.back();
+              else if (k.kind === 'enter') this.enter();
+              else if (k.kind === 'shift') this.shiftKey();
+              else if (k.kind === 'page') this.setState({ page: st.page === 'letters' ? 'symbols' : 'letters' });
+              else if (k.kind === 'layout') this.setState({ status: 'Layouts: Português, English (US) · hold 🌐 for the list' });
+              else if (k.kind === 'hide') this.setState({ open: false, status: 'Keyboard down · tap the field to bring it back' });
+            }
+          };
+        })
+      })),
+      hasPop: open && !!st.pop,
+      pop: (ACCENTS[st.pop] || []).map((ch, i) => ({ ch: st.shift !== 'off' ? ch.toUpperCase() : ch, style: 'background:' + (i === 0 ? '#1F6FD1' : 'rgba(255,255,255,.14)'), pick: () => { this.type(ch); this.setState({ status: 'Typed ' + ch }); } })),
+      popStyle: 'position:absolute;left:50%;top:4px;transform:translateX(-50%);display:flex;gap:6px;padding:8px;border-radius:14px;background:rgba(20,26,44,.96);border:1px solid rgba(255,255,255,.22);box-shadow:0 12px 30px rgba(0,0,0,.5);z-index:5',
+      hasPreview: open && !!st.preview && !pass,
+      preview: st.preview || '', previewStyle: 'position:absolute;right:24px;top:-64px;width:56px;height:64px;border-radius:12px;background:#2A3247;display:flex;align-items:center;justify-content:center;font-size:30px;color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.45)',
+      sims: [['hardware', st.hardware ? 'Detach the keyboard' : 'Attach a keyboard'], ['hold', 'Hold “a”'], ['double', 'Double-tap ⇧']].map((s) => ({
+        label: s[1], pressed: s[0] === 'hardware' && st.hardware ? 'true' : 'false', style: s[0] === 'hardware' && st.hardware ? 'background:#1F6FD1;border-color:#1F6FD1' : '',
+        press: () => {
+          if (s[0] === 'hardware') this.setState({ hardware: !st.hardware, open: st.hardware ? st.open : false, status: st.hardware ? 'Keyboard detached · the on-screen one opens on the next field' : 'Keyboard attached · the on-screen one stays down' });
+          if (s[0] === 'hold') { if (!this.state.focus) { this.setState({ status: 'Tap a field first' }); return; } this.setState({ pop: 'a', status: 'Accents for a' }); }
+          if (s[0] === 'double') { const t = Date.now(); this.setState({ shift: 'lock', lastShift: t, status: 'Capitals locked · ⇧ again to unlock' }); }
+        }
+      })),
+      status: st.status
+    };
+  }
+  pickSuggestion(w, i) {
+    const st = this.state;
+    const f = this.field();
+    if (!f) return;
+    const v = st.values[f.id];
+    const cur = lastWord(v);
+    const next = v.slice(0, v.length - cur.length) + w + ' ';
+    this.setState({ values: Object.assign({}, st.values, { [f.id]: next }), undo: null, status: i === 0 ? 'Kept “' + w + '” as typed' : 'Picked “' + w + '”' });
+  }
+}
+</script>
+</body>
+</html>

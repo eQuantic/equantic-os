@@ -432,6 +432,32 @@
       "x": 3040,
       "y": 6860,
       "page": "shell"
+    },
+    "Keyboard.dc.html": {
+      "h": 1300,
+      "title": "31 · On-screen keyboard",
+      "w": 1440,
+      "x": 0,
+      "y": 8760,
+      "page": "shell",
+      "is_interactive": true
+    },
+    "Indicators.dc.html": {
+      "h": 1180,
+      "title": "32 · Volume, brightness and indicators",
+      "w": 1440,
+      "x": 1520,
+      "y": 8760,
+      "page": "shell",
+      "is_interactive": true
+    },
+    "KeyboardResearch.dc.html": {
+      "h": 1520,
+      "title": "33 · Keyboard and indicators · variants and research",
+      "w": 1440,
+      "x": 3040,
+      "y": 8760,
+      "page": "shell"
     }
   },
   "createdOnFiles": {
@@ -457,7 +483,7 @@
       "fill": "blue",
       "page": "shell",
       "size": "m",
-      "text": "Shell\n\nRow 1, done first pass: top bar and dock (07), launcher and search (11), notifications and Today (12), control centre (13), touch and light variants (14), research D14–D19 (15).\n\nRow 2, notifications as a whole system: anatomy and app contract (21), the complete centre (22), Settings › Notifications (23), states and research D27–D31 (24).\n\nRow 3, switching: app switcher (25), overview and workspaces (26), variants and research D32–D35 (27).\n\nRow 4, lock and login: lock screen (28), login and disk unlock (29), variants and research D36–D39 (30).\n\nStill to draw: on-screen keyboard, volume and brightness OSD.",
+      "text": "Shell\n\nRow 1, done first pass: top bar and dock (07), launcher and search (11), notifications and Today (12), control centre (13), touch and light variants (14), research D14–D19 (15).\n\nRow 2, notifications as a whole system: anatomy and app contract (21), the complete centre (22), Settings › Notifications (23), states and research D27–D31 (24).\n\nRow 3, switching: app switcher (25), overview and workspaces (26), variants and research D32–D35 (27).\n\nRow 4, lock and login: lock screen (28), login and disk unlock (29), variants and research D36–D39 (30).\n\nRow 5, keyboard and indicators: on-screen keyboard (31), volume, brightness and indicators (32), variants and research D40–D43 (33).",
       "w": 420,
       "x": -500,
       "y": 0
@@ -583,6 +609,14 @@
       "x": 0,
       "y": 6560,
       "page": "shell"
+    },
+    "t15": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Keyboard and indicators",
+      "x": 0,
+      "y": 8460,
+      "page": "shell"
     }
   },
   "order": [
@@ -636,7 +670,10 @@
     "SwitchResearch.dc.html",
     "LockScreen.dc.html",
     "Login.dc.html",
-    "LockResearch.dc.html"
+    "LockResearch.dc.html",
+    "Keyboard.dc.html",
+    "Indicators.dc.html",
+    "KeyboardResearch.dc.html"
   ],
   "pages": [
     {
