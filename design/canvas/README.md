@@ -62,6 +62,9 @@ canvas to see and use them.
 | Shell | 31 · On-screen keyboard | `project/Keyboard.dc.html` | yes |
 | Shell | 32 · Volume, brightness and indicators | `project/Indicators.dc.html` | yes |
 | Shell | 33 · Keyboard and indicators · variants and research | `project/KeyboardResearch.dc.html` |  |
+| Shell | 34 · Key remapping | `project/KeyRemap.dc.html` | yes |
+| Shell | 35 · Key events | `project/KeyEvents.dc.html` | yes |
+| Shell | 36 · Key remapping · variants and research | `project/KeyRemapResearch.dc.html` |  |
 | Native apps | Calculator · working app | `project/Calculator.dc.html` | yes |
 | Native apps | Calculator · variants | `project/CalculatorVariants.dc.html` |  |
 | Native apps | Calculator · research | `project/CalculatorResearch.dc.html` |  |
@@ -89,7 +92,7 @@ canvas to see and use them.
 | Research | 04 · Sampling: how other systems do it | `project/Sampling.dc.html` |  |
 | Research | 05 · Theory and decisions | `project/Theory.dc.html` |  |
 
-The decision log (D1 to D43) is on `project/Theory.dc.html`; each research
+The decision log (D1 to D47) is on `project/Theory.dc.html`; each research
 board carries the sources and the decisions of its area.
 
 ## Checking the replica
