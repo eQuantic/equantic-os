@@ -15,8 +15,8 @@ done
 install -Dm644 inter/LICENSE.txt "$DESTDIR/usr/share/licenses/font-inter/LICENSE.txt"
 '''
 
-# The release publishes no checksum. This sha256 is the one Homebrew's font-inter cask records for
-# the same URL, and the download matched it.
+# The release publishes no checksum. This sha256 is the one two distributions record for the same
+# URL, Homebrew's font-inter cask and Arch Linux's inter-font package, and the download matched it.
 [source]
 url = "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip"
 sha256 = "9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e"
