@@ -218,7 +218,7 @@ class Component extends DCLogic {
           lines: ['height:6px;width:62%;border-radius:3px;background:rgba(255,255,255,.2)', 'height:6px;width:44%;border-radius:3px;background:rgba(255,255,255,.14)', 'height:6px;width:54%;border-radius:3px;background:rgba(255,255,255,.14)'],
           icon: 'width:16px;height:16px;border-radius:5px;flex:none;background:' + APPS[w.app],
           pick: (e) => { if (e && e.target && e.target.closest && e.target.closest('.x')) return; this.focus(w.id); },
-          hover: () => { if (this.state.sel !== i) this.setState({ sel: i }); },
+          hover: () => { if (this.state.sel !== i && !dim) this.setState({ sel: i }); },
           dragStart: (e) => { if (e && e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', w.id); } this.setState({ drag: w.id, status: 'Dragging ' + w.title + ' · drop it on a workspace' }); },
           dragEnd: () => this.setState({ drag: null, over: null }),
           close: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.close(w.id); },
@@ -245,11 +245,11 @@ class Component extends DCLogic {
     }
     if (!st.open) return;
     const order = this.order();
-    if (e.shiftKey && /^Digit[1-9]$/.test(e.code || '')) { const ws = Number(e.code.slice(5)) - 1; const id = order[st.sel >= 0 ? st.sel : 0]; if (id && ws < st.spaces.length) this.moveTo(id, ws); return; }
+    if (e.shiftKey && /^Digit[1-9]$/.test(e.code || '')) { const ws = Number(e.code.slice(5)) - 1; if (st.sel < 0) { this.setState({ status: 'Select a window first: arrows or the pointer' }); return; } const id = order[st.sel]; if (id && ws < st.spaces.length) this.moveTo(id, ws); return; }
     if (k === 'Escape') { if (st.filter) this.setState({ filter: '', status: 'Filter cleared' }); else this.toggle('Esc'); return; }
     if (k === 'ArrowRight' || k === 'ArrowDown') { this.setState({ sel: Math.min(order.length - 1, st.sel + 1) }); return; }
     if (k === 'ArrowLeft' || k === 'ArrowUp') { this.setState({ sel: Math.max(0, st.sel - 1) }); return; }
-    if (k === 'Enter') { const lay = this.layout(); const pick = st.sel >= 0 ? order[st.sel] : (lay.find((p) => this.matches(p.w)) || {}).w; const id = typeof pick === 'string' ? pick : pick && pick.id; if (id) this.focus(id); return; }
+    if (k === 'Enter') { const lay = this.layout(); const chosen = st.sel >= 0 ? lay.find((p) => p.w.id === order[st.sel]) : null; const pick = chosen && this.matches(chosen.w) ? chosen.w.id : (lay.find((p) => this.matches(p.w)) || {}).w; const id = typeof pick === 'string' ? pick : pick && pick.id; if (id) this.focus(id); return; }
     if (k === 'Backspace') { this.setState({ filter: st.filter.slice(0, -1) }); return; }
     if (k && k.length === 1 && !e.ctrlKey && !e.metaKey) this.setState({ filter: st.filter + k, sel: -1 });
   }

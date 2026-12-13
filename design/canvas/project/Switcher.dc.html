@@ -123,6 +123,7 @@ class Component extends DCLogic {
     // Alt held + Tab
     const st = this.state;
     const apps = this.apps();
+    if (!apps.length) { clearTimeout(this.showT); this.setState({ held: false, shown: false, status: 'No apps are open' }); return; }
     if (!st.held) {
       this.setState({ held: true, shown: false, sel: Math.max(0, apps.indexOf(this.previousApp())), mode: 'apps', wsel: 0, ask: null });
       clearTimeout(this.showT);
@@ -132,7 +133,7 @@ class Component extends DCLogic {
     if (st.mode === 'windows') { this.setState({ mode: 'apps' }); }
     this.setState({ sel: (this.state.sel + 1) % apps.length, shown: true, ask: null });
   }
-  back() { const n = this.apps().length; this.setState({ sel: (this.state.sel - 1 + n) % n, mode: 'apps', shown: true, ask: null }); }
+  back() { const n = this.apps().length; if (!n) return; this.setState({ sel: (this.state.sel - 1 + n) % n, mode: 'apps', shown: true, ask: null }); }
   showNow() { clearTimeout(this.showT); if (this.state.held) this.setState({ shown: true }); }
   focus(id, how) {
     const st = this.state;
@@ -145,8 +146,9 @@ class Component extends DCLogic {
     if (!st.held) return;
     clearTimeout(this.showT);
     const app = this.apps()[st.sel];
-    const ws = this.winsOf(app);
-    const target = st.mode === 'windows' ? ws[st.wsel] : ws[0];
+    const ws = app ? this.winsOf(app) : [];
+    const target = (st.mode === 'windows' ? ws[st.wsel] : ws[0]) || ws[0];
+    if (!target) { this.setState({ held: false, shown: false, mode: 'apps', ask: null, status: 'Released Alt · no apps are open' }); return; }
     this.focus(target.id, st.shown ? 'Released Alt' : 'Quick Alt Tab, nothing drawn');
   }
   cancel() { clearTimeout(this.showT); this.setState({ held: false, shown: false, mode: 'apps', ask: null, status: 'Esc · nothing changed' }); }
@@ -259,15 +261,20 @@ class Component extends DCLogic {
         if (k === 'Tab' && (e.altKey || e.metaKey)) { e.preventDefault && e.preventDefault(); if (e.shiftKey && this.state.held) this.back(); else this.press(); return; }
         if (!this.state.held) return;
         e.preventDefault && e.preventDefault();
+        // With Option held, a Mac composes e.key (Option Q is "œ"): read the physical key from e.code.
+        const code = e.code || '';
+        const letter = ((/^Key([A-Z])$/.exec(code) || [])[1] || (/^[a-z]$/i.test(k) ? k : '')).toLowerCase();
+        const digit = (/^Digit([1-9])$/.exec(code) || [])[1] || (/^[1-9]$/.test(k) ? k : '');
         if (k === 'Escape') this.cancel();
         else if (k === '`' || k === 'ArrowDown') this.windowsMode(true);
         else if (k === 'ArrowUp') this.windowsMode(false);
         else if (k === 'ArrowRight') this.arrow(1);
         else if (k === 'ArrowLeft') this.arrow(-1);
-        else if (/^[1-9]$/.test(k)) this.jumpDigit(Number(k));
-        else if (k.toLowerCase() === 'w') this.closeWin();
-        else if (k.toLowerCase() === 'q') this.quitApp();
-        else if (/^[a-z]$/i.test(k)) this.jumpLetter(k);
+        else if (k === '`' || code === 'Backquote') this.windowsMode(true);
+        else if (digit) this.jumpDigit(Number(digit));
+        else if (letter === 'w') this.closeWin();
+        else if (letter === 'q') this.quitApp();
+        else if (letter) this.jumpLetter(letter);
       },
       onKeyUp: (e) => { if ((e.key === 'Alt' || e.key === 'Meta') && this.state.held) this.release(); },
       status: st.status

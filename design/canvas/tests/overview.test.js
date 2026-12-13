@@ -58,4 +58,15 @@ assert(c.state.wins.length === before - 1, 'closing a window from the overview')
 c.renderVals().spaces[1].pick();
 c.renderVals().tiles.find((x) => x.title === 'README.md').close({ stopPropagation() {} });
 assert(c.renderVals().hasAsk && c.state.wins.some((w) => w.id === 'w4'), 'a window with unsaved work asks instead of closing');
+
+const o = new Component({});
+o.key({ key: '', code: 'Digit3', shiftKey: true, preventDefault() {} });
+assert(o.state.wins.find((w) => w.id === 'w1').ws === 0 && o.state.status.startsWith('Select a window first'), 'Shift 3 with nothing selected moves nothing');
+o.renderVals().spaces[1].pick(); 'ima'.split('').forEach((ch) => o.key({ key: ch, preventDefault() {} }));
+const dimmed = o.renderVals().tiles.findIndex((t) => t.title === 'eQuanticOS canvas');
+o.renderVals().tiles[dimmed].hover();
+assert(o.state.sel === -1, 'hovering a window the filter dimmed does not select it');
+o.setState({ sel: o.order().indexOf('w6') });
+o.key({ key: 'Enter', preventDefault() {} });
+assert(o.state.mru[0] === 'w7', 'Enter opens the match even when a dimmed window was selected');
 console.log('ALL PASS');
