@@ -1,0 +1,109 @@
+name: CI
+
+# The light checks every pull request must pass: the working agreement's guards, OpenSpec, forge's
+# build, the board scripts' arithmetic and the syntax of every script. The boots themselves
+# (`./eqos test` for every image) are the author's to run until they run here too (#24).
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels the run of the head it replaces.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Every commit message of the pull request (or of the push to main) carries the change and nothing
+  # a tool left behind: no attribution, no session link, no scaffolding.
+  commit-messages:
+    runs-on: ubuntu-latest
+    steps:
+      # Full history: the guard refuses to walk a range it cannot resolve rather than report a clean
+      # sweep of nothing.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: The guard still discriminates
+        run: ./scripts/check-commit-messages.sh --self-test
+
+      - name: No commit message carries what a tool left behind
+        run: ./scripts/check-commit-messages.sh --event
+
+  # The Workflow section is the same text in CLAUDE.md and AGENTS.md.
+  workflow-section:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: CLAUDE.md and AGENTS.md carry the same working agreement
+        run: ./scripts/check-workflow-section.sh
+
+  # Every OpenSpec change and spec, validated strictly by the CLI tools/openspec/package-lock.json
+  # pins. The plain `openspec validate --all --strict` exits 0 on an empty tree, so the script also
+  # fails when nothing was validated.
+  openspec:
+    runs-on: ubuntu-latest
+    env:
+      OPENSPEC_TELEMETRY: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # The CLI's own engine range starts at 20.19.
+          node-version: 22
+      - name: Validate every change and spec, strictly
+        run: ./scripts/check-openspec.sh
+
+  # forge builds, with the dependency versions its Cargo.lock pins. The toolbox's Rust is 1.85, so the
+  # build runs on that version too.
+  forge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust 1.85, as the toolbox has it
+        run: |
+          rustup toolchain install 1.85 --profile minimal --no-self-update
+          rustup default 1.85
+      - name: Build forge
+        run: cargo build --locked --release --manifest-path forge/Cargo.toml
+
+  # The board scripts' arithmetic (scripts/roadmap_model.py): it needs no board and no network.
+  roadmap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The roadmap model's cases
+        run: python3 scripts/roadmap_model_test.py
+
+  # Every script parses, and the session hooks still tell right from wrong. A shell script in an image
+  # overlay that does not parse fails only at boot, after a test has waited out its timeout.
+  scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell scripts parse
+        run: |
+          set -euo pipefail
+          status=0
+          while IFS= read -r -d '' file; do
+              # Overlays hold symlinks into the image (/init, unit links); they are not scripts.
+              [ -L "$file" ] && continue
+              first="$(head -n 1 "$file")"
+              case "$first" in
+                  '#!/bin/sh'*) sh -n "$file" || { echo "does not parse: $file"; status=1; } ;;
+                  '#!'*bash*) bash -n "$file" || { echo "does not parse: $file"; status=1; } ;;
+              esac
+          done < <(git ls-files -z)
+          exit $status
+      - name: Python scripts compile
+        run: python3 -m py_compile scripts/*.py .claude/hooks/*.py
+      - name: The session hooks discriminate
+        run: |
+          python3 .claude/hooks/a-branch-is-named-for-its-change.py --self-test
+          python3 .claude/hooks/issues-are-born-whole.py --self-test
