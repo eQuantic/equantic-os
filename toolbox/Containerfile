@@ -12,6 +12,7 @@ RUN dpkg --add-architecture amd64 && apt-get update && apt-get install -y --no-i
         gcc-x86-64-linux-gnu g++-x86-64-linux-gnu binutils-x86-64-linux-gnu \
         bc bison flex gawk perl python3 texinfo \
         meson ninja-build gperf pkgconf python3-jinja2 \
+        python3-mako python3-yaml python3-packaging \
         python3-pyelftools python3-pefile \
         systemd-repart systemd-standalone-sysusers erofs-utils e2fsprogs dosfstools mtools fdisk \
         ovmf gnupg openssl \

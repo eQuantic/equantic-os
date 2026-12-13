@@ -1,9 +1,8 @@
 //! eqos-compositor: the eQuanticOS Wayland compositor.
 //!
 //! It owns the display through KMS, the input devices through libinput and
-//! the seat through libseat, and shows Wayland clients' windows. Rendering is
-//! in software for now (pixman on dumb buffers), so the whole path runs before
-//! there is a GPU driver in user space.
+//! the seat through libseat, and shows Wayland clients' windows, drawn with
+//! OpenGL ES through Mesa's EGL and GBM.
 
 mod cursor;
 mod handlers;

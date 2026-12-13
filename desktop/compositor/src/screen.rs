@@ -1,60 +1,57 @@
-//! The screen: one display driven through KMS, drawn in software.
+//! The screen: one display driven through KMS, drawn with OpenGL ES.
 //!
-//! Frames are drawn by pixman into dumb buffers from a small swapchain and
-//! shown with an atomic commit (or a legacy page flip). A frame is in flight
-//! until its vblank event; only then can the next one be shown, and clients
-//! get their frame callbacks.
+//! Mesa gives the compositor GBM (buffers the display can scan out) and EGL
+//! with OpenGL ES (drawing into them). On a display no GPU driver claims,
+//! Mesa's kms_swrast draws in software, so the same path runs everywhere.
+//! Smithay's DrmCompositor keeps the swapchain, picks planes and flips; a
+//! frame is in flight until its vblank, and only then can the next be queued.
 
 use crate::state::State;
 use smithay::{
     backend::{
         allocator::{
-            Fourcc, Modifier, Slot, Swapchain,
-            dmabuf::{AsDmabuf, Dmabuf},
-            dumb::{DumbAllocator, DumbBuffer},
+            Fourcc,
+            gbm::{GbmAllocator, GbmBufferFlags, GbmDevice},
         },
         drm::{
-            DrmDevice, DrmDeviceFd, DrmEvent, DrmSurface, PlaneConfig, PlaneState,
-            dumb::{DumbFramebuffer, framebuffer_from_dumb_buffer},
+            DrmDevice, DrmDeviceFd, DrmEvent,
+            compositor::{DrmCompositor, FrameFlags},
+            exporter::gbm::GbmFramebufferExporter,
         },
-        renderer::pixman::PixmanRenderer,
+        egl::{EGLContext, EGLDisplay},
+        renderer::{
+            Color32F,
+            element::RenderElement,
+            gles::{GlesRenderer, ffi},
+        },
         session::{Session, libseat::LibSeatSession},
         udev::{all_gpus, primary_gpu},
     },
-    output::{Mode, Output, PhysicalProperties, Subpixel},
+    output::{Mode, Output, OutputModeSource, PhysicalProperties, Subpixel},
     reexports::{
         calloop::LoopHandle,
         drm::control::{Device as ControlDevice, ModeTypeFlags, connector, crtc},
         rustix::fs::OFlags,
         wayland_server::DisplayHandle,
     },
-    utils::{DeviceFd, Rectangle, Transform},
+    utils::{DeviceFd, Transform},
 };
-use std::{error::Error, path::PathBuf};
+use std::{error::Error, ffi::CStr, path::PathBuf};
 
-/// What one swapchain buffer carries besides itself: its dmabuf, which
-/// pixman draws into, and its KMS framebuffer, which the display scans out.
-struct Attached {
-    dmabuf: Dmabuf,
-    framebuffer: DumbFramebuffer,
-}
+type Compositor = DrmCompositor<GbmAllocator<DrmDeviceFd>, GbmFramebufferExporter<DrmDeviceFd>, (), DrmDeviceFd>;
 
 pub struct Screen {
     pub output: Output,
-    pub renderer: PixmanRenderer,
+    pub renderer: GlesRenderer,
     /// e.g. "Virtual-1"
     pub connector_name: String,
+    /// What draws: "gles:<GL_RENDERER>", e.g. "gles:softpipe".
+    pub renderer_name: String,
     pub mode: Mode,
-    fd: DrmDeviceFd,
+    compositor: Compositor,
     _device: DrmDevice,
-    surface: DrmSurface,
-    swapchain: Swapchain<DumbAllocator>,
-    /// Shown by the next vblank.
-    pending: Option<Slot<DumbBuffer>>,
-    /// On the screen now; kept so the swapchain does not hand it out.
-    shown: Option<Slot<DumbBuffer>>,
-    /// The first frame sets the mode; later ones only flip.
-    mode_set: bool,
+    /// A frame is queued and its vblank has not come yet.
+    in_flight: bool,
     active: bool,
 }
 
@@ -78,7 +75,7 @@ impl Screen {
         // The first connected display with a mode, its preferred mode, and a
         // CRTC that can drive it.
         let resources = fd.resource_handles()?;
-        let (connector, mode) = resources
+        let (connector, drm_mode) = resources
             .connectors()
             .iter()
             .filter_map(|handle| fd.get_connector(*handle, true).ok())
@@ -101,7 +98,7 @@ impl Screen {
             .flat_map(|encoder| resources.filter_crtcs(encoder.possible_crtcs()))
             .next()
             .ok_or("no CRTC can drive the display")?;
-        let surface = device.create_surface(crtc, mode, &[connector.handle()])?;
+        let surface = device.create_surface(crtc, drm_mode, &[connector.handle()])?;
 
         let connector_name = format!("{}-{}", connector.interface().as_str(), connector.interface_id());
         let (w_mm, h_mm) = connector.size().unwrap_or((0, 0));
@@ -114,13 +111,48 @@ impl Screen {
                 model: connector_name.clone(),
             },
         );
-        let mode = Mode::from(mode);
+        let mode = Mode::from(drm_mode);
         output.create_global::<State>(display);
         output.change_current_state(Some(mode), Some(Transform::Normal), None, Some((0, 0).into()));
         output.set_preferred(mode);
 
-        let (w, h) = (mode.size.w as u32, mode.size.h as u32);
-        let swapchain = Swapchain::new(DumbAllocator::new(fd.clone()), w, h, Fourcc::Xrgb8888, vec![Modifier::Linear]);
+        // GBM on the display device, EGL on GBM, GLES on EGL.
+        let gbm = GbmDevice::new(fd.clone())?;
+        // Safety: the GBM device outlives the display; both live in Screen.
+        let egl = unsafe { EGLDisplay::new(gbm.clone()) }.map_err(|e| format!("EGL: {e}"))?;
+        let context = EGLContext::new(&egl).map_err(|e| format!("EGL context: {e}"))?;
+        // Safety: the context is current only on this thread.
+        let mut renderer = unsafe { GlesRenderer::new(context) }.map_err(|e| format!("OpenGL ES: {e}"))?;
+        let gl_renderer = renderer
+            .with_context(|gl| unsafe {
+                let name = gl.GetString(ffi::RENDERER);
+                if name.is_null() {
+                    "unknown".to_string()
+                } else {
+                    CStr::from_ptr(name.cast()).to_string_lossy().into_owned()
+                }
+            })
+            .unwrap_or_else(|_| "unknown".into());
+        let renderer_name = format!("gles:{}", gl_renderer.split_whitespace().next().unwrap_or("unknown"));
+        let render_formats = renderer.egl_context().dmabuf_render_formats().clone();
+
+        let allocator = GbmAllocator::new(gbm.clone(), GbmBufferFlags::RENDERING | GbmBufferFlags::SCANOUT);
+        let exporter = GbmFramebufferExporter::new(gbm.clone(), None);
+        // No cursor plane: QEMU's screendump does not show virtio-gpu's
+        // cursor plane, and a test that cannot see the pointer cannot prove
+        // it. The pointer is drawn into the frame instead.
+        let compositor = DrmCompositor::new(
+            OutputModeSource::Auto(output.clone()),
+            surface,
+            None,
+            allocator,
+            exporter,
+            [Fourcc::Xrgb8888, Fourcc::Argb8888],
+            render_formats,
+            device.cursor_size(),
+            None::<GbmDevice<DrmDeviceFd>>,
+        )
+        .map_err(|e| format!("display output: {e}"))?;
 
         handle.insert_source(events, |event, _, state| match event {
             DrmEvent::VBlank(_) => state.frame_shown(),
@@ -129,16 +161,13 @@ impl Screen {
 
         Ok(Screen {
             output,
-            renderer: PixmanRenderer::new()?,
+            renderer,
             connector_name,
+            renderer_name,
             mode,
-            fd,
+            compositor,
             _device: device,
-            surface,
-            swapchain,
-            pending: None,
-            shown: None,
-            mode_set: false,
+            in_flight: false,
             active: true,
         })
     }
@@ -146,57 +175,33 @@ impl Screen {
     /// Whether a new frame can be drawn now: the session has the display and
     /// no frame is waiting for its vblank.
     pub fn can_draw(&self) -> bool {
-        self.active && self.pending.is_none()
+        self.active && !self.in_flight
     }
 
-    /// A buffer to draw the next frame into, with its age for damage tracking.
-    pub fn next_buffer(&mut self) -> Result<(Slot<DumbBuffer>, usize), Box<dyn Error>> {
-        let slot = self.swapchain.acquire()?.ok_or("every buffer is in use")?;
-        if slot.userdata().get::<Attached>().is_none() {
-            let dmabuf = slot.export()?;
-            let framebuffer = framebuffer_from_dumb_buffer(&self.fd, &slot, true)?;
-            slot.userdata().insert_if_missing(|| Attached { dmabuf, framebuffer });
+    /// Draws `elements` (front to back) and queues the frame for the next
+    /// vblank. Returns false when nothing changed and nothing was queued.
+    pub fn draw<E>(&mut self, elements: &[E], clear: [f32; 4]) -> Result<bool, Box<dyn Error>>
+    where
+        E: RenderElement<GlesRenderer>,
+    {
+        let frame = self
+            .compositor
+            .render_frame(&mut self.renderer, elements, Color32F::from(clear), FrameFlags::DEFAULT)
+            .map_err(|e| format!("render: {e}"))?;
+        if frame.is_empty {
+            return Ok(false);
         }
-        let age = slot.age() as usize;
-        Ok((slot, age))
+        self.compositor.queue_frame(()).map_err(|e| format!("queue: {e}"))?;
+        self.in_flight = true;
+        Ok(true)
     }
 
-    pub fn dmabuf(slot: &Slot<DumbBuffer>) -> Dmabuf {
-        slot.userdata().get::<Attached>().expect("attached in next_buffer").dmabuf.clone()
-    }
-
-    /// Puts a drawn buffer on the screen at the next vblank.
-    pub fn present(&mut self, slot: Slot<DumbBuffer>) -> Result<(), Box<dyn Error>> {
-        let framebuffer = *slot.userdata().get::<Attached>().expect("attached").framebuffer.as_ref();
-        let size = self.mode.size;
-        let plane = PlaneState {
-            handle: self.surface.plane(),
-            config: Some(PlaneConfig {
-                src: Rectangle::from_size((size.w as f64, size.h as f64).into()),
-                dst: Rectangle::from_size((size.w, size.h).into()),
-                transform: Transform::Normal,
-                alpha: 1.0,
-                damage_clips: None,
-                fb: framebuffer,
-                fence: None,
-            }),
-        };
-        if self.mode_set {
-            self.surface.page_flip([plane], true)?;
-        } else {
-            self.surface.commit([plane], true)?;
-            self.mode_set = true;
-        }
-        self.pending = Some(slot);
-        Ok(())
-    }
-
-    /// The pending frame reached the screen.
+    /// The queued frame reached the screen.
     pub fn shown(&mut self) {
-        if let Some(slot) = self.pending.take() {
-            self.swapchain.submitted(&slot);
-            self.shown = Some(slot);
+        if let Err(e) = self.compositor.frame_submitted() {
+            tracing::warn!("frame submitted: {e}");
         }
+        self.in_flight = false;
     }
 
     pub fn pause(&mut self) {
@@ -204,11 +209,13 @@ impl Screen {
     }
 
     /// Back from another session: the CRTC may hold anything, so the next
-    /// frame sets the mode again and is drawn whole.
+    /// frame is drawn whole.
     pub fn resume(&mut self) {
         self.active = true;
-        self.mode_set = false;
-        self.pending = None;
-        self.swapchain.reset_buffer_ages();
+        self.in_flight = false;
+        if let Err(e) = self.compositor.reset_state() {
+            tracing::warn!("display reset: {e}");
+        }
+        self.compositor.reset_buffers();
     }
 }

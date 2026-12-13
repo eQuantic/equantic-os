@@ -1,6 +1,7 @@
 name = "gcc-runtime"
 version = "toolbox"
-# libgcc_s, which glibc loads at run time (thread cancellation, unwinding).
+# libgcc_s, which glibc loads at run time (thread cancellation, unwinding),
+# and libstdc++, which C++ programs (Mesa) link against.
 #
 # Stage 0: copied from the toolbox's cross compiler (Debian's GCC), not built
 # here. It goes away when we build our own GCC; until then the toolbox's
@@ -10,6 +11,10 @@ build = '''
 lib="$(${CROSS_COMPILE}gcc -print-file-name=libgcc_s.so.1)"
 test -f "$lib"
 install -Dm644 "$lib" "$DESTDIR/usr/lib/libgcc_s.so.1"
+cxx="$(readlink -f "$(${CROSS_COMPILE}g++ -print-file-name=libstdc++.so.6)")"
+test -f "$cxx"
+install -Dm644 "$cxx" "$DESTDIR/usr/lib/$(basename "$cxx")"
+ln -s "$(basename "$cxx")" "$DESTDIR/usr/lib/libstdc++.so.6"
 ${CROSS_COMPILE}gcc --version | head -n 1 > "$SRC/version"
 install -Dm644 "$SRC/version" "$DESTDIR/usr/share/equanticos/gcc-runtime-version"
 '''

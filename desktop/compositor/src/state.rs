@@ -4,15 +4,18 @@
 use crate::{cursor, marks, screen::Screen};
 use smithay::{
     backend::renderer::{
-        Bind,
-        damage::OutputDamageTracker,
         element::{
             Kind,
             memory::{MemoryRenderBuffer, MemoryRenderBufferRenderElement},
+            render_elements,
+            surface::WaylandSurfaceRenderElement,
         },
-        pixman::PixmanRenderer,
+        gles::GlesRenderer,
     },
-    desktop::{PopupManager, Space, Window, WindowSurfaceType},
+    desktop::{
+        PopupManager, Space, Window, WindowSurfaceType,
+        space::{SpaceRenderElements, space_render_elements},
+    },
     input::{Seat, SeatState, keyboard::XkbConfig},
     reexports::{
         calloop::{EventLoop, Interest, Mode as CalloopMode, PostAction, generic::Generic},
@@ -34,6 +37,13 @@ use smithay::{
 };
 use std::{collections::HashSet, error::Error, sync::Arc, time::Duration, time::Instant};
 
+render_elements! {
+    /// What a frame is made of, front to back: the pointer, then the windows.
+    pub FrameElement<=GlesRenderer>;
+    Pointer=MemoryRenderBufferRenderElement<GlesRenderer>,
+    Space=SpaceRenderElements<GlesRenderer, WaylandSurfaceRenderElement<GlesRenderer>>,
+}
+
 /// The desktop behind every window: brand blue, deepened.
 pub const DESKTOP: [f32; 4] = [15.0 / 255.0, 37.0 / 255.0, 64.0 / 255.0, 1.0];
 
@@ -43,7 +53,6 @@ pub struct State {
     pub space: Space<Window>,
     pub popups: PopupManager,
     pub screen: Screen,
-    damage: OutputDamageTracker,
     pointer_image: MemoryRenderBuffer,
 
     pub compositor_state: CompositorState,
@@ -95,7 +104,6 @@ impl State {
 
         let mut space = Space::default();
         space.map_output(&screen.output, (0, 0));
-        let damage = OutputDamageTracker::from_output(&screen.output);
 
         let handle = event_loop.handle();
         let listener = ListeningSocketSource::with_name(socket_name)?;
@@ -119,7 +127,6 @@ impl State {
             space,
             popups: PopupManager::default(),
             screen,
-            damage,
             pointer_image: cursor::arrow(),
             compositor_state,
             xdg_shell_state,
@@ -168,24 +175,18 @@ impl State {
             Kind::Cursor,
         )?;
 
-        let (slot, age) = self.screen.next_buffer()?;
-        let mut dmabuf = Screen::dmabuf(&slot);
-        {
-            let renderer: &mut PixmanRenderer = &mut self.screen.renderer;
-            let mut target = renderer.bind(&mut dmabuf)?;
-            smithay::desktop::space::render_output::<_, MemoryRenderBufferRenderElement<PixmanRenderer>, _, _>(
-                &self.screen.output,
-                renderer,
-                &mut target,
-                1.0,
-                age,
-                [&self.space],
-                &[cursor],
-                &mut self.damage,
-                DESKTOP,
-            )?;
+        let mut elements = vec![FrameElement::Pointer(cursor)];
+        elements.extend(
+            space_render_elements(&mut self.screen.renderer, [&self.space], &self.screen.output, 1.0)?
+                .into_iter()
+                .map(FrameElement::Space),
+        );
+        if !self.screen.draw(&elements, DESKTOP)? {
+            // Nothing changed on the screen, so no vblank will come: clients
+            // waiting for a frame callback get it now.
+            self.send_frames();
+            return Ok(());
         }
-        self.screen.present(slot)?;
 
         let windows = self
             .space
@@ -224,12 +225,13 @@ impl State {
             self.ready = true;
             let mode = self.screen.mode;
             marks::mark(&format!(
-                "EQUANTICOS_COMPOSITOR_READY output={} mode={}x{}@{} socket={}",
+                "EQUANTICOS_COMPOSITOR_READY output={} mode={}x{}@{} socket={} renderer={}",
                 self.screen.connector_name,
                 mode.size.w,
                 mode.size.h,
                 (mode.refresh + 500) / 1000,
-                crate::SOCKET_NAME
+                crate::SOCKET_NAME,
+                self.screen.renderer_name
             ));
             marks::notify_ready();
         }
@@ -243,6 +245,10 @@ impl State {
                 marks::mark(&format!("EQUANTICOS_POINTER x={} y={}", p.x, p.y));
             }
         }
+        self.send_frames();
+    }
+
+    fn send_frames(&mut self) {
         let output = self.screen.output.clone();
         let now = self.start.elapsed();
         for window in self.space.elements() {

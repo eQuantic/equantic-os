@@ -145,13 +145,18 @@ enable everything, automatic update and reboot timers included.
 
 The desktop is `eqos-compositor`, eQuanticOS's own Wayland compositor, in
 Rust on Smithay (`desktop/compositor`, built by `recipes/eqos-desktop`). It
-drives the display through KMS and draws in software for now (pixman on dumb
-buffers, no Mesa yet), reads input through libinput, keymaps through
-xkbcommon, and gets its devices from libseat. It runs as
+drives the display through KMS and draws with OpenGL ES through Mesa's GBM and
+EGL (Smithay's `DrmCompositor` and `GlesRenderer`), reads input through
+libinput, keymaps through xkbcommon, and gets its devices from libseat.
+
+Mesa is built with softpipe only for now: on a display no GPU driver claims
+(QEMU's virtio-gpu), GBM falls back to `kms_swrast`, which draws with softpipe,
+so the GPU path runs in every test. llvmpipe and radeonsi come later. It runs as
 `eqos-compositor.service` (`Type=notify`: ready once its first frame is on the
 screen), with its socket at `/run/equanticos-desktop/wayland-0`.
 
-The `desktop` test drives it like a person would. `boot-check` starts
+The `desktop` test requires the compositor to report `renderer=gles:`, then
+drives it like a person would. `boot-check` starts
 `probe-client`, a Wayland client that shows a 640x400 window in a known colour
 and waits for a click. forge reads the screen back through QMP's `screendump`
 and checks the desktop and the window, moves the pointer through QEMU's
@@ -202,4 +207,8 @@ of them ships in the image.
 - Milestone 5b: our own Wayland compositor shows a client's window, moves the
   pointer and delivers a click, each proved on the screen and at the client.
 
-Next: GPU rendering (Mesa), fonts and the shell.
+- Milestone 6a: the compositor draws with OpenGL ES through Mesa (GBM, EGL),
+  softpipe underneath in QEMU.
+
+Next: clients drawing with EGL (Wayland platform, linux-dmabuf), llvmpipe,
+fonts and the shell.

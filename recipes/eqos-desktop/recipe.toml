@@ -1,6 +1,6 @@
 name = "eqos-desktop"
 version = "0.1.0"
-depends = ["glibc", "gcc-runtime", "systemd", "pixman", "libinput", "libxkbcommon", "seatd"]
+depends = ["glibc", "gcc-runtime", "systemd", "mesa", "libinput", "libxkbcommon", "seatd"]
 # eQuanticOS's own desktop programs, from desktop/ in this repository: the
 # compositor and the probe client the boot test drives it with. Crates come
 # from crates.io as Cargo.lock pins them, each checked against its sha256.
@@ -21,7 +21,8 @@ for f in "$DESTDIR/usr/bin/eqos-compositor" "$DESTDIR/usr/lib/equanticos/probe-c
     readelf -l "$f" | grep -q '/lib64/ld-linux-x86-64.so.2'
 done
 needed="$(readelf -d "$DESTDIR/usr/bin/eqos-compositor" | sed -n 's/.*Shared library: \[\(.*\)\]/\1/p')"
-for lib in libinput.so.10 libseat.so.1 libxkbcommon.so.0 libpixman-1.so.0 libudev.so.1; do
+# libEGL is not among them: Smithay loads it at run time.
+for lib in libinput.so.10 libseat.so.1 libxkbcommon.so.0 libgbm.so.1 libudev.so.1; do
     echo "$needed" | grep -qx "$lib" || { echo "eqos-compositor does not link $lib" >&2; exit 1; }
 done
 '''

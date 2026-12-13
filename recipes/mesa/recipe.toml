@@ -1,0 +1,41 @@
+name = "mesa"
+version = "26.3.2"
+depends = ["glibc", "gcc-runtime", "zlib", "libdrm", "systemd"]
+# GBM, EGL and OpenGL ES, with softpipe for software rendering: on a display
+# no GPU driver claims (QEMU's virtio-gpu, for one), GBM falls back to
+# kms_swrast, which draws with softpipe into dumb buffers. llvmpipe (faster,
+# needs LLVM) and radeonsi (AMD, needs real hardware to prove) come later.
+# No window-system platforms yet: the compositor uses GBM and surfaceless.
+build = '''
+meson setup build --cross-file "$MESON_CROSS_FILE" \
+    --prefix=/usr --libdir=lib --buildtype=release -Db_ndebug=true \
+    -Dplatforms= -Dgallium-drivers=softpipe -Dvulkan-drivers= \
+    -Degl=enabled -Dgbm=enabled -Dgles2=enabled -Dgles1=disabled -Dopengl=false \
+    -Dglx=disabled -Dglvnd=disabled \
+    -Dllvm=disabled -Dshared-llvm=disabled -Damd-use-llvm=false -Ddraw-use-llvm=false \
+    -Dexpat=disabled -Dxmlconfig=disabled -Dzstd=disabled -Dzlib=enabled \
+    -Dvalgrind=disabled -Dlibunwind=disabled -Dlmsensors=disabled \
+    -Ddisplay-info=disabled -Dspirv-tools=disabled -Dmicrosoft-clc=disabled \
+    -Dgallium-va=disabled -Dgallium-rusticl=false -Dteflon=false \
+    -Dgallium-d3d12-video=disabled -Dvideo-codecs= \
+    -Dbuild-tests=false -Dhtml-docs=disabled -Dtools=
+meson compile -C build -j "$JOBS"
+DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+find "$DESTDIR" -name '*.la' -delete
+
+for lib in libEGL.so.1 libgbm.so.1 libGLESv2.so.2 "libgallium-$PKG_VERSION.so" gbm/dri_gbm.so; do
+    test -e "$DESTDIR/usr/lib/$lib"
+done
+# Fail loudly: without kms_swrast and softpipe, GBM has nothing to draw with
+# on a display no GPU driver claims, and EGL fails only at run time.
+gallium="$DESTDIR/usr/lib/libgallium-$PKG_VERSION.so"
+grep -aq dri_swrast_kms_init_screen "$gallium"
+grep -aqx softpipe <(strings "$gallium")
+'''
+
+# archive.mesa3d.org publishes a detached signature; it verified as a good
+# signature by Dylan Baker (71C4B75620BC75708B4BDB254C95FAAB3EB073EC), Mesa's
+# release manager. This sha256 was taken from that tarball.
+[source]
+url = "https://archive.mesa3d.org/mesa-26.3.2.tar.xz"
+sha256 = "a517285df253e605b5f5cb3ed600c2b2d44540e32ce46aa118d244bec89b103d"

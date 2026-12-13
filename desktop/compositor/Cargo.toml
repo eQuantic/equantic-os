@@ -11,8 +11,8 @@ publish.workspace = true
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
-# Software rendering on dumb buffers for now: no Mesa, so no GBM, EGL or
-# DrmCompositor. The GPU path replaces drm.rs when Mesa arrives.
+# KMS through GBM, drawn with OpenGL ES over EGL (Mesa). Smithay loads
+# libEGL at run time.
 [dependencies.smithay]
 version = "=0.7.0"
 default-features = false
@@ -21,7 +21,9 @@ features = [
     "backend_libinput",
     "backend_udev",
     "backend_session_libseat",
-    "renderer_pixman",
+    "backend_gbm",
+    "backend_egl",
+    "renderer_gl",
     "wayland_frontend",
     "desktop",
 ]

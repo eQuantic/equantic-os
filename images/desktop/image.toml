@@ -1,11 +1,12 @@
 name = "desktop"
 kernel = "linux"
 # Grows into the desktop. For now: the base system, the compositor and what
-# it needs at run time (input, keymaps, seat), and the probe client its test
-# drives it with.
+# it needs at run time (Mesa for drawing, input, keymaps, seat), and the probe
+# client its test drives it with.
 packages = [
     "filesystem", "glibc", "gcc-runtime", "util-linux", "busybox", "systemd",
-    "pixman", "libevdev", "mtdev", "libinput", "libxkbcommon", "xkeyboard-config", "seatd",
+    "zlib", "libdrm", "mesa",
+    "libevdev", "mtdev", "libinput", "libxkbcommon", "xkeyboard-config", "seatd",
     "eqos-desktop",
 ]
 overlays = ["base/overlay", "desktop/overlay"]
@@ -21,9 +22,13 @@ fail = [
 timeout_secs = 300
 cmdline = "equanticos.test=1"
 
-# The compositor shows the probe client's window centred on the desktop. The
-# test reads both back from the screen, moves the pointer onto the window and
-# reads the arrow back, then clicks, and the click must reach the client.
+# The compositor draws with OpenGL ES (Mesa), never anything else. It shows
+# the probe client's window centred on the desktop. The test reads both back
+# from the screen, moves the pointer onto the window and reads the arrow back,
+# then clicks, and the click must reach the client.
+
+[[test.display]]
+wait = "socket=wayland-0 renderer=gles:"
 
 [[test.display]]
 wait = "EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client"
