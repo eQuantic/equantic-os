@@ -23,10 +23,10 @@
 
 - [x] 4.1 `.github/workflows/ci.yml` (commit-messages, workflow-section, openspec, forge, roadmap, scripts) and `approve-owner-pull-requests.yml`
 - [x] 4.2 The pull request template, the issue templates and Copilot's review instructions
-- [ ] 4.3 CI green on this pull request, every job of the list above in its run
-- [ ] 4.4 The ruleset on `main`: pull request with one approval, the six CI jobs, no direct push, no force push; squash merges taking the title and the commits' messages
+- [x] 4.3 CI green on this pull request, every job of the list above in its run
+- [x] 4.4 The ruleset on `main`: pull request with one approval, the six CI jobs, no direct push, no force push; squash merges taking the title and the commits' messages
 
 ## 5. Documentation
 
 - [x] 5.1 The wiki's Contributing page in all five languages, on the wiki branch `chore/adopt-the-working-agreement`, and Home's "For contributors" pointing to it
-- [ ] 5.2 Archive this change before the merge (`openspec archive adopt-the-working-agreement --yes`)
+- [x] 5.2 Archive this change before the merge (`openspec archive adopt-the-working-agreement --yes`)
