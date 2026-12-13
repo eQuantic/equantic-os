@@ -158,11 +158,11 @@ class Component extends DCLogic {
     if (st.mode === 'windows') { const n = this.winsOf(this.apps()[st.sel]).length; this.setState({ wsel: Math.max(0, Math.min(n - 1, st.wsel + d)) }); return; }
     if (d > 0) this.press(); else this.back();
   }
-  jumpDigit(n) { const apps = this.apps(); if (n >= 1 && n <= apps.length) this.setState({ sel: n - 1, mode: 'apps', shown: true }); }
+  jumpDigit(n) { const apps = this.apps(); if (n >= 1 && n <= apps.length) this.setState({ sel: n - 1, mode: 'apps', shown: true, ask: null }); }
   jumpLetter(ch) {
     const apps = this.apps();
     const c = ch.toLowerCase();
-    for (let i = 1; i <= apps.length; i++) { const j = (this.state.sel + i) % apps.length; if (apps[j].toLowerCase().startsWith(c)) { this.setState({ sel: j, mode: 'apps', shown: true }); return; } }
+    for (let i = 1; i <= apps.length; i++) { const j = (this.state.sel + i) % apps.length; if (apps[j].toLowerCase().startsWith(c)) { this.setState({ sel: j, mode: 'apps', shown: true, ask: null }); return; } }
   }
   closeWin() {
     const st = this.state;
@@ -170,22 +170,24 @@ class Component extends DCLogic {
     const app = this.apps()[st.sel];
     const ws = this.winsOf(app);
     const w = st.mode === 'windows' ? ws[st.wsel] : ws[0];
+    if (!w) return;
     if (w.unsaved) { this.setState({ ask: w.app + ' asks first: save the changes to ' + w.title.split(' — ')[0] + '? Answer in its window after you release Alt.' }); return; }
     const wins = st.wins.filter((x) => x.id !== w.id);
     const mru = st.mru.filter((x) => x !== w.id);
     const apps = OPEN_ORDER.filter((a) => wins.some((x) => x.app === a));
-    this.setState({ wins, mru, sel: Math.min(st.sel, apps.length - 1), wsel: Math.max(0, st.wsel - (st.mode === 'windows' && st.wsel === ws.length - 1 ? 1 : 0)), mode: ws.length > 1 ? st.mode : 'apps', status: 'W · closed ' + w.title });
+    this.setState({ wins, mru, sel: Math.min(st.sel, apps.length - 1), wsel: Math.max(0, st.wsel - (st.mode === 'windows' && st.wsel === ws.length - 1 ? 1 : 0)), mode: ws.length > 1 ? st.mode : 'apps', ask: null, status: 'W · closed ' + w.title });
   }
   quitApp() {
     const st = this.state;
     if (!st.held) return;
     const app = this.apps()[st.sel];
+    if (!app) return;
     const ws = this.winsOf(app);
     if (ws.some((w) => w.unsaved)) { this.setState({ ask: app + ' has unsaved work in ' + ws.find((w) => w.unsaved).title.split(' — ')[0] + ' and stays open. Save or discard there.' }); return; }
     const wins = st.wins.filter((x) => x.app !== app);
     const mru = st.mru.filter((id) => wins.some((w) => w.id === id));
     const apps = OPEN_ORDER.filter((a) => wins.some((x) => x.app === a));
-    this.setState({ wins, mru, sel: Math.min(st.sel, apps.length - 1), mode: 'apps', status: 'Q · quit ' + app + ' (' + ws.length + ' window' + (ws.length > 1 ? 's' : '') + ')' });
+    this.setState({ wins, mru, sel: Math.min(st.sel, apps.length - 1), mode: 'apps', ask: null, status: 'Q · quit ' + app + ' (' + ws.length + ' window' + (ws.length > 1 ? 's' : '') + ')' });
   }
   renderVals() {
     const st = this.state;
