@@ -20,6 +20,7 @@ Silicon): the toolbox runs natively and cross-compiles to x86_64.
 ./eqos build glibc          # build a recipe and its dependencies
 ./eqos image minimal        # assemble images/minimal into out/images/minimal
 ./eqos test minimal         # boot it headless; passes only on its marker
+./eqos test disk --only rollback   # one test of an image: "boot" or a scenario
 ./eqos run minimal          # boot it with the console here (Ctrl-A X quits)
 ```
 
@@ -60,7 +61,7 @@ refuses a package that ships any of them as a real directory.
 |---|---|---|
 | `minimal` | a busybox shell script | `/init` runs glibc itself |
 | `base` | systemd | `systemctl is-system-running --wait` says `running`: no unit failed |
-| `disk` | systemd, from a GPT disk via UEFI | as `base`, plus `/usr` is erofs from a usr slot, root is ext4 and systemd-boot booted it |
+| `disk` | systemd, from a GPT disk via UEFI | as `base`, plus `/usr` is erofs from a usr slot, root is ext4 and systemd-boot booted it; then the `update` and `rollback` scenarios |
 
 `base` masks two things for now: `getty.target` (there is no `agetty` yet; a
 root shell on the serial console stands in, outside test boots) and
@@ -90,6 +91,33 @@ refuses it. Test boots reach the kernel command line through SMBIOS
 (`io.systemd.stub.kernel-cmdline-extra`) and run on `-snapshot`, so the disk
 stays as built. `./eqos run disk` boots it for real and keeps what changes.
 
+## Updates and rollback
+
+A release is one version's /usr image and UKI
+(`equanticos_<version>.usr-x86-64.raw`, `equanticos_<version>.efi`).
+systemd-sysupdate (`/usr/lib/sysupdate.d/`) installs it: the /usr image into
+the free slot, never over the running version, and the UKI into the ESP with
+three tries (`equanticos_0.2+3-0.efi`).
+
+- systemd-boot boots the newest entry with tries left, spending one per boot.
+- `equanticos-health-check.service` decides whether a boot is good: no failed
+  units. `boot-complete.target` requires it, and systemd-bless-boot then drops
+  the counter (`equanticos_0.2.efi`): the version is kept.
+- A version whose boots never complete runs out of tries
+  (`equanticos_0.2+0-3.efi`) and systemd-boot goes back to the previous one.
+
+The `disk` image proves both paths in one QEMU run each, the guest rebooting
+itself between steps: `update` (0.1 installs 0.2, boots it, 0.2 is blessed)
+and `rollback` (0.1 installs a 0.2 with a unit that always fails; after three
+failed boots 0.1 is back). Releases reach the guest on a read-only disk
+labelled `EQUPDATES`, standing in for HTTPS until signed updates are served.
+
+The health check is ours because systemd's own
+(`systemd-boot-check-no-failures`) asks over D-Bus, which arrives with the
+desktop. No unit is enabled unless a preset names it: systemd ships no closing
+`disable *`, and without `99-equanticos-default.preset` the first boot would
+enable everything, automatic update and reboot timers included.
+
 ## Stage 0
 
 The toolchain is the toolbox's cross GCC (Debian's). `gcc-runtime` copies its
@@ -108,5 +136,8 @@ of them ships in the image.
 - Milestone 3a: a GPT disk boots through UEFI, systemd-boot, a UKI and a
   systemd initrd into /usr slot A.
 
-Next (3b): write a new version into slot B and boot it, with boot counting
-falling back to slot A when it fails. Then the graphics stack and the desktop.
+- Milestone 3b: systemd-sysupdate installs a new version into slot B; a
+  version that boots clean is kept, one that does not is rolled back by boot
+  counting.
+
+Next: signed updates over HTTPS, then the graphics stack and the desktop.

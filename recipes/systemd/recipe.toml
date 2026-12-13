@@ -1,9 +1,11 @@
 name = "systemd"
 version = "262.2"
-depends = ["glibc", "util-linux"]
+depends = ["glibc", "util-linux", "zlib", "xz", "openssl", "curl"]
 # Every optional feature is off unless named here; each daemon comes back
 # when the image is ready for it (logind needs D-Bus, networkd a network...).
 # systemd-boot, its UKI stub and ukify are on: the disk images boot with them.
+# systemd-sysupdate is on (it needs importd, hence curl, openssl, zlib, xz):
+# it installs new versions into the /usr slots.
 build = '''
 meson setup build --cross-file "$MESON_CROSS_FILE" \
     --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var \
@@ -14,6 +16,8 @@ meson setup build --cross-file "$MESON_CROSS_FILE" \
     -Dsplit-bin=false \
     -Dlibmount=enabled \
     -Dblkid=enabled \
+    -Dsysupdate=enabled -Dsysupdated=disabled -Dimportd=enabled \
+    -Dfdisk=enabled -Dopenssl=enabled -Dlibcurl=enabled -Dzlib=enabled -Dxz=enabled \
     -Dtests=false -Dinstall-tests=false \
     -Dtranslations=false \
     -Dsshconfdir=no -Dsshdconfdir=no \
@@ -38,6 +42,9 @@ test -f "$DESTDIR/usr/bin/ukify"
 # udev reads partition labels through blkid; without it a disk never shows
 # up under /dev/disk/by-partlabel and the initrd waits forever for root.
 grep -q '^#define HAVE_BLKID 1' build/config.h
+test -x "$DESTDIR/usr/lib/systemd/systemd-sysupdate"
+test -x "$DESTDIR/usr/lib/systemd/systemd-bless-boot"
+test -f "$DESTDIR/usr/lib/systemd/system/systemd-boot-check-no-failures.service"
 '''
 
 # GitHub's archive of the v262.2 tag. systemd publishes no tarball checksum;

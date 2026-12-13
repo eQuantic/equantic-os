@@ -1,13 +1,14 @@
 name = "util-linux"
 version = "2.42.4"
 depends = ["glibc"]
-# Only the libraries for now: systemd needs libmount (and libblkid under it).
+# Only the libraries for now: systemd needs libmount, libblkid and libfdisk
+# (systemd-sysupdate writes partitions with it).
 # The programs come later, when they replace busybox.
 build = '''
 . "$TOOLCHAIN_ENV"
 ./configure $HOST_ARGS --build="$(gcc -dumpmachine)" \
     --disable-all-programs \
-    --enable-libblkid --enable-libmount --enable-libuuid \
+    --enable-libblkid --enable-libmount --enable-libuuid --enable-libfdisk \
     --disable-static --disable-nls --disable-asciidoc --disable-poman \
     --without-python --without-systemd --without-udev --without-readline \
     --without-ncurses --without-ncursesw --without-tinfo --without-libmagic \
@@ -20,6 +21,7 @@ find "$DESTDIR" -name '*.la' -delete
 
 test -e "$DESTDIR/usr/lib/libmount.so.1"
 test -e "$DESTDIR/usr/lib/pkgconfig/mount.pc"
+test -e "$DESTDIR/usr/lib/pkgconfig/fdisk.pc"
 '''
 
 # sha256 from kernel.org's signed sha256sums.asc.

@@ -1,0 +1,5 @@
+# systemd ships presets for its own units but no closing "disable *": that
+# is the distribution's call. Without one, the first boot's preset-all
+# enables every unit that has an [Install] section, automatic updates and
+# automatic reboots included. eQuanticOS enables only what a preset names.
+disable *

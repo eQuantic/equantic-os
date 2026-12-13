@@ -1,0 +1,18 @@
+name = "xz"
+version = "5.8.5"
+depends = ["glibc"]
+build = '''
+. "$TOOLCHAIN_ENV"
+./configure $HOST_ARGS --build="$(gcc -dumpmachine)" \
+    --disable-static --disable-doc --disable-nls
+make -j"$JOBS"
+make install DESTDIR="$DESTDIR"
+find "$DESTDIR" -name '*.la' -delete
+test -e "$DESTDIR/usr/lib/liblzma.so.5"
+'''
+
+# xz publishes only GPG signatures; this sha256 was the same on GitHub's
+# release and on SourceForge.
+[source]
+url = "https://github.com/tukaani-project/xz/releases/download/v5.8.5/xz-5.8.5.tar.xz"
+sha256 = "753b33d20371fc0765e202763ef7771000b255fcb0b73951cf8c2baa86be47d2"

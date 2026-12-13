@@ -1,0 +1,23 @@
+name = "curl"
+version = "8.24.0"
+depends = ["glibc", "zlib", "openssl"]
+build = '''
+. "$TOOLCHAIN_ENV"
+./configure $HOST_ARGS --build="$(gcc -dumpmachine)" \
+    --with-openssl --with-zlib \
+    --without-libpsl --without-brotli --without-zstd --without-nghttp2 \
+    --without-libidn2 --disable-ldap --disable-static --disable-manual \
+    --with-ca-path=/etc/ssl/certs
+make -j"$JOBS"
+make install DESTDIR="$DESTDIR"
+find "$DESTDIR" -name '*.la' -delete
+test -e "$DESTDIR/usr/lib/libcurl.so.4"
+# Loud check: HTTPS must be in, or updates over the network cannot work.
+grep -q '^#define USE_OPENSSL 1' lib/curl_config.h
+'''
+
+# curl publishes only GPG signatures; this sha256 was the same on curl.se
+# and on GitHub's release.
+[source]
+url = "https://curl.se/download/curl-8.24.0.tar.xz"
+sha256 = "fc2186817a3966cc99567da5d7284bcd5ed0538d654a634f666ebeeeebe4b174"

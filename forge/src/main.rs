@@ -30,8 +30,14 @@ enum Cmd {
     Image { image: String },
     /// Build an image and boot it with the console on this terminal.
     Run { image: String },
-    /// Build an image, boot it headless and require its pass marker.
-    Test { image: String },
+    /// Build an image, boot it headless and require its pass marker, then
+    /// run its scenarios (disk images).
+    Test {
+        image: String,
+        /// Run only this one: "boot" for the single-boot test, or a scenario.
+        #[arg(long)]
+        only: Option<String>,
+    },
 }
 
 fn main() -> Result<()> {
@@ -67,15 +73,30 @@ fn main() -> Result<()> {
             let assembled = img.assemble(&repo, &layout)?;
             boot::run(&assembled)?;
         }
-        Cmd::Test { image } => {
+        Cmd::Test { image, only } => {
             let img = image::Image::load(&root, &image)?;
-            let spec = img
-                .file
-                .test
-                .as_ref()
-                .with_context(|| format!("image {image} has no [test] section"))?;
-            let assembled = img.assemble(&repo, &layout)?;
-            boot::test(&assembled, spec)?;
+            let wanted = |name: &str| only.as_deref().is_none_or(|o| o == name);
+            if let Some(o) = &only {
+                if o != "boot" && !img.file.scenario.iter().any(|s| &s.name == o) {
+                    bail!("image {image} has no test named '{o}'");
+                }
+            }
+            let mut assembled = img.assemble(&repo, &layout)?;
+            if wanted("boot") {
+                let spec = img
+                    .file
+                    .test
+                    .as_ref()
+                    .with_context(|| format!("image {image} has no [test] section"))?;
+                boot::test(&assembled, spec)?;
+            }
+            for scenario in img.file.scenario.iter().filter(|s| wanted(&s.name)) {
+                let media = img.media(&repo, &layout, scenario)?;
+                if let image::Assembled::Disk { media: slot, .. } = &mut assembled {
+                    *slot = Some(media);
+                }
+                boot::scenario(&assembled, scenario)?;
+            }
         }
     }
     Ok(())

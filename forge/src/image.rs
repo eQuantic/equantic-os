@@ -27,6 +27,34 @@ pub struct ImageFile {
     /// Present for a bootable GPT disk; absent for a kernel plus initramfs.
     pub disk: Option<DiskSpec>,
     pub test: Option<TestSpec>,
+    /// Multi-boot tests of a disk image: updates, rollbacks...
+    #[serde(default)]
+    pub scenario: Vec<Scenario>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Scenario {
+    pub name: String,
+    /// Versions built as update releases and put on the update media, a
+    /// read-only disk labelled EQUPDATES that the machine sees as a second disk.
+    pub releases: Vec<ReleaseSpec>,
+    /// Texts that must reach the serial console, in this order, across every
+    /// boot of the scenario. Several may match the same line.
+    pub steps: Vec<String>,
+    /// Any of these on the console fails the scenario at once.
+    #[serde(default)]
+    pub fail: Vec<String>,
+    pub timeout_secs: u64,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReleaseSpec {
+    pub version: String,
+    /// Extra overlays for this release only, relative to images/.
+    #[serde(default)]
+    pub overlays: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -66,8 +94,12 @@ pub enum Assembled {
         initramfs: PathBuf,
         cmdline: String,
     },
-    /// A GPT disk booted by UEFI firmware.
-    Disk { dir: PathBuf, disk: PathBuf },
+    /// A GPT disk booted by UEFI firmware, with update media for scenarios.
+    Disk {
+        dir: PathBuf,
+        disk: PathBuf,
+        media: Option<PathBuf>,
+    },
 }
 
 impl Assembled {
@@ -111,15 +143,10 @@ impl Image {
         fs::create_dir_all(&out)?;
         let kernel = self.kernel(repo, layout, &out)?;
 
-        let overlays: Vec<PathBuf> = match &self.file.overlays {
-            Some(list) => list.iter().map(|o| self.images_dir.join(o)).collect(),
-            None => vec![self.dir.join("overlay")],
-        };
-        let rootfs = layout.work.join(format!("image-{name}"));
-        self.populate(repo, layout, &rootfs, &self.file.packages, &overlays)?;
-
         match &self.file.disk {
             None => {
+                let rootfs = layout.work.join(format!("image-{name}"));
+                self.populate(repo, layout, &rootfs, &self.file.packages, &self.overlays(&[]))?;
                 add_console_nodes(&rootfs)?;
                 if !rootfs.join("init").is_file() {
                     bail!("image {name} has no /init");
@@ -135,8 +162,20 @@ impl Image {
                     cmdline: self.file.cmdline.clone(),
                 })
             }
-            Some(spec) => self.disk(repo, layout, spec, &rootfs, &kernel, &out),
+            Some(spec) => {
+                let os = self.os_version(repo, layout, spec, &spec.version, &[], &kernel)?;
+                self.disk(layout, &os, &out)
+            }
         }
+    }
+
+    fn overlays(&self, extra: &[String]) -> Vec<PathBuf> {
+        let mut list: Vec<PathBuf> = match &self.file.overlays {
+            Some(list) => list.iter().map(|o| self.images_dir.join(o)).collect(),
+            None => vec![self.dir.join("overlay")],
+        };
+        list.extend(extra.iter().map(|o| self.images_dir.join(o)));
+        list
     }
 
     fn kernel(&self, repo: &Repo, layout: &Layout, out: &Path) -> Result<PathBuf> {
@@ -178,33 +217,40 @@ impl Image {
         Ok(())
     }
 
-    /// GPT disk: ESP (systemd-boot + UKI), /usr slots A and B (erofs) and a
-    /// writable root (ext4). The UKI's command line names its /usr slot, so
-    /// switching versions is booting a different UKI.
-    fn disk(
+    /// Builds one version of the OS in a staging folder: usr/ (what goes in a
+    /// /usr slot), rootfs/ (the rest of the root filesystem) and esp/
+    /// (systemd-boot and this version's UKI).
+    fn os_version(
         &self,
         repo: &Repo,
         layout: &Layout,
         spec: &DiskSpec,
-        rootfs: &Path,
+        version: &str,
+        extra_overlays: &[String],
         kernel: &Path,
-        out: &Path,
-    ) -> Result<Assembled> {
+    ) -> Result<OsVersion> {
         let name = &self.file.name;
-        let version = &spec.version;
-        let staging = layout.work.join(format!("disk-{name}"));
+        println!("          version {version}");
+        let staging = layout.work.join(format!("os-{name}-{version}"));
         fresh_dir(&staging)?;
+        let rootfs = staging.join("rootfs");
+        self.populate(repo, layout, &rootfs, &self.file.packages, &self.overlays(extra_overlays))?;
+
+        // Which version this /usr is: systemd-boot sorts UKIs by it and
+        // systemd-sysupdate compares it with what it finds to install.
+        let os_release = rootfs.join("usr/lib/os-release");
+        let mut text = fs::read_to_string(&os_release)?;
+        text.push_str(&format!("IMAGE_ID=equanticos\nIMAGE_VERSION={version}\n"));
+        fs::write(&os_release, text)?;
 
         // /usr gets its own partition; root keeps an empty mount point.
         let usr = staging.join("usr");
         fs::rename(rootfs.join("usr"), &usr)?;
         fs::create_dir(rootfs.join("usr"))?;
         fs::create_dir_all(rootfs.join("efi"))?;
-        let root_tree = staging.join("rootfs");
-        fs::rename(rootfs, &root_tree)?;
 
         // The initrd: systemd finds root and /usr, mounts them, switches root.
-        let initrd_tree = layout.work.join(format!("initrd-{name}"));
+        let initrd_tree = staging.join("initrd-tree");
         self.populate(
             repo,
             layout,
@@ -220,7 +266,7 @@ impl Image {
         if !initrd_tree.join("init").is_file() || !initrd_tree.join("etc/initrd-release").is_file() {
             bail!("the initrd of {name} needs /init and /etc/initrd-release");
         }
-        let initrd = out.join("initrd.cpio.gz");
+        let initrd = staging.join("initrd.cpio.gz");
         pack_cpio(&initrd_tree, &initrd)?;
         fs::remove_dir_all(&initrd_tree)?;
 
@@ -256,10 +302,27 @@ impl Image {
             .arg(efi_dir.join("linuxx64.efi.stub"))
             .arg("--output")
             .arg(&uki))?;
-        fs::copy(&uki, out.join(uki.file_name().unwrap()))?;
+
+        Ok(OsVersion {
+            staging,
+            usr,
+            initrd,
+            uki,
+            version: version.to_string(),
+        })
+    }
+
+    /// GPT disk: ESP (systemd-boot + UKI), /usr slots A and B (erofs) and a
+    /// writable root (ext4). The UKI's command line names its /usr slot, so
+    /// switching versions is booting a different UKI.
+    fn disk(&self, layout: &Layout, os: &OsVersion, out: &Path) -> Result<Assembled> {
+        let name = &self.file.name;
+        let version = &os.version;
+        fs::copy(&os.initrd, out.join("initrd.cpio.gz"))?;
+        fs::copy(&os.uki, uki_out(out, version))?;
 
         // Partition definitions, with the version filled in.
-        let definitions = staging.join("repart.d");
+        let definitions = os.staging.join("repart.d");
         fs::create_dir(&definitions)?;
         let source = self.dir.join("repart.d");
         for entry in fs::read_dir(&source).with_context(|| format!("read {}", source.display()))? {
@@ -291,16 +354,66 @@ impl Image {
             .args(["--no-pager", "--json=off"])
             .arg(format!("--seed={}", seed(name, version)))
             .arg(format!("--definitions={}", definitions.display()))
-            .arg(format!("--copy-source={}", staging.display()))
+            .arg(format!("--copy-source={}", os.staging.display()))
             .arg(&disk))?;
-        fs::remove_dir_all(&staging)?;
+        fs::remove_dir_all(&os.staging)?;
 
-        report(&[("initrd", &initrd), ("uki", &uki_out(out, version)), ("disk", &disk)]);
+        report(&[
+            ("initrd", &out.join("initrd.cpio.gz")),
+            ("uki", &uki_out(out, version)),
+            ("disk", &disk),
+        ]);
         Ok(Assembled::Disk {
             dir: out.to_path_buf(),
             disk,
+            media: None,
         })
     }
+
+    /// Builds a scenario's releases and packs them as the update media: what
+    /// systemd-sysupdate installs from, named the way sysupdate.d matches.
+    pub fn media(&self, repo: &Repo, layout: &Layout, scenario: &Scenario) -> Result<PathBuf> {
+        let spec = self
+            .file
+            .disk
+            .as_ref()
+            .with_context(|| format!("image {} is not a disk; it has no scenarios", self.file.name))?;
+        println!("  media   {}", scenario.name);
+        let out = layout.out.join("images").join(&self.file.name);
+        let kernel = self.kernel(repo, layout, &out)?;
+        let files = layout.work.join(format!("media-{}", scenario.name));
+        fresh_dir(&files)?;
+        for release in &scenario.releases {
+            let os = self.os_version(repo, layout, spec, &release.version, &release.overlays, &kernel)?;
+            let usr_image = files.join(format!("equanticos_{}.usr-x86-64.raw", os.version));
+            run(Command::new("mkfs.erofs")
+                .arg("--quiet")
+                .arg("--all-root")
+                .args(["-T", "0"])
+                .arg(format!("-U{}", seed(&self.file.name, &format!("{}/usr", os.version))))
+                .arg(&usr_image)
+                .arg(&os.usr))?;
+            fs::copy(&os.uki, files.join(format!("equanticos_{}.efi", os.version)))?;
+            fs::remove_dir_all(&os.staging)?;
+        }
+        let media = out.join(format!("media-{}.erofs", scenario.name));
+        remove_path(&media)?;
+        run(Command::new("mkfs.erofs")
+            .arg("--quiet")
+            .arg("-LEQUPDATES")
+            .arg(&media)
+            .arg(&files))?;
+        fs::remove_dir_all(&files)?;
+        Ok(media)
+    }
+}
+
+struct OsVersion {
+    staging: PathBuf,
+    usr: PathBuf,
+    initrd: PathBuf,
+    uki: PathBuf,
+    version: String,
 }
 
 fn uki_out(out: &Path, version: &str) -> PathBuf {

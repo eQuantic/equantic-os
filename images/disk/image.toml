@@ -1,6 +1,7 @@
 name = "disk"
 kernel = "linux"
-packages = ["filesystem", "glibc", "gcc-runtime", "util-linux", "busybox", "systemd"]
+# zlib, xz, openssl and curl: systemd-sysupdate loads them at run time.
+packages = ["filesystem", "glibc", "gcc-runtime", "util-linux", "zlib", "xz", "openssl", "curl", "busybox", "systemd"]
 overlays = ["base/overlay", "disk/overlay"]
 # Each UKI mounts its own /usr slot: booting another UKI is switching version.
 cmdline = "root=PARTLABEL=equanticos-root rootfstype=ext4 rw mount.usr=PARTLABEL=equanticos_@VERSION@ mount.usrfstype=erofs mount.usrflags=ro console=ttyS0 panic=-1"
@@ -15,3 +16,32 @@ pass = "EQUANTICOS_BOOT_OK"
 fail = ["EQUANTICOS_BOOT_FAIL", "Kernel panic", "Freezing execution", "emergency mode", "UEFI Interactive Shell"]
 timeout_secs = 400
 cmdline = "equanticos.test=1"
+
+# 0.1 installs 0.2 into slot B, boots it, and 0.2 gets blessed (its UKI loses
+# the tries counter).
+[[scenario]]
+name = "update"
+releases = [{ version = "0.2" }]
+steps = [
+    "state=running usr=erofs:equanticos_0.1",
+    "EQUANTICOS_UPDATE installed=0.2",
+    "state=running usr=erofs:equanticos_0.2",
+    "EQUANTICOS_SCENARIO_DONE running=0.2 ukis=equanticos_0.1.efi equanticos_0.2.efi",
+]
+fail = ["EQUANTICOS_BOOT_FAIL", "EQUANTICOS_SCENARIO_ERROR", "Kernel panic", "Freezing execution", "emergency mode", "UEFI Interactive Shell"]
+timeout_secs = 1500
+
+# 0.1 installs a 0.2 that never boots clean. Each failed boot spends a try;
+# with none left, systemd-boot goes back to 0.1 on its own.
+[[scenario]]
+name = "rollback"
+releases = [{ version = "0.2", overlays = ["disk/rollback-overlay"] }]
+steps = [
+    "state=running usr=erofs:equanticos_0.1",
+    "EQUANTICOS_UPDATE installed=0.2",
+    "EQUANTICOS_BOOT_FAIL state=degraded",
+    "usr=erofs:equanticos_0.2",
+    "EQUANTICOS_ROLLBACK_OK running=0.1 gave-up-on=equanticos_0.2+0-3.efi",
+]
+fail = ["EQUANTICOS_SCENARIO_ERROR", "Kernel panic", "Freezing execution", "emergency mode", "UEFI Interactive Shell"]
+timeout_secs = 2400

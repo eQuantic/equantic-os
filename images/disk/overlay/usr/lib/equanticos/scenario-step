@@ -1,0 +1,47 @@
+#!/bin/sh
+# Test only: runs when equanticos.scenario is on the kernel command line, and
+# drives the update scenarios one boot at a time. $1 says how this boot went.
+
+outcome="$1"
+. /usr/lib/os-release
+running="$IMAGE_VERSION"
+# Where systemd mounted the ESP (/efi or /boot).
+esp="$(bootctl --print-esp-path 2>/dev/null)"
+ukis="$(ls "$esp/EFI/Linux" 2>/dev/null | tr '\n' ' ')"
+echo "EQUANTICOS_SCENARIO boot=$outcome running=$running ukis=$ukis"
+
+if [ "$outcome" != ok ]; then
+    # Leave it to boot counting: each failed boot spends a try.
+    systemctl reboot
+    exit 0
+fi
+
+# An entry out of tries means the boot loader gave up on it and fell back.
+for uki in "$esp"/EFI/Linux/*+0-*.efi; do
+    [ -e "$uki" ] || continue
+    echo "EQUANTICOS_ROLLBACK_OK running=$running gave-up-on=${uki##*/}"
+    systemctl poweroff
+    exit 0
+done
+
+media=/run/equanticos-updates
+mkdir -p "$media"
+mount -t erofs -o ro /dev/disk/by-label/EQUPDATES "$media" || {
+    echo "EQUANTICOS_SCENARIO_ERROR no update media"
+    systemctl poweroff
+    exit 1
+}
+
+sysupdate=/usr/lib/systemd/systemd-sysupdate
+if new="$($sysupdate check-new)"; then
+    if $sysupdate update; then
+        echo "EQUANTICOS_UPDATE installed=$new"
+        systemctl reboot
+    else
+        echo "EQUANTICOS_SCENARIO_ERROR update to $new failed"
+        systemctl poweroff
+    fi
+else
+    echo "EQUANTICOS_SCENARIO_DONE running=$running ukis=$ukis"
+    systemctl poweroff
+fi

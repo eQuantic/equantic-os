@@ -1,0 +1,8 @@
+# Only in the release the rollback scenario installs: a unit that always
+# fails, so that version's boots never complete.
+[Unit]
+Description=Deliberately broken service (rollback test)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/false

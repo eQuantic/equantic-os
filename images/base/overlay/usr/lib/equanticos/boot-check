@@ -43,6 +43,9 @@ else
     done
 fi
 
-if grep -qw equanticos.test /proc/cmdline; then
+if grep -qw equanticos.scenario /proc/cmdline && [ -x /usr/lib/equanticos/scenario-step ]; then
+    if [ "$state" = running ] && [ -z "$problems" ]; then outcome=ok; else outcome=fail; fi
+    exec /usr/lib/equanticos/scenario-step "$outcome"
+elif grep -qw equanticos.test /proc/cmdline; then
     systemctl poweroff
 fi

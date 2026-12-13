@@ -1,0 +1,19 @@
+# /usr: written into the free slot (labelled _empty, or the oldest version),
+# never over the version that is running.
+[Transfer]
+ProtectVersion=%A
+Verify=no
+
+# Local update media for now (a disk labelled EQUPDATES, mounted here);
+# HTTPS with signed manifests replaces it.
+[Source]
+Type=regular-file
+Path=/run/equanticos-updates
+MatchPattern=equanticos_@v.usr-x86-64.raw
+
+[Target]
+Type=partition
+Path=auto
+MatchPattern=equanticos_@v
+MatchPartitionType=usr-x86-64
+ReadOnly=yes

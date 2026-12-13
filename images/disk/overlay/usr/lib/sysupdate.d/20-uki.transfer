@@ -1,0 +1,26 @@
+# The UKI that boots the new /usr. It arrives with 3 tries: systemd-boot
+# spends one per boot, systemd-bless-boot clears the count once a boot
+# completes, and an entry out of tries falls behind the previous version.
+[Transfer]
+ProtectVersion=%A
+Verify=no
+
+[Source]
+Type=regular-file
+Path=/run/equanticos-updates
+MatchPattern=equanticos_@v.efi
+
+[Target]
+Type=regular-file
+Path=/EFI/Linux
+PathRelativeTo=esp
+MatchPattern=equanticos_@v+@l-@d.efi \
+             equanticos_@v+@l.efi \
+             equanticos_@v.efi
+# Writable on purpose: systemd-boot skips boot counting for a read-only
+# entry file, and the counter lives in the file name it renames.
+Mode=0644
+TriesLeft=3
+TriesDone=0
+# This version and the one before it.
+InstancesMax=2
