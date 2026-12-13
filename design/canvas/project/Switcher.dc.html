@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>App switcher</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
+.tile{position:relative;width:104px;height:118px;border:0;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;color:#eef1f8;font:500 12.5px Inter,system-ui,sans-serif;background:transparent;padding:0}
+.thumb{width:200px;border:0;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px;cursor:pointer;color:#eef1f8;font:500 12px Inter,system-ui,sans-serif;text-align:left;background:rgba(255,255,255,.06)}
+.key{height:32px;padding:0 12px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:#141a2c;color:#eef1f8;font:500 12.5px 'JetBrains Mono',ui-monospace,monospace;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.key:active{transform:translateY(1px);box-shadow:none}
+.tile:focus-visible,.thumb:focus-visible,.key:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1240px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">App switcher</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Use the keys under the desktop (Alt Tab is taken by most systems before a page sees it; on a Mac, Option Tab works here). Hold Alt, press Tab, release. Then try ` for windows, a letter, a digit, Q and W.</p>
+  </div>
+
+  <div tabindex="0" aria-label="Desktop with the app switcher" onKeyDown="{{onKeyDown}}" onKeyUp="{{onKeyUp}}" style="position:relative;width:1328px;height:700px;border-radius:16px;overflow:hidden;background:#0b1020;outline:none">
+    <div aria-hidden="true" style="position:absolute;left:-80px;top:120px;width:620px;height:520px;border-radius:50%;background:#1F6FD1;filter:blur(110px);opacity:.42"></div>
+    <div aria-hidden="true" style="position:absolute;left:820px;top:-80px;width:540px;height:440px;border-radius:50%;background:#a23bff;filter:blur(120px);opacity:.25"></div>
+    <div aria-hidden="true" style="position:absolute;left:520px;top:420px;width:460px;height:360px;border-radius:50%;background:#12a594;filter:blur(130px);opacity:.2"></div>
+
+    <div style="position:absolute;left:0;right:0;top:0;height:28px;display:flex;align-items:center;gap:18px;padding:0 14px;font-size:13px;white-space:nowrap;background:rgba(255,255,255,.10);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);z-index:20">
+      <img src="/_blob/450307cfb3ec6f66202838ea08c10540" alt="System menu" width="22" height="22" style="display:block;flex:none;margin:0 -2px">
+      <strong style="font-weight:600">{{activeApp}}</strong><span>File</span><span>Edit</span><span>View</span><span>Window</span>
+      <span style="flex:1"></span><span style="font-variant-numeric:tabular-nums">Sun 13 Dec 21:40</span>
+    </div>
+
+    <sc-for list="{{wins}}" as="w" hint-placeholder-count="7">
+      <section aria-label="{{w.aria}}" style="{{w.style}}">
+        <div style="height:34px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:12px;color:#c9d0e2"><span style="width:12px;height:12px;border-radius:3.5px;background:#FF5A52"></span><span style="width:12px;height:12px;border-radius:3.5px;background:#F5B83D"></span><span style="width:12px;height:12px;border-radius:3.5px;background:#2FBF5B"></span><span style="flex:1;text-align:center;margin-right:50px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{w.title}}</span></div>
+        <div style="{{w.bodyStyle}}"><sc-for list="{{w.lines}}" as="l" hint-placeholder-count="3"><span>{{l}}</span></sc-for></div>
+      </section>
+    </sc-for>
+
+    <sc-if value="{{shown}}" hint-placeholder-val="{{ true }}">
+      <div role="listbox" aria-label="Switch apps" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-56%);z-index:40;max-width:1200px;box-sizing:border-box;border-radius:34px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px;background:rgba(20,26,44,.74);-webkit-backdrop-filter:blur(40px) saturate(200%);backdrop-filter:blur(40px) saturate(200%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 30px 80px rgba(0,0,0,.55)">
+        <div style="display:flex;gap:6px">
+          <sc-for list="{{tiles}}" as="t" hint-placeholder-count="5">
+            <button class="tile" role="option" aria-selected="{{t.selected}}" aria-label="{{t.aria}}" onMouseEnter="{{t.hover}}" onClick="{{t.pick}}" style="{{t.style}}">
+              <span style="{{t.icon}}"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="{{t.glyph}}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span>{{t.name}}</span>
+              <span style="display:flex;gap:3px;height:5px"><sc-for list="{{t.dots}}" as="d" hint-placeholder-count="1"><span style="width:5px;height:5px;border-radius:50%;background:rgba(238,241,248,.7)"></span></sc-for></span>
+              <span class="mono" style="{{t.numStyle}}">{{t.num}}</span>
+              <sc-if value="{{t.isHere}}" hint-placeholder-val="{{ false }}"><span class="mono" style="position:absolute;top:6px;left:0;right:0;text-align:center;color:#8f98b0;font-size:10px">here</span></sc-if>
+            </button>
+          </sc-for>
+        </div>
+        <sc-if value="{{showWins}}" hint-placeholder-val="{{ false }}">
+          <div role="listbox" aria-label="{{winsAria}}" style="display:flex;gap:10px;padding-top:4px;border-top:1px solid rgba(255,255,255,.10)">
+            <sc-for list="{{thumbs}}" as="h" hint-placeholder-count="2">
+              <button class="thumb" role="option" aria-selected="{{h.selected}}" onMouseEnter="{{h.hover}}" onClick="{{h.pick}}" style="{{h.style}}">
+                <span style="{{h.preview}}"><span style="{{h.bar}}"></span><span style="display:flex;flex-direction:column;gap:5px;padding:8px"><span style="height:5px;width:70%;border-radius:3px;background:rgba(255,255,255,.22)"></span><span style="height:5px;width:50%;border-radius:3px;background:rgba(255,255,255,.16)"></span><span style="height:5px;width:62%;border-radius:3px;background:rgba(255,255,255,.16)"></span></span></span>
+                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{h.title}}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{hasAsk}}" hint-placeholder-val="{{ false }}"><div role="alert" style="font-size:13px;padding:8px 12px;border-radius:10px;background:rgba(245,184,61,.12);border:1px solid rgba(245,184,61,.4)">{{askText}}</div></sc-if>
+        <span class="mono" style="color:#a4acc0">{{hints}}</span>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <span class="mono" style="color:#a4acc0;margin-right:4px">Keys</span>
+    <sc-for list="{{keys}}" as="k" hint-placeholder-count="9"><button class="key" aria-pressed="{{k.pressed}}" onClick="{{k.press}}" style="{{k.style}}">{{k.label}}</button></sc-for>
+  </div>
+  <div role="status" class="mono" style="color:#a4acc0;height:14px;margin-top:-8px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>Places never move</strong><span>Apps keep the order they were opened in, so Browser is always third. Spatially stable switchers are faster than recency order (Tak et al., INTERACT 2009 and 2011). A new app joins at the end; a closed one leaves its gap gently.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>The first Tab goes back</strong><span>The selection starts on the app you were just in, wherever it sits. A quick Alt Tab, released before the panel appears, swaps the last two apps without drawing anything.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Apps first, windows on request</strong><span>Each tile is an app with a dot per window. ` or ↓ opens the selected app’s windows as live previews; ← → choose one; ↑ returns to apps.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Jump instead of stepping</strong><span>While Alt is held, a digit picks that place and a letter picks the next app starting with it. Holding Alt is the mode: releasing it is the only commit, Esc the only cancel.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>Tidy without leaving</strong><span>W closes the selected window, Q quits the selected app. An app with unsaved work answers inside the switcher instead of quitting.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>Both habits work</strong><span>Alt Tab for people from Windows and Linux, Super Tab where a Mac keeps Command. The panel waits 120 ms before drawing, so a fast swap never flashes.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+const APPS = {
+  Acervo: { color: '#1F6FD1', glyph: 'M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z' },
+  Terminal: { color: '#1b2234', glyph: 'm5 8 4 4-4 4M12 16h7' },
+  Browser: { color: '#12a594', glyph: 'M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM4 12h16M12 4c2.5 2.5 2.5 13.5 0 16M12 4c-2.5 2.5-2.5 13.5 0 16' },
+  Calendar: { color: '#D93B42', glyph: 'M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10h16M8 4v4M16 4v4' },
+  'Text Editor': { color: '#A15C12', glyph: 'M6 4h8l4 4v12H6zM14 4v4h4M9 12h6M9 15.5h6' }
+};
+const OPEN_ORDER = ['Acervo', 'Terminal', 'Browser', 'Calendar', 'Text Editor'];
+const WINDOWS = [
+  { id: 'w1', app: 'Terminal', title: 'equantic-os — Terminal', x: 260, y: 90, w: 640, h: 400, lines: ['$ ./eqos test desktop', 'EQUANTICOS_BOOT_OK'] },
+  { id: 'w2', app: 'Browser', title: 'chat.example.org — Browser', x: 560, y: 60, w: 640, h: 420, lines: ['Ana: tram 28 tomorrow?'] },
+  { id: 'w3', app: 'Acervo', title: 'equantic-os — Acervo', x: 120, y: 140, w: 560, h: 380, lines: ['desktop/', 'design/', 'recipes/'] },
+  { id: 'w4', app: 'Calendar', title: 'December 2026 — Calendar', x: 700, y: 220, w: 520, h: 360, lines: ['Mon 14 · Tram 28 photo walk'] },
+  { id: 'w5', app: 'Terminal', title: 'core-api — Terminal', x: 80, y: 300, w: 560, h: 320, lines: ['$ dotnet test', 'Passed: 212'] },
+  { id: 'w6', app: 'Browser', title: 'Wayland book — Browser', x: 420, y: 250, w: 600, h: 380, lines: ['xdg_toplevel.configure'] },
+  { id: 'w7', app: 'Text Editor', title: 'README.md — Text Editor (edited)', x: 300, y: 330, w: 560, h: 300, lines: ['# eQuanticOS', 'A Linux distribution built from source…'], unsaved: true }
+];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { wins: WINDOWS.map((w) => Object.assign({}, w)), mru: ['w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7'], held: false, shown: false, sel: 0, mode: 'apps', wsel: 0, ask: null, status: 'Terminal is in front · Browser was before it' };
+  }
+  componentWillUnmount() { clearTimeout(this.showT); }
+  apps() { const live = this.state.wins.map((w) => w.app); return OPEN_ORDER.filter((a) => live.includes(a)); }
+  current() { const w = this.state.wins.find((x) => x.id === this.state.mru[0]); return w ? w.app : null; }
+  winsOf(app) { const st = this.state; return st.mru.map((id) => st.wins.find((w) => w.id === id)).filter((w) => w && w.app === app); }
+  previousApp() { const cur = this.current(); const st = this.state; for (const id of st.mru) { const w = st.wins.find((x) => x.id === id); if (w && w.app !== cur) return w.app; } return cur; }
+  press() {
+    // Alt held + Tab
+    const st = this.state;
+    const apps = this.apps();
+    if (!st.held) {
+      this.setState({ held: true, shown: false, sel: Math.max(0, apps.indexOf(this.previousApp())), mode: 'apps', wsel: 0, ask: null });
+      clearTimeout(this.showT);
+      this.showT = setTimeout(() => { if (this.state.held) this.setState({ shown: true }); }, 120);
+      return;
+    }
+    if (st.mode === 'windows') { this.setState({ mode: 'apps' }); }
+    this.setState({ sel: (this.state.sel + 1) % apps.length, shown: true, ask: null });
+  }
+  back() { const n = this.apps().length; this.setState({ sel: (this.state.sel - 1 + n) % n, mode: 'apps', shown: true, ask: null }); }
+  showNow() { clearTimeout(this.showT); if (this.state.held) this.setState({ shown: true }); }
+  focus(id, how) {
+    const st = this.state;
+    const w = st.wins.find((x) => x.id === id);
+    if (!w) return;
+    this.setState({ mru: [id].concat(st.mru.filter((x) => x !== id)), held: false, shown: false, mode: 'apps', ask: null, status: how + ' · ' + w.title });
+  }
+  release() {
+    const st = this.state;
+    if (!st.held) return;
+    clearTimeout(this.showT);
+    const app = this.apps()[st.sel];
+    const ws = this.winsOf(app);
+    const target = st.mode === 'windows' ? ws[st.wsel] : ws[0];
+    this.focus(target.id, st.shown ? 'Released Alt' : 'Quick Alt Tab, nothing drawn');
+  }
+  cancel() { clearTimeout(this.showT); this.setState({ held: false, shown: false, mode: 'apps', ask: null, status: 'Esc · nothing changed' }); }
+  windowsMode(on) { const st = this.state; if (!st.held) return; this.setState({ mode: on ? 'windows' : 'apps', wsel: on ? (this.apps()[st.sel] === this.current() && this.winsOf(this.current()).length > 1 ? 1 : 0) : 0, shown: true }); }
+  arrow(d) {
+    const st = this.state;
+    if (st.mode === 'windows') { const n = this.winsOf(this.apps()[st.sel]).length; this.setState({ wsel: Math.max(0, Math.min(n - 1, st.wsel + d)) }); return; }
+    if (d > 0) this.press(); else this.back();
+  }
+  jumpDigit(n) { const apps = this.apps(); if (n >= 1 && n <= apps.length) this.setState({ sel: n - 1, mode: 'apps', shown: true }); }
+  jumpLetter(ch) {
+    const apps = this.apps();
+    const c = ch.toLowerCase();
+    for (let i = 1; i <= apps.length; i++) { const j = (this.state.sel + i) % apps.length; if (apps[j].toLowerCase().startsWith(c)) { this.setState({ sel: j, mode: 'apps', shown: true }); return; } }
+  }
+  closeWin() {
+    const st = this.state;
+    if (!st.held) return;
+    const app = this.apps()[st.sel];
+    const ws = this.winsOf(app);
+    const w = st.mode === 'windows' ? ws[st.wsel] : ws[0];
+    if (w.unsaved) { this.setState({ ask: w.app + ' asks first: save the changes to ' + w.title.split(' — ')[0] + '? Answer in its window after you release Alt.' }); return; }
+    const wins = st.wins.filter((x) => x.id !== w.id);
+    const mru = st.mru.filter((x) => x !== w.id);
+    const apps = OPEN_ORDER.filter((a) => wins.some((x) => x.app === a));
+    this.setState({ wins, mru, sel: Math.min(st.sel, apps.length - 1), wsel: Math.max(0, st.wsel - (st.mode === 'windows' && st.wsel === ws.length - 1 ? 1 : 0)), mode: ws.length > 1 ? st.mode : 'apps', status: 'W · closed ' + w.title });
+  }
+  quitApp() {
+    const st = this.state;
+    if (!st.held) return;
+    const app = this.apps()[st.sel];
+    const ws = this.winsOf(app);
+    if (ws.some((w) => w.unsaved)) { this.setState({ ask: app + ' has unsaved work in ' + ws.find((w) => w.unsaved).title.split(' — ')[0] + ' and stays open. Save or discard there.' }); return; }
+    const wins = st.wins.filter((x) => x.app !== app);
+    const mru = st.mru.filter((id) => wins.some((w) => w.id === id));
+    const apps = OPEN_ORDER.filter((a) => wins.some((x) => x.app === a));
+    this.setState({ wins, mru, sel: Math.min(st.sel, apps.length - 1), mode: 'apps', status: 'Q · quit ' + app + ' (' + ws.length + ' window' + (ws.length > 1 ? 's' : '') + ')' });
+  }
+  renderVals() {
+    const st = this.state;
+    const apps = this.apps();
+    const cur = this.current();
+    const selApp = apps[st.sel];
+    const order = st.mru.slice().reverse();
+    const front = st.mru[0];
+    const wins = order.map((id, i) => {
+      const w = st.wins.find((x) => x.id === id);
+      if (!w) return null;
+      return {
+        aria: w.title, title: w.title, lines: w.lines,
+        style: 'position:absolute;left:' + w.x + 'px;top:' + w.y + 'px;width:' + w.w + 'px;height:' + w.h + 'px;z-index:' + (i + 1) + ';display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:#141A2C;border:1px solid ' + (id === front ? 'rgba(255,255,255,.22)' : 'rgba(255,255,255,.10)') + ';box-shadow:0 24px 60px rgba(0,0,0,' + (id === front ? '.55' : '.35') + ');filter:' + (id === front ? 'none' : 'brightness(.82)'),
+        bodyStyle: 'padding:8px 16px;display:flex;flex-direction:column;gap:6px;font:400 12.5px ' + (w.app === 'Terminal' ? "'JetBrains Mono',ui-monospace,monospace" : 'Inter,system-ui,sans-serif') + ';color:#c9d0e2'
+      };
+    }).filter(Boolean);
+    const tiles = apps.map((a, i) => {
+      const on = i === st.sel;
+      const n = this.winsOf(a).length;
+      return {
+        name: a, glyph: APPS[a].glyph, selected: on ? 'true' : 'false', aria: a + ', ' + n + ' window' + (n > 1 ? 's' : '') + ', place ' + (i + 1),
+        icon: 'width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:' + APPS[a].color + ';box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 16px rgba(0,0,0,.35)',
+        style: on ? 'background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 2px #66A9EA' : '',
+        dots: Array.from({ length: Math.min(n, 4) }, (_, k) => k),
+        num: String(i + 1), numStyle: 'position:absolute;top:6px;right:10px;color:' + (on ? '#eef1f8' : '#8f98b0'),
+        isHere: a === cur,
+        hover: () => { if (this.state.held && this.state.sel !== i) this.setState({ sel: i, mode: 'apps' }); },
+        pick: () => { const ws = this.winsOf(a); this.focus(ws[0].id, 'Clicked ' + a); }
+      };
+    });
+    const selWins = selApp ? this.winsOf(selApp) : [];
+    const thumbs = selWins.map((w, i) => ({
+      title: w.title, selected: i === st.wsel ? 'true' : 'false',
+      style: i === st.wsel ? 'background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 2px #66A9EA' : '',
+      preview: 'display:block;height:110px;border-radius:9px;overflow:hidden;background:#141A2C;border:1px solid rgba(255,255,255,.12)',
+      bar: 'display:block;height:14px;background:' + APPS[w.app].color + ';opacity:.55',
+      hover: () => { if (this.state.wsel !== i) this.setState({ wsel: i }); },
+      pick: () => this.focus(w.id, 'Clicked a window')
+    }));
+    const keyStyle = (on) => on ? 'background:#1F6FD1;border-color:#1F6FD1' : '';
+    return {
+      activeApp: cur || 'Desktop',
+      wins,
+      shown: st.held && st.shown,
+      tiles,
+      showWins: st.mode === 'windows' && selWins.length > 0,
+      winsAria: selApp ? selApp + ' windows' : '',
+      thumbs,
+      hasAsk: !!st.ask, askText: st.ask || '',
+      hints: st.mode === 'windows' ? '← → window · ↑ apps · W close · release Alt to switch · Esc cancel' : 'Tab next · ` windows · 1–' + apps.length + ' place · letter jump · Q quit · W close · Esc cancel',
+      keys: [
+        ['alt', st.held ? 'Release Alt' : 'Hold Alt'], ['tab', 'Tab'], ['stab', 'Shift Tab'], ['tick', '` windows'], ['up', '↑ apps'], ['b', 'B'], ['digit', '4'], ['w', 'W'], ['q', 'Q'], ['esc', 'Esc'], ['quick', 'Quick Alt Tab']
+      ].map((k) => ({
+        label: k[1], pressed: k[0] === 'alt' && st.held ? 'true' : 'false', style: keyStyle(k[0] === 'alt' && st.held),
+        press: () => {
+          if (k[0] === 'alt') { if (st.held) this.release(); else this.setState({ held: true, shown: false, sel: Math.max(0, apps.indexOf(this.previousApp())), mode: 'apps', ask: null, status: 'Alt held · press Tab' }); return; }
+          if (k[0] === 'quick') { this.press(); this.release(); return; }
+          if (!this.state.held) { this.setState({ status: 'Hold Alt first' }); return; }
+          if (k[0] === 'tab') { if (!this.state.shown) { this.setState({ shown: true }); return; } this.press(); }
+          if (k[0] === 'stab') this.back();
+          if (k[0] === 'tick') this.windowsMode(true);
+          if (k[0] === 'up') this.windowsMode(false);
+          if (k[0] === 'b') this.jumpLetter('b');
+          if (k[0] === 'digit') this.jumpDigit(4);
+          if (k[0] === 'w') this.closeWin();
+          if (k[0] === 'q') this.quitApp();
+          if (k[0] === 'esc') this.cancel();
+        }
+      })),
+      onKeyDown: (e) => {
+        const k = e.key;
+        if (k === 'Tab' && (e.altKey || e.metaKey)) { e.preventDefault && e.preventDefault(); if (e.shiftKey && this.state.held) this.back(); else this.press(); return; }
+        if (!this.state.held) return;
+        e.preventDefault && e.preventDefault();
+        if (k === 'Escape') this.cancel();
+        else if (k === '`' || k === 'ArrowDown') this.windowsMode(true);
+        else if (k === 'ArrowUp') this.windowsMode(false);
+        else if (k === 'ArrowRight') this.arrow(1);
+        else if (k === 'ArrowLeft') this.arrow(-1);
+        else if (/^[1-9]$/.test(k)) this.jumpDigit(Number(k));
+        else if (k.toLowerCase() === 'w') this.closeWin();
+        else if (k.toLowerCase() === 'q') this.quitApp();
+        else if (/^[a-z]$/i.test(k)) this.jumpLetter(k);
+      },
+      onKeyUp: (e) => { if ((e.key === 'Alt' || e.key === 'Meta') && this.state.held) this.release(); },
+      status: st.status
+    };
+  }
+}
+</script>
+</body>
+</html>
