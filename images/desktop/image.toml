@@ -6,7 +6,7 @@ kernel = "linux"
 # handing over a dma-buf (linux-dmabuf), one drawing with OpenGL ES (EGL).
 packages = [
     "filesystem", "glibc", "gcc-runtime", "util-linux", "busybox", "systemd",
-    "zlib", "libdrm", "libffi", "wayland", "mesa",
+    "zlib", "libdrm", "libffi", "wayland", "mesa", "font-inter",
     "libevdev", "mtdev", "libinput", "libxkbcommon", "xkeyboard-config", "seatd",
     "eqos-desktop", "eqos-probes",
 ]
@@ -33,6 +33,12 @@ cmdline = "equanticos.test=1"
 
 [[test.display]]
 wait = "socket=wayland-0 renderer=gles:"
+
+# The label on the desktop, in Inter: the font system must have chosen Inter, and the region around
+# the label must match the reference picture, so another string, size or face fails.
+[[test.display]]
+wait = 'EQUANTICOS_TEXT label="eQuanticOS" font=Inter '
+golden = { at = [16, 740], size = [176, 48], file = "images/desktop/golden/label.ppm" }
 
 [[test.display]]
 wait = "EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,200,640x400 buffer=shm"

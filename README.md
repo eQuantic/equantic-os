@@ -30,6 +30,9 @@ Silicon): the toolbox runs natively and cross-compiles to x86_64.
 ./eqos run minimal          # boot it with the console here (Ctrl-A X quits)
 ```
 
+In a git worktree, `./eqos` builds into the main checkout's `out/`: packages are
+stored by their build keys, so a worktree reuses everything already built.
+
 ## Layout
 
 | Path | What |
@@ -156,6 +159,12 @@ Mesa is built with softpipe only for now: on a display no GPU driver claims
 (QEMU's virtio-gpu), GBM falls back to `kms_swrast`, which draws with softpipe,
 so the GPU path runs in every test. llvmpipe and radeonsi come later.
 
+The compositor draws text with cosmic-text (shaping, layout and rasterising,
+in Rust), from the fonts under `/usr/share/fonts`. The desktop image ships
+Inter (`recipes/font-inter`), the typeface the design system names for the
+interface, and the compositor's first text is a label, "eQuanticOS", at the
+bottom left of the desktop.
+
 Clients draw in software (wl_shm), hand over dma-bufs (linux-dmabuf, which
 the compositor imports into OpenGL ES), or draw with EGL through Mesa's
 Wayland platform (libwayland 1.26). In QEMU, Mesa's EGL clients fall back to
@@ -164,7 +173,9 @@ allocates one itself. It runs as
 `eqos-compositor.service` (`Type=notify`: ready once its first frame is on the
 screen), with its socket at `/run/equanticos-desktop/wayland-0`.
 
-The `desktop` test requires the compositor to report `renderer=gles:`, then
+The `desktop` test requires the compositor to report `renderer=gles:`, and the
+label drawn in Inter with its region matching `images/desktop/golden/label.ppm`
+(a reference picture, rewritten only with `FORGE_UPDATE_GOLDENS=1`), then
 drives it like a person would. `boot-check` starts three Wayland clients, each
 window centred on top of the one before: `probe-client` (wl_shm, 640x400
 green), `probe-dmabuf` (linux-dmabuf, 480x300 lime) and `probe-gl` (EGL and
@@ -223,4 +234,7 @@ of them ships in the image.
 - Milestone 6b: clients draw with EGL in their own windows, and hand over
   dma-bufs through linux-dmabuf.
 
-Next: llvmpipe, fonts and the shell.
+- Milestone 7a: the compositor draws text in Inter, checked against a
+  reference picture.
+
+Next: llvmpipe, then the shell.
