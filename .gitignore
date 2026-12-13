@@ -2,3 +2,4 @@
 .DS_Store
 /desktop/target/
 /tools/openspec/node_modules/
+__pycache__/
