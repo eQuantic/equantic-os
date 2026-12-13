@@ -25,7 +25,8 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 .mi:hover,.mi:focus-visible{background:#1F6FD1;color:#fff;outline:none}
 .sim{height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(255,255,255,.14);background:#141a2c;color:#eef1f8;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
 .user:focus-visible,.ib:focus-visible,.cb:focus-visible,.lnk:focus-visible,.btn:focus-visible,.sim:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
-@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@keyframes shakeA{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@keyframes shakeB{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
 .pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
 .pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
 </style>
@@ -86,7 +87,8 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
           <strong style="font-size:17px;color:#fff">{{selName}}</strong>
           <div style="{{fieldWrap}}">
             <label for="lg-pw" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Password for {{selName}}</label>
-            <input id="lg-pw" class="pw" type="password" autocomplete="current-password" placeholder="{{placeholder}}" disabled="{{waiting}}" value="{{pw}}" onChange="{{setPw}}" onKeyDown="{{pwKey}}">
+            <input id="lg-pw" class="pw" type="{{pwType}}" autocomplete="current-password" placeholder="{{placeholder}}" disabled="{{waiting}}" value="{{pw}}" onChange="{{setPw}}" onKeyDown="{{pwKey}}">
+            <button class="ib" aria-label="{{eyeLabel}}" aria-pressed="{{showStr}}" onClick="{{toggleShow}}" style="position:absolute;right:40px;top:4px;background:transparent"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="{{eyePath}}" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <button class="ib" aria-label="Log in" onClick="{{login}}" disabled="{{waiting}}" style="position:absolute;right:4px;top:4px;background:rgba(255,255,255,.22)"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div>
           <span role="status" style="{{msgStyle}}">{{msg}}</span>
@@ -140,12 +142,13 @@ const USERS = [
   { id: 'rui', name: 'Rui Lima', initials: 'RL', note: 'Standard', password: 'azulejos', color: 'linear-gradient(135deg,#23864A,#12a594)' }
 ];
 const LAYOUTS = [['PT', 'Portuguese'], ['US', 'English (US)'], ['FR', 'French (AZERTY)']];
+function shakeCss(n) { return n ? 'animation:' + (n % 2 ? 'shakeA' : 'shakeB') + ' .4s' : 'animation:none'; }
 function waitFor(fails) { return fails < 3 ? 0 : 30 * Math.pow(2, fails - 3); }
 
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { phase: 'greeter', sel: null, focus: 0, pw: '', fails: {}, waits: {}, msg: '', shake: 0, rk: '', rkMsg: '', rkBad: 0, noKey: false, forgot: false, power: false, layout: 0, who: null, status: 'Started after last night’s update · the disk unlocked itself' };
+    this.state = { phase: 'greeter', sel: null, focus: 0, pw: '', show: false, caps: false, fails: {}, waits: {}, msg: '', shake: 0, rk: '', rkMsg: '', rkBad: 0, noKey: false, forgot: false, power: false, layout: 0, who: null, status: 'Started after last night’s update · the disk unlocked itself' };
   }
   componentDidMount() { this.loop(); }
   // The runtime batches setState inside a handler, as React does, so nothing here reads
@@ -166,12 +169,12 @@ class Component extends DCLogic {
     const was = st.sel ? st.waits[st.sel] || 0 : 0;
     this.setState({ waits, msg: was > 0 ? (mine ? 'Try again in ' + mine + ' s' : 'You can try again') : st.msg });
   }
-  pick(id) { const w = this.state.waits[id] || 0; this.setState({ sel: id, pw: '', msg: w ? 'Try again in ' + w + ' s' : '', forgot: false, status: 'Logging in as ' + USERS.find((u) => u.id === id).name }); if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById('lg-pw'); if (el) el.focus(); }, 30); }
+  pick(id) { const w = this.state.waits[id] || 0; this.setState({ sel: id, pw: '', show: false, shake: 0, msg: w ? 'Try again in ' + w + ' s' : '', forgot: false, status: 'Logging in as ' + USERS.find((u) => u.id === id).name }); if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById('lg-pw'); if (el) el.focus(); }, 30); }
   login() {
     const st = this.state;
     const u = USERS.find((x) => x.id === st.sel);
     if (!u || (st.waits[u.id] || 0) > 0 || !st.pw) return;
-    if (st.pw === u.password) { this.setState({ phase: 'in', who: u, pw: '', fails: Object.assign({}, st.fails, { [u.id]: 0 }), msg: '', status: 'Logged in as ' + u.name }); return; }
+    if (st.pw === u.password) { this.setState({ phase: 'in', who: u, pw: '', show: false, shake: 0, fails: Object.assign({}, st.fails, { [u.id]: 0 }), msg: '', status: 'Logged in as ' + u.name }); return; }
     const fails = (st.fails[u.id] || 0) + 1;
     const w = waitFor(fails);
     this.setState({ fails: Object.assign({}, st.fails, { [u.id]: fails }), pw: '', shake: st.shake + 1, waits: Object.assign({}, st.waits, { [u.id]: w }), msg: w ? 'Wrong password · try again in ' + w + ' s' : 'That’s not ' + u.name.split(' ')[0] + '’s password', status: 'Wrong password, try ' + fails });
@@ -200,7 +203,7 @@ class Component extends DCLogic {
       rk: st.rk,
       setRk: (e) => this.typeKey(e.target.value),
       rkKey: (e) => { if (e.key === 'Enter') { e.preventDefault && e.preventDefault(); this.unlockDisk(); } },
-      keyWrap: 'position:relative;width:640px;' + (st.shake % 2 && keyMsgBad ? 'animation:shake .4s' : 'animation:none'),
+      keyWrap: 'position:relative;width:640px;' + (keyMsgBad ? shakeCss(st.shake) : 'animation:none'),
       groups: Array.from({ length: 8 }, (_, i) => { const filled = Math.max(0, Math.min(8, count - i * 8)); return 'width:56px;height:6px;border-radius:3px;background:linear-gradient(90deg,' + (filled === 8 ? '#2FBF5B' : '#1F6FD1') + ' ' + filled / 8 * 100 + '%,rgba(255,255,255,.12) ' + filled / 8 * 100 + '%)'; }),
       rkMsg: st.rkMsg || (count ? Math.floor(count / 8) + ' of 8 groups' : ''),
       rkMsgStyle: 'min-height:18px;font-size:13px;color:' + (keyMsgBad ? '#FFD2CF' : st.rkMsg ? '#F5B83D' : '#a4acc0'),
@@ -218,13 +221,17 @@ class Component extends DCLogic {
       other: () => this.setState({ status: 'Another account… asks for a name, then its password' }),
       selAvatar: u ? 'width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:600;color:#fff;background:' + u.color + ';box-shadow:0 0 0 2px rgba(255,255,255,.4)' : '',
       selInitials: u ? u.initials : '', selName: u ? u.name : '',
-      fieldWrap: 'position:relative;width:100%;' + (st.shake % 2 ? 'animation:shake .4s' : 'animation:none'),
+      fieldWrap: 'position:relative;width:100%;' + shakeCss(st.shake),
+      pwType: st.show ? 'text' : 'password', showStr: st.show ? 'true' : 'false',
+      eyeLabel: st.show ? 'Hide password' : 'Show password',
+      eyePath: st.show ? 'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM12 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z' : 'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM4 4l16 16',
+      toggleShow: () => this.setState({ show: !st.show }),
       pw: st.pw, waiting: myWait > 0, placeholder: myWait ? 'Wait ' + myWait + ' s' : 'Password',
       setPw: (e) => this.setState({ pw: e.target.value, msg: myWait ? st.msg : '' }),
-      pwKey: (e) => { if (e.key === 'Enter') { e.preventDefault && e.preventDefault(); this.login(); } if (e.key === 'Escape') this.setState({ sel: null, pw: '', msg: '' }); },
+      pwKey: (e) => { if (e.getModifierState) this.setState({ caps: e.getModifierState('CapsLock') }); if (e.key === 'Enter') { e.preventDefault && e.preventDefault(); this.login(); } if (e.key === 'Escape') this.setState({ sel: null, pw: '', show: false, shake: 0, msg: '' }); },
       login: () => this.login(),
-      msg: st.msg, msgStyle: 'min-height:18px;font-size:12.5px;color:' + (st.msg && st.msg !== 'You can try again' ? '#FFD2CF' : 'rgba(255,255,255,.75)'),
-      backToUsers: () => this.setState({ sel: null, pw: '', msg: '', forgot: false }),
+      msg: st.msg || (st.caps && !myWait ? 'Caps Lock is on' : ''), msgStyle: 'min-height:18px;font-size:12.5px;color:' + (st.msg && st.msg !== 'You can try again' ? '#FFD2CF' : st.caps ? '#F5B83D' : 'rgba(255,255,255,.75)'),
+      backToUsers: () => this.setState({ sel: null, pw: '', show: false, shake: 0, msg: '', forgot: false }),
       forgot: () => this.setState({ forgot: !st.forgot }), showForgot: st.forgot,
       forgotText: u && u.id === 'ana' ? 'Ana is the only administrator. Restart and choose “Reset a password” in the start menu; it asks for this disk’s recovery key.' : 'Ana, an administrator, can set a new one in Settings › Users.',
       updateLine: 'Updated last night to image 2026.12.13 · the previous one is kept',

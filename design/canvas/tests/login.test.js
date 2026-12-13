@@ -67,4 +67,13 @@ assert(r.renderVals().waiting && r.renderVals().msg === 'Try again in 30 s', 'An
 const k = new Component({});
 k.renderVals().onKey({ key: 'Enter', target: { classList: { contains: () => false } }, currentTarget: {}, preventDefault() {} });
 assert(k.renderVals().choosing, 'Enter on another button does not pick a person');
+const e3 = new Component({});
+e3.renderVals().users[0].pick();
+assert(e3.renderVals().pwType === 'password' && e3.renderVals().eyeLabel === 'Show password', 'the greeter has the show toggle too');
+e3.renderVals().toggleShow();
+assert(e3.renderVals().pwType === 'text', 'and it shows the password');
+e3.renderVals().pwKey({ key: 'a', getModifierState: () => true, preventDefault() {} });
+assert(e3.renderVals().msg === 'Caps Lock is on', 'and names Caps Lock');
+e3.renderVals().backToUsers(); e3.renderVals().users[1].pick();
+assert(e3.renderVals().pwType === 'password', 'picking someone else hides the password again');
 console.log('ALL PASS');

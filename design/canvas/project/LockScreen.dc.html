@@ -20,7 +20,8 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 .mi:hover,.mi:focus-visible{background:#1F6FD1;color:#fff;outline:none}
 .sim{height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(255,255,255,.14);background:#141a2c;color:#eef1f8;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
 .ib:focus-visible,.cb:focus-visible,.sim:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
-@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@keyframes shakeA{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@keyframes shakeB{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
 .pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
 .pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
 </style>
@@ -121,6 +122,8 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 const PASSWORD = 'tram28';
 const LAYOUTS = [['PT', 'Portuguese'], ['US', 'English (US)']];
 function waitFor(fails) { return fails < 3 ? 0 : 30 * Math.pow(2, fails - 3); }
+// Two identical keyframes, swapped on each failure, so every wrong try restarts the shake.
+function shakeCss(n) { return n ? 'animation:' + (n % 2 ? 'shakeA' : 'shakeB') + ' .4s' : 'animation:none'; }
 function words(s) { if (s < 60) return s + ' s'; const m = Math.floor(s / 60), r = s % 60; return m + ' min' + (r ? ' ' + r + ' s' : ''); }
 
 class Component extends DCLogic {
@@ -135,7 +138,7 @@ class Component extends DCLogic {
     const st = this.state;
     if (!st.locked) return;
     if (st.waitLeft > 0) { const w = Math.max(0, st.waitLeft - sec); this.setState({ waitLeft: w, msg: w ? 'Try again in ' + words(w) : 'You can try again', status: w ? st.status : 'The wait is over' }); return; }
-    if (st.field && !st.pw && !st.menu) { const idle = st.idle + sec; if (idle >= 20) this.setState({ field: false, idle: 0, msg: '', status: 'Untouched for 20 s · the field went away' }); else this.setState({ idle }); }
+    if (st.field && !st.pw && !st.menu) { const idle = st.idle + sec; if (idle >= 20) this.setState({ field: false, idle: 0, show: false, shake: 0, msg: '', status: 'Untouched for 20 s · the field went away' }); else this.setState({ idle }); }
   }
   wake(first) {
     const st = this.state;
@@ -149,12 +152,12 @@ class Component extends DCLogic {
     const st = this.state;
     const pw = typed != null ? typed : st.pw;
     if (!st.locked || st.waitLeft > 0 || !pw) return;
-    if (pw === PASSWORD) { this.setState({ locked: false, field: false, pw: '', fails: 0, finger: 0, msg: '', show: false, status: 'Unlocked · everything as you left it' }); return; }
+    if (pw === PASSWORD) { this.setState({ locked: false, field: false, pw: '', fails: 0, finger: 0, msg: '', show: false, shake: 0, status: 'Unlocked · everything as you left it' }); return; }
     const fails = st.fails + 1;
     const w = waitFor(fails);
     this.setState({ fails, pw: '', shake: st.shake + 1, waitLeft: w, msg: w ? 'Wrong password · try again in ' + words(w) : 'That’s not the password' + (fails === 2 ? ' · one more try before a short wait' : ''), status: 'Wrong password, try ' + fails + (w ? ' · wait ' + words(w) : '') });
   }
-  lock(how) { this.setState({ locked: true, field: false, pw: '', menu: null, confirm: null, dimmed: false, msg: '', status: 'Locked · ' + how }); }
+  lock(how) { this.setState({ locked: true, field: false, pw: '', show: false, shake: 0, menu: null, confirm: null, dimmed: false, msg: '', status: 'Locked · ' + how }); }
   renderVals() {
     const st = this.state;
     const stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
@@ -179,7 +182,7 @@ class Component extends DCLogic {
       clockWrap: 'position:absolute;left:0;right:0;top:' + (st.field ? 56 : 84) + 'px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;transition:top .3s;z-index:3;text-shadow:0 2px 20px rgba(0,0,0,.25)',
       hasAlarm: st.alarm, counts,
       showField: st.field,
-      fieldWrap: 'position:relative;width:100%;' + (st.shake % 2 ? 'animation:shake .4s' : 'animation:none'),
+      fieldWrap: 'position:relative;width:100%;' + shakeCss(st.shake),
       pwType: st.show ? 'text' : 'password', pw: st.pw, showStr: st.show ? 'true' : 'false',
       placeholder: st.waitLeft ? 'Wait ' + words(st.waitLeft) : 'Password',
       waiting: st.waitLeft > 0,
@@ -188,11 +191,15 @@ class Component extends DCLogic {
       message,
       msgStyle: 'min-height:18px;font-size:12.5px;text-align:center;color:' + (st.msg && st.msg !== 'You can try again' ? '#FFD2CF' : capsMsg ? '#F5B83D' : 'rgba(255,255,255,.75)'),
       setPw: (e) => this.setState({ pw: e.target.value, idle: 0, msg: st.waitLeft ? st.msg : '' }),
-      fieldKey: (e) => { if (e.getModifierState) this.setState({ caps: e.getModifierState('CapsLock') }); if (e.key === 'Enter') { e.preventDefault && e.preventDefault(); this.submit(); } if (e.key === 'Escape') this.setState({ field: false, pw: '', msg: '' }); },
+      fieldKey: (e) => { if (e.getModifierState) this.setState({ caps: e.getModifierState('CapsLock') }); if (e.key === 'Enter') { e.preventDefault && e.preventDefault(); this.submit(); } if (e.key === 'Escape') this.setState({ field: false, pw: '', show: false, shake: 0, msg: '' }); },
       toggleShow: (e) => { stop(e); this.setState({ show: !st.show }); },
       submit: (e) => { stop(e); this.submit(); },
       onKey: (e) => {
         if (!this.state.locked) { if ((e.metaKey || e.ctrlKey) && (e.key === 'l' || e.key === 'L')) { e.preventDefault && e.preventDefault(); this.lock('Super L'); } return; }
+        // Keys meant for a button or for moving focus never wake the field.
+        const t = e.target;
+        if (t && e.currentTarget && t !== e.currentTarget) return;
+        if (e.key === 'Tab' || e.key === 'Escape' || e.key === 'Shift') return;
         if (!this.state.field && e.key && e.key.length === 1 && !e.metaKey && !e.ctrlKey) { e.preventDefault && e.preventDefault(); this.wake(e.key); }
         else if (!this.state.field) this.wake();
       },
