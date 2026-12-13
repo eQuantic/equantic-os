@@ -71,4 +71,12 @@ c = new Component({});
 c.renderVals().onKey(Object.assign({ key: 'x' }, E)); c.renderVals().setPw({ target: { value: 'tram28' } }); c.renderVals().submit(E);
 c.renderVals().onKey(Object.assign({ key: 'l', metaKey: true }, E));
 assert(c.state.locked && c.state.status === 'Locked · Super L', 'Super L locks again');
+
+// React batches setState inside a handler: reads of this.state see the old state until it ends.
+class DCLogicBatched { constructor(p) { this.props = p; this._q = null; } setState(u) { if (this._q) this._q.push(u); else this.state = Object.assign({}, this.state, u); } }
+const Batched = new Function('DCLogic', 'setTimeout', 'clearTimeout', src + '\nreturn Component;')(DCLogicBatched, () => 1, () => {});
+const act = (c, fn) => { c._q = []; fn(); const q = c._q; c._q = null; q.forEach((u) => { c.state = Object.assign({}, c.state, u); }); };
+const lb = new Batched({});
+act(lb, () => lb.renderVals().sims.find((x) => x.label === 'Type a wrong password').press());
+assert(lb.state.fails === 1 && lb.renderVals().message === 'That’s not the password', 'batched like the browser: Type a wrong password really tries one');
 console.log('ALL PASS');

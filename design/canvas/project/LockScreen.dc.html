@@ -145,10 +145,11 @@ class Component extends DCLogic {
     this.setState(upd);
     if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById('lock-pw'); if (el) el.focus(); }, 30);
   }
-  submit() {
+  submit(typed) {
     const st = this.state;
-    if (!st.locked || st.waitLeft > 0 || !st.pw) return;
-    if (st.pw === PASSWORD) { this.setState({ locked: false, field: false, pw: '', fails: 0, finger: 0, msg: '', show: false, status: 'Unlocked · everything as you left it' }); return; }
+    const pw = typed != null ? typed : st.pw;
+    if (!st.locked || st.waitLeft > 0 || !pw) return;
+    if (pw === PASSWORD) { this.setState({ locked: false, field: false, pw: '', fails: 0, finger: 0, msg: '', show: false, status: 'Unlocked · everything as you left it' }); return; }
     const fails = st.fails + 1;
     const w = waitFor(fails);
     this.setState({ fails, pw: '', shake: st.shake + 1, waitLeft: w, msg: w ? 'Wrong password · try again in ' + words(w) : 'That’s not the password' + (fails === 2 ? ' · one more try before a short wait' : ''), status: 'Wrong password, try ' + fails + (w ? ' · wait ' + words(w) : '') });
@@ -225,7 +226,7 @@ class Component extends DCLogic {
       ].map((s) => ({
         label: s[1], style: s[0] === 'caps' && st.caps ? 'background:#1F6FD1;border-color:#1F6FD1' : '',
         press: () => {
-          if (s[0] === 'wrong') { if (!st.locked) return; this.setState({ field: true, pw: 'tram 28' }); this.submit(); }
+          if (s[0] === 'wrong') { if (!st.locked) return; this.setState({ field: true }); this.submit('tram 28'); }
           if (s[0] === 'caps') this.setState({ caps: !st.caps, field: st.locked ? true : st.field });
           if (s[0] === 'finger') { if (!st.locked) return; if (st.finger >= 3) { this.setState({ status: 'The fingerprint is off until the password is typed' }); return; } if (st.waitLeft > 0) { this.setState({ status: 'The fingerprint waits too, like the password' }); return; } this.setState({ locked: false, field: false, pw: '', fails: 0, finger: 0, msg: '', status: 'Unlocked with the fingerprint' }); }
           if (s[0] === 'badfinger') { if (!st.locked) return; const finger = st.finger + 1; this.setState({ finger, field: true, shake: st.shake + 1, msg: finger >= 3 ? 'Fingerprint not recognised three times · use your password' : 'Fingerprint not recognised · try again', status: finger >= 3 ? 'The fingerprint is off until the password is typed' : 'Fingerprint not recognised, try ' + finger }); }

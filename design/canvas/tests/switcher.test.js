@@ -88,4 +88,12 @@ const q = new Component({});
 const qk = (label) => q.renderVals().keys.find((x) => x.label === label).press();
 qk('Hold Alt'); qk('Tab'); qk('Quick Alt Tab');
 assert(q.renderVals().activeApp === 'Browser' && q.state.status.startsWith('Quick Alt Tab'), 'Quick Alt Tab while Alt is held still swaps to the previous app');
+
+// React batches setState inside a handler: reads of this.state see the old state until it ends.
+class DCLogicBatched { constructor(p) { this.props = p; this._q = null; } setState(u) { if (this._q) this._q.push(u); else this.state = Object.assign({}, this.state, u); } }
+const Batched = new Function('DCLogic', 'setTimeout', 'clearTimeout', src + '\nreturn Component;')(DCLogicBatched, () => 1, () => {});
+const act = (c, fn) => { c._q = []; fn(); const q = c._q; c._q = null; q.forEach((u) => { c.state = Object.assign({}, c.state, u); }); };
+const sb = new Batched({});
+act(sb, () => sb.renderVals().keys.find((x) => x.label === 'Quick Alt Tab').press());
+assert(sb.renderVals().activeApp === 'Browser', 'batched like the browser: the Quick Alt Tab key swaps to Browser');
 console.log('ALL PASS');

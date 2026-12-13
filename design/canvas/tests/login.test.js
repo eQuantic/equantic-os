@@ -20,7 +20,7 @@ c.renderVals().setPw({ target: { value: 'wrong' } }); c.renderVals().login();
 assert(c.renderVals().msg === 'That’s not Ana’s password', 'a wrong password names whose it is not');
 c.renderVals().setPw({ target: { value: 'x' } }); c.renderVals().login();
 c.renderVals().setPw({ target: { value: 'y' } }); c.renderVals().login();
-assert(c.state.waitLeft === 30 && c.renderVals().waiting, 'three wrong: a 30 s wait, as on the lock screen');
+assert(c.state.waits.ana === 30 && c.renderVals().waiting, 'three wrong: a 30 s wait, as on the lock screen');
 sim(c, 'Skip the wait');
 c.renderVals().setPw({ target: { value: 'tram28' } }); c.renderVals().login();
 v = c.renderVals();
@@ -49,4 +49,22 @@ c.renderVals().setRk({ target: { value: 'fhjl' } }); c.renderVals().unlockDisk()
 assert(c.renderVals().isDisk && c.renderVals().rkMsg === '0 of 8 groups', 'an incomplete key is not tried');
 c.renderVals().cycleLayout(); c.renderVals().cycleLayout();
 assert(c.renderVals().layout === 'FR', 'the layout can be switched, AZERTY included');
+
+// React batches setState inside a handler: reads of this.state see the old state until it ends.
+class DCLogicBatched { constructor(p) { this.props = p; this._q = null; } setState(u) { if (this._q) this._q.push(u); else this.state = Object.assign({}, this.state, u); } }
+const Batched = new Function('DCLogic', 'setTimeout', 'clearTimeout', src + '\nreturn Component;')(DCLogicBatched, () => 1, () => {});
+const act = (c, fn) => { c._q = []; fn(); const q = c._q; c._q = null; q.forEach((u) => { c.state = Object.assign({}, c.state, u); }); };
+const b = new Batched({});
+act(b, () => b.renderVals().sims.find((x) => x.label === 'Type a wrong key').press());
+assert(b.renderVals().isDisk && b.state.rkMsg.startsWith('This key doesn’t open this disk'), 'batched like the browser: Type a wrong key really tries the key');
+const r = new Component({});
+r.renderVals().users[0].pick();
+['a', 'b', 'c'].forEach((x) => { r.renderVals().setPw({ target: { value: x } }); r.renderVals().login(); });
+r.renderVals().backToUsers(); r.renderVals().users[1].pick();
+assert(!r.renderVals().waiting && r.renderVals().msg === '', 'Ana’s wrong tries do not make Rui wait');
+r.renderVals().backToUsers(); r.renderVals().users[0].pick();
+assert(r.renderVals().waiting && r.renderVals().msg === 'Try again in 30 s', 'Ana still waits when picked again');
+const k = new Component({});
+k.renderVals().onKey({ key: 'Enter', target: { classList: { contains: () => false } }, currentTarget: {}, preventDefault() {} });
+assert(k.renderVals().choosing, 'Enter on another button does not pick a person');
 console.log('ALL PASS');

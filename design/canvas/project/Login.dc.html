@@ -145,33 +145,47 @@ function waitFor(fails) { return fails < 3 ? 0 : 30 * Math.pow(2, fails - 3); }
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { phase: 'greeter', sel: null, focus: 0, pw: '', fails: 0, waitLeft: 0, msg: '', shake: 0, rk: '', rkMsg: '', rkBad: 0, noKey: false, forgot: false, power: false, layout: 0, who: null, status: 'Started after last night’s update · the disk unlocked itself' };
+    this.state = { phase: 'greeter', sel: null, focus: 0, pw: '', fails: {}, waits: {}, msg: '', shake: 0, rk: '', rkMsg: '', rkBad: 0, noKey: false, forgot: false, power: false, layout: 0, who: null, status: 'Started after last night’s update · the disk unlocked itself' };
   }
   componentDidMount() { this.loop(); }
+  // The runtime batches setState inside a handler, as React does, so nothing here reads
+  // this.state back after setting it: values move as arguments.
+  format(raw) {
+    const lower = raw.replace(/[-\s]/g, '').toLowerCase();
+    const kept = lower.split('').filter((ch) => MODHEX.includes(ch)).join('').slice(0, 64);
+    return { rk: (kept.match(/.{1,8}/g) || []).join('-'), refused: lower.split('').some((ch) => !MODHEX.includes(ch)) };
+  }
   componentWillUnmount() { this.dead = true; clearTimeout(this.t); }
   loop() { this.t = setTimeout(() => { if (this.dead) return; this.tick(1); this.loop(); }, 1000); }
-  tick(sec) { const st = this.state; if (st.waitLeft > 0) { const w = Math.max(0, st.waitLeft - sec); this.setState({ waitLeft: w, msg: w ? 'Try again in ' + w + ' s' : 'You can try again' }); } }
-  pick(id) { this.setState({ sel: id, pw: '', msg: '', forgot: false, status: 'Logging in as ' + USERS.find((u) => u.id === id).name }); if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById('lg-pw'); if (el) el.focus(); }, 30); }
+  tick(sec) {
+    const st = this.state;
+    if (!Object.values(st.waits).some((w) => w > 0)) return;
+    const waits = {};
+    Object.keys(st.waits).forEach((id) => { waits[id] = Math.max(0, st.waits[id] - sec); });
+    const mine = st.sel ? waits[st.sel] || 0 : 0;
+    const was = st.sel ? st.waits[st.sel] || 0 : 0;
+    this.setState({ waits, msg: was > 0 ? (mine ? 'Try again in ' + mine + ' s' : 'You can try again') : st.msg });
+  }
+  pick(id) { const w = this.state.waits[id] || 0; this.setState({ sel: id, pw: '', msg: w ? 'Try again in ' + w + ' s' : '', forgot: false, status: 'Logging in as ' + USERS.find((u) => u.id === id).name }); if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById('lg-pw'); if (el) el.focus(); }, 30); }
   login() {
     const st = this.state;
     const u = USERS.find((x) => x.id === st.sel);
-    if (!u || st.waitLeft > 0 || !st.pw) return;
-    if (st.pw === u.password) { this.setState({ phase: 'in', who: u, pw: '', fails: 0, msg: '', status: 'Logged in as ' + u.name }); return; }
-    const fails = st.fails + 1;
+    if (!u || (st.waits[u.id] || 0) > 0 || !st.pw) return;
+    if (st.pw === u.password) { this.setState({ phase: 'in', who: u, pw: '', fails: Object.assign({}, st.fails, { [u.id]: 0 }), msg: '', status: 'Logged in as ' + u.name }); return; }
+    const fails = (st.fails[u.id] || 0) + 1;
     const w = waitFor(fails);
-    this.setState({ fails, pw: '', shake: st.shake + 1, waitLeft: w, msg: w ? 'Wrong password · try again in ' + w + ' s' : 'That’s not ' + u.name.split(' ')[0] + '’s password', status: 'Wrong password, try ' + fails });
+    this.setState({ fails: Object.assign({}, st.fails, { [u.id]: fails }), pw: '', shake: st.shake + 1, waits: Object.assign({}, st.waits, { [u.id]: w }), msg: w ? 'Wrong password · try again in ' + w + ' s' : 'That’s not ' + u.name.split(' ')[0] + '’s password', status: 'Wrong password, try ' + fails });
   }
   typeKey(raw) {
-    const lower = raw.replace(/[-\s]/g, '').toLowerCase();
-    const refused = lower.split('').some((ch) => !MODHEX.includes(ch));
-    const kept = lower.split('').filter((ch) => MODHEX.includes(ch)).join('').slice(0, 64);
-    const groups = kept.match(/.{1,8}/g) || [];
-    this.setState({ rk: groups.join('-'), rkMsg: refused ? 'Only c b d e f g h i j k l n r t u v are used in recovery keys' : '', rkBad: refused ? this.state.rkBad : 0 });
+    const f = this.format(raw);
+    this.setState({ rk: f.rk, rkMsg: f.refused ? 'Only c b d e f g h i j k l n r t u v are used in recovery keys' : '' });
+    return f.rk;
   }
-  unlockDisk() {
+  unlockDisk(typed) {
     const st = this.state;
-    if (st.rk.replace(/-/g, '').length < 64) return;
-    if (st.rk === RECOVERY) { this.setState({ phase: 'greeter', rk: '', rkMsg: '', status: 'Disk unlocked with the recovery key · the chip now trusts the new firmware' }); return; }
+    const rk = typed != null ? typed : st.rk;
+    if (rk.replace(/-/g, '').length < 64) return;
+    if (rk === RECOVERY) { this.setState({ phase: 'greeter', rk: '', rkMsg: '', status: 'Disk unlocked with the recovery key · the chip now trusts the new firmware' }); return; }
     this.setState({ rkMsg: 'This key doesn’t open this disk · check each group against the one you saved', rkBad: st.rkBad + 1, shake: st.shake + 1, status: 'Wrong recovery key' });
   }
   renderVals() {
@@ -179,6 +193,7 @@ class Component extends DCLogic {
     const u = USERS.find((x) => x.id === st.sel);
     const count = st.rk.replace(/-/g, '').length;
     const keyMsgBad = /doesn’t open/.test(st.rkMsg);
+    const myWait = u ? st.waits[u.id] || 0 : 0;
     return {
       sceneLabel: st.phase === 'disk' ? 'Disk unlock' : st.phase === 'in' ? 'Desktop' : 'Login',
       isDisk: st.phase === 'disk', isGreeter: st.phase === 'greeter', isIn: st.phase === 'in',
@@ -204,8 +219,8 @@ class Component extends DCLogic {
       selAvatar: u ? 'width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:600;color:#fff;background:' + u.color + ';box-shadow:0 0 0 2px rgba(255,255,255,.4)' : '',
       selInitials: u ? u.initials : '', selName: u ? u.name : '',
       fieldWrap: 'position:relative;width:100%;' + (st.shake % 2 ? 'animation:shake .4s' : 'animation:none'),
-      pw: st.pw, waiting: st.waitLeft > 0, placeholder: st.waitLeft ? 'Wait ' + st.waitLeft + ' s' : 'Password',
-      setPw: (e) => this.setState({ pw: e.target.value, msg: st.waitLeft ? st.msg : '' }),
+      pw: st.pw, waiting: myWait > 0, placeholder: myWait ? 'Wait ' + myWait + ' s' : 'Password',
+      setPw: (e) => this.setState({ pw: e.target.value, msg: myWait ? st.msg : '' }),
       pwKey: (e) => { if (e.key === 'Enter') { e.preventDefault && e.preventDefault(); this.login(); } if (e.key === 'Escape') this.setState({ sel: null, pw: '', msg: '' }); },
       login: () => this.login(),
       msg: st.msg, msgStyle: 'min-height:18px;font-size:12.5px;color:' + (st.msg && st.msg !== 'You can try again' ? '#FFD2CF' : 'rgba(255,255,255,.75)'),
@@ -222,6 +237,8 @@ class Component extends DCLogic {
       welcome: st.who ? 'Welcome back, ' + st.who.name.split(' ')[0] : '', welcomeSub: 'Opening the apps from last time',
       onKey: (e) => {
         if (st.phase !== 'greeter' || st.sel) return;
+        const t = e.target;
+        if (t && t !== e.currentTarget && !(t.classList && t.classList.contains('user'))) return;
         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault && e.preventDefault(); this.setState({ focus: Math.max(0, Math.min(USERS.length - 1, st.focus + (e.key === 'ArrowRight' ? 1 : -1))) }); }
         if (e.key === 'Enter') { e.preventDefault && e.preventDefault(); this.pick(USERS[st.focus].id); }
       },
@@ -230,8 +247,8 @@ class Component extends DCLogic {
         press: () => {
           if (s[0] === 'firmware') this.setState({ phase: 'disk', sel: null, rk: '', rkMsg: '', noKey: false, status: 'Restarted after a Secure Boot change · the chip kept the key' });
           if (s[0] === 'restart') this.setState({ phase: 'greeter', sel: null, pw: '', msg: '', status: 'Restarted · the disk unlocked itself' });
-          if (s[0] === 'wrongkey') { this.setState({ phase: 'disk' }); this.typeKey('fhjlbelj-ruhgltcv-ktnbedcr-jivhgulk-dhvnlurf-ifgtbreg-vrbcelnf-hdtnkjec'); this.unlockDisk(); }
-          if (s[0] === 'skip') { if (st.waitLeft) this.tick(st.waitLeft); }
+          if (s[0] === 'wrongkey') { this.setState({ phase: 'disk' }); this.unlockDisk(this.typeKey('fhjlbelj-ruhgltcv-ktnbedcr-jivhgulk-dhvnlurf-ifgtbreg-vrbcelnf-hdtnkjec')); }
+          if (s[0] === 'skip') { const most = Math.max(0, ...Object.values(st.waits)); if (most) this.tick(most); }
         }
       })),
       status: st.status

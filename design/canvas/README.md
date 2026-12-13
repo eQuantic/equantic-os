@@ -96,7 +96,10 @@ node design/canvas/tests/run.js
 ```
 
 It first checks every file against `MANIFEST.sha256`, then runs the checks of
-each interactive board against the logic in `project/`. It fails if a file
+each interactive board against the logic in `project/`.
+The stub applies `setState` at once; the runtime batches it inside a handler,
+as React does, so a check of a handler that sets and then reads state runs
+under the batched stub too (`act` in `lock`, `login` and `switcher`). It fails if a file
 changed without the manifest, if a board file is not listed, or if any test
 file ends without `ALL PASS`.
 
