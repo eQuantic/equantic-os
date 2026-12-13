@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """A session names a branch `<type>/<slug>`, as the Workflow says, and never with a tool's prefix.
 
-Claude Code runs this before every Bash command that starts with git (`PreToolUse`, in
-.claude/settings.json), with the call as JSON on standard input. When the command creates a branch
+Claude Code runs this before every Bash command (`PreToolUse`, in .claude/settings.json), since
+git may come after a `cd`, an assignment or a wrapper, with the call as JSON on standard input. When the command creates a branch
 of THIS repository whose name is outside the convention (`claude/…`, `my-fix`), it exits 2, which
 refuses the call and hands the session the reason on standard error. A squash merge keeps no head
 ref, so the name is read at the one moment it can still be changed for free: before the first commit.

@@ -37,7 +37,6 @@
         "hooks": [
           {
             "type": "command",
-            "if": "Bash(git *)",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/a-branch-is-named-for-its-change.py\"",
             "timeout": 10
           }

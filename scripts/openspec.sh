@@ -7,8 +7,8 @@
 #   ./scripts/openspec.sh list --specs
 #
 # The CLI is installed from the lockfile on first use, and again whenever the installed version is
-# not the pinned one. Telemetry is off. It needs Node >= 20.19 (the CLI's own engine range); the
-# build of the SDK itself still needs nothing but the .NET SDK.
+# not the pinned one. Telemetry is off. It needs Node >= 20.19 (the CLI's own engine range); building
+# and booting eQuanticOS itself still needs nothing but Docker.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
