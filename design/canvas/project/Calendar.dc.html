@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calendar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:22px 24px;box-sizing:border-box;min-width:0}
+.glass{background:rgba(255,255,255,.10);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(0,0,0,.18);box-sizing:border-box}
+.win{outline:none}.win:focus-visible{box-shadow:0 0 0 2px #66A9EA,0 40px 90px rgba(0,0,0,.55)}
+.seg{height:28px;padding:0 12px;border:0;border-radius:14px;font:500 12px Inter,system-ui,sans-serif;cursor:pointer}
+.ib{height:32px;min-width:32px;border:0;border-radius:16px;background:transparent;color:#eef1f8;font:500 12px Inter,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 10px}
+.ib:hover{background:rgba(255,255,255,.10)}
+.seg:focus-visible,.ib:focus-visible,.cell:focus-visible,.mini:focus-visible,.cb:focus-visible,.qa:focus-visible{outline:2px solid #66A9EA;outline-offset:-2px}
+.cell{border:0;padding:4px 6px;text-align:left;display:flex;flex-direction:column;gap:2px;cursor:pointer;font-family:Inter,system-ui,sans-serif;min-width:0;overflow:hidden}
+.cell:hover{filter:brightness(1.12)}
+.chip{height:18px;border-radius:5px;display:flex;align-items:center;gap:5px;padding:0 5px;font-size:11px;color:#EEF1F8;white-space:nowrap;overflow:hidden;min-width:0}
+.mini{width:100%;height:26px;border:0;border-radius:13px;font:500 11px Inter,system-ui,sans-serif;cursor:pointer;padding:0;font-variant-numeric:tabular-nums}
+.cb{display:flex;align-items:center;gap:8px;border:0;background:transparent;color:#eef1f8;font:400 12.5px Inter,system-ui,sans-serif;padding:6px;border-radius:8px;cursor:pointer;text-align:left}
+.cb:hover{background:rgba(255,255,255,.06)}
+.qa{width:100%;height:36px;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#0b1020;color:#eef1f8;font:400 13px Inter,system-ui,sans-serif;padding:0 12px}
+.qa::placeholder{color:#8a93ab}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1140px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em">Calendar</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Pick a day, switch Week and Month, hide a calendar, type “Lunch 13:00” in the agenda and press Enter. Arrows move the day, T is today.</p>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <div style="position:relative;width:1328px;height:700px;border-radius:16px;overflow:hidden;background:#0b1020">
+      <div aria-hidden="true" style="position:absolute;left:-80px;top:120px;width:600px;height:520px;border-radius:50%;background:#1F6FD1;filter:blur(110px);opacity:.45"></div>
+      <div aria-hidden="true" style="position:absolute;left:820px;top:-80px;width:560px;height:460px;border-radius:50%;background:#80B85C;filter:blur(120px);opacity:.22"></div>
+
+      <section class="win" tabindex="0" aria-label="Calendar" onKeyDown="{{onKey}}" style="position:absolute;left:44px;top:30px;width:1240px;height:640px;border-radius:18px;background:#141A2C;border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 90px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden">
+        <div style="position:relative;height:52px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px 0 16px">
+          <div style="display:flex;gap:10px;margin-right:14px" aria-hidden="true"><span style="width:14px;height:14px;border-radius:4px;background:#FF5A52;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)"></span><span style="width:14px;height:14px;border-radius:4px;background:#F5B83D;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)"></span><span style="width:14px;height:14px;border-radius:4px;background:#2FBF5B;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)"></span></div>
+          <div class="glass" style="height:32px;border-radius:16px;display:flex;align-items:center">
+            <button class="ib" onClick="{{goToday}}">Today</button>
+            <button class="ib" aria-label="Previous" onClick="{{goPrev}}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5 4 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="ib" aria-label="Next" onClick="{{goNext}}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6 4.5 9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+          <h2 style="margin:0 0 0 6px;font-size:16px;font-weight:600">{{title}}</h2>
+          <div class="glass" role="group" aria-label="View" style="position:absolute;left:50%;top:10px;transform:translateX(-50%);height:32px;border-radius:16px;padding:2px;display:flex;gap:2px;align-items:center">
+            <sc-for list="{{views}}" as="v" hint-placeholder-count="2"><button class="seg" aria-pressed="{{v.pressed}}" onClick="{{v.pick}}" style="{{v.style}}">{{v.label}}</button></sc-for>
+          </div>
+          <span style="flex:1"></span>
+          <button class="glass seg" aria-label="New event" onClick="{{focusQuick}}" style="width:40px;height:32px;border-radius:16px;padding:0;display:flex;align-items:center;justify-content:center;color:#eef1f8"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+        </div>
+
+        <div style="flex:1;min-height:0;display:flex;gap:8px;padding:0 8px 8px">
+          <aside class="glass" aria-label="Calendars" style="width:220px;flex:none;border-radius:10px;padding:10px 8px;display:flex;flex-direction:column;gap:14px;background:rgba(255,255,255,.06)">
+            <div style="display:flex;flex-direction:column;gap:4px">
+              <span style="font-size:12.5px;font-weight:600;padding:0 6px">{{miniTitle}}</span>
+              <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px">
+                <sc-for list="{{weekdays}}" as="w" hint-placeholder-count="7"><span style="height:20px;font-size:10px;font-weight:600;color:#8a93ab;display:flex;align-items:center;justify-content:center">{{w.short}}</span></sc-for>
+                <sc-for list="{{mini}}" as="m" hint-placeholder-count="42"><button class="mini" aria-label="{{m.aria}}" onClick="{{m.pick}}" style="{{m.style}}">{{m.n}}</button></sc-for>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:2px">
+              <span style="font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;padding:0 6px 4px">Calendars</span>
+              <sc-for list="{{cals}}" as="c" hint-placeholder-count="4">
+                <button class="cb" role="checkbox" aria-checked="{{c.checked}}" onClick="{{c.toggle}}"><span aria-hidden="true" style="{{c.box}}"><svg width="10" height="10" viewBox="0 0 10 10" style="{{c.tick}}"><path d="m2 5 2 2 4-4" fill="none" stroke="#0b1020" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>{{c.name}}</button>
+              </sc-for>
+            </div>
+          </aside>
+
+          <div style="flex:1;min-width:0;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.06)">
+            <sc-if value="{{isMonth}}" hint-placeholder-val="{{ true }}">
+              <div role="grid" aria-label="{{title}}" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:28px repeat(6,minmax(0,1fr));gap:1px;height:100%">
+                <sc-for list="{{weekdays}}" as="w" hint-placeholder-count="7"><span style="background:#141A2C;font-size:11px;font-weight:600;color:#a4acc0;display:flex;align-items:center;padding-left:8px">{{w.short}}</span></sc-for>
+                <sc-for list="{{cells}}" as="d" hint-placeholder-count="42">
+                  <button class="cell" aria-label="{{d.aria}}" onClick="{{d.pick}}" style="{{d.style}}">
+                    <span class="num" style="{{d.numStyle}}">{{d.n}}</span>
+                    <sc-for list="{{d.chips}}" as="e" hint-placeholder-count="2"><span class="chip" style="{{e.style}}"><span aria-hidden="true" style="{{e.dot}}"></span><span style="overflow:hidden;text-overflow:ellipsis">{{e.text}}</span></span></sc-for>
+                    <sc-if value="{{d.hasMore}}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;color:#a4acc0;padding-left:5px">{{d.more}}</span></sc-if>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{isWeek}}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;height:100%;background:#141A2C">
+                <div style="display:grid;grid-template-columns:48px repeat(7,minmax(0,1fr));border-bottom:1px solid rgba(255,255,255,.08)">
+                  <span></span>
+                  <sc-for list="{{weekCols}}" as="c" hint-placeholder-count="7"><button class="cell" onClick="{{c.pick}}" aria-label="{{c.aria}}" style="{{c.headStyle}}"><span style="font-size:11px;color:#a4acc0">{{c.wd}}</span><span class="num" style="{{c.numStyle}}">{{c.n}}</span></button></sc-for>
+                </div>
+                <div style="display:grid;grid-template-columns:48px repeat(7,minmax(0,1fr));min-height:30px;border-bottom:1px solid rgba(255,255,255,.08)">
+                  <span style="font-size:10px;color:#8a93ab;padding:8px 4px 0;text-align:right">all-day</span>
+                  <sc-for list="{{weekCols}}" as="c" hint-placeholder-count="7"><div style="padding:4px 3px;display:flex;flex-direction:column;gap:2px;border-left:1px solid rgba(255,255,255,.06);min-width:0"><sc-for list="{{c.allDay}}" as="e" hint-placeholder-count="0"><span class="chip" style="{{e.style}}">{{e.text}}</span></sc-for></div></sc-for>
+                </div>
+                <div style="position:relative;flex:1;display:grid;grid-template-columns:48px repeat(7,minmax(0,1fr))">
+                  <div style="position:relative">
+                    <sc-for list="{{hours}}" as="h" hint-placeholder-count="12"><span class="num" style="{{h.style}}">{{h.label}}</span></sc-for>
+                  </div>
+                  <sc-for list="{{weekCols}}" as="c" hint-placeholder-count="7">
+                    <div style="{{c.colStyle}}">
+                      <sc-for list="{{c.timed}}" as="e" hint-placeholder-count="1">
+                        <div style="{{e.style}}"><span style="font-size:11px;font-weight:600;line-height:14px;overflow:hidden">{{e.title}}</span><span class="num" style="font-size:10.5px;color:#c9d0e2">{{e.time}}</span></div>
+                      </sc-for>
+                      <sc-if value="{{c.hasNow}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="{{c.nowStyle}}"></div></sc-if>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+
+          <aside aria-label="Agenda" style="width:280px;flex:none;border-radius:10px;background:#1B2234;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;overflow:hidden">
+            <div style="display:flex;flex-direction:column;gap:2px"><strong style="font-size:16px">{{selTitle}}</strong><span style="font-size:12.5px;color:#a4acc0">{{selSub}}</span></div>
+            <label class="sr" for="cal-quick">Add an event to this day</label>
+            <input id="cal-quick" class="qa" placeholder="Add: Lunch 13:00" value="{{quick}}" onChange="{{onQuick}}" onKeyDown="{{onQuickKey}}">
+            <div style="display:flex;flex-direction:column;gap:6px;overflow:hidden">
+              <sc-if value="{{selEmpty}}" hint-placeholder-val="{{ false }}"><span style="font-size:12.5px;line-height:18px;color:#a4acc0">Nothing planned. Type above to add something.</span></sc-if>
+              <sc-for list="{{selEvents}}" as="e" hint-placeholder-count="3">
+                <div style="display:flex;gap:10px;padding:8px;border-radius:8px;background:rgba(255,255,255,.04)">
+                  <span aria-hidden="true" style="{{e.dot}}"></span>
+                  <div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:13px;font-weight:600">{{e.title}}</span><span class="num" style="font-size:12px;color:#a4acc0">{{e.when}}</span></div>
+                </div>
+              </sc-for>
+            </div>
+          </aside>
+        </div>
+        <span class="sr" aria-live="polite">{{announce}}</span>
+      </section>
+    </div>
+    <span class="mono" style="font-size:12px;color:#c9d0e2">{{status}}</span>
+  </div>
+
+  <section class="panel" aria-label="Anatomy" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:32px;row-gap:16px">
+    <div class="pt"><b>1</b><div><strong>Titlebar</strong><span>Today and ‹ › with the date range on the left, in reading order. Week or Month centred. New event at the end.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>Sidebar</strong><span>Mini month to jump anywhere. Calendars as checkboxes with a colour and a name, never colour alone.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Month</strong><span>Weeks start Monday from the locale. Today in brand blue. Up to three events; busier days show two and “+ n more”. Portuguese holidays, Easter ones included.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Agenda</strong><span>The picked day in full. Quick add reads a time at the end, so “Lunch 13:00” becomes a one-hour event.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>Week</strong><span>08:00 to 20:00 in view, an all-day row on top, a now line on today, side-by-side lanes when events overlap.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>Keyboard</strong><span>Arrows move the day, Page Up and Down change the month, T is today, W and M switch views.</span></div></div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1140}}'>
+const CALS = [
+  { id: 'personal', name: 'Personal', dot: '#66A9EA', tint: 'rgba(31,111,209,.32)', line: 'rgba(102,169,234,.6)' },
+  { id: 'work', name: 'Work', dot: '#80B85C', tint: 'rgba(128,184,92,.24)', line: 'rgba(128,184,92,.6)' },
+  { id: 'family', name: 'Family', dot: '#c9a7ff', tint: 'rgba(201,167,255,.22)', line: 'rgba(201,167,255,.55)' },
+  { id: 'holidays', name: 'Holidays in Portugal', dot: '#F5B83D', tint: 'rgba(245,184,61,.20)', line: 'rgba(245,184,61,.55)' }
+];
+const CAL = {};
+CALS.forEach((c) => { CAL[c.id] = c; });
+const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const H0 = 8, H1 = 20;
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function key(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function fromKey(k) { const p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+function mondayOf(d) { return addDays(d, -((d.getDay() + 6) % 7)); }
+function toMin(s) { const p = s.split(':'); return (+p[0]) * 60 + (+p[1]); }
+function fromMin(m) { return pad(Math.floor(m / 60) % 24) + ':' + pad(m % 60); }
+function easter(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, month - 1, day);
+}
+function holidaysPT(y) {
+  const e = easter(y);
+  const fixed = [[0, 1, 'New Year’s Day'], [3, 25, 'Freedom Day'], [4, 1, 'Labour Day'], [5, 10, 'Portugal Day'], [7, 15, 'Assumption Day'], [9, 5, 'Republic Day'], [10, 1, 'All Saints’ Day'], [11, 1, 'Restoration of Independence'], [11, 8, 'Immaculate Conception'], [11, 25, 'Christmas Day']];
+  const out = fixed.map((f) => ({ day: key(new Date(y, f[0], f[1])), title: f[2] }));
+  out.push({ day: key(addDays(e, -2)), title: 'Good Friday' }, { day: key(e), title: 'Easter Sunday' }, { day: key(addDays(e, 60)), title: 'Corpus Christi' });
+  return out.map((h) => ({ day: h.day, title: h.title, cal: 'holidays', allDay: true, id: 'h' + h.day }));
+}
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const today = this.props.today ? fromKey(this.props.today) : new Date();
+    const W = mondayOf(today);
+    const evs = [];
+    let n = 0;
+    for (let w = -6; w <= 6; w++) for (let d = 0; d < 5; d++) evs.push({ id: 'b' + (n++), day: key(addDays(W, w * 7 + d)), start: '09:30', end: '09:45', title: 'Stand-up', cal: 'work' });
+    const add = (off, start, end, title, cal) => evs.push({ id: 'b' + (n++), day: key(addDays(W, off)), start: start, end: end, title: title, cal: cal, allDay: !start });
+    add(1, '14:00', '15:30', 'Design review · window chrome', 'work');
+    add(2, '19:00', '21:00', 'Futsal', 'personal');
+    add(3, '12:30', '13:30', 'Team lunch', 'work');
+    add(3, '13:00', '14:00', 'Call with the bank', 'personal');
+    add(4, '20:00', '22:00', 'Family dinner', 'family');
+    add(5, null, null, 'Trip to Porto', 'family');
+    add(6, null, null, 'Trip to Porto', 'family');
+    add(-6, '10:00', '11:00', 'Sprint planning', 'work');
+    add(-4, '18:30', '19:30', 'Gym', 'personal');
+    add(-2, '21:00', '22:30', 'Cinema', 'family');
+    add(7, '08:30', '09:00', 'Dentist', 'personal');
+    add(8, '10:00', '11:00', 'Sprint planning', 'work');
+    add(10, '16:00', '17:00', 'Release the eqos base image', 'work');
+    add(12, null, null, 'Mum’s birthday', 'family');
+    add((today.getDay() + 6) % 7, '16:30', '17:00', 'Boot test review', 'work');
+    this.base = evs;
+    this.today = today;
+    this.state = { view: 'month', y: today.getFullYear(), m: today.getMonth(), sel: key(today), hidden: {}, added: [], quick: '', status: 'Month view · today selected', announce: '' };
+    this.holiCache = {};
+  }
+  holidays(y) { if (!this.holiCache[y]) this.holiCache[y] = holidaysPT(y); return this.holiCache[y]; }
+  eventsOn(k) {
+    const y = +k.slice(0, 4);
+    const all = this.base.concat(this.state.added, this.holidays(y)).filter((e) => e.day === k && !this.state.hidden[e.cal]);
+    return all.sort((a, b) => (a.allDay === b.allDay ? (a.allDay ? 0 : toMin(a.start) - toMin(b.start)) : (a.allDay ? -1 : 1)));
+  }
+  fmt(d, o) { return new Intl.DateTimeFormat('en-GB', o).format(d); }
+  select(k, extra) {
+    const d = fromKey(k);
+    this.setState(Object.assign({ sel: k, y: d.getFullYear(), m: d.getMonth(), status: this.fmt(d, { weekday: 'long', day: 'numeric', month: 'long' }) }, extra || {}));
+  }
+  move(days) { this.select(key(addDays(fromKey(this.state.sel), days))); }
+  shiftMonth(n) {
+    const s = this.state;
+    const d = fromKey(s.sel);
+    const target = new Date(s.y, s.m + n, 1);
+    const last = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+    this.select(key(new Date(target.getFullYear(), target.getMonth(), Math.min(d.getDate(), last))));
+  }
+  parseQuick(text) {
+    const m = text.match(/^(.*?)(?:\s+(?:at\s+)?(\d{1,2})(?:[:h.](\d{2}))?)\s*$/i);
+    if (m && m[1].trim() && +m[2] < 24 && (!m[3] || +m[3] < 60)) {
+      const start = pad(+m[2]) + ':' + (m[3] || '00');
+      return { title: m[1].trim(), start: start, end: fromMin(Math.min(toMin(start) + 60, 23 * 60 + 59)), allDay: false };
+    }
+    return { title: text.trim(), allDay: true };
+  }
+  addQuick() {
+    const s = this.state;
+    const text = s.quick.trim();
+    if (!text) return;
+    const p = this.parseQuick(text);
+    const ev = Object.assign({ id: 'u' + (s.added.length + 1), day: s.sel, cal: 'personal' }, p);
+    const d = fromKey(s.sel);
+    const when = this.fmt(d, { weekday: 'short', day: 'numeric', month: 'short' }) + (p.allDay ? ', all day' : ' ' + p.start);
+    this.setState({ added: s.added.concat([ev]), quick: '', hidden: Object.assign({}, s.hidden, { personal: false }), status: 'Added “' + p.title + '” · ' + when, announce: 'Added ' + p.title + ', ' + when });
+  }
+  chip(e) {
+    const c = CAL[e.cal];
+    return {
+      text: e.allDay ? e.title : e.start + ' ' + e.title,
+      style: e.allDay ? 'background:' + c.tint : 'background:transparent',
+      dot: e.allDay ? 'display:none' : 'width:6px;height:6px;border-radius:50%;flex:none;background:' + c.dot
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const todayK = key(this.today);
+    const sel = fromKey(s.sel);
+    const first = new Date(s.y, s.m, 1);
+    const start = mondayOf(first);
+    const days42 = [];
+    for (let i = 0; i < 42; i++) days42.push(addDays(start, i));
+    const cells = days42.map((d) => {
+      const k = key(d), inMonth = d.getMonth() === s.m, isToday = k === todayK, isSel = k === s.sel;
+      const evs = this.eventsOn(k);
+      return {
+        n: d.getDate(),
+        aria: this.fmt(d, { weekday: 'long', day: 'numeric', month: 'long' }) + ', ' + (evs.length ? evs.length + ' event' + (evs.length > 1 ? 's' : '') : 'no events'),
+        style: 'background:' + (inMonth ? '#141A2C' : '#11172a') + ';color:#EEF1F8' + (isSel ? ';box-shadow:inset 0 0 0 2px #66A9EA' : ''),
+        numStyle: 'font-size:12.5px;font-weight:600;width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;margin-bottom:2px;' + (isToday ? 'background:#0050A0;color:#fff' : 'color:' + (inMonth ? '#EEF1F8' : '#8a93ab')),
+        chips: (evs.length <= 3 ? evs : evs.slice(0, 2)).map((e) => this.chip(e)),
+        hasMore: evs.length > 3,
+        more: '+ ' + (evs.length - 2) + ' more',
+        pick: () => this.select(k)
+      };
+    });
+    const miniFirst = mondayOf(new Date(s.y, s.m, 1));
+    const mini = [];
+    for (let i = 0; i < 42; i++) {
+      const d = addDays(miniFirst, i), k = key(d), inMonth = d.getMonth() === s.m;
+      mini.push({
+        n: d.getDate(), aria: this.fmt(d, { weekday: 'long', day: 'numeric', month: 'long' }),
+        style: k === todayK ? 'background:#0050A0;color:#fff' : (k === s.sel ? 'background:rgba(102,169,234,.25);color:#fff' : 'background:transparent;color:' + (inMonth ? '#EEF1F8' : '#8a93ab')),
+        pick: () => this.select(k)
+      });
+    }
+    const wk0 = mondayOf(sel);
+    const now = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const hourPx = 100 / (H1 - H0);
+    const weekCols = [];
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(wk0, i), k = key(d), evs = this.eventsOn(k);
+      const timed = evs.filter((e) => !e.allDay);
+      const lanesEnd = [];
+      const placed = timed.map((e) => {
+        const a = toMin(e.start), b = toMin(e.end);
+        let lane = lanesEnd.findIndex((end) => end <= a);
+        if (lane < 0) { lane = lanesEnd.length; lanesEnd.push(b); } else lanesEnd[lane] = b;
+        return { e: e, a: a, b: b, lane: lane };
+      });
+      const lanes = Math.max(1, lanesEnd.length);
+      weekCols.push({
+        wd: WD[i], n: d.getDate(),
+        aria: this.fmt(d, { weekday: 'long', day: 'numeric', month: 'long' }),
+        headStyle: 'background:transparent;color:#EEF1F8;align-items:center;padding:6px 0' + (k === s.sel ? ';box-shadow:inset 0 -2px 0 #66A9EA' : ''),
+        numStyle: 'font-size:15px;font-weight:600;width:28px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;' + (k === todayK ? 'background:#0050A0;color:#fff' : ''),
+        pick: () => this.select(k),
+        allDay: evs.filter((e) => e.allDay).map((e) => ({ text: e.title, style: 'background:' + CAL[e.cal].tint })),
+        colStyle: 'position:relative;border-left:1px solid rgba(255,255,255,.06);background:' + (k === todayK ? 'rgba(31,111,209,.06)' : 'transparent'),
+        timed: placed.filter((p) => p.b > H0 * 60 && p.a < H1 * 60).map((p) => {
+          const c = CAL[p.e.cal];
+          const top = Math.max(0, (p.a - H0 * 60) / 60 * hourPx), bottom = Math.min(100, (p.b - H0 * 60) / 60 * hourPx);
+          return {
+            title: p.e.title, time: p.e.start + '–' + p.e.end,
+            style: 'position:absolute;top:' + top.toFixed(2) + '%;height:calc(' + (bottom - top).toFixed(2) + '% - 2px);left:calc(' + (p.lane * 100 / lanes).toFixed(2) + '% + 2px);width:calc(' + (100 / lanes).toFixed(2) + '% - 4px);border-radius:6px;background:' + c.tint + ';border:1px solid ' + c.line + ';padding:3px 5px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden'
+          };
+        }),
+        hasNow: k === todayK && nowMin >= H0 * 60 && nowMin <= H1 * 60,
+        nowStyle: 'position:absolute;left:0;right:0;height:2px;background:#ACF27F;top:' + ((nowMin - H0 * 60) / 60 * hourPx).toFixed(2) + '%'
+      });
+    }
+    const hours = [];
+    for (let h = H0; h < H1; h++) hours.push({ label: pad(h) + ':00', style: 'position:absolute;right:6px;font-size:10px;color:#8a93ab;top:calc(' + ((h - H0) * hourPx).toFixed(2) + '% - 1px)' });
+    const selEvents = this.eventsOn(s.sel);
+    const wkEnd = addDays(wk0, 6);
+    const title = s.view === 'month' ? this.fmt(first, { month: 'long', year: 'numeric' }) : (wk0.getMonth() === wkEnd.getMonth() ? wk0.getDate() + ' – ' + this.fmt(wkEnd, { day: 'numeric', month: 'long', year: 'numeric' }) : this.fmt(wk0, { day: 'numeric', month: 'short' }) + ' – ' + this.fmt(wkEnd, { day: 'numeric', month: 'short', year: 'numeric' }));
+    const onKey = (e) => {
+      if (e.target && e.target.tagName === 'INPUT') return;
+      const k = e.key;
+      let hit = true;
+      if (k === 'ArrowLeft') this.move(-1);
+      else if (k === 'ArrowRight') this.move(1);
+      else if (k === 'ArrowUp') this.move(-7);
+      else if (k === 'ArrowDown') this.move(7);
+      else if (k === 'PageUp') this.shiftMonth(-1);
+      else if (k === 'PageDown') this.shiftMonth(1);
+      else if (k === 't' || k === 'T') this.select(todayK, { status: 'Today' });
+      else if (k === 'w' || k === 'W') this.setState({ view: 'week', status: 'Week view' });
+      else if (k === 'm' || k === 'M') this.setState({ view: 'month', status: 'Month view' });
+      else hit = false;
+      if (hit) e.preventDefault();
+    };
+    return {
+      onKey: onKey,
+      title: title,
+      views: [['week', 'Week'], ['month', 'Month']].map((v) => ({ label: v[1], pressed: s.view === v[0] ? 'true' : 'false', style: s.view === v[0] ? 'background:#1F6FD1;color:#fff' : 'background:transparent;color:#c9d0e2', pick: () => this.setState({ view: v[0], status: v[1] + ' view' }) })),
+      isMonth: s.view === 'month', isWeek: s.view === 'week',
+      goToday: () => this.select(todayK, { status: 'Today' }),
+      goPrev: () => (s.view === 'month' ? this.shiftMonth(-1) : this.move(-7)),
+      goNext: () => (s.view === 'month' ? this.shiftMonth(1) : this.move(7)),
+      focusQuick: (e) => { const root = e.currentTarget.closest('section'); const inp = root && root.querySelector('#cal-quick'); if (inp) inp.focus(); this.setState({ status: 'Type a title and an optional time, then Enter' }); },
+      weekdays: WD.map((w) => ({ short: w })),
+      miniTitle: this.fmt(first, { month: 'long', year: 'numeric' }),
+      mini: mini,
+      cals: CALS.map((c) => {
+        const on = !s.hidden[c.id];
+        return {
+          name: c.name, checked: on ? 'true' : 'false',
+          box: 'width:16px;height:16px;border-radius:5px;flex:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;' + (on ? 'background:' + c.dot : 'border:1.5px solid ' + c.dot),
+          tick: on ? '' : 'display:none',
+          toggle: () => this.setState({ hidden: Object.assign({}, s.hidden, { [c.id]: on }), status: c.name + (on ? ' hidden' : ' shown') })
+        };
+      }),
+      cells: cells,
+      weekCols: weekCols,
+      hours: hours,
+      selTitle: this.fmt(sel, { weekday: 'long', day: 'numeric', month: 'long' }),
+      selSub: (s.sel === todayK ? 'Today · ' : '') + (selEvents.length ? selEvents.length + ' event' + (selEvents.length > 1 ? 's' : '') : 'Free'),
+      selEmpty: selEvents.length === 0,
+      selEvents: selEvents.map((e) => ({
+        title: e.title,
+        when: (e.allDay ? 'All day' : e.start + ' – ' + e.end) + ' · ' + CAL[e.cal].name,
+        dot: 'width:8px;height:8px;border-radius:50%;flex:none;margin-top:5px;background:' + CAL[e.cal].dot
+      })),
+      quick: s.quick,
+      onQuick: (e) => this.setState({ quick: e.target.value }),
+      onQuickKey: (e) => { if (e.key === 'Enter') { e.preventDefault(); this.addQuick(); } },
+      status: s.status,
+      announce: s.announce
+    };
+  }
+}
+</script>
+</body>
+</html>

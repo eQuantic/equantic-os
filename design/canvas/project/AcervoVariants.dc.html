@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Acervo variants</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.cap{font-size:12px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-width:0}
+.glass{background:rgba(255,255,255,.10);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.32);box-sizing:border-box}
+.thick{background:rgba(28,34,54,.92);-webkit-backdrop-filter:blur(40px) saturate(200%);backdrop-filter:blur(40px) saturate(200%);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 12px 32px rgba(0,0,0,.45);box-sizing:border-box}
+.win{border-radius:18px;background:#141A2C;border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 70px rgba(0,0,0,.5);box-sizing:border-box;overflow:hidden}
+.sq{width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
+.code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;line-height:20px;white-space:pre;overflow:hidden}
+.ln{display:block;padding:0 10px}
+.del{background:rgba(255,90,82,.16);color:#ffc9c5}.add{background:rgba(128,184,92,.18);color:#d4f0c2}
+.tile{border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:10px}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.rl{display:flex;flex-direction:column;gap:2px}.rl strong{font-size:13px}.rl span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+.btn{height:36px;padding:0 16px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+</style>
+</helmet>
+<div style="width:1440px;height:1260px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em">Acervo · variants</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Versions side by side, a light list, copying without fear, touch, smart collections, and the standards underneath.</p>
+  </div>
+
+  <div style="display:flex;gap:24px;align-items:flex-start">
+    <div style="width:560px;display:flex;flex-direction:column;gap:8px">
+      <span class="cap">Versions · scrub the snapshots, compare, restore</span>
+      <section class="win" aria-label="Versions of glass-tokens.json" style="width:560px">
+        <div style="height:52px;display:flex;align-items:center;gap:10px;padding:0 16px">
+          <div style="display:flex;gap:10px" aria-hidden="true"><span class="sq" style="background:#FF5A52"></span><span class="sq" style="background:#F5B83D"></span><span class="sq" style="background:#2FBF5B"></span></div>
+          <strong style="font-size:14px;margin-left:8px">glass-tokens.json · versions</strong>
+        </div>
+        <div style="padding:0 12px 12px;display:flex;flex-direction:column;gap:12px">
+          <div style="position:relative;height:44px;border-radius:10px;background:#0b1020;padding:0 16px">
+            <div style="position:absolute;left:24px;right:24px;top:15px;height:2px;background:#2A3247"></div>
+            <span style="position:absolute;left:24px;top:10px;width:12px;height:12px;border-radius:50%;background:#5d6680"></span><span class="mono" style="position:absolute;left:12px;top:26px">10 Dec</span>
+            <span style="position:absolute;left:35%;top:10px;width:12px;height:12px;border-radius:50%;background:#5d6680"></span><span class="mono" style="position:absolute;left:calc(35% - 14px);top:26px">11 Dec</span>
+            <span style="position:absolute;left:66%;top:8px;width:16px;height:16px;border-radius:50%;background:#66A9EA;box-shadow:0 0 0 4px rgba(102,169,234,.25)"></span><span class="mono" style="position:absolute;left:calc(66% - 22px);top:26px;color:#66A9EA">Yesterday</span>
+            <span style="position:absolute;right:24px;top:10px;width:12px;height:12px;border-radius:50%;background:#ACF27F"></span><span class="mono" style="position:absolute;right:14px;top:26px;color:#ACF27F">Now</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+            <div style="border-radius:10px;background:#0b1020;padding:8px 0;display:flex;flex-direction:column;gap:6px"><span class="mono" style="padding:0 10px;color:#66A9EA">Yesterday 18:30</span><div class="code"><span class="ln">{</span><span class="ln">  "glass.blur": 28,</span><span class="ln del">  "accent.500": "#2F6BF0",</span><span class="ln del">  "accent.300": "#8FB0FF",</span><span class="ln">  "radius.window": 18,</span><span class="ln del">  "radius.dock": 26</span><span class="ln">}</span></div></div>
+            <div style="border-radius:10px;background:#0b1020;padding:8px 0;display:flex;flex-direction:column;gap:6px"><span class="mono" style="padding:0 10px;color:#ACF27F">Now</span><div class="code"><span class="ln">{</span><span class="ln">  "glass.blur": 28,</span><span class="ln add">  "accent.500": "#1F6FD1",</span><span class="ln add">  "accent.300": "#66A9EA",</span><span class="ln">  "radius.window": 18,</span><span class="ln add">  "radius.dock": 24</span><span class="ln">}</span></div></div>
+          </div>
+          <span style="font-size:12.5px;color:#a4acc0">3 lines changed · the accent moved to brand blue, the dock radius to 24</span>
+          <div style="display:flex;gap:8px;justify-content:flex-end"><span class="btn" style="background:#2A3247">Save as a copy</span><span class="btn" style="background:#0050A0">Restore Yesterday</span></div>
+        </div>
+      </section>
+    </div>
+
+    <div style="width:360px;display:flex;flex-direction:column;gap:8px">
+      <span class="cap">Light · Documents as a list</span>
+      <section aria-label="Documents in light mode" style="border-radius:18px;background:#F5F7FB;border:1px solid rgba(14,19,36,.10);box-shadow:0 24px 60px rgba(0,0,0,.35);color:#0E1324;overflow:hidden">
+        <div style="height:52px;display:flex;align-items:center;gap:10px;padding:0 16px">
+          <div style="display:flex;gap:10px" aria-hidden="true"><span class="sq" style="background:#FF5A52;box-shadow:inset 0 0 0 1px rgba(14,19,36,.3)"></span><span class="sq" style="background:#F5B83D;box-shadow:inset 0 0 0 1px rgba(14,19,36,.3)"></span><span class="sq" style="background:#2FBF5B;box-shadow:inset 0 0 0 1px rgba(14,19,36,.3)"></span></div>
+          <strong style="font-size:14px;margin-left:8px">Documents</strong><span style="font-size:12px;color:#4A5268">4 items</span>
+        </div>
+        <div style="margin:0 8px 8px;border-radius:10px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(14,19,36,.08);padding:4px">
+          <div style="display:flex;align-items:center;gap:10px;height:44px;padding:0 10px;border-radius:8px;background:rgba(31,111,209,.10)"><span class="tile" style="width:28px;height:28px;font-size:8px;background:#c2453f">PDF</span><div style="flex:1;display:flex;flex-direction:column"><span style="font-size:13px">IRS 2026.pdf</span><span style="font-size:11.5px;color:#4A5268">Wed 21:30 · 240 KB</span></div><span class="dot" style="background:#c98a10"></span></div>
+          <div style="display:flex;align-items:center;gap:10px;height:44px;padding:0 10px"><span class="tile" style="width:28px;height:28px;font-size:8px;background:#c2453f">PDF</span><div style="flex:1;display:flex;flex-direction:column"><span style="font-size:13px">Rent receipts.pdf</span><span style="font-size:11.5px;color:#4A5268">1 Dec · 1.2 MB</span></div><span class="dot" style="background:#c98a10"></span></div>
+          <div style="display:flex;align-items:center;gap:10px;height:44px;padding:0 10px"><span class="tile" style="width:28px;height:28px;font-size:8px;background:#c2453f">PDF</span><div style="flex:1;display:flex;flex-direction:column"><span style="font-size:13px">Contract · flat.pdf</span><span style="font-size:11.5px;color:#4A5268">13 Nov · 2.4 MB</span></div></div>
+          <div style="display:flex;align-items:center;gap:10px;height:44px;padding:0 10px"><span class="tile" style="width:28px;height:28px;font-size:8px;background:#1F6FD1">ODS</span><div style="flex:1;display:flex;flex-direction:column"><span style="font-size:13px">Budget 2027.ods</span><span style="font-size:11.5px;color:#4A5268">Tue 22:10 · 36 KB</span></div><span class="dot" style="background:#c98a10"></span></div>
+        </div>
+        <div style="margin:0 8px 8px;padding:10px 12px;border-radius:10px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(14,19,36,.08);display:flex;align-items:center;gap:8px;font-size:12px;color:#4A5268"><span class="dot" style="background:#c98a10"></span>Taxes 2026 · 3 of these 4 files</div>
+      </section>
+    </div>
+
+    <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+      <span class="cap">Copying · a name clash, with nothing lost</span>
+      <div style="position:relative;height:520px;border-radius:16px;overflow:hidden;background:#0b1020">
+        <div aria-hidden="true" style="position:absolute;left:-40px;top:160px;width:380px;height:380px;border-radius:50%;background:#1F6FD1;filter:blur(100px);opacity:.45"></div>
+        <div class="thick" style="position:absolute;left:16px;right:16px;top:20px;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;justify-content:space-between;font-size:13px"><strong>Copying 3 files to Documents</strong><span style="color:#a4acc0">about 20 s</span></div>
+          <div style="height:6px;border-radius:3px;background:#2A3247"><div style="width:42%;height:6px;border-radius:3px;background:#1F6FD1"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#a4acc0"><span>7.1 of 17 MB</span><span style="color:#66A9EA">Pause</span></div>
+        </div>
+        <section class="thick" role="dialog" aria-label="Name clash" style="position:absolute;left:16px;right:16px;top:150px;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px">
+          <strong style="font-size:15px">“IRS 2026.pdf” is already in Documents</strong>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:12px">
+            <div style="border-radius:10px;background:#0b1020;padding:10px;display:flex;flex-direction:column;gap:3px"><span style="color:#a4acc0">There now</span><span>Wed 21:30 · 240 KB</span></div>
+            <div style="border-radius:10px;background:#0b1020;padding:10px;display:flex;flex-direction:column;gap:3px"><span style="color:#a4acc0">Arriving</span><span>Today 15:10 · 251 KB · newer</span></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <span class="btn" style="background:#0050A0">Keep both · “IRS 2026 (2).pdf”</span>
+            <span class="btn" style="background:rgba(255,255,255,.12)">Replace · the old one goes to Trash</span>
+            <span class="btn" style="background:rgba(255,255,255,.06);color:#c9d0e2">Skip this file</span>
+          </div>
+          <span style="font-size:12px;color:#a4acc0">Do the same for the other 1 clash</span>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:24px;align-items:flex-start">
+    <div style="width:440px;display:flex;flex-direction:column;gap:8px">
+      <span class="cap">Touch posture · big tiles, selection, action bar</span>
+      <section class="win" aria-label="Acervo in touch posture" style="width:440px;position:relative">
+        <div style="height:60px;display:flex;align-items:center;gap:8px;padding:0 8px">
+          <span style="width:44px;height:44px;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="6" fill="#FF5A52"/><path d="m6.6 6.6 6.8 6.8M13.4 6.6l-6.8 6.8" stroke="rgba(77,0,0,.78)" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+          <strong style="flex:1;font-size:16px">Trip to Porto</strong>
+          <span style="height:44px;padding:0 16px;border-radius:22px;background:#1F6FD1;display:flex;align-items:center;font-size:14px;font-weight:600">2 selected</span>
+        </div>
+        <div style="padding:0 8px 76px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+          <div style="position:relative;height:150px;border-radius:14px;background:#1B2234;box-shadow:inset 0 0 0 3px #66A9EA"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" style="position:absolute;left:50%;top:44%;transform:translate(-50%,-50%)"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="#c9a7ff" stroke-width="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4" fill="none" stroke="#c9a7ff" stroke-width="1.5" stroke-linejoin="round"/><circle cx="16" cy="9" r="1.6" fill="#c9a7ff"/></svg><span style="position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:50%;background:#1F6FD1;display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="m3 7 3 3 5-6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span style="position:absolute;left:10px;bottom:8px;font-size:12px;font-weight:600">Ribeira at dusk</span></div>
+          <div style="position:relative;height:150px;border-radius:14px;background:#1B2234;box-shadow:inset 0 0 0 3px #66A9EA"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" style="position:absolute;left:50%;top:44%;transform:translate(-50%,-50%)"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="#c9a7ff" stroke-width="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4" fill="none" stroke="#c9a7ff" stroke-width="1.5" stroke-linejoin="round"/><circle cx="16" cy="9" r="1.6" fill="#c9a7ff"/></svg><span style="position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:50%;background:#1F6FD1;display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="m3 7 3 3 5-6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span style="position:absolute;left:10px;bottom:8px;font-size:12px;font-weight:600">Dom Luís bridge</span></div>
+          <div style="position:relative;height:150px;border-radius:14px;background:#1B2234;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px"><span class="tile" style="width:48px;height:48px;background:#c2453f">PDF</span><span style="font-size:12px;font-weight:600">Boarding pass OPO</span><span style="position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4)"></span></div>
+        </div>
+        <div class="glass" style="position:absolute;left:12px;right:12px;bottom:12px;height:56px;border-radius:28px;display:flex;align-items:center;justify-content:space-around;font-size:13px;font-weight:500"><span>Share</span><span>Collections</span><span>Versions</span><span style="color:#ffb0aa">Trash</span></div>
+      </section>
+    </div>
+
+    <div style="width:400px;display:flex;flex-direction:column;gap:8px">
+      <span class="cap">New collection · hand-picked or by rule</span>
+      <section class="thick" aria-label="New collection" style="border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px">
+        <strong style="font-size:17px">New collection</strong>
+        <div style="height:38px;border-radius:10px;background:#0b1020;display:flex;align-items:center;padding:0 12px;font-size:13px;box-shadow:inset 0 0 0 2px #66A9EA">Invoices</div>
+        <div style="display:flex;gap:8px;align-items:center"><span style="font-size:12px;color:#a4acc0;margin-right:4px">Colour</span><span style="width:22px;height:22px;border-radius:50%;background:#66A9EA"></span><span style="width:22px;height:22px;border-radius:50%;background:#F5B83D;box-shadow:0 0 0 2px #1c2236,0 0 0 4px #F5B83D"></span><span style="width:22px;height:22px;border-radius:50%;background:#c9a7ff"></span><span style="width:22px;height:22px;border-radius:50%;background:#80B85C"></span></div>
+        <div style="display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08);font-size:12px;font-weight:500"><span style="flex:1;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#c9d0e2">Hand-picked</span><span style="flex:1;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#1F6FD1">By rule</span></div>
+        <div style="border-radius:12px;background:#0b1020;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:13px">
+          <span>Add files that are <strong style="color:#66A9EA">PDF</strong></span>
+          <span>and are in <strong style="color:#66A9EA">Downloads</strong> or <strong style="color:#66A9EA">Documents</strong></span>
+          <span>and whose name has <strong style="color:#66A9EA">invoice</strong></span>
+        </div>
+        <span style="font-size:12.5px;color:#a4acc0">3 files match now. New ones join as they arrive; you can still add or take out by hand.</span>
+        <div style="display:flex;gap:8px;justify-content:flex-end"><span class="btn" style="background:#2A3247">Cancel</span><span class="btn" style="background:#0050A0">Create</span></div>
+      </section>
+    </div>
+
+    <section class="panel" aria-label="Rules" style="flex:1;margin-top:26px">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Under the hood</h2>
+      <div class="rl"><strong>Folders stay the truth</strong><span>Collections live in extended attributes (user.xdg.tags), so files never move and other apps can read them.</span></div>
+      <div class="rl"><strong>Versions from snapshots</strong><span>Filesystem snapshots, copy-on-write: restoring is instant and costs no space until something changes.</span></div>
+      <div class="rl"><strong>Trash by the spec</strong><span>freedesktop.org Trash, so files deleted elsewhere show up here, and back.</span></div>
+      <div class="rl"><strong>Replace never destroys</strong><span>The replaced file goes to Trash with a History entry.</span></div>
+      <div class="rl"><strong>Timeline from real signals</strong><span>File times plus the shared recently-used list, nothing scanned in the background.</span></div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1260}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

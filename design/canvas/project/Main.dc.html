@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>eQuanticOS desktop scene</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.tl{width:14px;height:14px;border-radius:4px;border:0;padding:0;box-shadow:inset 0 0 0 0.5px rgba(0,0,0,.35)}
+.glass{background:rgba(255,255,255,.10);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(0,0,0,.18)}
+.cap{height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;color:#e8ecf5}
+.row{display:grid;grid-template-columns:28px minmax(0,1fr) 120px 90px;align-items:center;gap:10px;height:34px;padding:0 14px;border-radius:8px;font-size:13px;color:#d7dceb}
+</style>
+</helmet>
+<div style="width:1440px;height:900px;position:relative;overflow:hidden;background:#0b1020;color:#eef1f8">
+  <div aria-hidden="true" style="position:absolute;inset:0">
+    <div style="position:absolute;left:-160px;top:120px;width:720px;height:720px;border-radius:50%;background:#2d4cff;filter:blur(120px);opacity:.55"></div>
+    <div style="position:absolute;left:760px;top:-200px;width:640px;height:640px;border-radius:50%;background:#12b5a5;filter:blur(130px);opacity:.45"></div>
+    <div style="position:absolute;left:980px;top:480px;width:560px;height:560px;border-radius:50%;background:#a23bff;filter:blur(140px);opacity:.40"></div>
+    <div style="position:absolute;left:420px;top:560px;width:420px;height:420px;border-radius:50%;background:#ff7a45;filter:blur(150px);opacity:.25"></div>
+  </div>
+
+  <header class="glass" style="position:absolute;left:0;top:0;right:0;height:30px;border-width:0 0 1px 0;border-radius:0;display:flex;align-items:center;padding:0 14px;gap:20px;font-size:13px">
+    <img src="/_blob/450307cfb3ec6f66202838ea08c10540" alt="eQuanticOS menu" width="22" height="22" style="display:block;margin:0 -3px">
+    <strong style="font-weight:600">Acervo</strong>
+    <span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span>Help</span>
+    <span style="flex:1"></span>
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6.5a9 9 0 0 1 12 0M4.3 9a5.5 5.5 0 0 1 7.4 0M6.6 11.4a2 2 0 0 1 2.8 0" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"></path></svg>
+    <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect x="1" y="4" width="17" height="8" rx="2.5" fill="none" stroke="#fff" stroke-width="1.3"></rect><rect x="3" y="6" width="11" height="4" rx="1" fill="#fff"></rect><path d="M20 7v2" stroke="#fff" stroke-width="1.5" stroke-linecap="round"></path></svg>
+    <span style="font-variant-numeric:tabular-nums">Sun 13 Dec 14:32</span>
+  </header>
+
+  <!-- inactive window behind -->
+  <section aria-label="Inactive window: Terminal" style="position:absolute;left:90px;top:90px;width:560px;height:380px;border-radius:12px;background:rgba(18,22,34,.78);border:1px solid rgba(255,255,255,.10);box-shadow:0 18px 40px rgba(0,0,0,.35);overflow:hidden">
+    <div style="height:32px;display:flex;align-items:center;padding:0 12px;gap:10px">
+      <span class="tl" style="background:rgba(255,255,255,.36)"></span><span class="tl" style="background:rgba(255,255,255,.36)"></span><span class="tl" style="background:rgba(255,255,255,.36)"></span>
+      <span style="flex:1;text-align:center;font-size:13px;color:rgba(238,241,248,.50);margin-right:62px">eqos — forge build</span>
+    </div>
+    <pre style="margin:0;padding:6px 18px;font:12px/1.7 ui-monospace,Menlo,monospace;color:rgba(200,210,230,.55)">$ ./eqos build base
+[forge] linux 7.3.8 ....... ok
+[forge] systemd ........... ok
+[forge] util-linux ........ ok
+$ ./eqos test base
+PASS marker reached serial console</pre>
+  </section>
+
+  <!-- active window -->
+  <section aria-label="Active window: Acervo" style="position:absolute;left:330px;top:150px;width:920px;height:580px;border-radius:18px;background:rgba(20,24,38,.86);border:1px solid rgba(255,255,255,.16);box-shadow:0 40px 90px rgba(0,0,0,.55),0 0 0 .5px rgba(0,0,0,.6);overflow:hidden;display:flex">
+    <aside class="glass" style="margin:8px;width:208px;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-size:13px;background:rgba(255,255,255,.07)">
+      <div style="display:flex;gap:10px;height:20px;align-items:center;padding:0 4px 18px">
+        <button class="tl" aria-label="Close window" style="background:#FF5A52"></button>
+        <button class="tl" aria-label="Minimize window" style="background:#F5B83D"></button>
+        <button class="tl" aria-label="Maximize window" style="background:#2FBF5B"></button>
+      </div>
+      <span style="font-size:11px;font-weight:600;color:rgba(238,241,248,.62);padding:6px 8px">Favourites</span>
+      <a href="#" style="color:#fff;text-decoration:none;padding:7px 8px;border-radius:8px;background:#1F6FD1">Projects</a>
+      <a href="#" style="color:#d7dceb;text-decoration:none;padding:7px 8px">Documents</a>
+      <a href="#" style="color:#d7dceb;text-decoration:none;padding:7px 8px">Downloads</a>
+      <a href="#" style="color:#d7dceb;text-decoration:none;padding:7px 8px">Pictures</a>
+      <span style="font-size:11px;font-weight:600;color:rgba(238,241,248,.62);padding:14px 8px 6px">Devices</span>
+      <a href="#" style="color:#d7dceb;text-decoration:none;padding:7px 8px">Data volume</a>
+    </aside>
+    <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+      <div style="height:52px;display:flex;align-items:center;gap:10px;padding:0 12px 0 6px">
+        <div class="glass cap" style="width:64px;gap:14px"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 4 7l5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="opacity:.4"><path d="m5 2 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+        <h1 style="margin:0 0 0 6px;font-size:15px;font-weight:600">Projects</h1>
+        <span style="flex:1"></span>
+        <div class="glass cap" style="width:96px;gap:16px"><svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><rect x="1.5" y="1.5" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"></rect><rect x="8.5" y="1.5" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"></rect><rect x="1.5" y="8.5" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"></rect><rect x="8.5" y="8.5" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"></rect></svg><svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><path d="M2 4h11M2 7.5h11M2 11h11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg></div>
+        <div class="glass cap" style="width:200px;justify-content:flex-start;padding:0 12px;gap:8px;font-size:13px;color:rgba(238,241,248,.62)"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="6" cy="6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="m9.2 9.2 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>Search</div>
+      </div>
+      <div style="flex:1;padding:4px 10px 10px;display:flex;flex-direction:column;gap:2px">
+        <div class="row" style="color:rgba(238,241,248,.55);font-size:11px;font-weight:600;height:26px"><span></span><span>Name</span><span>Modified</span><span>Size</span></div>
+        <div class="row" style="background:rgba(255,255,255,.06)"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5.5a1.5 1.5 0 0 1 1.5-1.5H8l2 2h6.5A1.5 1.5 0 0 1 18 7.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 2 14.5z" fill="#66A9EA"></path></svg><span>equantic-os</span><span>Today 14:05</span><span>—</span></div>
+        <div class="row"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5.5a1.5 1.5 0 0 1 1.5-1.5H8l2 2h6.5A1.5 1.5 0 0 1 18 7.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 2 14.5z" fill="#66A9EA"></path></svg><span>core-data</span><span>Yesterday</span><span>—</span></div>
+        <div class="row"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5.5a1.5 1.5 0 0 1 1.5-1.5H8l2 2h6.5A1.5 1.5 0 0 1 18 7.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 2 14.5z" fill="#66A9EA"></path></svg><span>core-ddd</span><span>9 Dec</span><span>—</span></div>
+        <div class="row"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2h7l4 4v12H5z" fill="none" stroke="#b9c3dc" stroke-width="1.4" stroke-linejoin="round"></path></svg><span>window-chrome-notes.md</span><span>Today 13:50</span><span>8 KB</span></div>
+        <div class="row"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2h7l4 4v12H5z" fill="none" stroke="#b9c3dc" stroke-width="1.4" stroke-linejoin="round"></path></svg><span>glass-tokens.json</span><span>Today 12:10</span><span>3 KB</span></div>
+        <div class="row"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2h7l4 4v12H5z" fill="none" stroke="#b9c3dc" stroke-width="1.4" stroke-linejoin="round"></path></svg><span>base.img</span><span>Today 14:31</span><span>412 MB</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- dock -->
+  <nav class="glass" aria-label="Dock" style="position:absolute;left:50%;bottom:14px;transform:translateX(-50%);height:72px;border-radius:24px;padding:0 10px;display:flex;align-items:center;gap:10px">
+    <a href="#" aria-label="Launcher" style="width:52px;height:52px;border-radius:14px;background:#0050A0;display:flex;align-items:center;justify-content:center"><img src="/_blob/450307cfb3ec6f66202838ea08c10540" alt="" width="44" height="44"></a>
+    <a href="#" aria-label="Acervo" style="width:52px;height:52px;border-radius:14px;background:#1F6FD1;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5.5a1.5 1.5 0 0 1 1.5-1.5H8l2 2h6.5A1.5 1.5 0 0 1 18 7.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 2 14.5z" fill="none" stroke="#fff" stroke-width="1.5"></path></svg></a>
+    <a href="#" aria-label="Terminal" style="width:52px;height:52px;border-radius:14px;background:#1b2030;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 4 4-4 4M12 16h7" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+    <a href="#" aria-label="Browser" style="width:52px;height:52px;border-radius:14px;background:#12a594;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="1.6"></circle><path d="M4 12h16M12 4c2.5 2.5 2.5 13.5 0 16M12 4c-2.5 2.5-2.5 13.5 0 16" fill="none" stroke="#fff" stroke-width="1.4"></path></svg></a>
+    <a href="#" aria-label="Settings" style="width:52px;height:52px;border-radius:14px;background:#6b7280;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="#fff" stroke-width="1.6"></circle><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" stroke="#fff" stroke-width="1.6" stroke-linecap="round"></path></svg></a>
+    <span aria-hidden="true" style="width:1px;height:40px;background:rgba(255,255,255,.22)"></span>
+    <a href="#" aria-label="Trash" style="width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"></path></svg></a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

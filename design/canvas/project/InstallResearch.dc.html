@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Install and developer research</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:22px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card strong{font-size:14.5px}.card .src{font-size:11.5px;color:#a4acc0}.card .says{font-size:12.5px;line-height:18px;color:#c9d0e2}.card .so{font-size:12.5px;line-height:18px;color:#66A9EA}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="width:1440px;height:1700px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Install and developer · research</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">How others install and how they serve developers, the research behind the defaults, and decisions D20 to D25.</p>
+  </div>
+
+  <section class="panel" aria-label="Sampling">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Sampling · checked 13 Dec 2026</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:15%">System</th><th scope="col" style="width:30%">Install</th><th scope="col" style="width:31%">For developers</th><th scope="col" style="width:24%">We take, we avoid</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" style="font-weight:600">Windows 11</th><td>OOBE with an account step; disk choices hidden in Setup.</td><td>Dev Home was retired in May 2025 after two years; its pieces moved to Settings › Advanced (sudo, Git in Explorer). Dev Drive is a separate ReFS volume.</td><td>Take: developer switches in Settings. Avoid: a separate app that can be retired.</td></tr>
+        <tr><th scope="row" style="font-weight:600">Bluefin (Universal Blue)</th><td>Image-based Fedora; one install image.</td><td>Developer mode is a different image: <span class="mono">ujust devmode</span>, reboot, then add yourself to the groups. Devcontainers and Homebrew; Toolbx for those who prefer it.</td><td>Take: development as a switch on an immutable system. Avoid: the reboot and the second step.</td></tr>
+        <tr><th scope="row" style="font-weight:600">Fedora Silverblue</th><td>Anaconda installer; read-only /usr with rpm-ostree.</td><td>Toolbx containers per task; layering packages is possible but discouraged.</td><td>Take: toolchains in containers, the base stays clean.</td></tr>
+        <tr><th scope="row" style="font-weight:600">Ubuntu Desktop</th><td>Default or extended app selection; erase, alongside or manual; encryption options.</td><td>Nothing distinct: developers add what they need afterwards.</td><td>Take: the three disk choices in plain words.</td></tr>
+        <tr><th scope="row" style="font-weight:600">macOS</th><td>Setup Assistant: language, accessibility, account, privacy.</td><td>The command-line tools install the first time you run git; Xcode separately.</td><td>Take: tools arrive on demand. Avoid: a surprise download dialog mid-task.</td></tr>
+        <tr><th scope="row" style="font-weight:600">ChromeOS</th><td>Account-first setup.</td><td>Linux development environment is a container you turn on; Settings has port forwarding for it.</td><td>Take: ports as a first-class, visible list.</td></tr>
+      </tbody>
+    </table>
+    <span class="mono">Windows and Bluefin rows verified this session (Windows Central, The Register, Bluefin documentation). The others from documented behaviour, to be re-checked on a real install in round 2.</span>
+  </section>
+
+  <section aria-label="Theory" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+    <div class="card"><strong>Defaults decide</strong><span class="src">Johnson &amp; Goldstein, Science 2003</span><span class="says">Most people keep the default, even for choices that matter to them; the default carries an implied recommendation.</span><span class="so">So encryption on, privacy off, no toolchain picked for you: each default is the one we would recommend.</span></div>
+    <div class="card"><strong>Fewer, clearer choices</strong><span class="src">Iyengar &amp; Lepper 2000 · Scheibehenne et al. 2010</span><span class="says">Choice overload is real in some settings and absent in others; it grows when options are hard to compare.</span><span class="so">So two profiles that differ in kind, explained in four lines each, not a list of packages.</span></div>
+    <div class="card"><strong>A forcing function for the irreversible</strong><span class="src">Norman, The Design of Everyday Things 2013</span><span class="says">An interlock that stops the act until the person confirms it prevents the errors that matter most.</span><span class="so">So one Review screen, a button that names the act, the disk named in the alert, and Enter disabled there.</span></div>
+    <div class="card"><strong>Least privilege</strong><span class="src">Saltzer &amp; Schroeder 1975</span><span class="says">Every program should work with the least privilege it needs.</span><span class="so">So boxes are rootless, ports are private until shared, and sharing ends with the box.</span></div>
+    <div class="card"><strong>Immutable base, layered extras</strong><span class="src">systemd-sysext documentation · the eqos A/B slots</span><span class="says">System extensions are signed images merged read-only over /usr and can be merged or unmerged at runtime.</span><span class="so">So Development is a layer you switch on, versioned with the image it extends, rolled back with it.</span></div>
+    <div class="card"><strong>Accessible from the first screen</strong><span class="src">WCAG 2.2 · Ubuntu and macOS setup</span><span class="says">If assistive features come after setup, the people who need them can’t complete setup alone.</span><span class="so">So larger text, screen reader and high contrast are on screen one and carry over to the installed system.</span></div>
+  </section>
+
+  <section class="panel" aria-label="Decisions">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Decisions · continue the log on board 05</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:6%">#</th><th scope="col" style="width:34%">Decision</th><th scope="col" style="width:42%">Because</th><th scope="col" style="width:18%">Status</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">D20</th><td>One signed image, two profiles; Development is a signed system extension you can switch on or off later</td><td>Dev Home shows a separate app can vanish; Bluefin shows the switch works but costs a reboot</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D21</th><td>Accessibility on screen one; nothing written before Review; the button names the act; Enter disabled on Review</td><td>Norman’s forcing functions; accessible setup</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D22</th><td>Encryption on with TPM unlock and a recovery key shown once; privacy off; no toolchain preselected</td><td>Defaults are recommendations (Johnson &amp; Goldstein); downloads need consent</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D23</th><td>A project is a box: rootless Podman from the project’s recipe; toolchains never in /usr</td><td>Silverblue and Toolbx practice; least privilege; the base stays verifiable</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D24</th><td>Ports listed with process and project, named https://name.test by a local CA, shared per port and only while the box runs</td><td>ChromeOS port forwarding; “what is on 8080” is a daily question</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D25</th><td>Developer identity at install: commit name and email, ed25519 key in the keyring, SSH-signed commits</td><td>The first clone and the first signed commit work without a guide</td><td style="color:#F5B83D">Proposed</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel" aria-label="Sources">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Sources</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 28px;font-size:12.5px;line-height:18px">
+      <a href="https://www.windowscentral.com/software-apps/windows-11/microsoft-is-killing-this-handy-windows-11-feature-for-developers-less-than-two-years-after-its-debut">Windows Central · Microsoft is killing Dev Home</a>
+      <a href="https://www.theregister.com/2025/01/29/microsoft_dev_home_discontinued/">The Register · eviction notice on Dev Home</a>
+      <a href="https://learn.microsoft.com/windows/dev-home">Microsoft Learn · Dev Home, no longer supported from May 2025</a>
+      <a href="https://docs.projectbluefin.io/bluefin-dx">Bluefin · Developer Mode (bluefin-dx)</a>
+      <a href="https://docs.projectbluefin.io/devcontainers">Bluefin · devcontainers quickstart</a>
+      <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd-sysext.html">systemd-sysext manual</a>
+      <span style="color:#c9d0e2">Johnson &amp; Goldstein 2003, Do defaults save lives?, Science 302</span>
+      <span style="color:#c9d0e2">Scheibehenne, Greifeneder &amp; Todd 2010, Can there ever be too many options?, J. Consumer Research</span>
+      <span style="color:#c9d0e2">Saltzer &amp; Schroeder 1975, The protection of information in computer systems, Proc. IEEE</span>
+      <span style="color:#c9d0e2">Norman 2013, The Design of Everyday Things, revised edition</span>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

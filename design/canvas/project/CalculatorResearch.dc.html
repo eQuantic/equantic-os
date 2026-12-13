@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calculator research</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card strong{font-size:15px}.card .says{font-size:13px;line-height:19px;color:#c9d0e2}.card .so{font-size:13px;line-height:19px;color:#66A9EA}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.step{display:flex;justify-content:space-between;font-size:14px;font-variant-numeric:tabular-nums;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1340px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em">Calculator · research</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">What three desktop calculators do, what the research says, and what that makes ours do.</p>
+  </div>
+
+  <section class="panel" aria-label="Sampling">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Sampling</h2>
+    <table class="t">
+      <thead><tr>
+        <th scope="col" style="width:12%">System</th>
+        <th scope="col" style="width:19%">Display</th>
+        <th scope="col" style="width:21%">Order of operations</th>
+        <th scope="col" style="width:17%">History, memory</th>
+        <th scope="col" style="width:21%">Modes</th>
+        <th scope="col" style="width:10%">Keypad</th>
+      </tr></thead>
+      <tbody>
+        <tr><th scope="row" style="font-weight:600">macOS 15</th><td>Whole expression, result under it ≈</td><td>Precedence ≈</td><td>History sidebar, unit conversions ≈</td><td>Basic, Scientific, Programmer, Math Notes ≈</td><td>7-8-9 on top</td></tr>
+        <tr><th scope="row" style="font-weight:600">Windows 11</th><td>Expression line over the current entry</td><td>Standard: left to right, so 2 + 3 × 4 = 20. Scientific: precedence</td><td>History and memory panes</td><td>Standard, Scientific, Graphing, Programmer, Date, converters</td><td>7-8-9 on top</td></tr>
+        <tr><th scope="row" style="font-weight:600">GNOME 47</th><td>Typed expression, past lines above it</td><td>Precedence</td><td>History inside the display</td><td>Basic, Advanced, Financial, Programming, Keyboard</td><td>7-8-9 on top</td></tr>
+        <tr><th scope="row" style="font-weight:600;background:#18213a;color:#66A9EA">eQuanticOS</th><td style="background:#18213a">Expression big while typing, live result above, swap at =</td><td style="background:#18213a">Precedence in every mode</td><td style="background:#18213a">History sidebar, click a result to reuse it</td><td style="background:#18213a">Standard, Scientific. Programmer later</td><td style="background:#18213a">7-8-9 on top</td></tr>
+      </tbody>
+    </table>
+    <span class="mono">≈ to confirm on a real machine in round 2. The split that matters: Windows Standard is the only one that ignores precedence.</span>
+  </section>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+    <div class="card"><span class="mono">Conrad and Hull 1968 · ITU-T E.161</span><strong>Keypad layout</strong><span class="says">Phone order, 1 on top, tested marginally faster in early trials. Desktop numeric keypads put 7 on top.</span><span class="so">→ 7 on top, so the screen matches the keys under the fingers.</span></div>
+    <div class="card"><span class="mono">Arithmetic convention</span><strong>Order of operations</strong><span class="says">Left to right turns 2 + 3 × 4 into 20. Everyone learned 14 at school.</span><span class="so">→ Precedence always, with the whole expression on screen so no step is hidden.</span></div>
+    <div class="card"><span class="mono">IEEE 754</span><strong>Binary floating point</strong><span class="says">In binary floats, 0.1 + 0.2 is 0.30000000000000004.</span><span class="so">→ Compute in decimal. The prototype rounds to 12 significant digits.</span></div>
+    <div class="card"><span class="mono">Unicode CLDR</span><strong>Locale</strong><span class="says">The same number is 1,234.5 in English, 1 234,5 in Portugal and 1.234,5 in Germany.</span><span class="so">→ Display and the decimal key follow the locale. The keyboard takes both . and ,.</span></div>
+    <div class="card"><span class="mono">Nielsen #1 · #6</span><strong>Status and recognition</strong><span class="says">People should see what will happen, and pick from what they saw instead of remembering it.</span><span class="so">→ Live result while typing, pending operator stays lit, history to click instead of retyping.</span></div>
+    <div class="card"><span class="mono">Nielsen #9</span><strong>Recover from errors</strong><span class="says">Errors should say in plain words what went wrong and how to go on.</span><span class="so">→ “Can’t divide by zero”, keys stay live, Backspace removes one character instead of everything.</span></div>
+    <div class="card"><span class="mono">Fitts 1954</span><strong>Key size and place</strong><span class="says">Bigger, closer targets are faster. The numpad's Enter sits at the bottom right.</span><span class="so">→ Equals at the bottom right. Keys 86 × 56 with a pointer, 64 tall in touch posture.</span></div>
+    <div class="card"><span class="mono">WCAG 2.2 · 4.1.2 · 4.1.3</span><strong>Name and status</strong><span class="says">Controls need names, and status changes must reach assistive tech without moving focus.</span><span class="so">→ Every key is a named button. Results go out through a polite live region.</span></div>
+    <div class="card"><span class="mono">Hick–Hyman law</span><strong>Fewer keys first</strong><span class="says">Choice time grows with the number of options on screen.</span><span class="so">→ Standard shows 20 keys. Scientific adds 15 more only when asked for.</span></div>
+  </div>
+
+  <div style="display:flex;gap:24px">
+    <section class="panel" aria-label="Order of operations example" style="width:640px;flex:none">
+      <h2 style="margin:0;font-size:17px;font-weight:600">2 + 3 × 4, two ways</h2>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+        <div style="background:#0b1020;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px">
+          <span class="mono" style="color:#ffb0aa">Left to right</span>
+          <div class="step"><span>2 + 3</span><span>5</span></div>
+          <div class="step"><span>5 × 4</span><span>20</span></div>
+          <div style="font-size:40px;font-weight:300;text-align:right;color:#ffb0aa;font-variant-numeric:tabular-nums">20</div>
+        </div>
+        <div style="background:#0b1020;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px">
+          <span class="mono" style="color:#66A9EA">Precedence · ours</span>
+          <div class="step"><span>3 × 4</span><span>12</span></div>
+          <div class="step"><span>2 + 12</span><span>14</span></div>
+          <div style="font-size:40px;font-weight:300;text-align:right;color:#66A9EA;font-variant-numeric:tabular-nums">14</div>
+        </div>
+      </div>
+    </section>
+    <section class="panel" aria-label="Later" style="flex:1">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Not in this version</h2>
+      <span style="font-size:13px;line-height:19px;color:#c9d0e2"><strong style="color:#eef1f8">Programmer mode.</strong> Hex, binary, octal, bit width and bitwise keys.</span>
+      <span style="font-size:13px;line-height:19px;color:#c9d0e2"><strong style="color:#eef1f8">Unit and currency conversion.</strong> Inline, under the result.</span>
+      <span style="font-size:13px;line-height:19px;color:#c9d0e2"><strong style="color:#eef1f8">RPN.</strong> As a setting for people who learned on HP calculators.</span>
+      <span style="font-size:13px;line-height:19px;color:#c9d0e2"><strong style="color:#eef1f8">Memory keys.</strong> History already covers most of what M+ and MR did.</span>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1340}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

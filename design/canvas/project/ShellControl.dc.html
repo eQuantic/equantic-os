@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Control centre</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
+.tile{position:relative;height:56px;border-radius:14px;display:flex;overflow:hidden}
+.tl{flex:1;min-width:0;border:0;background:transparent;color:inherit;display:flex;align-items:center;gap:10px;padding:0 0 0 10px;text-align:left;cursor:pointer;font-family:Inter,system-ui,sans-serif}
+.tc{width:34px;border:0;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ti{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
+.rowb{width:100%;min-height:40px;border:0;border-radius:10px;background:transparent;color:inherit;display:flex;align-items:center;gap:10px;padding:6px 10px;text-align:left;cursor:pointer;font:400 13px Inter,system-ui,sans-serif;box-sizing:border-box}
+.ib{width:32px;height:32px;border-radius:10px;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.rng{-webkit-appearance:none;appearance:none;flex:1;height:22px;background:transparent;margin:0}
+.rng::-webkit-slider-runnable-track{height:22px;border-radius:11px;background:var(--trk)}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.rng::-moz-range-track{height:22px;border-radius:11px;background:var(--trk)}
+.rng::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.sw{width:40px;height:24px;border-radius:12px;border:0;padding:3px;cursor:pointer;display:flex;flex:none}
+.sw span{width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.cap{height:24px;border:0;border-radius:12px;display:flex;align-items:center;gap:10px;padding:0 8px;cursor:pointer;background:transparent}
+.sim{height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(255,255,255,.14);background:#141a2c;color:#eef1f8;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.lnk{border:0;background:transparent;color:#66A9EA;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer;padding:0 4px;height:28px}
+.tl:focus-visible,.tc:focus-visible,.rowb:focus-visible,.ib:focus-visible,.rng:focus-visible,.sw:focus-visible,.cap:focus-visible,.sim:focus-visible,.lnk:focus-visible{outline:2px solid #66A9EA;outline-offset:1px}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1180px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Control centre</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. The status capsule in the top bar opens it. Toggle a tile, open its chevron, drag brightness and volume, try Appearance and Night light, then the power button.</p>
+  </div>
+
+  <div onClick="{{outside}}" onKeyDown="{{onKey}}" style="position:relative;width:1328px;height:640px;border-radius:16px;overflow:hidden;background:#0b1020">
+    <div aria-hidden="true" style="position:absolute;left:-80px;top:120px;width:620px;height:520px;border-radius:50%;background:#1F6FD1;filter:blur(110px);opacity:.45"></div>
+    <div aria-hidden="true" style="position:absolute;left:820px;top:-80px;width:540px;height:440px;border-radius:50%;background:#a23bff;filter:blur(120px);opacity:.28"></div>
+    <div aria-hidden="true" style="position:absolute;left:520px;top:420px;width:460px;height:360px;border-radius:50%;background:#12a594;filter:blur(130px);opacity:.22"></div>
+    <div aria-hidden="true" style="{{winStyle}}">
+      <div style="{{winBar}}"><span style="width:14px;height:14px;border-radius:4px;background:#FF5A52"></span><span style="width:14px;height:14px;border-radius:4px;background:#F5B83D"></span><span style="width:14px;height:14px;border-radius:4px;background:#2FBF5B"></span><span style="flex:1;text-align:center;margin-right:62px">chat.example.org — Browser</span></div>
+      <div style="{{winBody}}">Ana: Are we still on for the tram 28 photos tomorrow?<br>You: Yes, 10:00 at Martim Moniz</div>
+    </div>
+
+    <div style="{{barStyle}}">
+      <img src="/_blob/450307cfb3ec6f66202838ea08c10540" alt="System menu" width="22" height="22" style="{{symbolStyle}}">
+      <strong style="font-weight:600">Browser</strong><span>File</span><span>Edit</span><span>View</span><span>History</span><span>Window</span>
+      <span style="flex:1"></span>
+      <sc-if value="{{micOn}}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="Microphone in use" style="width:8px;height:8px;border-radius:2.5px;background:#F5B83D;box-shadow:0 0 6px rgba(245,184,61,.8)"></span></sc-if>
+      <sc-if value="{{camOn}}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="Camera in use" style="width:8px;height:8px;border-radius:2.5px;background:#2FBF5B;box-shadow:0 0 6px rgba(47,191,91,.8)"></span></sc-if>
+      <sc-if value="{{dndOn}}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" aria-label="Do Not Disturb is on"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" fill="{{ink}}"/></svg></sc-if>
+      <button class="cap" aria-label="Control centre" aria-expanded="{{openStr}}" onClick="{{toggle}}" style="{{capStyle}}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="{{wifiPath}}" fill="none" stroke="{{ink}}" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6h2l3-3v10l-3-3H3z" fill="{{ink}}"/><path d="{{volPath}}" fill="none" stroke="{{ink}}" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect x="1" y="4" width="17" height="8" rx="2.5" fill="none" stroke="{{ink}}" stroke-width="1.3"/><rect x="3" y="6" width="{{battW}}" height="4" rx="1" fill="{{ink}}"/><path d="M20 7v2" stroke="{{ink}}" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+      <span style="font-variant-numeric:tabular-nums">Sun 13 Dec 20:40</span>
+    </div>
+
+    <sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
+      <section role="dialog" aria-label="Control centre" onClick="{{stop}}" style="{{panelStyle}}">
+        <sc-if value="{{onMain}}" hint-placeholder-val="{{ true }}">
+          <sc-if value="{{privacy}}" hint-placeholder-val="{{ false }}">
+            <div style="{{privStyle}}"><span style="width:10px;height:10px;border-radius:3px;background:#F5B83D;flex:none"></span><span style="flex:1;display:flex;flex-direction:column"><span style="font-size:13px;font-weight:600">{{privTitle}}</span><span style="{{subStyle}}">{{privSub}}</span></span><button class="lnk" onClick="{{stopMic}}">Stop</button></div>
+          </sc-if>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+            <sc-for list="{{tiles}}" as="t" hint-placeholder-count="6">
+              <div class="tile" style="{{t.style}}">
+                <button class="tl" role="{{t.role}}" aria-checked="{{t.checked}}" aria-label="{{t.aria}}" onClick="{{t.press}}"><span class="ti" style="{{t.iconStyle}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="{{t.glyph}}" fill="none" stroke="{{t.ink}}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span style="min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:13px;font-weight:600;white-space:nowrap">{{t.label}}</span><span style="{{t.stateStyle}}">{{t.state}}</span></span></button>
+                <sc-if value="{{t.hasMore}}" hint-placeholder-val="{{ true }}"><button class="tc" aria-label="{{t.moreLabel}}" onClick="{{t.more}}" style="{{t.chevStyle}}"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="m2 2 4 4-4 4" fill="none" stroke="{{t.ink}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <div style="{{sliderCard}}">
+            <div style="display:flex;align-items:center;gap:10px">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="4" fill="none" stroke="{{text}}" stroke-width="1.8"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" stroke="{{text}}" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <input class="rng" type="range" min="5" max="100" step="1" aria-label="Display brightness" value="{{bright}}" onChange="{{setBright}}" style="{{brightTrack}}">
+              <span class="mono" style="{{valStyle}}">{{brightText}}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <button class="ib" aria-label="{{muteLabel}}" aria-pressed="{{mutedStr}}" onClick="{{toggleMute}}" style="{{muteStyle}}"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6h2l3-3v10l-3-3H3z" fill="{{text}}"/><path d="{{volPath}}" fill="none" stroke="{{text}}" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+              <input class="rng" type="range" min="0" max="100" step="1" aria-label="Volume" value="{{vol}}" onChange="{{setVol}}" style="{{volTrack}}">
+              <span class="mono" style="{{valStyle}}">{{volText}}</span>
+              <button class="ib" aria-label="Sound output" onClick="{{openSound}}" style="background:transparent"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="m2 2 4 4-4 4" fill="none" stroke="{{text}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
+            <span style="{{subStyle}}">{{outText}}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:0 4px">
+            <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect x="1" y="4" width="17" height="8" rx="2.5" fill="none" stroke="{{text}}" stroke-width="1.3"/><rect x="3" y="6" width="{{battW}}" height="4" rx="1" fill="{{battFill}}"/><path d="M20 7v2" stroke="{{text}}" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span style="flex:1;font-size:13px">{{battText}}</span>
+            <button class="ib" aria-label="Settings" onClick="{{openSettings}}" style="{{footBtn}}"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" fill="none" stroke="{{text}}" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+            <button class="ib" aria-label="Lock screen" onClick="{{lock}}" style="{{footBtn}}"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z" fill="none" stroke="{{text}}" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+            <button class="ib" aria-label="Power" onClick="{{openPower}}" style="{{footBtn}}"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v8M7.5 6.8a7 7 0 1 0 9 0" fill="none" stroke="{{text}}" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{onDetail}}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="ib" aria-label="Back" onClick="{{back}}" style="{{footBtn}}"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M6 2 2 6l4 4" fill="none" stroke="{{text}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <strong style="flex:1;font-size:15px">{{detailTitle}}</strong>
+            <sc-if value="{{detailHasSwitch}}" hint-placeholder-val="{{ false }}"><button class="sw" role="switch" aria-checked="{{detailOn}}" aria-label="{{detailTitle}}" onClick="{{detailToggle}}" style="{{detailSw}}"><span></span></button></sc-if>
+          </div>
+          <div role="list" style="display:flex;flex-direction:column;gap:2px">
+            <sc-for list="{{detailRows}}" as="r" hint-placeholder-count="4">
+              <button class="rowb" role="listitem" aria-current="{{r.current}}" onClick="{{r.pick}}" style="{{r.style}}">
+                <span style="width:18px;flex:none;display:flex;justify-content:center"><sc-if value="{{r.isCurrent}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="m3 7.5 2.5 2.5L11 4.5" fill="none" stroke="#66A9EA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if></span>
+                <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="{{r.labelStyle}}">{{r.label}}</span><span style="{{r.subStyle}}">{{r.sub}}</span></span>
+                <span class="mono" style="{{r.metaStyle}}">{{r.meta}}</span>
+              </button>
+            </sc-for>
+          </div>
+          <div style="display:flex;justify-content:flex-end"><button class="lnk" onClick="{{detailSettings}}">{{detailLink}}</button></div>
+        </sc-if>
+      </section>
+    </sc-if>
+    <div aria-hidden="true" style="{{nightVeil}}"></div>
+    <div aria-hidden="true" style="{{dimVeil}}"></div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <span class="mono" style="color:#a4acc0;margin-right:4px">Simulate</span>
+    <button class="sim" aria-pressed="{{micStr}}" onClick="{{simMic}}" style="{{micBtn}}">Browser uses the microphone</button>
+    <button class="sim" aria-pressed="{{camStr}}" onClick="{{simCam}}" style="{{camBtn}}">and the camera</button>
+    <button class="sim" aria-pressed="{{plugStr}}" onClick="{{simPlug}}" style="{{plugBtn}}">Plug in the charger</button>
+  </div>
+  <div role="status" class="mono" style="color:#a4acc0;height:14px;margin-top:-8px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>Half a tile toggles, the chevron explains</strong><span>The left of a tile does the common thing in one click. The chevron opens the detail inside the panel, never a window. Each tile says its state in words, not by colour alone (WCAG 1.4.1).</span></div></div>
+    <div class="pt"><b>2</b><div><strong>One level deep</strong><span>A detail page slides over the tiles with a back button; Esc goes back, Esc again closes. Anything deeper belongs in Settings, one link away.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Who is listening comes first</strong><span>When the microphone or camera is on, the first row names the app and offers Stop. The top bar shows a small rounded square, amber for the microphone, green for the camera, that apps cannot hide.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Sliders act while you drag</strong><span>Brightness and volume change live, the speaker mutes, the output device is one chevron away. Values are shown as numbers too.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>The power menu knows A/B</strong><span>Next to Sleep and Restart sits Restart into the previous image: the rollback the system really has (two /usr slots, signed updates). It asks first.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>Honest networks</strong><span>Open networks say traffic can be seen before you join. Locked ones ask for the password in the row itself. The current network carries a tick, not just a colour.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+const GL = {
+  wifi: 'M3 9.5a13 13 0 0 1 18 0M6.3 13a8.2 8.2 0 0 1 11.4 0M9.6 16.4a3.5 3.5 0 0 1 4.8 0M12 19.5h.01',
+  bt: 'm7 7 10 10-5 4V3l5 4L7 17',
+  moon: 'M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z',
+  theme: 'M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM12 4v16',
+  night: 'M12 3v2M12 19v2M5 12H3M21 12h-2M6.3 6.3 7.7 7.7M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M15 12a3 3 0 1 1-3-3',
+  power: 'M13 3 6 13h5l-1 8 7-10h-5z'
+};
+const NETWORKS = [
+  { name: 'eQuantic-5G', lock: true, bars: 4 },
+  { name: 'MEO-4C2A', lock: true, bars: 3 },
+  { name: 'NOS-Casa', lock: true, bars: 2 },
+  { name: 'Café Tram 28', lock: false, bars: 2 }
+];
+const POWER_MODES = [['Performance', 'Fans may be louder · battery lasts less'], ['Balanced', 'The default'], ['Power saver', 'Dims sooner, slows background work']];
+const DND_OPTS = [['1h', 'For 1 hour', 'until 21:40'], ['tonight', 'Until 08:00 tomorrow', ''], ['manual', 'Until I turn it off', '']];
+const TRACK = (v, on, off) => '--trk:linear-gradient(90deg,' + on + ' 0 ' + v + '%,' + off + ' ' + v + '% 100%)';
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { open: true, page: 'main', wifi: true, net: 'eQuantic-5G', bt: true, devices: { Keyboard: true, Headphones: false }, dnd: null, dark: true, night: false, mode: 'Balanced', bright: 70, vol: 45, muted: false, out: 'Built-in speakers', mic: false, cam: false, plugged: false, battery: 78, asking: null, status: 'Control centre open' };
+  }
+  setPage(page) { this.setState({ page, asking: null }); }
+  close(status) { this.setState({ open: false, page: 'main', asking: null, status: status || 'Control centre closed' }); }
+  tilesData() {
+    const st = this.state;
+    const btCount = Object.values(st.devices).filter(Boolean).length;
+    return [
+      { id: 'wifi', label: 'Wi-Fi', on: st.wifi, state: st.wifi ? (st.net || 'Not connected') : 'Off', glyph: GL.wifi, page: 'wifi' },
+      { id: 'bt', label: 'Bluetooth', on: st.bt, state: st.bt ? (btCount ? btCount + ' connected' : 'On') : 'Off', glyph: GL.bt, page: 'bt' },
+      { id: 'dnd', label: 'Do Not Disturb', on: !!st.dnd, state: st.dnd ? DND_OPTS.find((o) => o[0] === st.dnd)[1].replace('For ', '').replace('Until I turn it off', 'On') : 'Off', glyph: GL.moon, page: 'dnd' },
+      { id: 'dark', label: 'Appearance', on: st.dark, state: st.dark ? 'Dark' : 'Light', glyph: GL.theme, page: null },
+      { id: 'night', label: 'Night light', on: st.night, state: st.night ? 'On · until 07:00' : 'Off', glyph: GL.night, page: null },
+      { id: 'mode', label: 'Power mode', on: st.mode !== 'Balanced', state: st.mode, glyph: GL.power, page: 'power' }
+    ];
+  }
+  press(id) {
+    const st = this.state;
+    if (id === 'wifi') { this.setState({ wifi: !st.wifi, net: !st.wifi ? 'eQuantic-5G' : st.net, status: !st.wifi ? 'Wi-Fi on · joined eQuantic-5G' : 'Wi-Fi off' }); return; }
+    if (id === 'bt') { this.setState({ bt: !st.bt, devices: !st.bt ? { Keyboard: true, Headphones: false } : { Keyboard: false, Headphones: false }, status: !st.bt ? 'Bluetooth on · Keyboard reconnected' : 'Bluetooth off · Keyboard disconnected' }); return; }
+    if (id === 'dnd') { this.setState({ dnd: st.dnd ? null : 'manual', status: st.dnd ? 'Do Not Disturb off' : 'Do Not Disturb on · until you turn it off' }); return; }
+    if (id === 'dark') { this.setState({ dark: !st.dark, status: 'Appearance ' + (st.dark ? 'light' : 'dark') }); return; }
+    if (id === 'night') { this.setState({ night: !st.night, status: st.night ? 'Night light off' : 'Night light on · warmer until 07:00' }); return; }
+    if (id === 'mode') { this.setPage('power'); }
+  }
+  detail() {
+    const st = this.state;
+    const p = st.page;
+    if (p === 'wifi') {
+      return {
+        title: 'Wi-Fi', hasSwitch: true, on: st.wifi, toggle: () => this.press('wifi'), link: 'Wi-Fi settings…',
+        rows: st.wifi ? NETWORKS.map((n) => ({
+          id: n.name, label: n.name, current: st.net === n.name,
+          sub: st.asking === n.name ? 'Password needed · type it in Settings › Wi-Fi (demo)' : (st.net === n.name ? 'Connected' : (n.lock ? 'Secured' : 'Open network · others nearby can see your traffic')),
+          warn: !n.lock, meta: '▂▄▆█'.slice(0, n.bars),
+          pick: () => {
+            if (st.net === n.name) return;
+            if (n.lock) { this.setState({ asking: n.name, status: 'Asks for the password of ' + n.name }); return; }
+            if (st.asking !== n.name) { this.setState({ asking: n.name, status: 'Open network · click again to join anyway' }); return; }
+            this.setState({ net: n.name, asking: null, status: 'Joined ' + n.name + ' · open network' });
+          }
+        })) : []
+      };
+    }
+    if (p === 'bt') {
+      return {
+        title: 'Bluetooth', hasSwitch: true, on: st.bt, toggle: () => this.press('bt'), link: 'Bluetooth settings…',
+        rows: st.bt ? [['Keyboard', 'battery 80 %'], ['Headphones', 'battery 55 %']].map((d) => ({
+          id: d[0], label: d[0], current: !!st.devices[d[0]], sub: st.devices[d[0]] ? 'Connected · ' + d[1] : 'Not connected · click to connect', meta: '',
+          pick: () => {
+            const on = !st.devices[d[0]];
+            const devices = Object.assign({}, st.devices, { [d[0]]: on });
+            const upd = { devices, status: d[0] + (on ? ' connected' : ' disconnected') };
+            if (d[0] === 'Headphones') { upd.out = on ? 'Headphones' : 'Built-in speakers'; upd.status += on ? ' · sound moved to them' : ' · sound back on the speakers'; }
+            this.setState(upd);
+          }
+        })) : []
+      };
+    }
+    if (p === 'sound') {
+      const outs = ['Built-in speakers'].concat(st.devices.Headphones && st.bt ? ['Headphones'] : []).concat(['Display · HDMI']);
+      return { title: 'Sound output', hasSwitch: false, link: 'Sound settings…', rows: outs.map((o) => ({ id: o, label: o, current: st.out === o, sub: o === 'Headphones' ? 'Bluetooth' : (o === 'Display · HDMI' ? 'Through the monitor cable' : 'This computer'), meta: '', pick: () => this.setState({ out: o, status: 'Sound now plays on ' + o }) })) };
+    }
+    if (p === 'power') {
+      return { title: 'Power mode', hasSwitch: false, link: 'Battery settings…', rows: POWER_MODES.map((m) => ({ id: m[0], label: m[0], current: st.mode === m[0], sub: m[1], meta: '', pick: () => this.setState({ mode: m[0], status: 'Power mode ' + m[0] }) })) };
+    }
+    if (p === 'dnd') {
+      return { title: 'Do Not Disturb', hasSwitch: true, on: !!st.dnd, toggle: () => this.press('dnd'), link: 'Notification settings…', rows: DND_OPTS.map((o) => ({ id: o[0], label: o[1], current: st.dnd === o[0], sub: o[2] ? o[2] : (o[0] === 'tonight' ? 'Alarms still ring' : 'Alarms still ring'), meta: '', pick: () => this.setState({ dnd: o[0], status: 'Do Not Disturb ' + o[1].toLowerCase() }) })) };
+    }
+    if (p === 'powermenu') {
+      const rows = [['sleep', 'Sleep', 'Closing the lid does the same'], ['restart', 'Restart', ''], ['shutdown', 'Shut down', ''], ['logout', 'Log out', 'Apps are asked to save first'], ['previous', 'Restart into the previous image', 'Slot B · 12 Dec · use it if this update misbehaves']];
+      return {
+        title: 'Power', hasSwitch: false, link: 'Updates settings…',
+        rows: rows.map((r) => ({
+          id: r[0], label: st.asking === r[0] ? 'Restart into the previous image? Click again' : r[1], current: false, sub: st.asking === r[0] ? 'Unsaved work is kept in open apps until they quit · this image stays installed' : r[2], meta: '', warn: r[0] === 'previous',
+          pick: () => {
+            if (r[0] === 'previous' && st.asking !== 'previous') { this.setState({ asking: 'previous', status: 'Asks first' }); return; }
+            this.close('Would ' + (r[0] === 'previous' ? 'restart into the previous image' : r[1].toLowerCase()) + ' (demo)');
+          }
+        }))
+      };
+    }
+    return null;
+  }
+  renderVals() {
+    const st = this.state;
+    const dark = st.dark;
+    const T = dark
+      ? { text: '#EEF1F8', sub: '#A4ACC0', off: 'rgba(255,255,255,.09)', offIcon: 'rgba(255,255,255,.12)', card: 'rgba(255,255,255,.06)', track: 'rgba(255,255,255,.14)', panel: 'background:rgba(20,26,44,.74);-webkit-backdrop-filter:blur(40px) saturate(200%);backdrop-filter:blur(40px) saturate(200%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 24px 64px rgba(0,0,0,.5)', bar: 'background:rgba(255,255,255,.10);color:#EEF1F8', hover: 'rgba(255,255,255,.08)' }
+      : { text: '#0E1324', sub: '#4A5268', off: 'rgba(14,19,36,.06)', offIcon: 'rgba(14,19,36,.08)', card: 'rgba(14,19,36,.04)', track: 'rgba(14,19,36,.12)', panel: 'background:rgba(255,255,255,.76);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);border:1px solid rgba(14,19,36,.10);box-shadow:inset 0 1px 0 #fff,0 24px 64px rgba(14,19,36,.24)', bar: 'background:rgba(255,255,255,.55);color:#0E1324', hover: 'rgba(14,19,36,.06)' };
+    const stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
+    const tiles = this.tilesData().map((t) => {
+      const ink = t.on ? '#FFFFFF' : T.text;
+      return {
+        label: t.label, state: t.state, glyph: t.glyph, ink,
+        role: t.id === 'mode' ? 'button' : 'switch', checked: t.id === 'mode' ? 'false' : (t.on ? 'true' : 'false'),
+        aria: t.label + ', ' + t.state,
+        style: 'background:' + (t.on ? '#1F6FD1' : T.off) + ';color:' + ink,
+        iconStyle: 'background:' + (t.on ? 'rgba(255,255,255,.2)' : T.offIcon),
+        stateStyle: 'font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:' + (t.on ? 'rgba(255,255,255,.86)' : T.sub),
+        press: (e) => { stop(e); this.press(t.id); },
+        hasMore: !!t.page, moreLabel: t.label + ' details',
+        chevStyle: 'border-left:1px solid ' + (t.on ? 'rgba(255,255,255,.22)' : (dark ? 'rgba(255,255,255,.10)' : 'rgba(14,19,36,.10)')),
+        more: (e) => { stop(e); this.setPage(t.page); }
+      };
+    });
+    const d = st.page !== 'main' ? this.detail() : null;
+    const volPath = st.muted || st.vol === 0 ? 'M10.5 6.5l3 3m0-3-3 3' : (st.vol < 40 ? 'M11 6.5a2 2 0 0 1 0 3' : 'M11 5.5a3.5 3.5 0 0 1 0 5');
+    const battW = Math.max(1, Math.round(11 * st.battery / 100));
+    const outLabel = st.out === 'Built-in speakers' ? 'Built-in speakers' : st.out;
+    return {
+      stop,
+      outside: () => { if (this.state.open) this.close(); },
+      onKey: (e) => {
+        if (e.key !== 'Escape') return;
+        if (this.state.page !== 'main') { this.setPage('main'); this.setState({ status: 'Back' }); } else if (this.state.open) this.close();
+      },
+      winStyle: 'position:absolute;left:80px;top:96px;width:600px;height:360px;border-radius:18px;background:' + (dark ? '#141A2C' : '#F5F7FB') + ';border:1px solid ' + (dark ? 'rgba(255,255,255,.12)' : 'rgba(14,19,36,.10)') + ';box-shadow:0 30px 70px rgba(0,0,0,.45);overflow:hidden',
+      winBar: 'height:40px;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:13px;color:' + T.sub,
+      winBody: 'padding:16px 22px;font-size:14px;line-height:26px;color:' + T.text,
+      barStyle: 'position:absolute;left:0;right:0;top:0;height:28px;display:flex;align-items:center;gap:16px;padding:0 14px;font-size:13px;white-space:nowrap;-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);' + T.bar,
+      symbolStyle: 'display:block;flex:none;margin:0 -2px;' + (dark ? '' : 'filter:invert(1) brightness(.2)'),
+      ink: T.text, text: T.text,
+      micOn: st.mic, camOn: st.cam, dndOn: !!st.dnd,
+      open: st.open, openStr: st.open ? 'true' : 'false',
+      capStyle: st.open ? 'background:' + (dark ? 'rgba(255,255,255,.18)' : 'rgba(14,19,36,.10)') + ';box-shadow:inset 0 1px 0 rgba(255,255,255,.35)' : '',
+      toggle: (e) => { stop(e); if (this.state.open) this.close(); else this.setState({ open: true, page: 'main', status: 'Control centre open' }); },
+      wifiPath: st.wifi && st.net ? 'M2 6.5a9 9 0 0 1 12 0M4.3 9a5.5 5.5 0 0 1 7.4 0M6.6 11.4a2 2 0 0 1 2.8 0' : 'M6.6 11.4a2 2 0 0 1 2.8 0M3 3l10 10',
+      volPath, battW,
+      panelStyle: 'position:absolute;right:150px;top:36px;width:360px;box-sizing:border-box;border-radius:22px;padding:10px;display:flex;flex-direction:column;gap:10px;color:' + T.text + ';' + T.panel,
+      onMain: st.page === 'main', onDetail: st.page !== 'main',
+      privacy: st.mic || st.cam,
+      privTitle: (st.mic && st.cam ? 'Microphone and camera' : st.mic ? 'Microphone' : 'Camera') + ' in use',
+      privSub: 'Browser · chat.example.org · since 20:38',
+      privStyle: 'display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:' + (dark ? 'rgba(245,184,61,.12)' : 'rgba(245,184,61,.18)') + ';border:1px solid rgba(245,184,61,.35)',
+      stopMic: (e) => { stop(e); this.setState({ mic: false, cam: false, status: 'Stopped the microphone and camera for Browser · it can ask again' }); },
+      subStyle: 'font-size:11.5px;color:' + T.sub,
+      tiles,
+      sliderCard: 'display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:14px;background:' + T.card,
+      bright: st.bright, brightText: st.bright + ' %',
+      brightTrack: TRACK(st.bright, dark ? '#EEF1F8' : '#0E1324', T.track),
+      setBright: (e) => this.setState({ bright: Number(e.target.value), status: 'Brightness ' + e.target.value + ' %' }),
+      vol: st.muted ? 0 : st.vol, volText: st.muted ? 'muted' : st.vol + ' %',
+      volTrack: TRACK(st.muted ? 0 : st.vol, dark ? '#EEF1F8' : '#0E1324', T.track),
+      setVol: (e) => this.setState({ vol: Number(e.target.value), muted: false, status: 'Volume ' + e.target.value + ' % on ' + this.state.out }),
+      valStyle: 'width:44px;text-align:right;color:' + T.sub,
+      muteLabel: st.muted ? 'Unmute' : 'Mute', mutedStr: st.muted ? 'true' : 'false',
+      muteStyle: 'background:' + (st.muted ? '#1F6FD1' : 'transparent'),
+      toggleMute: (e) => { stop(e); this.setState({ muted: !st.muted, status: st.muted ? 'Sound on · ' + st.vol + ' %' : 'Muted' }); },
+      openSound: (e) => { stop(e); this.setPage('sound'); },
+      outText: 'Playing on ' + outLabel,
+      battFill: st.plugged ? '#2FBF5B' : T.text,
+      battText: st.plugged ? 'Charging · ' + st.battery + ' % · full at 22:10' : 'Battery ' + st.battery + ' % · about 4 h 10 min left',
+      footBtn: 'background:' + T.off,
+      openSettings: (e) => { stop(e); this.close('Opened Settings'); },
+      lock: (e) => { stop(e); this.close('Would lock the screen (demo)'); },
+      openPower: (e) => { stop(e); this.setPage('powermenu'); },
+      back: (e) => { stop(e); this.setPage('main'); },
+      detailTitle: d ? d.title : '',
+      detailHasSwitch: d ? d.hasSwitch : false,
+      detailOn: d && d.on ? 'true' : 'false',
+      detailSw: 'background:' + (d && d.on ? '#1F6FD1' : T.track) + ';justify-content:' + (d && d.on ? 'flex-end' : 'flex-start'),
+      detailToggle: (e) => { stop(e); if (d && d.toggle) d.toggle(); },
+      detailRows: d ? d.rows.map((r) => ({
+        label: r.label, sub: r.sub, meta: r.meta,
+        current: r.current ? 'true' : 'false', isCurrent: r.current,
+        style: 'color:' + T.text + ';background:' + (r.current ? T.hover : 'transparent'),
+        labelStyle: 'font-size:13.5px;font-weight:' + (r.current ? 600 : 400) + (r.warn && r.id === 'previous' ? ';color:#FF8A84' : ''),
+        subStyle: 'font-size:11.5px;color:' + (r.warn && r.id !== 'previous' ? '#F5B83D' : T.sub),
+        metaStyle: 'color:' + T.sub + ';letter-spacing:-1px',
+        pick: (e) => { stop(e); r.pick(); }
+      })) : [],
+      detailLink: d ? d.link : '',
+      detailSettings: (e) => { stop(e); this.close('Opened ' + (d ? d.link.replace('…', '').replace(' settings', '') : '') + ' in Settings'); },
+      nightVeil: 'position:absolute;inset:0;pointer-events:none;background:#ff9a3c;mix-blend-mode:multiply;opacity:' + (st.night ? '.22' : '0') + ';transition:opacity .6s',
+      dimVeil: 'position:absolute;inset:0;pointer-events:none;background:#000;opacity:' + ((100 - st.bright) / 100 * 0.6).toFixed(3),
+      micStr: st.mic ? 'true' : 'false', camStr: st.cam ? 'true' : 'false', plugStr: st.plugged ? 'true' : 'false',
+      micBtn: st.mic ? 'background:#1F6FD1;border-color:#1F6FD1' : '', camBtn: st.cam ? 'background:#1F6FD1;border-color:#1F6FD1' : '', plugBtn: st.plugged ? 'background:#1F6FD1;border-color:#1F6FD1' : '',
+      simMic: (e) => { stop(e); this.setState({ mic: !st.mic, status: !st.mic ? 'Browser is using the microphone · amber square in the top bar' : 'Microphone released' }); },
+      simCam: (e) => { stop(e); this.setState({ cam: !st.cam, status: !st.cam ? 'Browser is using the camera · green square in the top bar' : 'Camera released' }); },
+      simPlug: (e) => { stop(e); this.setState({ plugged: !st.plugged, status: !st.plugged ? 'Charging' : 'On battery' }); },
+      status: st.status
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,594 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Acervo.dc.html": {
+      "h": 1160,
+      "is_interactive": true,
+      "page": "apps",
+      "title": "Acervo · working app",
+      "w": 1440,
+      "x": 0,
+      "y": 7420
+    },
+    "AcervoFolder.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "apps",
+      "title": "Acervo · a folder open",
+      "w": 1440,
+      "x": 4560,
+      "y": 7420
+    },
+    "AcervoResearch.dc.html": {
+      "h": 1480,
+      "page": "apps",
+      "title": "Acervo · research",
+      "w": 1440,
+      "x": 3040,
+      "y": 7420
+    },
+    "AcervoVariants.dc.html": {
+      "h": 1260,
+      "page": "apps",
+      "title": "Acervo · variants",
+      "w": 1440,
+      "x": 1520,
+      "y": 7420
+    },
+    "AcervoViews.dc.html": {
+      "h": 1940,
+      "page": "apps",
+      "title": "Acervo · views and menus",
+      "w": 1440,
+      "x": 6080,
+      "y": 7420
+    },
+    "Appbar.dc.html": {
+      "h": 1360,
+      "is_interactive": true,
+      "page": "shell",
+      "title": "07 · App bar: top bar, dock, effects",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "Calculator.dc.html": {
+      "h": 840,
+      "is_interactive": true,
+      "page": "apps",
+      "title": "Calculator · working app",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "CalculatorResearch.dc.html": {
+      "h": 1340,
+      "page": "apps",
+      "title": "Calculator · research",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "CalculatorVariants.dc.html": {
+      "h": 1380,
+      "page": "apps",
+      "title": "Calculator · variants",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "Calendar.dc.html": {
+      "h": 1140,
+      "is_interactive": true,
+      "page": "apps",
+      "title": "Calendar · working app",
+      "w": 1440,
+      "x": 0,
+      "y": 3580
+    },
+    "CalendarResearch.dc.html": {
+      "h": 1480,
+      "page": "apps",
+      "title": "Calendar · research",
+      "w": 1440,
+      "x": 3040,
+      "y": 3580
+    },
+    "CalendarVariants.dc.html": {
+      "h": 1360,
+      "page": "apps",
+      "title": "Calendar · variants",
+      "w": 1440,
+      "x": 1520,
+      "y": 3580
+    },
+    "Clock.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "apps",
+      "title": "Clock · working app",
+      "w": 1440,
+      "x": 0,
+      "y": 1780
+    },
+    "ClockResearch.dc.html": {
+      "h": 1400,
+      "page": "apps",
+      "title": "Clock · research",
+      "w": 1440,
+      "x": 3040,
+      "y": 1780
+    },
+    "ClockVariants.dc.html": {
+      "h": 1360,
+      "page": "apps",
+      "title": "Clock · variants",
+      "w": 1440,
+      "x": 1520,
+      "y": 1780
+    },
+    "Controls.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "windows",
+      "title": "03 · Window controls",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "Foundations.dc.html": {
+      "h": 1580,
+      "page": "system",
+      "title": "00 · eQuantic Glass foundations",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "LightMode.dc.html": {
+      "h": 1360,
+      "page": "system",
+      "title": "08 · Light mode",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 900,
+      "page": "windows",
+      "title": "01 · Desktop scene",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "Maximise.dc.html": {
+      "h": 1560,
+      "is_interactive": true,
+      "page": "windows",
+      "title": "09 · Maximise behaviour",
+      "w": 1440,
+      "x": 0,
+      "y": 1300
+    },
+    "Sampling.dc.html": {
+      "h": 1000,
+      "page": "research",
+      "title": "04 · Sampling: how other systems do it",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "Settings.dc.html": {
+      "h": 1140,
+      "is_interactive": true,
+      "page": "apps",
+      "title": "Settings · working app",
+      "w": 1440,
+      "x": 0,
+      "y": 5460
+    },
+    "SettingsResearch.dc.html": {
+      "h": 1560,
+      "page": "apps",
+      "title": "Settings · research",
+      "w": 1440,
+      "x": 3040,
+      "y": 5460
+    },
+    "SettingsVariants.dc.html": {
+      "h": 1340,
+      "page": "apps",
+      "title": "Settings · variants",
+      "w": 1440,
+      "x": 1520,
+      "y": 5460
+    },
+    "ShellControl.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "shell",
+      "title": "13 · Control centre",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "ShellLauncher.dc.html": {
+      "h": 1140,
+      "is_interactive": true,
+      "page": "shell",
+      "title": "11 · Launcher and search",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "ShellNotifications.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "shell",
+      "title": "12 · Notifications",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "ShellResearch.dc.html": {
+      "h": 1720,
+      "page": "shell",
+      "title": "15 · Shell research and decisions",
+      "w": 1440,
+      "x": 7600,
+      "y": 0
+    },
+    "ShellVariants.dc.html": {
+      "h": 1580,
+      "page": "shell",
+      "title": "14 · Shell surfaces · touch, light, keys, sizes",
+      "w": 1440,
+      "x": 6080,
+      "y": 0
+    },
+    "Snapping.dc.html": {
+      "h": 1880,
+      "is_interactive": true,
+      "page": "windows",
+      "title": "10 · Window edges and snapping",
+      "w": 1440,
+      "x": 1520,
+      "y": 1300
+    },
+    "Terminal.dc.html": {
+      "h": 1160,
+      "is_interactive": true,
+      "page": "apps",
+      "title": "Terminal · working app",
+      "w": 1440,
+      "x": 0,
+      "y": 9680
+    },
+    "TerminalResearch.dc.html": {
+      "h": 1640,
+      "page": "apps",
+      "title": "Terminal · research",
+      "w": 1440,
+      "x": 3040,
+      "y": 9680
+    },
+    "TerminalVariants.dc.html": {
+      "h": 1260,
+      "page": "apps",
+      "title": "Terminal · variants",
+      "w": 1440,
+      "x": 1520,
+      "y": 9680
+    },
+    "Theory.dc.html": {
+      "h": 1320,
+      "page": "research",
+      "title": "05 · Theory and decisions",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "Titlebar.dc.html": {
+      "h": 900,
+      "page": "windows",
+      "title": "02 · Titlebar anatomy",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "Touch.dc.html": {
+      "h": 1320,
+      "page": "system",
+      "title": "06 · Touch density",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "Installer.dc.html": {
+      "h": 1240,
+      "title": "16 · Installer · Everyday or Development",
+      "w": 1440,
+      "x": 0,
+      "y": 0,
+      "page": "install",
+      "is_interactive": true
+    },
+    "DevCentre.dc.html": {
+      "h": 1220,
+      "title": "17 · Developer panel",
+      "w": 1440,
+      "x": 1520,
+      "y": 0,
+      "page": "install",
+      "is_interactive": true
+    },
+    "DevProfile.dc.html": {
+      "h": 1760,
+      "title": "18 · What Development adds",
+      "w": 1440,
+      "x": 3040,
+      "y": 0,
+      "page": "install"
+    },
+    "InstallResearch.dc.html": {
+      "h": 1700,
+      "title": "19 · Install and developer research",
+      "w": 1440,
+      "x": 4560,
+      "y": 0,
+      "page": "install"
+    },
+    "WindowMenu.dc.html": {
+      "h": 1140,
+      "title": "20 · Window menu on the maximise control",
+      "w": 1440,
+      "x": 3040,
+      "y": 1300,
+      "page": "windows",
+      "is_interactive": true
+    },
+    "NotifAnatomy.dc.html": {
+      "h": 1880,
+      "title": "21 · Notifications · anatomy and the app contract",
+      "w": 1440,
+      "x": 0,
+      "y": 2100,
+      "page": "shell"
+    },
+    "NotifCentre.dc.html": {
+      "h": 1260,
+      "title": "22 · Notification centre, complete",
+      "w": 1440,
+      "x": 1520,
+      "y": 2100,
+      "page": "shell",
+      "is_interactive": true
+    },
+    "NotifSettings.dc.html": {
+      "h": 1240,
+      "title": "23 · Settings › Notifications",
+      "w": 1440,
+      "x": 3040,
+      "y": 2100,
+      "page": "shell",
+      "is_interactive": true
+    },
+    "NotifStates.dc.html": {
+      "h": 1900,
+      "title": "24 · Notifications · states and research",
+      "w": 1440,
+      "x": 4560,
+      "y": 2100,
+      "page": "shell"
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-13T12:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "page": "system",
+    "view": "canvas"
+  },
+  "notes": {
+    "n1": {
+      "fill": "blue",
+      "page": "apps",
+      "size": "m",
+      "text": "Native apps\n\nDone, first pass: Calculator, Clock, Calendar, Settings, Acervo (files), Terminal.\n\nAlready seen in the scenes: Browser.\n\nEach app gets its own row of artboards here: working app, variants, research.",
+      "w": 420,
+      "x": -500,
+      "y": 0
+    },
+    "n2": {
+      "fill": "blue",
+      "page": "shell",
+      "size": "m",
+      "text": "Shell\n\nRow 1, done first pass: top bar and dock (07), launcher and search (11), notifications and Today (12), control centre (13), touch and light variants (14), research D14–D19 (15).\n\nRow 2, notifications as a whole system: anatomy and app contract (21), the complete centre (22), Settings › Notifications (23), states and research D27–D31 (24).\n\nStill to draw: app switcher and overview, lock and login, on-screen keyboard, volume and brightness OSD.",
+      "w": 420,
+      "x": -500,
+      "y": 0
+    },
+    "t1": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "windows",
+      "text": "Windows · chrome and behaviour",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t10": {
+      "kind": "title1",
+      "maxW": 9040,
+      "page": "shell",
+      "text": "Shell · bars and system surfaces",
+      "x": 0,
+      "y": -300
+    },
+    "t2": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "system",
+      "text": "eQuantic Glass · design system",
+      "x": 0,
+      "y": -300
+    },
+    "t3": {
+      "kind": "title1",
+      "maxW": 2960,
+      "page": "research",
+      "text": "Research · sampling and theory",
+      "x": 0,
+      "y": -300
+    },
+    "t4": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "apps",
+      "text": "Calculator",
+      "x": 0,
+      "y": -300
+    },
+    "t5": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "apps",
+      "text": "Clock",
+      "x": 0,
+      "y": 1480
+    },
+    "t6": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "apps",
+      "text": "Calendar",
+      "x": 0,
+      "y": 3280
+    },
+    "t7": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "apps",
+      "text": "Settings",
+      "x": 0,
+      "y": 5160
+    },
+    "t8": {
+      "kind": "title1",
+      "maxW": 7520,
+      "page": "apps",
+      "text": "Acervo · files",
+      "x": 0,
+      "y": 7120
+    },
+    "t9": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "apps",
+      "text": "Terminal",
+      "x": 0,
+      "y": 9440
+    },
+    "t11": {
+      "kind": "title1",
+      "maxW": 5960,
+      "text": "Install · Everyday or Development",
+      "x": 0,
+      "y": -300,
+      "page": "install"
+    },
+    "n3": {
+      "x": -500,
+      "y": 0,
+      "w": 420,
+      "fill": "blue",
+      "page": "install",
+      "size": "m",
+      "text": "Install and the developer profile\n\nThe installer asks how the computer will be used. Everyday is the short path. Development installs the same signed image plus one signed layer (eqos-dev) and two more steps: toolchains and developer identity.\n\nDevelopment can be switched on or off later in Settings › Developer, without reinstalling."
+    },
+    "t12": {
+      "kind": "title1",
+      "maxW": 5960,
+      "text": "Notifications · the whole system",
+      "x": 0,
+      "y": 1800,
+      "page": "shell"
+    }
+  },
+  "order": [
+    "Foundations.dc.html",
+    "LightMode.dc.html",
+    "Touch.dc.html",
+    "Main.dc.html",
+    "Titlebar.dc.html",
+    "Controls.dc.html",
+    "Maximise.dc.html",
+    "Snapping.dc.html",
+    "WindowMenu.dc.html",
+    "Appbar.dc.html",
+    "Sampling.dc.html",
+    "Theory.dc.html",
+    "Calculator.dc.html",
+    "CalculatorVariants.dc.html",
+    "CalculatorResearch.dc.html",
+    "Clock.dc.html",
+    "ClockVariants.dc.html",
+    "ClockResearch.dc.html",
+    "Calendar.dc.html",
+    "CalendarVariants.dc.html",
+    "CalendarResearch.dc.html",
+    "Settings.dc.html",
+    "SettingsVariants.dc.html",
+    "SettingsResearch.dc.html",
+    "Acervo.dc.html",
+    "AcervoVariants.dc.html",
+    "AcervoResearch.dc.html",
+    "Terminal.dc.html",
+    "TerminalVariants.dc.html",
+    "TerminalResearch.dc.html",
+    "AcervoFolder.dc.html",
+    "AcervoViews.dc.html",
+    "ShellLauncher.dc.html",
+    "ShellNotifications.dc.html",
+    "ShellControl.dc.html",
+    "ShellVariants.dc.html",
+    "ShellResearch.dc.html",
+    "Installer.dc.html",
+    "DevCentre.dc.html",
+    "DevProfile.dc.html",
+    "InstallResearch.dc.html",
+    "NotifAnatomy.dc.html",
+    "NotifCentre.dc.html",
+    "NotifSettings.dc.html",
+    "NotifStates.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "system",
+      "name": "Design system"
+    },
+    {
+      "id": "windows",
+      "name": "Windows"
+    },
+    {
+      "id": "shell",
+      "name": "Shell"
+    },
+    {
+      "id": "apps",
+      "name": "Native apps"
+    },
+    {
+      "id": "install",
+      "name": "Install & developer"
+    },
+    {
+      "id": "research",
+      "name": "Research"
+    }
+  ],
+  "title": "eQuanticOS — window chrome proposal v1"
+}

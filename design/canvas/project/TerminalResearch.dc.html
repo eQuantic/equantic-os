@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Terminal research</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card strong{font-size:15px}.card .says{font-size:13px;line-height:19px;color:#c9d0e2}.card .so{font-size:13px;line-height:19px;color:#66A9EA}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="width:1440px;height:1640px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em">Terminal · research</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Four system terminals, the standards that make blocks and safe paste possible, and the keys.</p>
+  </div>
+
+  <section class="panel" aria-label="Sampling">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Sampling</h2>
+    <table class="t">
+      <thead><tr>
+        <th scope="col" style="width:13%">System</th>
+        <th scope="col" style="width:19%">Output</th>
+        <th scope="col" style="width:19%">Paste</th>
+        <th scope="col" style="width:17%">Password input</th>
+        <th scope="col" style="width:16%">Tabs, splits</th>
+        <th scope="col" style="width:16%">Long runs</th>
+      </tr></thead>
+      <tbody>
+        <tr><th scope="row" style="font-weight:600">macOS 15 Terminal</th><td>One scrollback, prompt marks ≈</td><td>Bracketed paste via the shell</td><td>Secure Keyboard Entry, a manual menu switch</td><td>Tabs; split shows the same session ≈</td><td>Badge on the dock icon ≈</td></tr>
+        <tr><th scope="row" style="font-weight:600">Windows Terminal</th><td>One scrollback, command marks with shell integration ≈</td><td>Warns before pasting several lines</td><td>Nothing special</td><td>Tabs and panes</td><td>Taskbar progress when the shell reports it ≈</td></tr>
+        <tr><th scope="row" style="font-weight:600">GNOME Console</th><td>One scrollback</td><td>Bracketed paste via the shell</td><td>Header turns red when running as root</td><td>Tabs, no splits</td><td>Notification when a command ends unseen ≈</td></tr>
+        <tr><th scope="row" style="font-weight:600">KDE Konsole</th><td>One scrollback</td><td>Bracketed paste via the shell ≈</td><td>Nothing special ≈</td><td>Tabs and split views</td><td>Monitor for activity or silence</td></tr>
+        <tr><th scope="row" style="font-weight:600;background:#18213a;color:#66A9EA">eQuanticOS</th><td style="background:#18213a">Blocks: output, exit status in words, time</td><td style="background:#18213a">Guard that explains risky lines and invisible characters</td><td style="background:#18213a">Secure input turns on by itself, with a badge</td><td style="background:#18213a">Tabs named after the folder, splits</td><td style="background:#18213a">Notice only past 10 s and only when unseen</td></tr>
+      </tbody>
+    </table>
+    <span class="mono">≈ to confirm on a real machine in round 2.</span>
+  </section>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+    <div class="card"><span class="mono">OSC 133 · semantic prompts</span><strong>Blocks need marks</strong><span class="says">Shells can mark where the prompt, the command and the output start, and report the exit status.</span><span class="so">→ Blocks work with bash, zsh and fish through shell integration; without it, plain scrollback.</span></div>
+    <div class="card"><span class="mono">xterm bracketed paste</span><strong>Pasted text arrives marked</strong><span class="says">The terminal wraps a paste so the shell treats it as text, not as typed Enter keys.</span><span class="so">→ The paste guard sits on top: it reads the lines first and says in words which ones would run.</span></div>
+    <div class="card"><span class="mono">Boucher and Anderson 2021</span><strong>Text that lies</strong><span class="says">Invisible and direction-changing Unicode characters can make code look different from what runs.</span><span class="so">→ Pasted zero-width and bidi characters are named, with their code point.</span></div>
+    <div class="card"><span class="mono">Pipe to shell</span><strong>curl | sh</strong><span class="says">Downloading and running a script in one step runs code nobody read, with your rights.</span><span class="so">→ The guard flags it and offers to paste as text first.</span></div>
+    <div class="card"><span class="mono">Terminal echo</span><strong>Passwords turn echo off</strong><span class="says">Programs read passwords with echo turned off, which the terminal can notice.</span><span class="so">→ Secure input switches on by itself, shows a badge, and hides the length too.</span></div>
+    <div class="card"><span class="mono">WCAG 1.4.3</span><strong>Readable colours</strong><span class="says">xterm’s default blue, #0000EE, on black is about 2.2 : 1, far under 4.5.</span><span class="so">→ All 16 colours measured: 5.3 : 1 at worst in dark, 6.1 : 1 in light.</span></div>
+    <div class="card"><span class="mono">Nielsen #9</span><strong>Errors that help</strong><span class="says">Say what went wrong in plain words and how to recover.</span><span class="so">→ “exit 127 · not found” plus “did you mean ls?”, from edit distance.</span></div>
+    <div class="card"><span class="mono">Mark, Gudith and Klocke 2008</span><strong>Interruptions cost</strong><span class="says">Interrupted people work faster to catch up, with more stress and frustration.</span><span class="so">→ A finished-run notice only after 10 s, and only when the terminal is not in front.</span></div>
+    <div class="card"><span class="mono">Nielsen #6</span><strong>Suggest, don’t act</strong><span class="says">Recognising beats remembering, but nothing should run on a guess.</span><span class="so">→ Ghost text from history and paths. Tab takes it; only Enter runs.</span></div>
+  </div>
+
+  <div style="display:flex;gap:24px">
+    <section class="panel" aria-label="Keys" style="width:760px;flex:none">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Keys</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:36%">Keys</th><th scope="col" style="width:64%">Does</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" class="mono" style="color:#eef1f8;font-weight:500">Tab · →</th><td>Take the grey suggestion</td></tr>
+          <tr><th scope="row" class="mono" style="color:#eef1f8;font-weight:500">↑ · ↓</th><td>Walk the history of this tab</td></tr>
+          <tr><th scope="row" class="mono" style="color:#eef1f8;font-weight:500">Ctrl C</th><td>Stop the running command, or clear the line</td></tr>
+          <tr><th scope="row" class="mono" style="color:#eef1f8;font-weight:500">Ctrl L</th><td>Clear the blocks</td></tr>
+          <tr><th scope="row" class="mono" style="color:#eef1f8;font-weight:500">Ctrl Shift C · V</th><td>Copy and paste, the Linux terminal convention</td></tr>
+          <tr><th scope="row" class="mono" style="color:#eef1f8;font-weight:500">Ctrl Shift T · W</th><td>New tab · close tab</td></tr>
+          <tr><th scope="row" class="mono" style="color:#eef1f8;font-weight:500">Ctrl Shift D</th><td>Split the pane</td></tr>
+          <tr><th scope="row" class="mono" style="color:#eef1f8;font-weight:500">Ctrl Shift F</th><td>Search the scrollback</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="panel" aria-label="Later" style="flex:1">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Not in this version</h2>
+      <span style="font-size:13px;line-height:19px;color:#c9d0e2"><strong style="color:#eef1f8">Session restore.</strong> Tabs, folders and scrollback back after a restart.</span>
+      <span style="font-size:13px;line-height:19px;color:#c9d0e2"><strong style="color:#eef1f8">SSH profiles.</strong> Saved hosts with a colour per machine.</span>
+      <span style="font-size:13px;line-height:19px;color:#c9d0e2"><strong style="color:#eef1f8">Inline images.</strong> Pictures in the scrollback for tools that print them.</span>
+      <span style="font-size:13px;line-height:19px;color:#c9d0e2"><strong style="color:#eef1f8">Block sharing.</strong> Copy a block as a link or as Markdown.</span>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1640}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Window menu on the maximise control</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
+.wc{width:14px;height:14px;border-radius:4px;border:0;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.wc::after{content:"";position:absolute;inset:-5px}
+.wc svg{opacity:0;transition:opacity .1s}
+.cl:hover .wc svg,.wc:focus-visible svg{opacity:1}
+.tile{width:64px;height:46px;border:0;border-radius:9px;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.scr{position:relative;width:40px;height:28px;border-radius:5px;box-shadow:inset 0 0 0 1.5px rgba(238,241,248,.55);overflow:hidden}
+.mrow{width:100%;height:30px;border:0;border-radius:8px;background:transparent;color:#eef1f8;display:flex;align-items:center;gap:10px;padding:0 10px;font:400 13.5px Inter,system-ui,sans-serif;text-align:left;cursor:pointer;box-sizing:border-box}
+.mrow[aria-disabled="true"]{cursor:default}
+.pick{width:150px;height:110px;border:0;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#eef1f8;font:500 13px Inter,system-ui,sans-serif;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.pick:hover{background:rgba(255,255,255,.14)}
+.pill{height:30px;padding:0 14px;border-radius:15px;border:0;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer;color:#eef1f8;background:rgba(20,26,44,.8);-webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.tile:focus-visible,.mrow:focus-visible,.pick:focus-visible,.pill:focus-visible,.wc:focus-visible{outline:2px solid #66A9EA;outline-offset:1px}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1140px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Window menu</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Rest the pointer on Acervo’s green control for 400 ms. Hover a tile to see where windows will go, click to apply. Click the control itself still maximises. Super Z opens the same menu from the keyboard (Ctrl Z or ⌘ Z in this demo).</p>
+  </div>
+
+  <div onKeyDown="{{onKey}}" onClick="{{outside}}" style="position:relative;width:1328px;height:720px;border-radius:16px;overflow:hidden;background:#0b1020">
+    <div aria-hidden="true" style="position:absolute;left:-80px;top:120px;width:620px;height:520px;border-radius:50%;background:#1F6FD1;filter:blur(110px);opacity:.45"></div>
+    <div aria-hidden="true" style="position:absolute;left:820px;top:-80px;width:540px;height:440px;border-radius:50%;background:#a23bff;filter:blur(120px);opacity:.25"></div>
+    <div aria-hidden="true" style="position:absolute;left:520px;top:420px;width:460px;height:360px;border-radius:50%;background:#12a594;filter:blur(130px);opacity:.22"></div>
+
+    <sc-if value="{{showBars}}" hint-placeholder-val="{{ true }}">
+      <div style="position:absolute;left:0;right:0;top:0;height:28px;display:flex;align-items:center;gap:18px;padding:0 14px;font-size:13px;white-space:nowrap;background:rgba(255,255,255,.10);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);z-index:20">
+        <img src="/_blob/450307cfb3ec6f66202838ea08c10540" alt="System menu" width="22" height="22" style="display:block;flex:none;margin:0 -2px">
+        <strong style="font-weight:600">Acervo</strong><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span>
+        <span style="flex:1"></span><span style="font-variant-numeric:tabular-nums">Sun 13 Dec 21:10</span>
+      </div>
+      <div aria-hidden="true" style="position:absolute;left:50%;bottom:10px;transform:translateX(-50%);height:64px;border-radius:22px;padding:0 9px;display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.10);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.18);z-index:20">
+        <span style="width:46px;height:46px;border-radius:13px;background:#0050A0"></span><span style="width:46px;height:46px;border-radius:13px;background:#1F6FD1"></span><span style="width:46px;height:46px;border-radius:13px;background:#1b2234;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)"></span><span style="width:46px;height:46px;border-radius:13px;background:#12a594"></span><span style="width:46px;height:46px;border-radius:13px;background:#D93B42"></span>
+      </div>
+    </sc-if>
+
+    <sc-for list="{{wins}}" as="w" hint-placeholder-count="4">
+      <section aria-label="{{w.aria}}" style="{{w.style}}">
+        <div onDoubleClick="{{w.dbl}}" style="position:relative;height:40px;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#c9d0e2">
+          <sc-if value="{{w.isMain}}" hint-placeholder-val="{{ false }}">
+            <div class="cl" style="position:absolute;left:12px;top:13px;display:flex;gap:10px">
+              <button class="wc" aria-label="Close window" onClick="{{noop}}" style="background:#FF5A52"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="m4.6 4.6 4.8 4.8M9.4 4.6 4.6 9.4" stroke="rgba(77,0,0,.78)" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+              <button class="wc" aria-label="Minimise window" onClick="{{noop}}" style="background:#F5B83D"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 7h6" stroke="rgba(90,50,0,.78)" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+              <button class="wc" aria-label="{{maxLabel}}" aria-haspopup="menu" aria-expanded="{{menuStr}}" onClick="{{maxClick}}" onMouseEnter="{{dwellStart}}" onMouseLeave="{{leaveZone}}" style="background:#2FBF5B"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="{{maxGlyph}}" fill="none" stroke="rgba(0,60,15,.78)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
+          </sc-if>
+          <sc-if value="{{w.pinned}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" aria-label="Kept above other windows" style="position:absolute;right:14px;top:14px"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8" fill="none" stroke="#66A9EA" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></sc-if>
+          <span>{{w.title}}</span>
+        </div>
+        <div style="{{w.bodyStyle}}">
+          <sc-for list="{{w.lines}}" as="l" hint-placeholder-count="4"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{l}}</span></sc-for>
+        </div>
+      </section>
+    </sc-for>
+
+    <sc-for list="{{previews}}" as="p" hint-placeholder-count="1"><div aria-hidden="true" style="{{p.style}}"><span style="{{p.labelStyle}}">{{p.name}}</span></div></sc-for>
+
+    <sc-if value="{{picking}}" hint-placeholder-val="{{ false }}">
+      <div role="dialog" aria-label="{{pickAria}}" onClick="{{stop}}" style="{{pickStyle}}">
+        <strong style="font-size:15px">{{pickTitle}}</strong>
+        <div style="display:flex;gap:14px">
+          <sc-for list="{{pickers}}" as="k" hint-placeholder-count="3"><button class="pick" onClick="{{k.pick}}"><span style="{{k.swatch}}"></span>{{k.name}}</button></sc-for>
+        </div>
+        <span class="mono" style="color:#a4acc0">Esc leaves full screen</span>
+      </div>
+    </sc-if>
+    <sc-if value="{{isFull}}" hint-placeholder-val="{{ false }}">
+      <button class="pill" onClick="{{exitFull}}" style="position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:40">Exit full screen</button>
+    </sc-if>
+
+    <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ true }}">
+      <div role="menu" aria-label="Window menu for Acervo" onMouseEnter="{{enterZone}}" onMouseLeave="{{leaveZone}}" onClick="{{stop}}" style="{{menuStyle}}">
+        <sc-if value="{{canRestore}}" hint-placeholder-val="{{ false }}">
+          <button class="mrow" role="menuitem" onClick="{{restore.pick}}" onMouseEnter="{{restore.enter}}" onMouseLeave="{{clearHover}}" style="{{restore.style}}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2" fill="none" stroke="#EEF1F8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="flex:1">Return to previous size</span></button>
+          <div style="height:1px;margin:4px 6px;background:rgba(255,255,255,.12)"></div>
+        </sc-if>
+        <sc-for list="{{sections}}" as="s" hint-placeholder-count="2">
+          <span style="font-size:11.5px;font-weight:600;color:#8f98b0;padding:4px 10px 2px">{{s.title}}</span>
+          <div role="group" aria-label="{{s.title}}" style="display:grid;grid-template-columns:repeat(4,64px);justify-content:space-between;padding:2px 4px 6px">
+            <sc-for list="{{s.tiles}}" as="t" hint-placeholder-count="4">
+              <button class="tile" role="menuitem" aria-label="{{t.label}}" onClick="{{t.pick}}" onMouseEnter="{{t.enter}}" onMouseLeave="{{clearHover}}" style="{{t.style}}"><span class="scr"><sc-for list="{{t.zones}}" as="z" hint-placeholder-count="2"><span style="{{z.style}}"></span></sc-for></span></button>
+            </sc-for>
+          </div>
+          <div style="height:1px;margin:2px 6px 4px;background:rgba(255,255,255,.12)"></div>
+        </sc-for>
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+          <button class="mrow" role="menuitem" aria-haspopup="{{r.popup}}" aria-checked="{{r.checked}}" aria-disabled="{{r.ariaDisabled}}" onClick="{{r.pick}}" onMouseEnter="{{r.enter}}" onMouseLeave="{{clearHover}}" style="{{r.style}}">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="{{r.glyph}}" fill="none" stroke="{{r.ink}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span style="flex:1">{{r.label}}</span>
+            <span style="{{r.endStyle}}">{{r.end}}</span>
+          </button>
+        </sc-for>
+        <div class="mono" style="height:22px;display:flex;align-items:center;padding:4px 10px 0;margin-top:4px;border-top:1px solid rgba(255,255,255,.10);color:#a4acc0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{hint}}</div>
+        <sc-if value="{{subOpen}}" hint-placeholder-val="{{ false }}">
+          <div role="menu" aria-label="Full screen" style="{{subStyle}}">
+            <sc-for list="{{subRows}}" as="r" hint-placeholder-count="3">
+              <button class="mrow" role="menuitem" onClick="{{r.pick}}" onMouseEnter="{{r.enter}}" onMouseLeave="{{clearHover}}" style="{{r.style}}"><span class="scr" style="width:22px;height:16px;border-radius:3px"><span style="{{r.zone}}"></span></span><span style="flex:1">{{r.label}}</span><span class="mono" style="color:#a4acc0">{{r.keys}}</span></button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+  </div>
+  <div role="status" class="mono" style="color:#a4acc0;height:14px;margin-top:-8px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>Click is still maximise</strong><span>The menu opens only after a 400 ms rest, so a quick click maximises as before and a pointer passing by never flashes it. It stays 300 ms after the pointer leaves, long enough to travel into it.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>See before you choose</strong><span>Hovering a tile outlines on the desktop where every affected window will land, and the foot of the menu names the result and its keys. Leaving the tile takes the outline away.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Move, or arrange with the others</strong><span>Move &amp; resize places only this window. Fill &amp; arrange also places the windows right behind it, in their stacking order, and names them before you click.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Every tile teaches its key</strong><span>Super ← and →, Super Alt ↑ and ↓, Super ↑ to fill, Super Alt 2 to 4 to arrange, Super F for full screen. The menu is where people learn them.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>Always a way back</strong><span>Once a window is placed, the menu starts with Return to previous size (Super ↓). Full screen always shows Exit at the top, and Esc works there too.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>Nothing hidden</strong><span>Move to display stays in the menu, dimmed, with the reason underneath, so the menu has the same shape on every machine. Long press opens it on touch, with 56 px tiles.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1140}}'>
+const SW = 1328, SH = 720;
+const WA = { x: 0, y: 28, w: SW, h: SH - 28 - 84 };
+const WINS = {
+  A: { title: 'equantic-os — Acervo', name: 'Acervo', color: '#1F6FD1', rect: { x: 300, y: 120, w: 620, h: 380 }, lines: ['desktop/', 'forge/', 'images/', 'recipes/', 'README.md', 'CLAUDE.md', 'eqos'] },
+  B: { title: 'equantic-os — Terminal', name: 'Terminal', color: '#1b2234', rect: { x: 70, y: 66, w: 520, h: 320 }, lines: ['$ ./eqos test desktop', '[test] window mapped · pointer · click', 'EQUANTICOS_BOOT_OK', 'passed in 4 min 12 s'] },
+  C: { title: 'chat.example.org — Browser', name: 'Browser', color: '#12a594', rect: { x: 690, y: 58, w: 570, h: 400 }, lines: ['Ana: Are we still on for the tram 28 photos?', 'You: Yes, 10:00 at Martim Moniz'] },
+  D: { title: 'December 2026 — Calendar', name: 'Calendar', color: '#D93B42', rect: { x: 520, y: 300, w: 480, h: 300 }, lines: ['Sun 13 · Design review 21:00', 'Mon 14 · Tram 28 photo walk 10:00', 'Thu 17 · Dentist 09:30'] }
+};
+const MOVE = [
+  { id: 'L', label: 'Left half', keys: 'Super ←', zones: { 0: [0, 0, 0.5, 1] } },
+  { id: 'R', label: 'Right half', keys: 'Super →', zones: { 0: [0.5, 0, 0.5, 1] } },
+  { id: 'T', label: 'Top half', keys: 'Super Alt ↑', zones: { 0: [0, 0, 1, 0.5] } },
+  { id: 'B', label: 'Bottom half', keys: 'Super Alt ↓', zones: { 0: [0, 0.5, 1, 0.5] } }
+];
+const ARRANGE = [
+  { id: 'fill', label: 'Fill the screen', keys: 'Super ↑', zones: { 0: [0, 0, 1, 1] } },
+  { id: 'two', label: 'Side by side', keys: 'Super Alt 2', zones: { 0: [0, 0, 0.5, 1], 1: [0.5, 0, 0.5, 1] } },
+  { id: 'three', label: 'Three', keys: 'Super Alt 3', zones: { 0: [0, 0, 0.5, 1], 1: [0.5, 0, 0.5, 0.5], 2: [0.5, 0.5, 0.5, 0.5] } },
+  { id: 'four', label: 'Four', keys: 'Super Alt 4', zones: { 0: [0, 0, 0.5, 0.5], 1: [0.5, 0, 0.5, 0.5], 2: [0, 0.5, 0.5, 0.5], 3: [0.5, 0.5, 0.5, 0.5] } }
+];
+const SUB = [
+  { id: 'entire', label: 'Entire screen', keys: 'Super F', zone: [0, 0, 1, 1] },
+  { id: 'left', label: 'Left of screen', keys: '', zone: [0, 0, 0.5, 1] },
+  { id: 'right', label: 'Right of screen', keys: '', zone: [0.5, 0, 0.5, 1] }
+];
+const GL = {
+  full: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+  display: 'M4 5h16v11H4zM9 20h6M12 16v4',
+  centre: 'M4 4h16v16H4zM9 9h6v6H9z',
+  pin: 'M9 3h6l-1 6 4 4H6l4-4zM12 13v8'
+};
+const same = (a, b) => a && b && a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
+const place = (z) => ({ x: Math.round(WA.x + WA.w * z[0]), y: Math.round(WA.y + WA.h * z[1]), w: Math.round(WA.w * z[2]), h: Math.round(WA.h * z[3]) });
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const rects = {};
+    Object.keys(WINS).forEach((k) => { rects[k] = Object.assign({}, WINS[k].rect); });
+    this.state = { rects, prev: {}, z: ['A', 'B', 'C', 'D'], menu: false, sub: false, hover: null, focus: -1, full: null, onTop: false, status: 'Rest the pointer on Acervo’s green control' };
+  }
+  componentWillUnmount() { clearTimeout(this.openT); clearTimeout(this.closeT); }
+  others() { return this.state.z.filter((k) => k !== 'A'); }
+  targets(item) {
+    // item: a MOVE or ARRANGE entry → { winKey: rect }
+    const order = ['A'].concat(this.others());
+    const out = {};
+    Object.keys(item.zones).forEach((i) => { out[order[Number(i)]] = place(item.zones[i]); });
+    return out;
+  }
+  arrangeLabel(item) {
+    const o = this.others().map((k) => WINS[k].name);
+    if (item.id === 'two') return 'Side by side with ' + o[0];
+    if (item.id === 'three') return 'Three, with ' + o[0] + ' and ' + o[1];
+    if (item.id === 'four') return 'Four, with ' + o[0] + ', ' + o[1] + ' and ' + o[2];
+    return item.label;
+  }
+  placed() { return !!this.state.prev.A; }
+  navItems() {
+    const items = [];
+    if (this.placed()) items.push({ id: 'restore', row: 0, col: 0 });
+    const r0 = items.length ? 1 : 0;
+    MOVE.forEach((m, i) => items.push({ id: 'm:' + m.id, row: r0, col: i }));
+    ARRANGE.forEach((m, i) => items.push({ id: 'a:' + m.id, row: r0 + 1, col: i }));
+    ['full', 'display', 'centre', 'ontop'].forEach((id, i) => items.push({ id, row: r0 + 2 + i, col: 0, disabled: id === 'display' }));
+    return items;
+  }
+  openMenu(how) {
+    clearTimeout(this.openT); clearTimeout(this.closeT);
+    if (this.state.full) return;
+    this.setState({ menu: true, sub: false, hover: null, focus: how === 'keys' ? (this.placed() ? 1 : 0) : -1, status: how === 'keys' ? 'Super Z · window menu, first tile focused' : 'Rested 400 ms · window menu open' });
+    if (how === 'keys') this.setState({ hover: this.navItems()[this.state.focus].id });
+  }
+  closeMenu(status) { clearTimeout(this.openT); clearTimeout(this.closeT); this.setState({ menu: false, sub: false, hover: null, focus: -1, status: status || this.state.status }); }
+  apply(id) {
+    const st = this.state;
+    const rects = Object.assign({}, st.rects);
+    const prev = Object.assign({}, st.prev);
+    const save = (k) => { if (!prev[k]) prev[k] = Object.assign({}, rects[k]); };
+    if (id === 'restore') {
+      if (prev.A) { rects.A = prev.A; delete prev.A; }
+      this.setState({ rects, prev }); this.closeMenu('Returned to the previous size · Super ↓'); return;
+    }
+    if (id === 'centre') {
+      save('A');
+      const r = rects.A; const w = Math.min(r.w, 900); const h = Math.min(r.h, 520);
+      rects.A = { x: Math.round(WA.x + (WA.w - w) / 2), y: Math.round(WA.y + (WA.h - h) / 2), w, h };
+      this.setState({ rects, prev }); this.closeMenu('Centred, same size · Super C'); return;
+    }
+    if (id === 'ontop') { this.setState({ onTop: !st.onTop }); this.closeMenu(!st.onTop ? 'Acervo stays above other windows · pin in its titlebar' : 'Acervo stacks normally again'); return; }
+    if (id === 'display') return;
+    if (id === 'full') { this.setState({ sub: true }); return; }
+    if (id.startsWith('f:')) {
+      const mode = id.slice(2);
+      const saved = Object.assign({}, rects);
+      this.setState({ full: { mode, other: null, saved } });
+      this.closeMenu(mode === 'entire' ? 'Full screen · bars hidden · Exit at the top or Esc' : 'Full screen, ' + (mode === 'left' ? 'left' : 'right') + ' side · choose a window for the other side');
+      return;
+    }
+    const item = id.startsWith('m:') ? MOVE.find((m) => 'm:' + m.id === id) : ARRANGE.find((m) => 'a:' + m.id === id);
+    const t = this.targets(item);
+    Object.keys(t).forEach((k) => { save(k); rects[k] = t[k]; });
+    const moved = Object.keys(t).filter((k) => k !== 'A').map((k) => WINS[k].name);
+    this.setState({ rects, prev });
+    this.closeMenu((id.startsWith('a:') ? this.arrangeLabel(item) : item.label) + (moved.length ? ' · moved ' + moved.join(', ') : '') + ' · ' + item.keys);
+  }
+  key(e) {
+    const st = this.state;
+    const k = e.key;
+    if ((e.metaKey || e.superKey || e.ctrlKey) && (k === 'z' || k === 'Z') && !st.menu) { e.preventDefault && e.preventDefault(); this.openMenu('keys'); return; }
+    if (k === 'Escape') {
+      if (st.sub) { this.setState({ sub: false }); return; }
+      if (st.menu) { this.closeMenu('Menu closed'); return; }
+      if (st.full) { this.exitFull(); return; }
+      return;
+    }
+    if (!st.menu) return;
+    const items = this.navItems();
+    let f = st.focus < 0 ? 0 : st.focus;
+    const cur = items[f];
+    const move = (row, col) => {
+      const inRow = items.filter((x) => x.row === row);
+      if (!inRow.length) return f;
+      const best = inRow.reduce((a, b) => (Math.abs(b.col - col) < Math.abs(a.col - col) ? b : a));
+      return items.indexOf(best);
+    };
+    if (st.sub) {
+      if (k === 'ArrowLeft') { this.setState({ sub: false }); return; }
+      if (k === 'ArrowDown' || k === 'ArrowUp') { const i = Math.max(0, Math.min(2, (st.subFocus || 0) + (k === 'ArrowDown' ? 1 : -1))); this.setState({ subFocus: i, hover: 'f:' + SUB[i].id }); return; }
+      if (k === 'Enter') { this.apply('f:' + SUB[st.subFocus || 0].id); return; }
+      return;
+    }
+    if (k === 'ArrowRight') { if (cur.id === 'full') { this.setState({ sub: true, subFocus: 0, hover: 'f:entire' }); return; } f = items.indexOf(items.find((x) => x.row === cur.row && x.col === cur.col + 1) || cur); }
+    else if (k === 'ArrowLeft') f = items.indexOf(items.find((x) => x.row === cur.row && x.col === cur.col - 1) || cur);
+    else if (k === 'ArrowDown') { f = move(cur.row + 1, cur.col); if (items[f].disabled) f = move(cur.row + 2, cur.col); }
+    else if (k === 'ArrowUp') { f = move(cur.row - 1, cur.col); if (items[f].disabled) f = move(cur.row - 2, cur.col); }
+    else if (k === 'Enter' || k === ' ') { e.preventDefault && e.preventDefault(); this.apply(cur.id); return; }
+    else return;
+    e.preventDefault && e.preventDefault();
+    this.setState({ focus: f, hover: items[f].id });
+  }
+  exitFull() {
+    const st = this.state;
+    if (!st.full) return;
+    this.setState({ rects: st.full.saved, full: null, status: 'Left full screen · windows back where they were' });
+  }
+  hoverInfo() {
+    const h = this.state.hover;
+    if (!h) return { hint: 'Super Z opens this menu · ← → ↑ ↓ and Enter', targets: {} };
+    if (h === 'restore') return { hint: 'Return to previous size · Super ↓', targets: this.state.prev.A ? { A: this.state.prev.A } : {} };
+    if (h === 'full') return { hint: 'Full screen › hides the bars', targets: {} };
+    if (h === 'display') return { hint: 'Only one display connected', targets: {} };
+    if (h === 'centre') return { hint: 'Centre, same size · Super C', targets: {} };
+    if (h === 'ontop') return { hint: 'Keep above other windows · Super T', targets: {} };
+    if (h.startsWith('f:')) { const s = SUB.find((x) => 'f:' + x.id === h); return { hint: s.label + (s.keys ? ' · ' + s.keys : ' · then pick the other side'), targets: { A: { x: Math.round(SW * s.zone[0]), y: 0, w: Math.round(SW * s.zone[2]), h: SH } } }; }
+    const item = h.startsWith('m:') ? MOVE.find((m) => 'm:' + m.id === h) : ARRANGE.find((m) => 'a:' + m.id === h);
+    return { hint: (h.startsWith('a:') ? this.arrangeLabel(item) : item.label) + ' · ' + item.keys, targets: this.targets(item) };
+  }
+  renderVals() {
+    const st = this.state;
+    const stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
+    const full = st.full;
+    const R = Object.assign({}, st.rects);
+    if (full) {
+      if (full.mode === 'entire') R.A = { x: 0, y: 0, w: SW, h: SH };
+      else {
+        const half = Math.round(SW / 2);
+        R.A = { x: full.mode === 'left' ? 0 : half, y: 0, w: half, h: SH };
+        if (full.other) R[full.other] = { x: full.mode === 'left' ? half : 0, y: 0, w: half, h: SH };
+      }
+    }
+    const filledA = same(st.rects.A, place([0, 0, 1, 1]));
+    const zOrder = st.z.slice();
+    const wins = zOrder.slice().reverse().map((k, i) => {
+      const r = R[k];
+      const hidden = full && k !== 'A' && k !== full.other;
+      const flush = !!full || r.x <= WA.x || r.y <= WA.y || r.x + r.w >= WA.x + WA.w;
+      let zi = i + 1;
+      if (k === 'A' && st.onTop) zi = 10;
+      if (full && (k === 'A' || k === full.other)) zi = 30;
+      return {
+        aria: WINS[k].name + ' window', title: WINS[k].title, isMain: k === 'A' && !full, pinned: k === 'A' && st.onTop && !full,
+        lines: WINS[k].lines,
+        dbl: (e) => { if (k !== 'A' || full) return; if (e && e.target && e.target.closest && e.target.closest('button')) return; this.toggleFill('Double-click on the titlebar'); },
+        style: 'position:absolute;left:' + r.x + 'px;top:' + r.y + 'px;width:' + r.w + 'px;height:' + r.h + 'px;z-index:' + zi + ';display:' + (hidden ? 'none' : 'flex') + ';flex-direction:column;box-sizing:border-box;overflow:hidden;background:#141A2C;border:1px solid rgba(255,255,255,.12);border-radius:' + (flush ? 0 : 14) + 'px;box-shadow:' + (flush ? 'none' : '0 24px 60px rgba(0,0,0,.5)') + ';transition:left .24s cubic-bezier(.2,.8,.2,1),top .24s cubic-bezier(.2,.8,.2,1),width .24s cubic-bezier(.2,.8,.2,1),height .24s cubic-bezier(.2,.8,.2,1)' + (k === 'A' ? '' : ';filter:saturate(.9)'),
+        bodyStyle: 'flex:1;min-height:0;overflow:hidden;padding:8px 18px;display:flex;flex-direction:column;gap:7px;font:400 12.5px ' + (k === 'B' ? "'JetBrains Mono',ui-monospace,monospace" : 'Inter,system-ui,sans-serif') + ';color:#c9d0e2'
+      };
+    });
+    const info = st.menu ? this.hoverInfo() : { hint: '', targets: {} };
+    const previews = Object.keys(info.targets).map((k) => {
+      const r = info.targets[k];
+      const main = k === 'A';
+      return {
+        name: WINS[k].name,
+        style: 'position:absolute;left:' + (r.x + 4) + 'px;top:' + (r.y + 4) + 'px;width:' + (r.w - 8) + 'px;height:' + (r.h - 8) + 'px;border-radius:12px;z-index:35;pointer-events:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;' + (main ? 'background:rgba(31,111,209,.24);border:2px solid #66A9EA' : 'background:rgba(255,255,255,.06);border:2px dashed rgba(238,241,248,.5)') + ';-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)',
+        labelStyle: 'font:600 13px Inter,system-ui,sans-serif;padding:4px 10px;border-radius:8px;background:rgba(11,16,32,.7);color:' + (main ? '#fff' : '#c9d0e2')
+      };
+    });
+    const ra = st.rects.A;
+    const mx = Math.min(SW - 316, Math.max(8, ra.x + 60 - 26));
+    const my = Math.min(SH - 470, ra.y + 13 + 14 + 6);
+    const items = this.navItems();
+    const focusId = st.focus >= 0 && items[st.focus] ? items[st.focus].id : null;
+    const hl = (id) => st.hover === id || focusId === id;
+    const tileOf = (m, prefix) => {
+      const id = prefix + m.id;
+      const order = Object.keys(m.zones);
+      return {
+        label: prefix === 'a:' ? this.arrangeLabel(m) : m.label,
+        style: 'background:' + (hl(id) ? 'rgba(255,255,255,.14)' : 'transparent') + (focusId === id ? ';box-shadow:inset 0 0 0 2px #66A9EA' : ''),
+        zones: order.map((i) => { const z = m.zones[i]; return { style: 'position:absolute;left:calc(' + (z[0] * 100) + '% + 2px);top:calc(' + (z[1] * 100) + '% + 2px);width:calc(' + (z[2] * 100) + '% - 4px);height:calc(' + (z[3] * 100) + '% - 4px);border-radius:2px;background:' + (i === '0' ? '#EEF1F8' : 'rgba(238,241,248,.38)') }; }),
+        enter: () => this.setState({ hover: id, sub: false }),
+        pick: (e) => { stop(e); this.apply(id); }
+      };
+    };
+    const rowDef = [
+      ['full', 'Full screen', GL.full, '›'],
+      ['display', 'Move to display', GL.display, '›'],
+      ['centre', 'Centre', GL.centre, 'Super C'],
+      ['ontop', 'Keep above other windows', GL.pin, st.onTop ? '✓' : 'Super T']
+    ];
+    return {
+      stop,
+      onKey: (e) => this.key(e),
+      outside: () => { if (this.state.menu) this.closeMenu('Menu closed'); },
+      showBars: !full,
+      wins, previews,
+      maxLabel: filledA ? 'Restore window · rest for the window menu' : 'Maximise window · rest for the window menu',
+      maxGlyph: filledA ? 'M4.4 6.6h2.2V4.4M9.6 7.4H7.4v2.2' : 'M4.4 7.4V4.4h3M9.6 6.6v3h-3',
+      menuStr: st.menu ? 'true' : 'false',
+      maxClick: (e) => { stop(e); clearTimeout(this.openT); if (e && e.altKey) { this.apply('f:entire'); return; } this.toggleFill('Click'); },
+      dwellStart: () => { clearTimeout(this.closeT); clearTimeout(this.openT); if (!this.state.menu) this.openT = setTimeout(() => this.openMenu('hover'), 400); },
+      enterZone: () => clearTimeout(this.closeT),
+      leaveZone: () => { clearTimeout(this.openT); clearTimeout(this.closeT); if (this.state.menu) this.closeT = setTimeout(() => this.closeMenu('Pointer left · menu closed after 300 ms'), 300); },
+      clearHover: () => { if (this.state.focus < 0) this.setState({ hover: null }); },
+      menuOpen: st.menu,
+      menuStyle: 'position:absolute;left:' + mx + 'px;top:' + my + 'px;width:308px;z-index:50;box-sizing:border-box;border-radius:16px;padding:8px;display:flex;flex-direction:column;color:#eef1f8;background:rgba(28,34,54,.82);-webkit-backdrop-filter:blur(40px) saturate(200%);backdrop-filter:blur(40px) saturate(200%);border:1px solid rgba(255,255,255,.20);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 18px 48px rgba(0,0,0,.5)',
+      canRestore: this.placed(),
+      restore: { pick: (e) => { stop(e); this.apply('restore'); }, enter: () => this.setState({ hover: 'restore', sub: false }), style: 'background:' + (hl('restore') ? 'rgba(255,255,255,.14)' : 'transparent') + (focusId === 'restore' ? ';box-shadow:inset 0 0 0 2px #66A9EA' : '') },
+      sections: [{ title: 'Move & resize', tiles: MOVE.map((m) => tileOf(m, 'm:')) }, { title: 'Fill & arrange', tiles: ARRANGE.map((m) => tileOf(m, 'a:')) }],
+      rows: rowDef.map((r) => {
+        const dis = r[0] === 'display';
+        const on = r[0] === 'full' && st.sub;
+        return {
+          label: r[1], glyph: r[2], end: r[3], popup: r[0] === 'full' || r[0] === 'display' ? 'menu' : 'false',
+          checked: r[0] === 'ontop' ? (st.onTop ? 'true' : 'false') : 'false',
+          ariaDisabled: dis ? 'true' : 'false', ink: dis ? 'rgba(238,241,248,.35)' : '#EEF1F8',
+          style: 'color:' + (dis ? 'rgba(238,241,248,.38)' : '#EEF1F8') + ';background:' + (on || (hl(r[0]) && !dis) ? (on ? '#1F6FD1' : 'rgba(255,255,255,.14)') : 'transparent') + (focusId === r[0] ? ';box-shadow:inset 0 0 0 2px #66A9EA' : ''),
+          endStyle: (r[3] === '›' || r[3] === '✓') ? 'font-size:15px;color:' + (dis ? 'rgba(238,241,248,.3)' : '#EEF1F8') : "font:400 11px 'JetBrains Mono',ui-monospace,monospace;color:#8f98b0",
+          enter: () => this.setState({ hover: r[0], sub: r[0] === 'full' }),
+          pick: (e) => { stop(e); this.apply(r[0]); }
+        };
+      }),
+      hint: info.hint,
+      subOpen: st.sub,
+      subStyle: 'position:absolute;left:300px;bottom:60px;width:230px;box-sizing:border-box;border-radius:14px;padding:6px;display:flex;flex-direction:column;background:rgba(28,34,54,.86);-webkit-backdrop-filter:blur(40px) saturate(200%);backdrop-filter:blur(40px) saturate(200%);border:1px solid rgba(255,255,255,.20);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 18px 48px rgba(0,0,0,.5)',
+      subRows: SUB.map((s, i) => ({
+        label: s.label, keys: s.keys,
+        zone: 'position:absolute;left:calc(' + (s.zone[0] * 100) + '% + 2px);top:2px;width:calc(' + (s.zone[2] * 100) + '% - 4px);bottom:2px;border-radius:1.5px;background:#EEF1F8',
+        style: 'background:' + (st.hover === 'f:' + s.id ? 'rgba(255,255,255,.14)' : 'transparent') + (st.sub && st.subFocus === i && st.focus >= 0 ? ';box-shadow:inset 0 0 0 2px #66A9EA' : ''),
+        enter: () => this.setState({ hover: 'f:' + s.id }),
+        pick: (e) => { stop(e); this.apply('f:' + s.id); }
+      })),
+      isFull: !!full,
+      exitFull: (e) => { stop(e); this.exitFull(); },
+      picking: !!full && full.mode !== 'entire' && !full.other,
+      pickAria: 'Choose a window for the other side',
+      pickTitle: 'Choose a window for the ' + (full && full.mode === 'left' ? 'right' : 'left'),
+      pickStyle: 'position:absolute;top:0;bottom:0;' + (full && full.mode === 'left' ? 'right:0' : 'left:0') + ';width:' + Math.round(SW / 2) + 'px;z-index:31;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(11,16,32,.55);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px)',
+      pickers: this.others().map((k) => ({ name: WINS[k].name, swatch: 'width:56px;height:56px;border-radius:15px;background:' + WINS[k].color + ';box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)', pick: (e) => { stop(e); this.setState({ full: Object.assign({}, this.state.full, { other: k }), status: 'Full screen: Acervo and ' + WINS[k].name + ' side by side · Exit at the top' }); } })),
+      noop: (e) => { stop(e); this.setState({ status: 'Close and minimise are covered on board 03' }); },
+      status: st.status
+    };
+  }
+  toggleFill(how) {
+    const st = this.state;
+    const rects = Object.assign({}, st.rects);
+    const prev = Object.assign({}, st.prev);
+    const filled = same(rects.A, place([0, 0, 1, 1]));
+    if (filled && prev.A) { rects.A = prev.A; delete prev.A; this.setState({ rects, prev }); this.closeMenu(how + ' · restored'); return; }
+    if (!prev.A) prev.A = Object.assign({}, rects.A);
+    rects.A = place([0, 0, 1, 1]);
+    this.setState({ rects, prev });
+    this.closeMenu(how + ' · filled the work area, bars stay');
+  }
+}
+</script>
+</body>
+</html>

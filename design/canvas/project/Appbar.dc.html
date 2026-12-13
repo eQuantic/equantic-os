@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>App bar: top bar and dock</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;min-width:0}
+.glass{background:rgba(255,255,255,.10);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(0,0,0,.18);box-sizing:border-box}
+.co{display:flex;align-items:center;gap:8px;font-size:12px;color:#cfd6e8}
+.co b{width:18px;height:18px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none}
+.dk a{position:relative;width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;transition:transform .12s ease-out}
+.dk a:hover{transform:translateY(-6px)}.dk a:active{transform:translateY(-6px) scale(.92)}
+.dk .tip{position:absolute;bottom:68px;left:50%;transform:translateX(-50%);padding:4px 10px;border-radius:10px;font-size:12px;color:#eef1f8;white-space:nowrap;opacity:0;transition:opacity .12s;pointer-events:none}
+.dk a:hover .tip,.dk a:focus-visible .tip{opacity:1}
+.dk a:focus-visible{outline:2px solid #66A9EA;outline-offset:3px}
+.st{display:flex;flex-direction:column;align-items:center;gap:6px;width:80px}
+.t{width:1328px;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:14px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="width:1440px;height:1360px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em">App bar</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">The two system bars, top bar and dock, and the glass effects that make them feel physical. Hover the dock below.</p>
+  </div>
+
+  <section class="panel" aria-label="Top bar anatomy">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Top bar · 28 px · drawn at 2×</h2>
+    <div style="display:flex;gap:40px">
+      <div style="width:620px;display:flex;flex-direction:column;gap:14px">
+        <div style="position:relative;height:56px;border-radius:10px;overflow:hidden;background:#24308a">
+          <div aria-hidden="true" style="position:absolute;left:-40px;top:-60px;width:420px;height:200px;border-radius:50%;background:#2d4cff;filter:blur(40px)"></div>
+          <div class="glass" style="position:absolute;inset:0;border-radius:0;border-width:0;display:flex;align-items:center;gap:40px;padding:0 28px;font-size:26px;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)">
+            <img src="/_blob/450307cfb3ec6f66202838ea08c10540" alt="eQuanticOS menu" width="44" height="44" style="display:block;flex:none;margin:0 -6px">
+            <strong style="font-weight:600">Acervo</strong><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span>
+          </div>
+        </div>
+        <div class="co"><b>1</b>System menu · eQuantic symbol, 22 px (glyph ≈ 13) in a 28 × 28 target, flush with the corner</div>
+        <div class="co"><b>2</b>Active app · 13 / 600, the only bold word in the bar</div>
+        <div class="co"><b>3</b>Menus · 13 / 400, 20 px apart, hit area is the full bar height</div>
+      </div>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:14px">
+        <div style="position:relative;height:56px;border-radius:10px;overflow:hidden;background:#0f5d63">
+          <div aria-hidden="true" style="position:absolute;right:-40px;top:-60px;width:420px;height:200px;border-radius:50%;background:#12b5a5;filter:blur(40px)"></div>
+          <div class="glass" style="position:absolute;inset:0;border-radius:0;border-width:0;display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:0 28px;font-size:26px;white-space:nowrap">
+            <div style="display:flex;align-items:center;gap:8px;height:48px;padding:0 4px;border-radius:24px;background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)">
+              <span style="width:56px;height:48px;display:flex;align-items:center;justify-content:center"><svg width="32" height="32" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6.5a9 9 0 0 1 12 0M4.3 9a5.5 5.5 0 0 1 7.4 0M6.6 11.4a2 2 0 0 1 2.8 0" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+              <span style="width:56px;height:48px;display:flex;align-items:center;justify-content:center"><svg width="32" height="32" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6h2l3-3v10l-3-3H3z" fill="#fff"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+              <span style="width:56px;height:48px;display:flex;align-items:center;justify-content:center"><svg width="40" height="32" viewBox="0 0 22 16" aria-hidden="true"><rect x="1" y="4" width="17" height="8" rx="2.5" fill="none" stroke="#fff" stroke-width="1.3"/><rect x="3" y="6" width="11" height="4" rx="1" fill="#fff"/><path d="M20 7v2" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+            </div>
+            <span style="font-variant-numeric:tabular-nums">Sun 13 Dec 14:32</span>
+          </div>
+        </div>
+        <div class="co"><b>4</b>Status · 16 px icons in 28 × 28 targets. Hovering merges them into one glass capsule</div>
+        <div class="co"><b>5</b>Clock · tabular numerals so it never jitters. Click opens the calendar</div>
+        <div class="co"><b>6</b>No bottom hairline: the bar ends where its glass ends</div>
+      </div>
+    </div>
+  </section>
+
+  <div style="display:flex;gap:24px">
+    <section class="panel" aria-label="Adaptive tint" style="width:640px;flex:none">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Adaptive tint</h2>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="position:relative;height:200px;border-radius:14px;overflow:hidden;background:#e9eef7">
+            <div aria-hidden="true" style="position:absolute;left:-30px;top:40px;width:200px;height:160px;border-radius:50%;background:#ffc9a8;filter:blur(40px)"></div>
+            <div aria-hidden="true" style="position:absolute;right:-30px;top:-20px;width:180px;height:140px;border-radius:50%;background:#b9d2ff;filter:blur(40px)"></div>
+            <div style="position:absolute;left:0;right:0;top:0;height:28px;background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);box-shadow:inset 0 -1px 0 rgba(14,19,36,.06);display:flex;align-items:center;gap:14px;padding:0 12px;font-size:13px;color:#0e1324"><strong style="font-weight:600">Acervo</strong><span>File</span><span>Edit</span><span style="flex:1"></span><span>14:32</span></div>
+            <div style="position:absolute;left:50%;bottom:12px;transform:translateX(-50%);height:56px;border-radius:20px;padding:0 8px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.40);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.7);box-shadow:0 8px 24px rgba(14,19,36,.12)"><span style="width:40px;height:40px;border-radius:12px;background:#1F6FD1"></span><span style="width:40px;height:40px;border-radius:12px;background:#1b2234"></span><span style="width:40px;height:40px;border-radius:12px;background:#12a594"></span></div>
+          </div>
+          <span class="mono">light wallpaper · luminance 0.78 → dark ink, white 45 %</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="position:relative;height:200px;border-radius:14px;overflow:hidden;background:#0b1020">
+            <div aria-hidden="true" style="position:absolute;left:-30px;top:40px;width:200px;height:160px;border-radius:50%;background:#2d4cff;filter:blur(40px);opacity:.7"></div>
+            <div aria-hidden="true" style="position:absolute;right:-30px;top:-20px;width:180px;height:140px;border-radius:50%;background:#a23bff;filter:blur(40px);opacity:.5"></div>
+            <div class="glass" style="position:absolute;left:0;right:0;top:0;height:28px;border-radius:0;border-width:0;display:flex;align-items:center;gap:14px;padding:0 12px;font-size:13px"><strong style="font-weight:600">Acervo</strong><span>File</span><span>Edit</span><span style="flex:1"></span><span>14:32</span></div>
+            <div class="glass" style="position:absolute;left:50%;bottom:12px;transform:translateX(-50%);height:56px;border-radius:20px;padding:0 8px;display:flex;align-items:center;gap:8px"><span style="width:40px;height:40px;border-radius:12px;background:#1F6FD1"></span><span style="width:40px;height:40px;border-radius:12px;background:#1b2234"></span><span style="width:40px;height:40px;border-radius:12px;background:#12a594"></span></div>
+          </div>
+          <span class="mono">dark wallpaper · luminance 0.06 → light ink, white 10 %</span>
+        </div>
+      </div>
+      <span style="font-size:12.5px;line-height:18px;color:#a4acc0">The compositor samples what sits under each bar four times a second. Ink flips between light and dark with a 0.1 hysteresis so it never flickers, and the glass adds just enough tint to keep 4.5 : 1.</span>
+    </section>
+
+    <section class="panel" aria-label="Dock" style="flex:1">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Dock · 72 px · r 24 = icon 14 + inset 10</h2>
+      <div style="position:relative;height:140px;border-radius:14px;overflow:hidden;background:#0b1020">
+        <div aria-hidden="true" style="position:absolute;left:40px;top:20px;width:300px;height:160px;border-radius:50%;background:#2d4cff;filter:blur(60px);opacity:.7"></div>
+        <div aria-hidden="true" style="position:absolute;right:40px;top:30px;width:260px;height:140px;border-radius:50%;background:#ff7a45;filter:blur(60px);opacity:.45"></div>
+        <nav class="glass dk" aria-label="Dock demo" onMouseMove="{{move}}" onMouseLeave="{{leave}}" style="position:absolute;left:50%;bottom:14px;transform:translateX(-50%);height:72px;border-radius:24px;padding:0 10px;display:flex;align-items:center;gap:10px">
+          <span aria-hidden="true" style="{{sheen}}"></span>
+          <a href="#" aria-label="Acervo" style="background:#1F6FD1"><span class="tip glass">Acervo</span><svg width="26" height="26" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5.5a1.5 1.5 0 0 1 1.5-1.5H8l2 2h6.5A1.5 1.5 0 0 1 18 7.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 2 14.5z" fill="none" stroke="#fff" stroke-width="1.5"/></svg><span aria-hidden="true" style="position:absolute;bottom:-8px;width:4px;height:4px;border-radius:50%;background:rgba(238,241,248,.8)"></span></a>
+          <a href="#" aria-label="Terminal" style="background:#1b2234"><span class="tip glass">Terminal</span><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 4 4-4 4M12 16h7" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span aria-hidden="true" style="position:absolute;bottom:-8px;width:4px;height:4px;border-radius:50%;background:rgba(238,241,248,.8)"></span></a>
+          <a href="#" aria-label="Browser" style="background:#12a594"><span class="tip glass">Browser</span><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M4 12h16M12 4c2.5 2.5 2.5 13.5 0 16M12 4c-2.5 2.5-2.5 13.5 0 16" fill="none" stroke="#fff" stroke-width="1.4"/></svg></a>
+          <a href="#" aria-label="Settings" style="background:#5d6680"><span class="tip glass">Settings</span><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></a>
+          <span aria-hidden="true" style="width:1px;height:40px;background:rgba(255,255,255,.22)"></span>
+          <a href="#" aria-label="Trash" style="background:rgba(255,255,255,.14)"><span class="tip glass">Trash</span><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></a>
+        </nav>
+      </div>
+      <div style="display:flex;justify-content:space-between;gap:8px">
+        <div class="st"><span style="width:52px;height:52px;margin-top:8px;border-radius:14px;background:#1F6FD1"></span><span style="height:4px"></span><span class="mono">rest</span></div>
+        <div class="st"><span style="width:52px;height:52px;border-radius:14px;background:#1F6FD1;margin-bottom:8px"></span><span style="height:4px"></span><span class="mono">hover −6</span></div>
+        <div class="st"><span style="width:52px;height:52px;margin-top:8px;border-radius:14px;background:#1F6FD1;transform:scale(.92);filter:brightness(.85)"></span><span style="height:4px"></span><span class="mono">press .92</span></div>
+        <div class="st"><span style="width:52px;height:52px;margin-top:8px;border-radius:14px;background:#1F6FD1"></span><span style="width:4px;height:4px;border-radius:50%;background:rgba(238,241,248,.8)"></span><span class="mono">running</span></div>
+        <div class="st"><span style="width:52px;height:52px;margin-top:8px;border-radius:14px;background:#1F6FD1;box-shadow:0 0 0 2px #66A9EA,0 0 18px rgba(102,169,234,.7)"></span><span style="height:4px"></span><span class="mono">attention</span></div>
+        <div class="st"><span style="width:52px;height:52px;margin-top:8px;border-radius:14px;background:#1F6FD1;opacity:.55"></span><span style="width:4px;height:4px;border-radius:50%;background:rgba(238,241,248,.4)"></span><span class="mono">launching</span></div>
+        <div class="st"><span style="width:52px;height:52px;margin-top:8px;border-radius:14px;border:1.5px dashed rgba(255,255,255,.35);box-sizing:border-box"></span><span style="height:4px"></span><span class="mono">drop gap</span></div>
+      </div>
+      <span style="font-size:12.5px;line-height:18px;color:#a4acc0">Touch: icons 60, bar 84, labels on long press. No magnification: a 6 px lift says the same without moving its neighbours under the pointer.</span>
+    </section>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Effects · what each one does and how it degrades</h2>
+    <table class="t">
+      <thead><tr>
+        <th scope="col" style="width:16%">Effect</th>
+        <th scope="col" style="width:38%">What it does</th>
+        <th scope="col" style="width:24%">Value</th>
+        <th scope="col" style="width:22%">Fallback</th>
+      </tr></thead>
+      <tbody>
+        <tr><th scope="row" style="font-weight:500">Blur and saturation</th><td>Frosts what is behind, so text on the bar stays readable</td><td class="mono">blur 28 · sat 180 %</td><td style="color:#c9d0e2">Reduce transparency: solid #232838</td></tr>
+        <tr><th scope="row" style="font-weight:500">Specular rim</th><td>A 1 px highlight on top and a shade below give the glass thickness</td><td class="mono">white 32 % · ink 18 %</td><td style="color:#c9d0e2">Kept: it is static</td></tr>
+        <tr><th scope="row" style="font-weight:500">Light follows pointer</th><td>The sheen slides toward the pointer along the dock and bars</td><td class="mono">radial 140 × 70 · 120 ms</td><td style="color:#c9d0e2">Reduce motion: sheen fixed at centre</td></tr>
+        <tr><th scope="row" style="font-weight:500">Edge refraction</th><td>A thin band at the edge bends the background more than the centre</td><td class="mono">6 px band · 4 px shift</td><td style="color:#c9d0e2">Low-end GPU: off</td></tr>
+        <tr><th scope="row" style="font-weight:500">Adaptive tint</th><td>Ink and tint flip with the luminance under the bar</td><td class="mono">4 Hz · hysteresis 0.1</td><td style="color:#c9d0e2">Increase contrast: solid bar</td></tr>
+        <tr><th scope="row" style="font-weight:500">Grouping</th><td>Hovered neighbours merge into one capsule, like drops joining</td><td class="mono">morph 200 ms</td><td style="color:#c9d0e2">Reduce motion: crossfade</td></tr>
+        <tr><th scope="row" style="font-weight:500">Hover lift</th><td>The icon rises and its label appears in thin glass</td><td class="mono">−6 px · 120 ms</td><td style="color:#c9d0e2">Reduce motion: label only</td></tr>
+        <tr><th scope="row" style="font-weight:500">Press</th><td>The glass compresses like gel, the rim brightens</td><td class="mono">scale 0.92 · rim +20 %</td><td style="color:#c9d0e2">Kept, 80 ms</td></tr>
+        <tr><th scope="row" style="font-weight:500">Attention</th><td>The rim glows in accent, pulses three times, then stays lit. Never bounces</td><td class="mono">1.2 s period</td><td style="color:#c9d0e2">Reduce motion: steady glow</td></tr>
+        <tr><th scope="row" style="font-weight:500">Launch</th><td>The icon breathes until the first frame, then morphs into the window</td><td class="mono">≤ 400 ms</td><td style="color:#c9d0e2">Reduce motion: dimmed dot</td></tr>
+        <tr><th scope="row" style="font-weight:500">Minimise</th><td>The window shrinks into its own dock icon</td><td class="mono">spring 0.32 s · ζ 0.86</td><td style="color:#c9d0e2">Reduce motion: fade 160 ms</td></tr>
+        <tr><th scope="row" style="font-weight:500">Scroll edge</th><td>Content scrolling under a bar dissolves into the glass instead of being cut</td><td class="mono">24 px mask</td><td style="color:#c9d0e2">Kept</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1360}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { hx: null };
+  }
+  renderVals() {
+    const hx = this.state.hx;
+    const pos = hx == null ? '50%' : hx + 'px';
+    return {
+      sheen: 'position:absolute;inset:0;border-radius:24px;pointer-events:none;background:radial-gradient(140px 70px at ' + pos + ' 0,rgba(255,255,255,.38),transparent 70%);transition:background .12s ease-out',
+      move: (e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        this.setState({ hx: Math.round(e.clientX - r.left) });
+      },
+      leave: () => this.setState({ hx: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+const fs = require('fs');
+const src = fs.readFileSync(require('path').join(__dirname, '..', 'project', 'Settings.dc.html'), 'utf8').match(/<script type="text\/x-dc"[^>]*>([\s\S]*?)<\/script>/)[1];
+class DCLogic { constructor(p) { this.props = p; } setState(u) { this.state = Object.assign({}, this.state, u); } }
+const Component = new Function('DCLogic', 'setTimeout', 'clearTimeout', src + '\nreturn Component;')(DCLogic, () => 1, () => {});
+const assert = (c, m) => { if (!c) { console.error('FAIL:', m); process.exit(1); } console.log('ok -', m); };
+const c = new Component({ now: '2026-12-13T16:00:00Z' });
+const labels = (q) => c.search(q).map((r) => r.label);
+assert(labels('dark').includes('Appearance'), '“dark” finds Appearance');
+assert(labels('font').includes('Text size'), '“font” finds Text size');
+assert(labels('wifi').includes('Wi-Fi'), '“wifi” finds Wi-Fi');
+assert(['24-hour time', 'Time zone', 'Now'].every((l) => labels('clock').includes(l)), '“clock” finds 24-hour time, Time zone and Now');
+assert(labels('telemetry').includes('Share diagnostics'), '“telemetry” finds Share diagnostics');
+assert(labels('zzzz').length === 0, 'nonsense finds nothing');
+let v = c.renderVals();
+assert(v.winStyle.includes('#141A2C') && v.paneName === 'Appearance', 'starts dark on Appearance');
+const row = (id) => c.renderVals().rows.find((r) => r.label === id);
+row('Appearance').opts.find((o) => o.l === 'Light').pick();
+assert(c.renderVals().winStyle.includes('#F5F7FB'), 'Light restyles the window');
+row('Accent colour').opts.find((o) => o.l === 'Purple').pick();
+assert(c.renderVals().nav.find((n) => n.current === 'page').style.includes('#7a4fd6'), 'Purple accent marks the current section');
+c.go('windows');
+row('Window controls').opts.find((o) => o.l === 'Right').pick(); v = c.renderVals();
+assert(v.ctrls.map((q) => q.glyph).join('|').startsWith('M4 7h6') && v.titleStyle.includes('row-reverse'), 'Right puts the cluster on the right with close at the outer end');
+row('Control glyphs').opts.find((o) => o.l === 'Always').pick();
+assert(c.renderVals().glyphsOn === true, 'Always shows the glyphs');
+c.go('accessibility');
+row('Reduce transparency').toggle();
+assert(!c.renderVals().sideStyle.includes('backdrop-filter'), 'Reduce transparency makes the sidebar solid');
+row('Text size').change({ target: { value: '130' } });
+assert(c.renderVals().contentStyle.includes('zoom:1.3'), 'Text size 130 % scales the content');
+row('Reduce motion').toggle();
+assert(c.renderVals().winStyle.includes('transition:none'), 'Reduce motion removes transitions');
+c.go('language');
+row('Region').change({ target: { value: 'Germany' } });
+const de = row('Preview').text.replace(/ | /g, ' ');
+assert(de.startsWith('1.234,5 · 13.12.2026') && de.endsWith('Monday'), 'Germany: ' + de);
+row('Region').change({ target: { value: 'United States' } });
+const us = row('Preview').text;
+assert(us.startsWith('1,234.5 · 12/13/2026') && us.endsWith('Sunday'), 'United States: ' + us);
+c.go('datetime');
+row('Time zone').change({ target: { value: 'Asia/Tokyo' } });
+row('24-hour time').toggle();
+const now = row('Now').text;
+assert(/1:00/.test(now) && /am/i.test(now) && now.includes('Tokyo'), 'Tokyo in 12 h: ' + now);
+c.setState({ q: 'rollback' }); v = c.renderVals();
+assert(v.searching && v.results.length === 1, 'search shows one result for “rollback”');
+v.results[0].go(); v = c.renderVals();
+assert(c.state.pane === 'updates' && c.state.flash === 'rollback' && c.state.q === '', 'clicking a result opens Updates and flashes the row');
+c.go('about');
+assert(c.renderVals().rows.map((r) => r.text).join(' ').includes('Linux 7.3.8') && c.renderVals().rows.map((r) => r.text).join(' ').includes('systemd 262.2'), 'About shows the recipe versions');
+console.log('ALL PASS');
+// the research board's vocabulary table
+const k = new Component({ now: '2026-12-13T16:00:00Z' });
+const lands = (q) => k.search(q).map((r) => r.label);
+const expect = { dark: ['Appearance'], font: ['Text size'], wifi: ['Wi-Fi'], clock: ['24-hour time', 'Time zone', 'Now'], telemetry: ['Share diagnostics'], rollback: ['Keep the previous image'] };
+for (const [q, want] of Object.entries(expect)) {
+  const got = lands(q);
+  if (!want.every((w) => got.includes(w))) { console.error('FAIL vocabulary', q, got); process.exit(1); }
+}
+console.log('ok - research board vocabulary table matches search()');

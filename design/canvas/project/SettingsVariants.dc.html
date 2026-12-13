@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings variants</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.cap{font-size:12px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-width:0}
+.glass{background:rgba(255,255,255,.10);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.32);box-sizing:border-box}
+.thick{background:rgba(28,34,54,.86);-webkit-backdrop-filter:blur(40px) saturate(200%);backdrop-filter:blur(40px) saturate(200%);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 12px 32px rgba(0,0,0,.45);box-sizing:border-box}
+.lw{border-radius:18px;background:#F5F7FB;border:1px solid rgba(14,19,36,.10);box-shadow:0 24px 60px rgba(0,0,0,.35);color:#0E1324;overflow:hidden;height:560px;display:flex;flex-direction:column}
+.sq{width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(14,19,36,.3)}
+.lrow{height:44px;display:flex;align-items:center;gap:12px;padding:0 14px;font-size:14px;border-bottom:1px solid rgba(14,19,36,.07)}
+.tile{height:76px;border-radius:16px;padding:12px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;font-size:12.5px}
+.rl{display:flex;flex-direction:column;gap:2px}.rl strong{font-size:13px}.rl span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+.card{border-radius:14px;background:#1B2234;padding:16px;display:flex;flex-direction:column;gap:10px}
+</style>
+</helmet>
+<div style="width:1440px;height:1340px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em">Settings · variants</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">A narrow window drills in instead of squeezing. A permission prompt, the life of an update, quick settings, and the rules.</p>
+  </div>
+
+  <div style="display:flex;gap:24px">
+    <div style="width:400px;display:flex;flex-direction:column;gap:8px">
+      <span class="cap">Narrow · light · sections become a list</span>
+      <section class="lw" aria-label="Settings, narrow, section list">
+        <div style="height:52px;flex:none;display:flex;align-items:center;gap:10px;padding:0 16px">
+          <div style="display:flex;gap:10px" aria-hidden="true"><span class="sq" style="background:#FF5A52"></span><span class="sq" style="background:#F5B83D"></span><span class="sq" style="background:#2FBF5B"></span></div>
+          <strong style="flex:1;text-align:center;font-size:13px;margin-right:62px">Settings</strong>
+        </div>
+        <div style="padding:0 10px 10px;display:flex;flex-direction:column;gap:8px;overflow:hidden">
+          <span style="height:32px;border-radius:9px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(14,19,36,.10);display:flex;align-items:center;padding:0 12px;font-size:13px;color:#6B7387">Search</span>
+          <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+            <span style="font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#4A5268;padding:4px 4px 0">{{g.name}}</span>
+            <div style="border-radius:12px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(14,19,36,.08);overflow:hidden">
+              <sc-for list="{{g.items}}" as="i" hint-placeholder-count="3">
+                <div class="lrow"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="{{i.icon}}" fill="none" stroke="#0050A0" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="flex:1">{{i.name}}</span><span style="color:#6B7387;font-size:13px">{{i.value}}</span><svg aria-hidden="true" width="8" height="12" viewBox="0 0 8 12"><path d="m2 2 4 4-4 4" fill="none" stroke="#6B7387" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+    </div>
+
+    <div style="width:400px;display:flex;flex-direction:column;gap:8px">
+      <span class="cap">Narrow · drilled into a section, with the way back</span>
+      <section class="lw" aria-label="Settings, narrow, Accessibility">
+        <div style="height:52px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px 0 16px">
+          <div style="display:flex;gap:10px" aria-hidden="true"><span class="sq" style="background:#FF5A52"></span><span class="sq" style="background:#F5B83D"></span><span class="sq" style="background:#2FBF5B"></span></div>
+          <span style="height:30px;padding:0 10px 0 6px;border-radius:15px;display:flex;align-items:center;gap:4px;font-size:13px;color:#0050A0;font-weight:500;margin-left:6px"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M7.5 2.5 4 6l3.5 3.5" fill="none" stroke="#0050A0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Settings</span>
+          <strong style="font-size:13px">Accessibility</strong>
+        </div>
+        <div style="padding:4px 10px 10px;display:flex;flex-direction:column;gap:10px">
+          <span style="font-size:13px;color:#4A5268;padding:0 4px">Make the system easier to see, hear and use</span>
+          <div style="border-radius:12px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(14,19,36,.08);overflow:hidden">
+            <sc-for list="{{a11y}}" as="r" hint-placeholder-count="5">
+              <div style="min-height:56px;display:flex;align-items:center;gap:12px;padding:8px 14px;box-sizing:border-box;border-bottom:1px solid rgba(14,19,36,.07)">
+                <div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px">{{r.label}}</span><span style="font-size:12px;color:#4A5268">{{r.hint}}</span></div>
+                <span style="{{r.sw}}"><span style="{{r.knob}}"></span></span>
+              </div>
+            </sc-for>
+          </div>
+          <span style="font-size:12px;line-height:17px;color:#4A5268;padding:0 4px">Below 720 px the sidebar folds into this list. Each section opens as its own page, and the titlebar shows the way back.</span>
+        </div>
+      </section>
+    </div>
+
+    <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+      <span class="cap">Permission prompt · from the system, not the app</span>
+      <div style="position:relative;height:560px;border-radius:16px;overflow:hidden;background:#0b1020">
+        <div aria-hidden="true" style="position:absolute;left:-40px;top:100px;width:420px;height:420px;border-radius:50%;background:#1F6FD1;filter:blur(100px);opacity:.45"></div>
+        <div style="position:absolute;left:24px;top:60px;width:420px;height:300px;border-radius:14px;background:rgba(20,24,38,.9);border:1px solid rgba(255,255,255,.1);filter:blur(1px);opacity:.7"></div>
+        <div style="position:absolute;inset:0;background:rgba(11,16,32,.45)"></div>
+        <section class="thick" role="dialog" aria-label="Camera permission" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:380px;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center">
+          <span style="width:56px;height:56px;border-radius:16px;background:#12a594;display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M4 12h16M12 4c2.5 2.5 2.5 13.5 0 16M12 4c-2.5 2.5-2.5 13.5 0 16" fill="none" stroke="#fff" stroke-width="1.4"/></svg></span>
+          <strong style="font-size:17px">Browser wants to use the camera</strong>
+          <span style="font-size:13px;line-height:19px;color:#c9d0e2">“meet.example.org is asking to start a video call.”</span>
+          <span style="font-size:12px;color:#a4acc0">The reason comes from the app. The question and the buttons come from the system, so apps can’t dress them up.</span>
+          <div style="display:flex;flex-direction:column;gap:8px;width:100%">
+            <span style="height:40px;border-radius:20px;background:#0050A0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600">Allow while using the app</span>
+            <span style="height:40px;border-radius:20px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500">Allow once</span>
+            <span style="height:40px;border-radius:20px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500">Don’t allow</span>
+          </div>
+          <span style="font-size:12px;color:#a4acc0">Change it later in Settings › Privacy</span>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:24px;align-items:flex-start">
+    <div style="width:420px;display:flex;flex-direction:column;gap:8px">
+      <span class="cap">An update’s life · image-based, with a way back</span>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between"><strong style="font-size:14px">Downloading base 0.2</strong><span style="font-size:12.5px;color:#a4acc0">63 %</span></div>
+        <div style="height:6px;border-radius:3px;background:#2A3247"><div style="width:63%;height:6px;border-radius:3px;background:#1F6FD1"></div></div>
+        <span style="font-size:12.5px;color:#a4acc0">412 MB · keeps working while it downloads, pauses on metered networks</span>
+      </div>
+      <div class="card" style="margin-top:8px">
+        <strong style="font-size:14px">Ready · restart takes about 30 s</strong>
+        <span style="font-size:12.5px;color:#a4acc0">The new image waits beside the current one. Nothing changes until you restart.</span>
+        <div style="display:flex;gap:8px"><span style="height:34px;padding:0 14px;border-radius:17px;background:rgba(255,255,255,.12);display:flex;align-items:center;font-size:13px">Tonight at 03:00</span><span style="height:34px;padding:0 16px;border-radius:17px;background:#0050A0;display:flex;align-items:center;font-size:13px;font-weight:600">Restart now</span></div>
+      </div>
+      <div class="card" style="margin-top:8px;box-shadow:inset 0 0 0 1px rgba(245,184,61,.45)">
+        <strong style="font-size:14px;color:#F5B83D">Back on base 0.1</strong>
+        <span style="font-size:12.5px;line-height:18px;color:#c9d0e2">Base 0.2 didn’t finish starting, so the previous image started instead. Your files were never touched.</span>
+        <span style="font-size:12.5px;color:#66A9EA">See what happened</span>
+      </div>
+    </div>
+
+    <div style="width:420px;display:flex;flex-direction:column;gap:8px">
+      <span class="cap">Quick settings · from the status capsule in the top bar</span>
+      <div style="position:relative;height:500px;border-radius:16px;overflow:hidden;background:#0b1020">
+        <div aria-hidden="true" style="position:absolute;left:60px;top:140px;width:360px;height:360px;border-radius:50%;background:#12b5a5;filter:blur(100px);opacity:.4"></div>
+        <div class="glass" style="position:absolute;left:0;right:0;top:0;height:28px;border-width:0 0 1px 0;display:flex;align-items:center;justify-content:flex-end;padding:0 10px;gap:10px;font-size:12px"><span style="height:22px;padding:0 8px;border-radius:11px;background:rgba(255,255,255,.22);display:flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6.5a9 9 0 0 1 12 0M4.3 9a5.5 5.5 0 0 1 7.4 0M6.6 11.4a2 2 0 0 1 2.8 0" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg><svg width="18" height="14" viewBox="0 0 22 16" aria-hidden="true"><rect x="1" y="4" width="17" height="8" rx="2.5" fill="none" stroke="#fff" stroke-width="1.3"/><rect x="3" y="6" width="11" height="4" rx="1" fill="#fff"/></svg></span><span>16:00</span></div>
+        <div class="thick" style="position:absolute;right:8px;top:36px;width:340px;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px">
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+            <div class="tile" style="background:#1F6FD1"><strong>Wi-Fi</strong><span style="opacity:.85">eQuantic-5G</span></div>
+            <div class="tile" style="background:#1F6FD1"><strong>Bluetooth</strong><span style="opacity:.85">Keyboard</span></div>
+            <div class="tile" style="background:rgba(255,255,255,.10)"><strong>Do Not Disturb</strong><span style="color:#a4acc0">Off</span></div>
+            <div class="tile" style="background:#1F6FD1"><strong>Night light</strong><span style="opacity:.85">From 18:00</span></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:12.5px">
+            <span>Brightness</span><div style="height:28px;border-radius:14px;background:rgba(255,255,255,.10);overflow:hidden"><div style="width:70%;height:28px;background:rgba(255,255,255,.85)"></div></div>
+            <span>Volume</span><div style="height:28px;border-radius:14px;background:rgba(255,255,255,.10);overflow:hidden"><div style="width:60%;height:28px;background:rgba(255,255,255,.85)"></div></div>
+          </div>
+          <div style="display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08);font-size:12px;font-weight:500"><span style="flex:1;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center">Light</span><span style="flex:1;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#1F6FD1">Dark</span><span style="flex:1;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center">Auto</span></div>
+          <span style="font-size:13px;color:#66A9EA;text-align:center">All settings…</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="panel" aria-label="Rules" style="flex:1;margin-top:26px">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Rules</h2>
+      <div class="rl"><strong>Changes apply at once</strong><span>Undo is switching back. Only actions that lose data or sign you out ask to confirm.</span></div>
+      <div class="rl"><strong>One home per setting</strong><span>Quick settings, search and app links all open the same row, never a copy.</span></div>
+      <div class="rl"><strong>Hints say the consequence</strong><span>“Glass becomes solid”, not “Enables reduced transparency mode”.</span></div>
+      <div class="rl"><strong>Private by default</strong><span>Anything that shares data starts off and says so.</span></div>
+      <div class="rl"><strong>Locked, not hidden</strong><span>A setting an admin locks shows a lock and who locked it.</span></div>
+      <div class="rl"><strong>Reachable everywhere</strong><span>/ or Ctrl F searches. Ctrl , opens Settings from any app.</span></div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1340}}'>
+const I = {
+  wifi: 'M2 6.5a9 9 0 0 1 12 0M4.3 9a5.5 5.5 0 0 1 7.4 0M6.6 11.4a2 2 0 0 1 2.8 0',
+  bt: 'M5 5l6 6-3 3V2l3 3-6 6',
+  display: 'M2 3h12v8H2zM6 14h4M8 11v3',
+  sound: 'M3 6h2l3-3v10l-3-3H3zM11 5.5a3.5 3.5 0 0 1 0 5',
+  appearance: 'M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zM8 2v12',
+  a11y: 'M8 2.2v.1M3 5.5h10M8 5.5v4M8 9.5l-2.5 4M8 9.5l2.5 4',
+  bell: 'M4 11V7a4 4 0 0 1 8 0v4l1 1H3zM6.5 13.5a1.5 1.5 0 0 0 3 0'
+};
+function sw(on) {
+  return {
+    sw: 'width:40px;height:24px;border-radius:12px;padding:3px;box-sizing:border-box;display:flex;flex:none;background:' + (on ? '#1F6FD1' : '#D5DAE4'),
+    knob: 'width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transform:translateX(' + (on ? 16 : 0) + 'px)'
+  };
+}
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      groups: [
+        { name: 'Connect', items: [{ name: 'Wi-Fi & network', icon: I.wifi, value: 'On' }, { name: 'Bluetooth', icon: I.bt, value: 'On' }] },
+        { name: 'Device', items: [{ name: 'Displays', icon: I.display, value: '' }, { name: 'Sound', icon: I.sound, value: '60 %' }] },
+        { name: 'Personal', items: [{ name: 'Appearance', icon: I.appearance, value: 'Light' }, { name: 'Notifications', icon: I.bell, value: '' }, { name: 'Accessibility', icon: I.a11y, value: '' }] }
+      ],
+      a11y: [
+        Object.assign({ label: 'Reduce transparency', hint: 'Glass becomes solid' }, sw(false)),
+        Object.assign({ label: 'Reduce motion', hint: 'Crossfades instead of movement' }, sw(true)),
+        Object.assign({ label: 'Increase contrast', hint: 'Stronger edges and text' }, sw(false)),
+        Object.assign({ label: 'Screen reader', hint: 'Speaks what is on screen' }, sw(false)),
+        Object.assign({ label: 'Sticky keys', hint: 'Press shortcut keys one at a time' }, sw(false))
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

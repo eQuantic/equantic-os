@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings: Notifications</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
+.nav{width:100%;height:26px;border:0;border-radius:7px;display:flex;align-items:center;gap:10px;padding:0 8px;font:400 13px Inter,system-ui,sans-serif;text-align:left;background:transparent;color:#c9d0e2}
+.app{width:100%;border:0;border-radius:10px;display:flex;align-items:center;gap:10px;padding:8px 10px;text-align:left;cursor:pointer;font-family:Inter,system-ui,sans-serif;color:#eef1f8;box-sizing:border-box}
+.card{border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);padding:4px 14px;display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:14px;min-height:46px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.row:last-child{border-bottom:0}
+.seg{display:flex;gap:2px;padding:2px;border-radius:9px;background:rgba(255,255,255,.08)}
+.opt{height:26px;padding:0 11px;border:0;border-radius:7px;font:500 12px Inter,system-ui,sans-serif;cursor:pointer}
+.sw{width:40px;height:24px;border-radius:12px;border:0;padding:3px;cursor:pointer;display:flex;flex:none}
+.sw span{width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.btn{height:30px;padding:0 14px;border-radius:9px;border:0;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.sel{height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:#1b2234;color:#eef1f8;padding:0 8px;font:400 12.5px Inter,system-ui,sans-serif}
+.app:focus-visible,.opt:focus-visible,.sw:focus-visible,.btn:focus-visible,.sel:focus-visible{outline:2px solid #66A9EA;outline-offset:1px}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1240px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Settings › Notifications</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Apps sorted by how much they sent this week. Take the suggestion, change an app’s level and watch the preview, then open All notifications for Do Not Disturb, summaries and the lock screen.</p>
+  </div>
+
+  <div style="position:relative;width:1328px;height:740px;border-radius:16px;overflow:hidden;background:#0b1020">
+    <div aria-hidden="true" style="position:absolute;left:-80px;top:120px;width:620px;height:520px;border-radius:50%;background:#1F6FD1;filter:blur(110px);opacity:.42"></div>
+    <div aria-hidden="true" style="position:absolute;left:820px;top:-80px;width:540px;height:440px;border-radius:50%;background:#a23bff;filter:blur(120px);opacity:.24"></div>
+    <section aria-label="Settings" style="position:absolute;left:40px;top:30px;width:1248px;height:680px;border-radius:18px;background:#141A2C;border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 90px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden">
+      <div style="height:44px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;color:#c9d0e2;font-size:13px;font-weight:600"><span style="width:14px;height:14px;border-radius:4px;background:#FF5A52"></span><span style="width:14px;height:14px;border-radius:4px;background:#F5B83D"></span><span style="width:14px;height:14px;border-radius:4px;background:#2FBF5B"></span><span style="flex:1;text-align:center;margin-right:62px">Notifications</span></div>
+      <div style="flex:1;min-height:0;display:flex;gap:8px;padding:0 8px 8px">
+        <aside aria-label="Settings sections" style="width:200px;flex:none;border-radius:12px;padding:8px;background:rgba(255,255,255,.04);display:flex;flex-direction:column;gap:2px">
+          <span class="nav">Wi-Fi &amp; network</span><span class="nav">Bluetooth</span><span class="nav">Displays</span><span class="nav">Sound</span><span class="nav">Appearance</span><span class="nav">Windows &amp; desktop</span>
+          <span class="nav" aria-current="page" style="background:#1F6FD1;color:#fff">Notifications</span>
+          <span class="nav">Accessibility</span><span class="nav">Date &amp; time</span><span class="nav">Privacy</span><span class="nav">Developer</span><span class="nav">Updates</span><span class="nav">About</span>
+        </aside>
+        <div role="listbox" aria-label="Apps" style="width:330px;flex:none;display:flex;flex-direction:column;gap:2px;padding:8px 4px;overflow:auto">
+          <button class="app" role="option" aria-selected="{{allSel}}" onClick="{{pickAll}}" style="{{allStyle}}"><span style="width:28px;height:28px;border-radius:8px;flex:none;background:#2A3247;display:flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20h4" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></span><span style="flex:1;display:flex;flex-direction:column;gap:1px"><span style="font-size:13.5px;font-weight:600">All notifications</span><span style="font-size:11.5px;color:#a4acc0">Do Not Disturb, summaries, lock screen</span></span></button>
+          <span style="font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#a4acc0;padding:10px 10px 4px">Apps · most this week</span>
+          <sc-for list="{{apps}}" as="a" hint-placeholder-count="7">
+            <button class="app" role="option" aria-selected="{{a.selected}}" onClick="{{a.pick}}" style="{{a.style}}">
+              <span style="{{a.icon}}"></span>
+              <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+                <span style="display:flex;gap:8px;align-items:baseline"><span style="font-size:13.5px;font-weight:500;flex:1">{{a.name}}</span><span class="mono" style="{{a.levelStyle}}">{{a.level}}</span></span>
+                <span style="display:flex;align-items:center;gap:8px"><span style="flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden"><span style="{{a.bar}}"></span></span><span class="mono" style="color:#a4acc0;width:92px;text-align:right">{{a.stat}}</span></span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+
+        <div style="flex:1;min-width:0;overflow:auto;padding:10px 14px 10px 6px;display:flex;flex-direction:column;gap:12px">
+          <sc-if value="{{showApp}}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{hasSuggestion}}" hint-placeholder-val="{{ true }}">
+              <div style="border-radius:14px;padding:12px 14px;background:rgba(245,184,61,.10);border:1px solid rgba(245,184,61,.4);display:flex;flex-direction:column;gap:8px">
+                <span style="font-size:13.5px;line-height:20px">{{suggestText}}</span>
+                <div style="display:flex;gap:8px"><button class="btn" onClick="{{acceptSuggestion}}" style="background:#1F6FD1;color:#fff">Show quietly</button><button class="btn" onClick="{{dismissSuggestion}}" style="background:rgba(255,255,255,.10);color:#eef1f8">Keep as is</button></div>
+              </div>
+            </sc-if>
+            <div style="display:flex;align-items:center;gap:12px"><span style="{{selIcon}}"></span><span style="display:flex;flex-direction:column;gap:2px"><strong style="font-size:18px">{{selName}}</strong><span style="font-size:12px;color:#a4acc0">{{selSends}}</span></span></div>
+            <div class="card">
+              <div class="row"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13.5px">Level</span><span style="font-size:11.5px;color:#a4acc0">{{levelHint}}</span></span>
+                <div class="seg" role="radiogroup" aria-label="Level"><sc-for list="{{levels}}" as="o" hint-placeholder-count="3"><button class="opt" role="radio" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div></div>
+              <sc-for list="{{switches}}" as="s" hint-placeholder-count="2">
+                <div class="row"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13.5px">{{s.label}}</span><span style="font-size:11.5px;color:#a4acc0">{{s.hint}}</span></span><button class="sw" role="switch" aria-checked="{{s.checked}}" aria-label="{{s.label}}" onClick="{{s.toggle}}" style="{{s.sw}}"><span></span></button></div>
+              </sc-for>
+              <sc-for list="{{segs}}" as="g" hint-placeholder-count="3">
+                <div class="row"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13.5px">{{g.label}}</span><span style="font-size:11.5px;color:#a4acc0">{{g.hint}}</span></span>
+                  <div class="seg" role="radiogroup" aria-label="{{g.label}}"><sc-for list="{{g.opts}}" as="o" hint-placeholder-count="3"><button class="opt" role="radio" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div></div>
+              </sc-for>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <span style="font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#a4acc0">How the next one arrives</span>
+              <div style="display:flex;gap:16px;align-items:flex-start">
+                <div style="{{previewStyle}}">
+                  <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#c9d0e2"><span style="{{previewIcon}}"></span><span style="flex:1">{{selName}}</span><span>now</span></div>
+                  <strong style="font-size:13.5px">{{previewTitle}}</strong>
+                  <span style="font-size:12.5px;line-height:18px;color:#c9d0e2">{{previewBody}}</span>
+                </div>
+                <span style="flex:1;font-size:12.5px;line-height:19px;color:#c9d0e2">{{previewText}}</span>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{showAll}}" hint-placeholder-val="{{ false }}">
+            <strong style="font-size:18px">All notifications</strong>
+            <div class="card">
+              <sc-for list="{{globals}}" as="s" hint-placeholder-count="4">
+                <div class="row"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13.5px">{{s.label}}</span><span style="font-size:11.5px;color:#a4acc0">{{s.hint}}</span></span>
+                  <sc-if value="{{s.isSwitch}}" hint-placeholder-val="{{ true }}"><button class="sw" role="switch" aria-checked="{{s.checked}}" aria-label="{{s.label}}" onClick="{{s.toggle}}" style="{{s.sw}}"><span></span></button></sc-if>
+                  <sc-if value="{{s.isSeg}}" hint-placeholder-val="{{ false }}"><div class="seg" role="radiogroup" aria-label="{{s.label}}"><sc-for list="{{s.opts}}" as="o" hint-placeholder-count="3"><button class="opt" role="radio" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div></sc-if>
+                </div>
+              </sc-for>
+            </div>
+            <span style="font-size:12px;line-height:18px;color:#a4acc0">{{allNote}}</span>
+          </sc-if>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div role="status" class="mono" style="color:#a4acc0;height:14px;margin-top:-8px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>Sorted by noise</strong><span>The list starts with the app that sent the most this week, with how many you actually opened. The noisy one is the first thing you see, not the twentieth.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>A suggestion, with numbers</strong><span>When an app sends 50 or more a week and you open fewer than 1 in 10, one card offers Show quietly. Requests that need you keep showing; Keep as is hides the card for a month.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Three levels, plus what matters</strong><span>Normal, Quiet or Off for each app. Apps that can ask for something get Always show requests; apps that ring get Allow urgent. Nothing else needs a decision.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>See the result before it happens</strong><span>The preview shows how the next notification from this app will arrive with the current choices: a banner, a summary line, a count on the lock screen, or nothing.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>Quiet turns into a summary</strong><span>Quiet notifications can arrive as a summary at the times you pick, so muting never means missing. Do Not Disturb runs on a schedule and alarms always ring.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>Private on the lock screen by default</strong><span>Locked, the screen shows only how many and from which app. Banners can stay until dismissed for anyone who needs more time to read.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+const APPS = [
+  { id: 'claude', name: 'Claude', color: '#6B5BD6', sent: 214, opened: 12, sends: 'Sends: session updates in threads, requests, progress', requests: true, sample: ['eQuanticOS shell design', 'Published the window menu · 37 checks passed'] },
+  { id: 'browser', name: 'Browser', color: '#12a594', sent: 44, opened: 3, sends: 'Sends: notifications from 2 web sites you allowed', sample: ['chat.example.org', 'Ana: Are we still on for tomorrow?'] },
+  { id: 'messages', name: 'Messages', color: '#2FBF5B', sent: 31, opened: 20, sends: 'Sends: texts from your phone, in threads; can reply', scamFilter: true, sample: ['Ana', 'Yes, 10:00 at Martim Moniz'] },
+  { id: 'calendar', name: 'Calendar', color: '#D93B42', sent: 18, opened: 15, sends: 'Sends: reminders, invitations, changes', urgent: true, sample: ['Design review', 'In 10 minutes · video call'] },
+  { id: 'terminal', name: 'Terminal', color: '#1b2234', sent: 16, opened: 9, sends: 'Sends: long commands that finished while you looked away', sample: ['./eqos test desktop', 'Passed in 4 min 12 s'] },
+  { id: 'acervo', name: 'Acervo', color: '#1F6FD1', sent: 9, opened: 1, sends: 'Sends: downloads, copies and moves that finished', sample: ['Download finished', 'systemd-262.2.tar.xz · 15.2 MB'] },
+  { id: 'clock', name: 'Clock', color: '#2A3247', sent: 5, opened: 5, sends: 'Sends: alarms and timers, always urgent', urgent: true, alwaysUrgent: true, sample: ['Alarm · 07:30', 'Wake up'] },
+  { id: 'software', name: 'Software', color: '#0050A0', sent: 3, opened: 2, sends: 'Sends: updates ready, failed or rolled back', sample: ['Update ready', 'Restart to finish'] }
+];
+const LEVEL_HINT = { normal: 'A banner, a sound, a line in the centre', quiet: 'Straight to the centre or the summary · no banner, no sound', off: 'Not delivered · the app is told, so it can stop trying' };
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const prefs = {};
+    APPS.forEach((a) => { prefs[a.id] = { level: 'normal', requests: true, urgent: !!a.alwaysUrgent, scam: true, banner: 'auto', group: 'thread', lock: 'count', badge: true }; });
+    this.state = { sel: 'claude', prefs, dismissed: {}, g: { dnd: true, summary: true, lock: 'count', bannerTime: 'auto', scam: true, sound: true }, status: 'Claude sent the most this week · 214, you opened 12' };
+  }
+  suggestion() {
+    const st = this.state;
+    const a = APPS.filter((x) => !st.dismissed[x.id] && st.prefs[x.id].level === 'normal' && x.sent >= 50 && x.opened / x.sent < 0.1).sort((p, q) => q.sent - p.sent)[0];
+    return a || null;
+  }
+  set(id, patch, status) { const prefs = Object.assign({}, this.state.prefs, { [id]: Object.assign({}, this.state.prefs[id], patch) }); this.setState({ prefs, status }); }
+  renderVals() {
+    const st = this.state;
+    const sw = (on) => 'background:' + (on ? '#1F6FD1' : 'rgba(255,255,255,.22)') + ';justify-content:' + (on ? 'flex-end' : 'flex-start');
+    const opt = (on) => on ? 'background:#1F6FD1;color:#fff' : 'background:transparent;color:#eef1f8';
+    const maxSent = Math.max.apply(null, APPS.map((a) => a.sent));
+    const sorted = APPS.slice().sort((a, b) => b.sent - a.sent);
+    const a = APPS.find((x) => x.id === st.sel) || APPS[0];
+    const p = st.prefs[a.id];
+    const sug = this.suggestion();
+    const levelWord = (x) => { const q = st.prefs[x.id]; return x.alwaysUrgent ? 'urgent' : q.level === 'normal' ? (q.urgent ? 'normal · urgent' : 'normal') : q.level; };
+    let previewText;
+    if (a.alwaysUrgent) previewText = 'Alarms ring and stay on screen until you stop or snooze them, even in Do Not Disturb. You can change the sound, not the level.';
+    else if (p.level === 'off') previewText = 'Nothing will arrive. ' + a.name + ' is told notifications are off, so it can stop sending them.' + (a.requests ? ' Its requests will wait inside the app.' : '');
+    else if (p.level === 'quiet') previewText = 'No banner and no sound: it goes straight to the centre' + (st.g.summary ? ' and into the 13:00 and 19:00 summaries' : '') + '.' + (a.requests && p.requests ? ' Requests that need you still show as a banner.' : '');
+    else previewText = 'A banner for its reading time' + (p.banner === 'stay' ? ', staying until you dismiss it' : '') + ', ' + (st.g.sound ? 'a sound, ' : '') + 'then a line in the centre' + (p.group === 'thread' ? ' joined to its thread' : p.group === 'app' ? ' in the app’s stack' : ' of its own') + '. Locked: ' + (p.lock === 'hide' ? 'nothing on the lock screen.' : p.lock === 'count' ? 'only “1 from ' + a.name + '”.' : 'the full text.');
+    const quietLook = p.level !== 'normal' && !a.alwaysUrgent;
+    const switches = [];
+    if (a.requests) switches.push(['requests', 'Always show requests', 'A request that needs your answer shows as a banner, even when the app is quiet']);
+    if (a.urgent && !a.alwaysUrgent) switches.push(['urgent', 'Allow urgent', 'Reminders that start now can pass Do Not Disturb']);
+    if (a.scamFilter) switches.push(['scam', 'Fold texts with links from unknown senders', 'Flag likely scams and never make their links clickable in a notification']);
+    switches.push(['badge', 'Count on the dock icon', 'How many are unread, on ' + a.name + '’s icon']);
+    return {
+      allSel: st.sel === 'all' ? 'true' : 'false',
+      allStyle: 'background:' + (st.sel === 'all' ? 'rgba(31,111,209,.22)' : 'transparent') + (st.sel === 'all' ? ';box-shadow:inset 0 0 0 1.5px #1F6FD1' : ''),
+      pickAll: () => this.setState({ sel: 'all', status: 'All notifications' }),
+      apps: sorted.map((x) => ({
+        name: x.name, selected: st.sel === x.id ? 'true' : 'false',
+        icon: 'width:28px;height:28px;border-radius:8px;flex:none;background:' + x.color + ';box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)',
+        stat: x.sent + ' · opened ' + x.opened,
+        bar: 'display:block;height:100%;width:' + Math.round(x.sent / maxSent * 100) + '%;background:' + (x.opened / x.sent < 0.1 && x.sent >= 50 ? '#F5B83D' : '#66A9EA'),
+        level: levelWord(x), levelStyle: 'color:' + ({ off: '#FF8A84', quiet: '#F5B83D' }[st.prefs[x.id].level] || '#a4acc0'),
+        style: 'background:' + (st.sel === x.id ? 'rgba(31,111,209,.22)' : 'transparent') + (st.sel === x.id ? ';box-shadow:inset 0 0 0 1.5px #1F6FD1' : ''),
+        pick: () => this.setState({ sel: x.id, status: x.name + ' · ' + x.sent + ' this week, opened ' + x.opened })
+      })),
+      showApp: st.sel !== 'all', showAll: st.sel === 'all',
+      hasSuggestion: !!sug && sug.id === a.id,
+      suggestText: sug ? sug.name + ' sent ' + sug.sent + ' notifications this week and you opened ' + sug.opened + ' (' + Math.round(sug.opened / sug.sent * 100) + ' %). Show them quietly? ' + (sug.requests ? 'Requests that need you will still show.' : '') : '',
+      acceptSuggestion: () => { if (!sug) return; this.set(sug.id, { level: 'quiet' }, sug.name + ' now shows quietly · requests still show'); },
+      dismissSuggestion: () => { if (!sug) return; this.setState({ dismissed: Object.assign({}, st.dismissed, { [sug.id]: true }), status: 'Kept as is · this suggestion comes back in a month at the earliest' }); },
+      selIcon: 'width:40px;height:40px;border-radius:11px;flex:none;background:' + a.color + ';box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)',
+      selName: a.name, selSends: a.sends + ' · ' + a.sent + ' this week',
+      levelHint: a.alwaysUrgent ? 'Alarms are always urgent' : LEVEL_HINT[p.level],
+      levels: (a.alwaysUrgent ? [['urgent', 'Urgent']] : [['normal', 'Normal'], ['quiet', 'Quiet'], ['off', 'Off']]).map((o) => ({ label: o[1], checked: (a.alwaysUrgent || p.level === o[0]) ? 'true' : 'false', style: opt(a.alwaysUrgent || p.level === o[0]), pick: () => { if (a.alwaysUrgent) return; this.set(a.id, { level: o[0] }, a.name + ': ' + o[1].toLowerCase()); } })),
+      switches: switches.map((s) => ({ label: s[1], hint: s[2], checked: p[s[0]] ? 'true' : 'false', sw: sw(!!p[s[0]]), toggle: () => this.set(a.id, { [s[0]]: !p[s[0]] }, s[1] + (p[s[0]] ? ' off' : ' on')) })),
+      segs: [
+        ['banner', 'Banners', 'For their reading time, or until you dismiss them', [['auto', 'Reading time'], ['stay', 'Until dismissed']]],
+        ['group', 'Group', 'Threads keep a conversation or a job in one card', [['thread', 'By thread'], ['app', 'By app'], ['none', 'Don’t']]],
+        ['lock', 'On the lock screen', 'What someone at your desk can see while it is locked', [['hide', 'Nothing'], ['count', 'Count'], ['full', 'Full text']]]
+      ].map((g) => ({ label: g[1], hint: g[2], opts: g[3].map((o) => ({ label: o[1], checked: p[g[0]] === o[0] ? 'true' : 'false', style: opt(p[g[0]] === o[0]), pick: () => this.set(a.id, { [g[0]]: o[0] }, g[1] + ': ' + o[1]) })) })),
+      previewStyle: 'width:320px;flex:none;border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;box-sizing:border-box;background:rgba(20,26,44,.9);border:1px solid rgba(255,255,255,.16);' + (p.level === 'off' && !a.alwaysUrgent ? 'opacity:.25;filter:grayscale(1)' : quietLook ? 'opacity:.6;transform:scale(.94);transform-origin:left top' : '') + (a.alwaysUrgent ? ';box-shadow:0 0 0 2px #66A9EA' : ''),
+      previewIcon: 'width:18px;height:18px;border-radius:5px;background:' + a.color,
+      previewTitle: a.sample[0], previewBody: a.sample[1],
+      previewText,
+      globals: [
+        { isSwitch: true, key: 'dnd', label: 'Do Not Disturb on a schedule', hint: 'Every night 22:00 to 07:30 · alarms always ring, urgent reminders if allowed' },
+        { isSwitch: true, key: 'summary', label: 'Summaries of quiet notifications', hint: 'At 13:00 and 19:00, one card per app' },
+        { isSeg: true, key: 'lock', label: 'Lock screen, for every app', hint: 'Apps can be stricter, never looser', opts: [['hide', 'Nothing'], ['count', 'Count'], ['full', 'Full text']] },
+        { isSeg: true, key: 'bannerTime', label: 'How long banners stay', hint: 'Reading time is 2.5 s + 250 ms a word, 4 to 10 s', opts: [['auto', 'Reading time'], ['long', 'Twice as long'], ['stay', 'Until dismissed']] },
+        { isSwitch: true, key: 'scam', label: 'Fold likely scams', hint: 'Unknown sender + short link + money or urgency words · links never clickable from a notification' },
+        { isSwitch: true, key: 'sound', label: 'Sounds', hint: 'Normal notifications play their app’s sound; urgent ones always do' }
+      ].map((s) => ({
+        label: s.label, hint: s.hint, isSwitch: !!s.isSwitch, isSeg: !!s.isSeg,
+        checked: st.g[s.key] ? 'true' : 'false', sw: sw(!!st.g[s.key]),
+        toggle: () => this.setState({ g: Object.assign({}, st.g, { [s.key]: !st.g[s.key] }), status: s.label + (st.g[s.key] ? ' off' : ' on') }),
+        opts: (s.opts || []).map((o) => ({ label: o[1], checked: st.g[s.key] === o[0] ? 'true' : 'false', style: opt(st.g[s.key] === o[0]), pick: () => this.setState({ g: Object.assign({}, st.g, { [s.key]: o[0] }), status: s.label + ': ' + o[1] }) }))
+      })),
+      allNote: 'Do Not Disturb also turns on while you share your screen or present, and off when you stop. Ending it shows one summary of what waited.',
+      status: st.status
+    };
+  }
+}
+</script>
+</body>
+</html>

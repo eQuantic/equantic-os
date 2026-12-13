@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notification centre, complete</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
+.gl{background:rgba(20,26,44,.78);-webkit-backdrop-filter:blur(40px) saturate(200%);backdrop-filter:blur(40px) saturate(200%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 24px 64px rgba(0,0,0,.5);box-sizing:border-box}
+.card{position:relative;border-radius:14px;background:rgba(255,255,255,.07);padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.card:hover .x,.card:focus-within .x{opacity:1}
+.x{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:7px;border:0;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .12s}
+.body{border:0;background:transparent;color:inherit;text-align:left;padding:0;cursor:pointer;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;gap:3px;min-width:0}
+.act{flex:1;height:28px;border-radius:8px;border:0;background:rgba(255,255,255,.12);color:#eef1f8;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.act:hover{background:rgba(255,255,255,.18)}
+.lnk{border:0;background:transparent;color:#66A9EA;font:500 12px Inter,system-ui,sans-serif;cursor:pointer;padding:0 4px;height:24px;white-space:nowrap}
+.chip{height:26px;padding:0 11px;border-radius:13px;border:0;font:500 12px Inter,system-ui,sans-serif;cursor:pointer}
+.srch{width:100%;height:30px;box-sizing:border-box;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#eef1f8;padding:0 10px 0 30px;font:400 13px Inter,system-ui,sans-serif;outline:none}
+.sim{height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(255,255,255,.14);background:#141a2c;color:#eef1f8;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.mi{width:100%;height:28px;border:0;border-radius:7px;background:transparent;color:#eef1f8;text-align:left;padding:0 10px;font:400 13px Inter,system-ui,sans-serif;cursor:pointer}
+.mi:hover,.mi:focus-visible{background:#1F6FD1;color:#fff;outline:none}
+.x:focus-visible,.body:focus-visible,.act:focus-visible,.lnk:focus-visible,.chip:focus-visible,.srch:focus-visible,.sim:focus-visible{outline:2px solid #66A9EA;outline-offset:1px}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1260px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Notification centre, complete</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. A real evening: one app running five sessions, a scam text, a release in progress. Expand a stack, answer the request, search, switch to Timeline, and send updates with the buttons below.</p>
+  </div>
+
+  <div onClick="{{closeMenus}}" style="position:relative;width:1328px;height:760px;border-radius:16px;overflow:hidden;background:#0b1020">
+    <div aria-hidden="true" style="position:absolute;left:-80px;top:120px;width:620px;height:520px;border-radius:50%;background:#1F6FD1;filter:blur(110px);opacity:.42"></div>
+    <div aria-hidden="true" style="position:absolute;left:520px;top:-80px;width:540px;height:440px;border-radius:50%;background:#ff7a45;filter:blur(130px);opacity:.2"></div>
+    <div aria-hidden="true" style="position:absolute;left:60px;top:90px;width:740px;height:520px;border-radius:18px;background:#141A2C;border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 70px rgba(0,0,0,.5);overflow:hidden">
+      <div style="height:40px;display:flex;align-items:center;gap:10px;padding:0 14px;color:#a4acc0;font-size:13px"><span style="width:14px;height:14px;border-radius:4px;background:#FF5A52"></span><span style="width:14px;height:14px;border-radius:4px;background:#F5B83D"></span><span style="width:14px;height:14px;border-radius:4px;background:#2FBF5B"></span><span style="flex:1;text-align:center;margin-right:62px">Claude</span></div>
+      <div style="padding:10px 22px;font-size:13.5px;line-height:22px;color:#c9d0e2">5 sessions running · 1 waiting for you</div>
+    </div>
+
+    <div style="position:absolute;left:0;right:0;top:0;height:28px;display:flex;align-items:center;gap:18px;padding:0 10px 0 14px;font-size:13px;white-space:nowrap;background:rgba(255,255,255,.10);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%)">
+      <img src="/_blob/450307cfb3ec6f66202838ea08c10540" alt="System menu" width="22" height="22" style="display:block;flex:none;margin:0 -2px">
+      <strong style="font-weight:600">Claude</strong><span>File</span><span>Edit</span><span>View</span><span>Window</span>
+      <span style="flex:1"></span>
+      <span style="height:22px;padding:0 8px;border-radius:7px;display:flex;align-items:center;background:rgba(255,255,255,.18);font-variant-numeric:tabular-nums">Sun 13 Dec 21:12<span style="width:6px;height:6px;border-radius:50%;background:#66A9EA;margin-left:6px"></span></span>
+    </div>
+
+    <aside class="gl" aria-label="Notification centre" onClick="{{stop}}" style="position:absolute;right:12px;top:36px;bottom:12px;width:404px;border-radius:22px;display:flex;flex-direction:column;color:#eef1f8;overflow:hidden">
+      <div style="padding:14px 14px 8px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:baseline;gap:10px"><strong style="font-size:17px;flex:1">Sunday 13 December</strong><span class="mono" style="color:#a4acc0">Design review now · 1 more today</span></div>
+        <div style="position:relative">
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" style="position:absolute;left:10px;top:8px"><circle cx="6" cy="6" r="4.2" fill="none" stroke="#A4ACC0" stroke-width="1.5"/><path d="m9.2 9.2 3 3" stroke="#A4ACC0" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <input class="srch" aria-label="Search notifications" placeholder="Search notifications" value="{{q}}" onChange="{{setQ}}">
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <sc-for list="{{chips}}" as="c" hint-placeholder-count="2"><button class="chip" aria-pressed="{{c.pressed}}" onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></sc-for>
+          <span style="flex:1"></span>
+          <div role="radiogroup" aria-label="View" style="display:flex;gap:2px;padding:2px;border-radius:9px;background:rgba(255,255,255,.07)">
+            <sc-for list="{{views}}" as="w" hint-placeholder-count="2"><button class="chip" role="radio" aria-checked="{{w.checked}}" onClick="{{w.pick}}" style="{{w.style}}">{{w.label}}</button></sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div style="flex:1;min-height:0;overflow:auto;padding:2px 14px 12px;display:flex;flex-direction:column;gap:10px">
+        <sc-if value="{{hasSummary}}" hint-placeholder-val="{{ true }}">
+          <div style="border-radius:14px;padding:10px 12px;background:linear-gradient(135deg,rgba(31,111,209,.28),rgba(31,111,209,.10));border:1px solid rgba(102,169,234,.35);display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:12px;color:#a9cdf3">Since 18:00</span>
+            <span style="font-size:13px;line-height:19px">{{summary}}</span>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{hasNeeds}}" hint-placeholder-val="{{ true }}">
+          <span style="font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#F5B83D">Needs you</span>
+          <sc-for list="{{needs}}" as="n" hint-placeholder-count="1">
+            <div class="card" style="box-shadow:inset 0 0 0 1px rgba(245,184,61,.5)">
+              <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#c9d0e2"><span style="{{n.icon}}"></span><span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{n.app}} · {{n.thread}}</span><span class="mono" style="color:#a4acc0">{{n.when}}</span></div>
+              <span style="font-size:13px;line-height:19px">{{n.body}}</span>
+              <div style="display:flex;gap:8px"><button class="act" onClick="{{n.allow}}" style="background:#1F6FD1">Allow</button><button class="act" onClick="{{n.deny}}">Deny</button><button class="act" onClick="{{n.open}}">Open session</button></div>
+            </div>
+          </sc-for>
+        </sc-if>
+
+        <sc-if value="{{grouped}}" hint-placeholder-val="{{ true }}">
+          <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+            <section aria-label="{{g.aria}}" style="display:flex;flex-direction:column;gap:6px">
+              <div style="position:relative;display:flex;align-items:center;gap:8px;font-size:12px;color:#c9d0e2">
+                <span style="{{g.icon}}"></span><strong style="font-weight:600;color:#eef1f8">{{g.app}}</strong><span class="mono" style="color:#a4acc0">{{g.count}}</span>
+                <sc-if value="{{g.hasBadge}}" hint-placeholder-val="{{ false }}"><span style="{{g.badgeStyle}}">{{g.badge}}</span></sc-if>
+                <span style="flex:1"></span>
+                <button class="lnk" aria-label="{{g.menuLabel}}" aria-expanded="{{g.menuStr}}" onClick="{{g.toggleMenu}}">⋯</button>
+                <button class="lnk" onClick="{{g.clear}}">Clear</button>
+                <sc-if value="{{g.menuOpen}}" hint-placeholder-val="{{ false }}">
+                  <div role="menu" class="gl" style="position:absolute;right:40px;top:24px;z-index:3;width:220px;border-radius:12px;padding:5px">
+                    <sc-for list="{{g.menu}}" as="m" hint-placeholder-count="4"><button class="mi" role="menuitem" onClick="{{m.pick}}" style="{{m.style}}">{{m.label}}</button></sc-for>
+                  </div>
+                </sc-if>
+              </div>
+              <sc-for list="{{g.threads}}" as="t" hint-placeholder-count="2">
+                <div class="card" style="{{t.style}}">
+                  <sc-if value="{{t.isScam}}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:3px;background:#FF5A52;flex:none"></span><strong style="font-size:13px;flex:1">{{t.title}}</strong><span class="mono" style="color:#a4acc0">{{t.when}}</span></div>
+                    <span style="font-size:12.5px;line-height:18px;color:#ffb0aa">{{t.scamWhy}}</span>
+                    <sc-if value="{{t.revealed}}" hint-placeholder-val="{{ false }}"><span style="font-size:12.5px;line-height:18px;color:#c9d0e2">{{t.body}}</span><span class="mono" style="color:#a4acc0">Link not opened from here: {{t.link}} · Copy if you are sure</span></sc-if>
+                    <div style="display:flex;gap:8px"><button class="act" onClick="{{t.report}}" style="background:rgba(255,90,82,.25)">Report junk</button><button class="act" onClick="{{t.del}}">Delete</button><sc-if value="{{t.hidden}}" hint-placeholder-val="{{ true }}"><button class="act" onClick="{{t.reveal}}">Show message</button></sc-if></div>
+                  </sc-if>
+                  <sc-if value="{{t.isNormal}}" hint-placeholder-val="{{ true }}">
+                    <button class="body" onClick="{{t.open}}">
+                      <span style="display:flex;gap:8px;align-items:baseline;padding-right:24px"><strong style="font-size:13.5px;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{t.title}}</strong><span class="mono" style="color:#a4acc0;flex:none">{{t.when}}</span></span>
+                      <span style="{{t.bodyStyle}}">{{t.body}}</span>
+                    </button>
+                    <sc-if value="{{t.hasProgress}}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:8px"><span style="flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden"><span style="{{t.bar}}"></span></span><span class="mono" style="color:#a4acc0">{{t.progressText}}</span></div></sc-if>
+                    <sc-if value="{{t.hasEarlier}}" hint-placeholder-val="{{ false }}"><button class="lnk" style="align-self:flex-start;padding:0" aria-expanded="{{t.expandedStr}}" onClick="{{t.toggle}}">{{t.earlierText}}</button></sc-if>
+                    <sc-if value="{{t.expanded}}" hint-placeholder-val="{{ false }}">
+                      <div style="display:flex;flex-direction:column;gap:5px;padding-left:10px;border-left:2px solid rgba(255,255,255,.12)">
+                        <sc-for list="{{t.earlier}}" as="e" hint-placeholder-count="2"><span style="display:flex;gap:8px;font-size:12px;color:#c9d0e2"><span class="mono" style="color:#a4acc0;width:44px;flex:none">{{e.when}}</span><span>{{e.body}}</span></span></sc-for>
+                      </div>
+                    </sc-if>
+                  </sc-if>
+                  <button class="x" aria-label="{{t.clearLabel}}" onClick="{{t.clear}}"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="m2 2 6 6m0-6-6 6" stroke="#EEF1F8" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+                </div>
+              </sc-for>
+              <sc-if value="{{g.hasMore}}" hint-placeholder-val="{{ false }}"><button class="lnk" style="align-self:flex-start" onClick="{{g.more}}">{{g.moreText}}</button></sc-if>
+            </section>
+          </sc-for>
+        </sc-if>
+
+        <sc-if value="{{timeline}}" hint-placeholder-val="{{ false }}">
+          <sc-for list="{{flat}}" as="f" hint-placeholder-count="6">
+            <div style="display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05)">
+              <span style="{{f.icon}}"></span>
+              <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#a4acc0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{f.source}}</span><span style="font-size:13px;line-height:18px">{{f.body}}</span></span>
+              <span class="mono" style="color:#a4acc0;flex:none">{{f.when}}</span>
+            </div>
+          </sc-for>
+        </sc-if>
+
+        <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}"><div style="padding:28px 0;text-align:center;font-size:13px;color:#a4acc0">{{emptyText}}</div></sc-if>
+      </div>
+
+      <div style="flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 14px 10px;border-top:1px solid rgba(255,255,255,.10);background:rgba(20,26,44,.6)">
+        <button class="lnk" onClick="{{openSettings}}">Notification settings…</button>
+        <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:6px;font-size:12px;color:#c9d0e2">{{toastText}}<button class="lnk" onClick="{{undo}}">Undo</button></span></sc-if>
+        <button class="lnk" onClick="{{clearAll}}">Clear all</button>
+      </div>
+    </aside>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <span class="mono" style="color:#a4acc0;margin-right:4px">Send</span>
+    <sc-for list="{{sims}}" as="s" hint-placeholder-count="4"><button class="sim" onClick="{{s.send}}">{{s.label}}</button></sc-for>
+  </div>
+  <div role="status" class="mono" style="color:#a4acc0;height:14px;margin-top:-8px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>One card per conversation, not per message</strong><span>Apps tag a thread (a session, a chat, a job). Updates join their thread’s card and the newest line wins; “3 earlier” opens the rest. Twelve messages from one app become five cards.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>Jobs update in place</strong><span>A release or a build sends one notification and keeps replacing it, with a progress bar, until it ends. It never adds a card per step.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>What needs you floats up</strong><span>A request for permission or an answer is pinned above everything, with its buttons, until you answer it. Your answer is kept in the thread.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Scams lose their links</strong><span>A text from an unknown sender with a shortened link and money words is folded and flagged. Its link is never clickable here; Report junk blocks the sender.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>Time you can read at a glance</strong><span>Under an hour: “11 min”. Today after that: the clock time, “20:02”, never “55 min ago”. Older: “Yesterday 17:05”. Text wraps to three lines before it is cut.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>The footer never covers a card</strong><span>Settings, Undo and Clear all sit in their own band under the list, which scrolls above it. Nothing floats on top of the last notification.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1260}}'>
+const NOW = Date.parse('2026-12-13T21:12:00Z');
+const T = (hm, day) => Date.parse('2026-12-' + (day || '13') + 'T' + hm + ':00Z');
+const APPS = { Claude: '#6B5BD6', Messages: '#2FBF5B', Calendar: '#D93B42', Software: '#0050A0', Terminal: '#1b2234', Acervo: '#1F6FD1' };
+const SEED = [
+  { app: 'Claude', thread: 'eQuanticOS shell design', body: 'Published the window menu · 37 checks passed', at: T('21:10') },
+  { app: 'Claude', thread: 'eQuanticOS shell design', body: 'Published the install page · 4 boards', at: T('21:05') },
+  { app: 'Claude', thread: 'eQuanticOS shell design', body: 'Published 5 shell boards', at: T('20:57') },
+  { app: 'Claude', thread: 'equantic-web release', body: 'Release running in preview.80 · checking hosts', at: T('21:02'), progress: 0.66, progressText: '2 of 3 hosts' },
+  { app: 'Claude', thread: 'core-api paging', body: 'PR #506 merged · release running in the background', at: T('20:02') },
+  { app: 'Claude', thread: 'core-api paging', body: 'CI passed on feature/crud-paging', at: T('19:48') },
+  { app: 'Claude', thread: 'Roadmap executor', body: 'Can I create ~/.gitconfig-equantic and add an includeIf to your global ~/.gitconfig?', at: T('20:13'), needs: true },
+  { app: 'Claude', thread: 'Roadmap executor', body: 'Read the roadmap · 6 items, 2 blocked', at: T('20:05') },
+  { app: 'Claude', thread: 'Status do projeto', body: 'Responded to CI activity', at: T('20:17') },
+  { app: 'Claude', thread: 'Visual parity review', body: 'equantic-ui-web was rewritten on GitHub by another session; only the email changed', at: T('20:17') },
+  { app: 'Messages', thread: '4100', body: 'Crédito pré-aprovado disponível para simular e receber ainda hoje! Continue clicando no link: credito-agora.test/s/x7Hq2', at: T('20:25'), scam: true, link: 'credito-agora.test/s/x7Hq2' },
+  { app: 'Calendar', thread: 'Design review', body: 'Now · 21:00 to 21:30 · video call', at: T('21:00') },
+  { app: 'Terminal', thread: './eqos test desktop', body: 'Passed in 4 min 12 s', at: T('20:40') },
+  { app: 'Software', thread: 'Update ready', body: 'The new image is in the other slot. Restart to finish.', at: T('12:10') },
+  { app: 'Acervo', thread: 'Download finished', body: 'systemd-262.2.tar.xz · 15.2 MB · Downloads', at: T('17:05', '12') }
+];
+const SCAM_WORDS = /cr[eé]dito|pr[eé]-?aprovado|empr[eé]stimo|ganhou|prize|loan|urgent|verify your account/i;
+const SHORT_LINK = /\b[a-z0-9-]+\.(co|ly|gl|cc|io|test)\/[^\s]+/i;
+function hm(t) { const d = new Date(t); return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); }
+function when(t, now) {
+  const d = now - t;
+  if (d < 60000) return 'now';
+  if (d < 3600000) return Math.floor(d / 60000) + ' min';
+  const day = (x) => Math.floor(x / 86400000);
+  if (day(t) === day(now)) return hm(t);
+  if (day(t) === day(now) - 1) return 'Yesterday ' + hm(t);
+  return new Date(t).getUTCDate() + ' Dec';
+}
+function looksScam(n, known) { return !known && SHORT_LINK.test(n.body) && SCAM_WORDS.test(n.body); }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.seq = 0;
+    const items = SEED.map((n) => Object.assign({ id: 'n' + (++this.seq) }, n));
+    this.state = { items, now: NOW, q: '', filter: 'all', view: 'grouped', expanded: {}, moreApps: {}, revealed: {}, answered: {}, menu: null, prefs: {}, blocked: {}, toast: null, status: 'A real evening, grouped by app and by thread' };
+  }
+  live() {
+    const st = this.state;
+    const q = st.q.trim().toLowerCase();
+    return st.items.filter((n) => !st.blocked[n.app + ':' + n.thread])
+      .filter((n) => !q || (n.app + ' ' + n.thread + ' ' + n.body).toLowerCase().includes(q))
+      .filter((n) => st.filter !== 'needs' || (n.needs && !st.answered[n.id]));
+  }
+  isScam(n) { return n.scam || looksScam(n, false); }
+  threadsOf(list) {
+    const by = {};
+    list.forEach((n) => { const k = n.app + '|' + n.thread; (by[k] = by[k] || []).push(n); });
+    return Object.keys(by).map((k) => ({ key: k, app: by[k][0].app, thread: by[k][0].thread, items: by[k].sort((a, b) => b.at - a.at) })).sort((a, b) => b.items[0].at - a.items[0].at);
+  }
+  remove(ids, label) {
+    const gone = this.state.items.filter((n) => ids.includes(n.id));
+    if (!gone.length) return;
+    this.setState({ items: this.state.items.filter((n) => !ids.includes(n.id)), menu: null, toast: { text: label, items: gone } });
+  }
+  answer(n, verb) {
+    const answered = Object.assign({}, this.state.answered, { [n.id]: verb });
+    const items = this.state.items.map((x) => (x.id === n.id ? Object.assign({}, x, { body: 'You ' + verb.toLowerCase() + ': ' + x.body.replace(/^Can I /, '').replace(/\?$/, ''), at: this.state.now }) : x));
+    this.setState({ answered, items, status: verb + ' · the answer stays in the Roadmap executor thread' });
+  }
+  send(kind) {
+    const st = this.state;
+    const now = st.now + 60000;
+    if (kind === 'release') {
+      const items = st.items.map((n) => (n.thread === 'equantic-web release' && n.progress != null ? Object.assign({}, n, { body: 'Release finished · 3 of 3 hosts healthy', progress: 1, progressText: 'done', at: now }) : n));
+      this.setState({ items, now, status: 'The release card updated in place · no new card' });
+      return;
+    }
+    if (kind === 'session') {
+      const n = { id: 'n' + (++this.seq), app: 'Claude', thread: 'eQuanticOS shell design', body: 'Drafting the notification settings board', at: now };
+      this.setState({ items: st.items.concat([n]), now, status: 'Joined its thread · the card count stays the same' });
+      return;
+    }
+    if (kind === 'scam') {
+      const n = { id: 'n' + (++this.seq), app: 'Messages', thread: '+351 912 000 111', body: 'O seu pacote está retido. Pague a taxa de 1,99 € em entregas-taxa.test/p/88A urgente', at: now, scam: false, link: 'entregas-taxa.test/p/88A' };
+      if (/taxa|pacote|retido/i.test(n.body)) n.scam = true;
+      this.setState({ items: st.items.concat([n]), now, status: 'Unknown sender, short link, money and urgency · folded and flagged' });
+      return;
+    }
+    if (kind === 'ask') {
+      const n = { id: 'n' + (++this.seq), app: 'Claude', thread: 'core-api paging', body: 'Can I push feature/crud-paging and open a pull request?', at: now, needs: true };
+      this.setState({ items: st.items.concat([n]), now, status: 'A request · pinned under Needs you' });
+    }
+  }
+  renderVals() {
+    const st = this.state;
+    const stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
+    const icon = (app, size) => 'width:' + (size || 18) + 'px;height:' + (size || 18) + 'px;border-radius:' + Math.round((size || 18) * 0.3) + 'px;flex:none;background:' + APPS[app];
+    const live = this.live();
+    const needsList = live.filter((n) => n.needs && !st.answered[n.id]).sort((a, b) => b.at - a.at);
+    const rest = live.filter((n) => !(n.needs && !st.answered[n.id]));
+    const threads = this.threadsOf(rest);
+    const apps = [];
+    threads.forEach((t) => { if (!apps.includes(t.app)) apps.push(t.app); });
+    const since = st.items.filter((n) => n.at >= T('18:00'));
+    const claude = since.filter((n) => n.app === 'Claude');
+    const sessions = new Set(claude.map((n) => n.thread)).size;
+    const scams = since.filter((n) => this.isScam(n)).length;
+    const needsN = st.items.filter((n) => n.needs && !st.answered[n.id]).length;
+    const groups = apps.map((app) => {
+      const ts = threads.filter((t) => t.app === app);
+      const showAll = !!st.moreApps[app] || !!st.q;
+      const shownTs = showAll ? ts : ts.slice(0, 3);
+      const pref = st.prefs[app];
+      const n = ts.reduce((a, t) => a + t.items.length, 0);
+      return {
+        app, aria: app + ', ' + n + ' notifications in ' + ts.length + ' threads', icon: icon(app), count: n + (ts.length > 1 ? ' · ' + ts.length + ' threads' : ''),
+        hasBadge: !!pref, badge: pref || '', badgeStyle: "font:500 10.5px 'JetBrains Mono',ui-monospace,monospace;color:#F5B83D;border:1px solid rgba(245,184,61,.4);border-radius:6px;padding:0 5px",
+        menuOpen: st.menu === app, menuStr: st.menu === app ? 'true' : 'false', menuLabel: 'Options for ' + app,
+        toggleMenu: (e) => { stop(e); this.setState({ menu: st.menu === app ? null : app }); },
+        menu: [['quiet', 'Show quietly'], ['muted', 'Mute for 1 hour'], ['off', 'Turn off for ' + app], ['settings', app + ' notification settings…']].map((m) => ({ label: m[1], style: m[0] === 'off' ? 'color:#FF8A84' : '', pick: (e) => { stop(e); if (m[0] === 'settings') { this.setState({ menu: null, status: 'Opened Settings › Notifications › ' + app + ' (board 23)' }); return; } this.setState({ prefs: Object.assign({}, st.prefs, { [app]: m[0] === 'muted' ? 'muted until 22:12' : m[0] }), menu: null, status: app + ': ' + m[1].toLowerCase() }); } })),
+        clear: (e) => { stop(e); this.remove(ts.reduce((a, t) => a.concat(t.items.map((x) => x.id)), []), 'Cleared ' + n + ' from ' + app); },
+        hasMore: !showAll && ts.length > 3, moreText: (ts.length - 3) + ' more threads from ' + app,
+        more: (e) => { stop(e); this.setState({ moreApps: Object.assign({}, st.moreApps, { [app]: true }) }); },
+        threads: shownTs.map((t) => {
+          const top = t.items[0];
+          const scam = this.isScam(top);
+          const exp = !!st.expanded[t.key];
+          const earlier = t.items.slice(1);
+          return {
+            isScam: scam, isNormal: !scam,
+            title: scam ? 'Unknown sender ' + t.thread : t.thread, when: when(top.at, st.now),
+            body: top.body, link: top.link || '',
+            scamWhy: 'Looks like a scam: unknown sender, a shortened link and money or urgency words. The link is not clickable here.',
+            revealed: !!st.revealed[t.key], hidden: !st.revealed[t.key],
+            reveal: (e) => { stop(e); this.setState({ revealed: Object.assign({}, st.revealed, { [t.key]: true }) }); },
+            report: (e) => { stop(e); this.setState({ blocked: Object.assign({}, st.blocked, { [t.app + ':' + t.thread]: true }), status: 'Reported as junk · ' + t.thread + ' is blocked, future texts go to Junk' }); },
+            del: (e) => { stop(e); this.remove(t.items.map((x) => x.id), 'Deleted 1 message'); },
+            style: scam ? 'background:rgba(255,90,82,.10);box-shadow:inset 0 0 0 1px rgba(255,90,82,.35)' : (top.needs ? 'box-shadow:inset 0 0 0 1px rgba(126,226,168,.35)' : ''),
+            bodyStyle: 'font-size:12.5px;line-height:18px;color:#c9d0e2;display:-webkit-box;-webkit-line-clamp:' + (exp ? 10 : 3) + ';-webkit-box-orient:vertical;overflow:hidden',
+            hasProgress: top.progress != null, bar: 'display:block;height:100%;width:' + Math.round((top.progress || 0) * 100) + '%;background:' + (top.progress >= 1 ? '#2FBF5B' : '#1F6FD1') + ';transition:width .4s', progressText: top.progressText || '',
+            hasEarlier: earlier.length > 0, expanded: exp, expandedStr: exp ? 'true' : 'false',
+            earlierText: exp ? 'Show less' : earlier.length + ' earlier update' + (earlier.length > 1 ? 's' : ''),
+            toggle: (e) => { stop(e); this.setState({ expanded: Object.assign({}, st.expanded, { [t.key]: !exp }) }); },
+            earlier: earlier.map((x) => ({ when: when(x.at, st.now), body: x.body })),
+            open: (e) => { stop(e); this.setState({ status: 'Opened ' + t.app + ' at ' + t.thread }); },
+            clear: (e) => { stop(e); this.remove(t.items.map((x) => x.id), 'Cleared ' + t.thread); },
+            clearLabel: 'Clear ' + t.thread
+          };
+        })
+      };
+    });
+    const flat = live.slice().sort((a, b) => b.at - a.at).map((n) => ({ icon: icon(n.app, 22), source: n.app + ' · ' + (this.isScam(n) ? 'unknown sender · likely scam' : n.thread), body: this.isScam(n) && !st.revealed[n.app + '|' + n.thread] ? 'Message hidden: likely scam' : n.body, when: when(n.at, st.now) }));
+    const empty = live.length === 0;
+    return {
+      stop,
+      closeMenus: () => { if (this.state.menu) this.setState({ menu: null }); },
+      q: st.q, setQ: (e) => this.setState({ q: e.target.value, status: e.target.value ? 'Searching every notification, threads included' : 'Search cleared' }),
+      chips: [['all', 'All'], ['needs', 'Needs you · ' + needsN]].map((c) => ({ label: c[1], pressed: st.filter === c[0] ? 'true' : 'false', style: st.filter === c[0] ? 'background:#1F6FD1;color:#fff' : 'background:rgba(255,255,255,.08);color:#eef1f8', pick: (e) => { stop(e); this.setState({ filter: c[0] }); } })),
+      views: [['grouped', 'Grouped'], ['timeline', 'Timeline']].map((w) => ({ label: w[1], checked: st.view === w[0] ? 'true' : 'false', style: st.view === w[0] ? 'background:rgba(255,255,255,.18);color:#fff;height:22px' : 'background:transparent;color:#c9d0e2;height:22px', pick: (e) => { stop(e); this.setState({ view: w[0], status: w[0] === 'timeline' ? 'Timeline: every notification by time, no grouping' : 'Grouped by app, then by thread' }); } })),
+      hasSummary: !st.q && st.filter === 'all',
+      summary: since.length + ' notifications · ' + claude.length + ' from Claude in ' + sessions + ' sessions · ' + needsN + ' need' + (needsN === 1 ? 's' : '') + ' you · ' + scams + ' likely scam' + (scams === 1 ? '' : 's'),
+      hasNeeds: needsList.length > 0,
+      needs: needsList.map((n) => ({
+        app: n.app, thread: n.thread, when: when(n.at, st.now), body: n.body, icon: icon(n.app),
+        allow: (e) => { stop(e); this.answer(n, 'Allowed'); },
+        deny: (e) => { stop(e); this.answer(n, 'Denied'); },
+        open: (e) => { stop(e); this.setState({ status: 'Opened the ' + n.thread + ' session to answer there' }); }
+      })),
+      grouped: st.view === 'grouped', timeline: st.view === 'timeline',
+      groups, flat,
+      isEmpty: empty, emptyText: st.q ? 'Nothing matches “' + st.q + '”.' : (st.filter === 'needs' ? 'Nothing is waiting for you.' : 'You are all caught up.'),
+      hasToast: !!st.toast, toastText: st.toast ? st.toast.text : '',
+      undo: (e) => { stop(e); if (!st.toast) return; this.setState({ items: st.items.concat(st.toast.items), toast: null, status: 'Brought back ' + st.toast.items.length }); },
+      clearAll: (e) => { stop(e); this.remove(st.items.filter((n) => !(n.needs && !st.answered[n.id])).map((n) => n.id), 'Cleared all but what needs you'); },
+      openSettings: (e) => { stop(e); this.setState({ status: 'Opened Settings › Notifications (board 23)' }); },
+      sims: [['release', 'Release finishes'], ['session', 'Session update'], ['ask', 'A session asks'], ['scam', 'Scam text']].map((s) => ({ label: s[1], send: (e) => { stop(e); this.send(s[0]); } })),
+      status: st.status
+    };
+  }
+}
+</script>
+</body>
+</html>

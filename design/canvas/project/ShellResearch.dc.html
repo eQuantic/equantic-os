@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shell research</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:22px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card strong{font-size:14.5px}.card .src{font-size:11.5px;color:#a4acc0}.card .says{font-size:12.5px;line-height:18px;color:#c9d0e2}.card .so{font-size:12.5px;line-height:18px;color:#66A9EA}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="width:1440px;height:1720px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Shell · research</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">What five systems do today, the research behind each choice, and the decisions D14 to D19 that continue the log on board 05.</p>
+  </div>
+
+  <section class="panel" aria-label="Sampling">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Sampling · checked 13 Dec 2026</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:13%">System</th><th scope="col" style="width:27%">Launcher and search</th><th scope="col" style="width:22%">Notifications</th><th scope="col" style="width:20%">Quick settings</th><th scope="col" style="width:18%">We take</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" style="font-weight:600">macOS 26 Tahoe</th><td>Launchpad is gone. Spotlight gained browse modes: ⌘1 apps, ⌘3 actions, ⌘4 clipboard, and user-set quick keys for actions. Many users missed the grid.</td><td>Banners top right, Notification Centre on the clock, grouped by app.</td><td>Control Centre from its own icon, modules with chevrons, customisable.</td><td>One surface for apps and search, but keep a real grid as its empty state.</td></tr>
+        <tr><th scope="row" style="font-weight:600">Windows 11 (Nov 2025 Start)</th><td>One scrollable Start page. Apps by Category (default), Grid or List. A category needs 3 apps, and categories can’t be edited.</td><td>Toasts bottom right, centre with the calendar on the clock.</td><td>Quick Settings on the network, sound and battery cluster.</td><td>Calendar and notifications together on the clock. Win N, Win A keys.</td></tr>
+        <tr><th scope="row" style="font-weight:600">GNOME 48</th><td>Activities overview: windows, app grid and search in one place, Super opens it.</td><td>New in 48: notifications stack by app in the list, still in time order.</td><td>Since 43: pill toggles with an arrow that opens a submenu in place.</td><td>Stacks per app. Split tiles that open their detail in the panel.</td></tr>
+        <tr><th scope="row" style="font-weight:600">KDE Plasma 6</th><td>Kickoff menu plus KRunner (Alt Space), which answers maths and units.</td><td>History in the tray, Do Not Disturb, per-app settings from the notification.</td><td>System tray applets, each its own popup.</td><td>Answers in search. The off switch on the notification itself.</td></tr>
+        <tr><th scope="row" style="font-weight:600">iOS / iPadOS</th><td>App Library sorts apps for you; search answers first.</td><td>Deliver Quietly, scheduled summary, Focus with exceptions.</td><td>Control Center with pages; mic and camera dots since iOS 14.</td><td>Quiet level, a summary when you come back, privacy dots.</td></tr>
+      </tbody>
+    </table>
+    <span class="mono">macOS and Windows rows verified this session against MacRumors, MacMost, Windows Central and BleepingComputer; GNOME 48 against its release notes. KDE and iOS rows from documented behaviour, to be re-checked on devices in round 2.</span>
+  </section>
+
+  <section aria-label="Theory" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+    <div class="card"><strong>Stable beats adaptive</strong><span class="src">Findlater &amp; McGrenere, CHI 2004 · Cockburn, Gutwin &amp; Greenberg, CHI 2007</span><span class="says">Menus that move items by use are slower than static ones once people know them: recall replaces visual search only when positions stay put.</span><span class="so">So the A to Z grid never moves. Learning only reorders search results.</span></div>
+    <div class="card"><strong>Choice time grows with options</strong><span class="src">Hick 1952 · Hyman 1953</span><span class="says">Time to choose grows with the log of the number of options; a grid of 12 is quick to scan, 80 is not.</span><span class="so">So typing is the main path; the grid is for browsing and for new users.</span></div>
+    <div class="card"><strong>Most typos are one slip</strong><span class="src">Damerau, CACM 1964</span><span class="says">Over 80 % of misspellings are one insertion, deletion, substitution or swap of two letters.</span><span class="so">So search forgives one edit (“termnal”, “calcualtor”), from five letters on for top hits.</span></div>
+    <div class="card"><strong>0.1 s feels instant</strong><span class="src">Card, Robertson &amp; Mackinlay 1991 · Nielsen 1993</span><span class="says">Below 100 ms the result feels caused by the keystroke; above 1 s attention drifts.</span><span class="so">So results update on every keystroke within 100 ms, from a local index, never the network.</span></div>
+    <div class="card"><strong>Edges are infinitely tall</strong><span class="src">Fitts 1954 · Walker &amp; Smelcer 1990</span><span class="says">A target against the screen edge cannot be overshot, so it acts as if it were endlessly deep.</span><span class="so">So the clock and the status capsule take the full bar height up to the edge, and their panels drop from there.</span></div>
+    <div class="card"><strong>Interruptions cost more than their length</strong><span class="src">Mark, Gudith &amp; Klocke, CHI 2008 · Iqbal &amp; Horvitz, CHI 2007</span><span class="says">Interrupted people work faster but with more stress, and often take many minutes to get back to what they left.</span><span class="so">So three levels, a Quiet one, Do Not Disturb with alarms only, and the off switch on each notification.</span></div>
+    <div class="card"><strong>Reading takes time</strong><span class="src">Brysbaert, J. Memory and Language 2019 · WCAG 2.2.1</span><span class="says">Adults read non-fiction silently at about 238 words a minute. Content that vanishes on a timer must let people pause or extend it.</span><span class="so">So 2.5 s to notice + 250 ms a word, 4 to 10 s, held by pointer or focus.</span></div>
+    <div class="card"><strong>About 60 a day</strong><span class="src">Pielot, Church &amp; de Oliveira, MobileHCI 2014</span><span class="says">People in the study received about 60 notifications a day, most from messaging and email, and felt more negative the more they got.</span><span class="so">So grouping by app, a summary after you were away, and Show quietly one click away.</span></div>
+    <div class="card"><strong>Colour is never the only signal</strong><span class="src">WCAG 2.2 · 1.4.1, 2.5.8, 4.1.3</span><span class="says">State can’t rely on colour alone; targets need 24 × 24 px at least; status messages must reach screen readers without stealing focus.</span><span class="so">So tiles say On and Off in words, chevrons are 34 wide, banners live in a polite live region, alarms in an alert.</span></div>
+  </section>
+
+  <section class="panel" aria-label="Decisions">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Decisions · continue the log on board 05</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:6%">#</th><th scope="col" style="width:30%">Decision</th><th scope="col" style="width:46%">Because</th><th scope="col" style="width:18%">Status</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">D14</th><td>Launcher and search are one surface; the A to Z grid is its empty state</td><td>Stable positions build recall (Findlater 2004); macOS 26 users missed the grid when it went</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D15</th><td>Answers first, local only, other systems’ names understood, web search opt-in</td><td>0.1 s budget; privacy defaults as in Settings; switchers keep their vocabulary</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D16</th><td>Banner time from reading speed, held by pointer and focus, nothing animates while you are away</td><td>Brysbaert 2019; WCAG 2.2.1; a banner nobody sees is noise</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D17</th><td>Urgent, Normal, Quiet; Show quietly, Mute 1 h and Turn off on every notification</td><td>Interruption cost (Mark 2008); Deliver Quietly and KDE’s per-notification settings show it works</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D18</th><td>The clock opens Today and notifications; the status capsule opens the control centre</td><td>Two edge targets, two questions: what happened, what is set. Win N and Win A keep switchers’ hands</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D19</th><td>Split tiles, one level of detail, privacy row first, power menu with the previous image</td><td>GNOME 43 split toggles; iOS privacy dots; the A/B slots the system really has</td><td style="color:#F5B83D">Proposed</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel" aria-label="Sources">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Sources</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 28px;font-size:12.5px;line-height:18px">
+      <a href="https://www.macrumors.com/2025/06/09/macos-tahoe-launchpad-app-library/">MacRumors · macOS Tahoe transforms Launchpad into App Library</a>
+      <a href="https://macmost.com/how-to-use-the-new-spotlight-applications-launcher.html">MacMost · the new Spotlight applications launcher</a>
+      <a href="https://www.windowscentral.com/microsoft/windows-11/whats-in-the-new-start-menu-on-windows-11-for-versions-25h2-and-24h2">Windows Central · the new Start menu in 25H2 and 24H2</a>
+      <a href="https://www.bleepingcomputer.com/news/microsoft/how-to-use-the-new-windows-11-start-menu-now-rolling-out/">BleepingComputer · how to use the new Windows 11 Start menu</a>
+      <a href="https://release.gnome.org/48/">GNOME 48 release notes · notification stacking</a>
+      <a href="https://blogs.gnome.org/shell-dev/tag/notifications/">GNOME Shell blog · notifications in 46 and beyond</a>
+      <span style="color:#c9d0e2">Findlater &amp; McGrenere 2004, A comparison of static, adaptive, and adaptable menus, CHI</span>
+      <span style="color:#c9d0e2">Damerau 1964, A technique for computer detection and correction of spelling errors, CACM 7(3)</span>
+      <span style="color:#c9d0e2">Mark, Gudith &amp; Klocke 2008, The cost of interrupted work: more speed and stress, CHI</span>
+      <span style="color:#c9d0e2">Brysbaert 2019, How many words do we read per minute?, J. Memory and Language 109</span>
+      <span style="color:#c9d0e2">Pielot, Church &amp; de Oliveira 2014, An in-situ study of mobile phone notifications, MobileHCI</span>
+      <a href="https://www.w3.org/TR/WCAG22/">W3C · WCAG 2.2</a>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1720}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

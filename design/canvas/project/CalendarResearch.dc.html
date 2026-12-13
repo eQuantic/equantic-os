@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calendar research</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card strong{font-size:15px}.card .says{font-size:13px;line-height:19px;color:#c9d0e2}.card .so{font-size:13px;line-height:19px;color:#66A9EA}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="width:1440px;height:1480px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em">Calendar · research</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Three desktop calendars, the reasons behind each choice, and the quick-add grammar the prototype really understands.</p>
+  </div>
+
+  <section class="panel" aria-label="Sampling">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Sampling</h2>
+    <table class="t">
+      <thead><tr>
+        <th scope="col" style="width:12%">System</th>
+        <th scope="col" style="width:18%">Views</th>
+        <th scope="col" style="width:20%">Week start, holidays</th>
+        <th scope="col" style="width:18%">Quick entry</th>
+        <th scope="col" style="width:16%">Sync</th>
+        <th scope="col" style="width:16%">Calendars list</th>
+      </tr></thead>
+      <tbody>
+        <tr><th scope="row" style="font-weight:600">macOS 15</th><td>Day, Week, Month, Year</td><td>From region settings; holidays as a subscribed calendar</td><td>Quick Event reads typed text ≈</td><td>CalDAV, iCloud, Exchange</td><td>Sidebar, colour and name</td></tr>
+        <tr><th scope="row" style="font-weight:600">Windows 11</th><td>Day, Work week, Week, Month</td><td>Holidays added per country ≈</td><td>Click a slot, then a form ≈</td><td>Accounts through Outlook ≈</td><td>Sidebar, colour and name</td></tr>
+        <tr><th scope="row" style="font-weight:600">GNOME 47</th><td>Week, Month ≈</td><td>From the locale; holidays from online calendars ≈</td><td>Popover from the clicked day</td><td>Online Accounts, CalDAV</td><td>Menu with colour and name</td></tr>
+        <tr><th scope="row" style="font-weight:600;background:#18213a;color:#66A9EA">eQuanticOS</th><td style="background:#18213a">Day, Week, Month</td><td style="background:#18213a">Locale; Portuguese holidays computed, Easter ones included</td><td style="background:#18213a">Agenda field reads “Lunch 13:00”</td><td style="background:#18213a">iCalendar files, CalDAV</td><td style="background:#18213a">Sidebar checkboxes, colour and name</td></tr>
+      </tbody>
+    </table>
+    <span class="mono">≈ to confirm on a real machine in round 2. Windows moved its calendar into the new Outlook in 2024, so its row will need a fresh look.</span>
+  </section>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+    <div class="card"><span class="mono">ISO 8601 · Unicode CLDR</span><strong>Where the week starts</strong><span class="says">Most of Europe starts on Monday, the US on Sunday. ISO numbers weeks from Monday.</span><span class="so">→ Monday for Portugal from the locale. Week numbers as an option.</span></div>
+    <div class="card"><span class="mono">Gregorian computus</span><strong>Holidays that move</strong><span class="says">Good Friday, Easter and Corpus Christi follow Easter, which shifts by up to five weeks.</span><span class="so">→ Computed per year (Meeus, Jones, Butcher), never typed in by hand. Tested on 2026 and 2027.</span></div>
+    <div class="card"><span class="mono">RFC 5545</span><strong>Floating and zoned times</strong><span class="says">All-day events are dates, not instants. Timed events belong to a zone.</span><span class="so">→ All-day stays on its date anywhere. A timed event keeps its zone and shows in local time.</span></div>
+    <div class="card"><span class="mono">Cowan 2001</span><strong>About four things at once</strong><span class="says">Working memory holds roughly four chunks, fewer than the old seven.</span><span class="so">→ A month cell shows up to three events, then “+ n more”. The agenda holds the rest.</span></div>
+    <div class="card"><span class="mono">Card, Moran and Newell 1980</span><strong>Fewer steps to enter</strong><span class="says">The keystroke-level model counts operations. A five-field form costs far more than one typed line.</span><span class="so">→ Quick add: type “Lunch 13:00”, press Enter, done. The full editor is there when needed.</span></div>
+    <div class="card"><span class="mono">Nielsen #6</span><strong>Recognition over recall</strong><span class="says">People pick from what they see faster than they remember dates.</span><span class="so">→ Mini month always on screen, today in brand blue, the picked day spelled out in the agenda.</span></div>
+    <div class="card"><span class="mono">Colour vision deficiency</span><strong>Colour plus name</strong><span class="says">Purple and blue, or green and amber, can look alike.</span><span class="so">→ Calendars are checkboxes with names; event chips carry text, the colour is a hint.</span></div>
+    <div class="card"><span class="mono">Gestalt · common region</span><strong>One day, one box</strong><span class="says">Things inside one boundary read as a group.</span><span class="so">→ Each day is one button holding its events, with a 2 px ring when picked.</span></div>
+    <div class="card"><span class="mono">RFC 5545 · RFC 4791</span><strong>Open formats</strong><span class="says">iCalendar and CalDAV are what every serious calendar can read and sync.</span><span class="so">→ Events import, export and sync with any server. No lock-in.</span></div>
+  </div>
+
+  <div style="display:flex;gap:24px">
+    <section class="panel" aria-label="Quick add grammar" style="width:760px;flex:none">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Quick add · what it understands today</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:40%">Typed</th><th scope="col" style="width:60%">Becomes</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" class="mono" style="color:#eef1f8;font-weight:500">Lunch with Ana 13:00</th><td>“Lunch with Ana”, 13:00 to 14:00</td></tr>
+          <tr><th scope="row" class="mono" style="color:#eef1f8;font-weight:500">Gym at 7</th><td>“Gym”, 07:00 to 08:00</td></tr>
+          <tr><th scope="row" class="mono" style="color:#eef1f8;font-weight:500">Coffee 9h30</th><td>“Coffee”, 09:30 to 10:30, the Portuguese way of writing time</td></tr>
+          <tr><th scope="row" class="mono" style="color:#eef1f8;font-weight:500">Pay rent</th><td>“Pay rent”, all day</td></tr>
+          <tr><th scope="row" class="mono" style="color:#eef1f8;font-weight:500">Call 25:00</th><td>Not a time, so an all-day event called “Call 25:00”</td></tr>
+        </tbody>
+      </table>
+      <span style="font-size:12.5px;line-height:18px;color:#a4acc0">Next: “tomorrow”, weekday names, “for 2 h”, “every Monday”. Each new rule gets a test before it ships.</span>
+    </section>
+    <section class="panel" aria-label="Later" style="flex:1">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Not in this version</h2>
+      <span style="font-size:13px;line-height:19px;color:#c9d0e2"><strong style="color:#eef1f8">Year view.</strong> Twelve mini months with busy days marked.</span>
+      <span style="font-size:13px;line-height:19px;color:#c9d0e2"><strong style="color:#eef1f8">Find a time.</strong> Free slots across invitees.</span>
+      <span style="font-size:13px;line-height:19px;color:#c9d0e2"><strong style="color:#eef1f8">Tasks in the calendar.</strong> Due dates beside events.</span>
+      <span style="font-size:13px;line-height:19px;color:#c9d0e2"><strong style="color:#eef1f8">Drag to move.</strong> Drag events between days and times, with the snapping rules of board 10.</span>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1480}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shell surfaces: touch, light, keys and sizes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:22px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;min-width:0}
+.dev{position:relative;width:404px;height:290px;border-radius:20px;overflow:hidden;background:#0b1020;border:6px solid #2a3247;box-sizing:border-box}
+.cap{font-size:12.5px;line-height:18px;color:#c9d0e2}
+.gl{background:rgba(20,26,44,.74);-webkit-backdrop-filter:blur(30px) saturate(200%);backdrop-filter:blur(30px) saturate(200%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.26);box-sizing:border-box}
+.lg{background:rgba(255,255,255,.76);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:1px solid rgba(14,19,36,.10);box-shadow:inset 0 1px 0 #fff,0 16px 40px rgba(14,19,36,.18);box-sizing:border-box;color:#0E1324}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:7px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.k{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);white-space:nowrap}
+.ges{position:absolute;font:600 10.5px Inter,system-ui,sans-serif;color:#0e1324;background:#ACF27F;border-radius:9px;padding:2px 8px;white-space:nowrap}
+</style>
+</helmet>
+<div style="width:1440px;height:1580px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Shell surfaces · variants</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">The launcher, notifications and the control centre on a touch screen and in light mode, with the keys and the measurements behind them.</p>
+  </div>
+
+  <section class="panel" aria-label="Touch">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Touch · tablet posture · drawn at half size</h2>
+    <div style="display:flex;gap:20px">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="dev" aria-label="Launcher on touch">
+          <div aria-hidden="true" style="position:absolute;left:-40px;top:40px;width:260px;height:200px;border-radius:50%;background:#1F6FD1;filter:blur(50px);opacity:.5"></div>
+          <div class="gl" style="position:absolute;left:0;right:0;top:22px;bottom:0;border-radius:22px 22px 0 0;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:grid;grid-template-columns:repeat(6,1fr);row-gap:8px;justify-items:center">
+              <span style="width:30px;height:30px;border-radius:8px;background:#1F6FD1"></span><span style="width:30px;height:30px;border-radius:8px;background:#12a594"></span><span style="width:30px;height:30px;border-radius:8px;background:#D9620F"></span><span style="width:30px;height:30px;border-radius:8px;background:#D93B42"></span><span style="width:30px;height:30px;border-radius:8px;background:#2A3247"></span><span style="width:30px;height:30px;border-radius:8px;background:#B83A8E"></span>
+              <span style="width:30px;height:30px;border-radius:8px;background:#23864A"></span><span style="width:30px;height:30px;border-radius:8px;background:#7A4FD6"></span><span style="width:30px;height:30px;border-radius:8px;background:#5D6680"></span><span style="width:30px;height:30px;border-radius:8px;background:#0050A0"></span><span style="width:30px;height:30px;border-radius:8px;background:#1b2234;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)"></span><span style="width:30px;height:30px;border-radius:8px;background:#A15C12"></span>
+            </div>
+            <span style="flex:1"></span>
+            <div style="height:30px;border-radius:10px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;padding:0 10px;font-size:11px;color:#a4acc0">Search apps, files, settings and actions</div>
+            <div aria-hidden="true" style="height:92px;margin:0 -14px -12px;padding:8px 10px;background:rgba(10,14,26,.6);display:grid;grid-template-columns:repeat(10,1fr);gap:5px">
+              <span style="border-radius:5px;background:rgba(255,255,255,.14)"></span><span style="border-radius:5px;background:rgba(255,255,255,.14)"></span><span style="border-radius:5px;background:rgba(255,255,255,.14)"></span><span style="border-radius:5px;background:rgba(255,255,255,.14)"></span><span style="border-radius:5px;background:rgba(255,255,255,.14)"></span><span style="border-radius:5px;background:rgba(255,255,255,.14)"></span><span style="border-radius:5px;background:rgba(255,255,255,.14)"></span><span style="border-radius:5px;background:rgba(255,255,255,.14)"></span><span style="border-radius:5px;background:rgba(255,255,255,.14)"></span><span style="border-radius:5px;background:rgba(255,255,255,.14)"></span>
+              <span style="border-radius:5px;background:rgba(255,255,255,.14)"></span><span style="border-radius:5px;background:rgba(255,255,255,.14)"></span><span style="border-radius:5px;background:rgba(255,255,255,.14)"></span><span style="border-radius:5px;background:rgba(255,255,255,.14)"></span><span style="border-radius:5px;background:rgba(255,255,255,.14)"></span><span style="border-radius:5px;background:rgba(255,255,255,.14)"></span><span style="border-radius:5px;background:rgba(255,255,255,.14)"></span><span style="border-radius:5px;background:rgba(255,255,255,.14)"></span><span style="border-radius:5px;background:rgba(255,255,255,.14)"></span><span style="border-radius:5px;background:rgba(255,255,255,.14)"></span>
+              <span style="grid-column:span 2;border-radius:5px;background:rgba(255,255,255,.08)"></span><span style="grid-column:span 6;border-radius:5px;background:rgba(255,255,255,.14)"></span><span style="grid-column:span 2;border-radius:5px;background:#1F6FD1"></span>
+            </div>
+          </div>
+          <span class="ges" style="left:150px;top:6px">swipe up from the dock</span>
+        </div>
+        <span class="cap" style="width:404px"><strong style="color:#eef1f8">Launcher.</strong> A sheet from the bottom, not a centred panel. The field sits right on the keyboard and results grow upward, toward the thumbs. Icons 60, cells 88, rows 56.</span>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="dev" aria-label="Notification gestures on touch">
+          <div aria-hidden="true" style="position:absolute;right:-40px;top:40px;width:260px;height:200px;border-radius:50%;background:#a23bff;filter:blur(50px);opacity:.4"></div>
+          <div class="gl" style="position:absolute;left:60px;right:20px;top:46px;border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:6px">
+            <div style="display:flex;align-items:center;gap:6px;font-size:10px;color:#c9d0e2"><span style="width:12px;height:12px;border-radius:4px;background:#D93B42"></span>Calendar<span style="flex:1"></span>now</div>
+            <strong style="font-size:12px">Design review in 10 minutes</strong>
+            <span style="font-size:11px;color:#c9d0e2">21:00 to 21:30 · video call</span>
+            <div style="display:flex;gap:6px"><span style="flex:1;height:22px;border-radius:7px;background:rgba(255,255,255,.14);font-size:10.5px;display:flex;align-items:center;justify-content:center">Join</span><span style="flex:1;height:22px;border-radius:7px;background:rgba(255,255,255,.14);font-size:10.5px;display:flex;align-items:center;justify-content:center">Snooze 5 min</span></div>
+          </div>
+          <span class="ges" style="left:150px;top:14px">↑ swipe up: to the centre</span>
+          <span class="ges" style="left:18px;top:168px">← → swipe: clear</span>
+          <span class="ges" style="left:190px;top:168px">long press: ⋯ menu</span>
+          <div class="gl" style="position:absolute;left:60px;right:20px;top:206px;height:46px;border-radius:18px;padding:8px 12px;font-size:10.5px;color:#c9d0e2;display:flex;align-items:center">Swiped half way it shows Clear, release to confirm</div>
+        </div>
+        <span class="cap" style="width:404px"><strong style="color:#eef1f8">Notifications.</strong> Gestures replace the small ×: up sends a banner to the centre, sideways clears it, long press opens the ⋯ menu. Banners grow to 72 at least, actions to 44. Swipe down from the clock for the centre.</span>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="dev" aria-label="Control centre on touch">
+          <div aria-hidden="true" style="position:absolute;left:100px;top:60px;width:260px;height:200px;border-radius:50%;background:#12a594;filter:blur(50px);opacity:.35"></div>
+          <div class="gl" style="position:absolute;right:12px;top:16px;width:210px;border-radius:22px;padding:8px;display:flex;flex-direction:column;gap:6px">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+              <div style="height:32px;border-radius:12px;background:#1F6FD1;display:flex"><span style="flex:1;font-size:9.5px;font-weight:600;padding:5px 7px;line-height:11px">Wi-Fi<br><span style="font-weight:400;opacity:.86">eQuantic-5G</span></span><span style="width:22px;border-left:1px solid rgba(255,255,255,.22)"></span></div>
+              <div style="height:32px;border-radius:12px;background:#1F6FD1;display:flex"><span style="flex:1;font-size:9.5px;font-weight:600;padding:5px 7px;line-height:11px">Bluetooth<br><span style="font-weight:400;opacity:.86">1 connected</span></span><span style="width:22px;border-left:1px solid rgba(255,255,255,.22)"></span></div>
+              <div style="height:32px;border-radius:12px;background:rgba(255,255,255,.09);display:flex"><span style="flex:1;font-size:9.5px;font-weight:600;padding:5px 7px;line-height:11px">Do Not Disturb<br><span style="font-weight:400;color:#a4acc0">Off</span></span><span style="width:22px;border-left:1px solid rgba(255,255,255,.10)"></span></div>
+              <div style="height:32px;border-radius:12px;background:#1F6FD1;display:flex"><span style="flex:1;font-size:9.5px;font-weight:600;padding:5px 7px;line-height:11px">Appearance<br><span style="font-weight:400;opacity:.86">Dark</span></span></div>
+            </div>
+            <div style="height:22px;border-radius:11px;background:linear-gradient(90deg,#eef1f8 0 70%,rgba(255,255,255,.14) 70%)"></div>
+            <div style="height:22px;border-radius:11px;background:linear-gradient(90deg,#eef1f8 0 45%,rgba(255,255,255,.14) 45%)"></div>
+          </div>
+          <span class="ges" style="left:12px;top:30px">swipe down from the top right</span>
+          <span class="ges" style="left:12px;top:120px">long press a tile: its detail</span>
+          <span class="ges" style="left:12px;top:200px">sliders 44 tall, thumb 44</span>
+        </div>
+        <span class="cap" style="width:404px"><strong style="color:#eef1f8">Control centre.</strong> Tiles 64 tall; the chevron zone widens to 44 so a thumb hits it. Long press opens the detail too. Sliders are 44 tall with the value inside, so a finger never covers the number.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Light mode">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Light mode · 1×</h2>
+    <div style="position:relative;height:250px;border-radius:14px;overflow:hidden;background:#e9eef7;display:flex;gap:28px;align-items:flex-start;padding:22px">
+      <div aria-hidden="true" style="position:absolute;left:-40px;top:40px;width:420px;height:260px;border-radius:50%;background:#b9d2ff;filter:blur(60px)"></div>
+      <div aria-hidden="true" style="position:absolute;right:40px;top:-40px;width:420px;height:240px;border-radius:50%;background:#ffc9a8;filter:blur(60px)"></div>
+      <div class="lg" style="position:relative;width:440px;border-radius:22px;padding:10px;display:flex;flex-direction:column;gap:6px">
+        <div style="height:40px;border-radius:12px;background:rgba(14,19,36,.05);border:1px solid rgba(14,19,36,.12);display:flex;align-items:center;padding:0 14px;font-size:17px">te<span style="width:1.5px;height:20px;background:#1F6FD1;margin-left:1px"></span></div>
+        <div style="height:56px;border-radius:10px;background:#1F6FD1;color:#fff;display:flex;align-items:center;gap:12px;padding:0 10px"><span style="width:36px;height:36px;border-radius:10px;background:#1b2234"></span><span style="display:flex;flex-direction:column"><strong style="font-size:15px">Terminal</strong><span style="font-size:12px;opacity:.86">Command line</span></span></div>
+        <div style="height:40px;border-radius:10px;display:flex;align-items:center;gap:12px;padding:0 10px"><span style="width:26px;height:26px;border-radius:8px;background:#A15C12"></span><span style="display:flex;flex-direction:column"><span style="font-size:13.5px;font-weight:500">Text Editor</span><span style="font-size:11.5px;color:#4A5268">Plain text and code</span></span></div>
+        <div style="height:40px;border-radius:10px;display:flex;align-items:center;gap:12px;padding:0 10px"><span style="width:26px;height:26px;border-radius:8px;background:#5D6680"></span><span style="display:flex;flex-direction:column"><span style="font-size:13.5px;font-weight:500">Text size</span><span style="font-size:11.5px;color:#4A5268">Settings › Accessibility</span></span></div>
+      </div>
+      <div class="lg" style="position:relative;width:340px;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:5px">
+        <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#4A5268"><span style="width:18px;height:18px;border-radius:5px;background:#1b2234"></span>Terminal<span style="flex:1"></span>now</div>
+        <strong style="font-size:14px">./eqos test desktop passed</strong>
+        <span style="font-size:13px;line-height:18px;color:#2A3247">Finished in 4 min 12 s · window, pointer and click all reached the client</span>
+        <span style="height:28px;border-radius:8px;background:rgba(14,19,36,.07);display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:500;margin-top:2px">Show</span>
+      </div>
+      <div class="lg" style="position:relative;width:300px;border-radius:22px;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div style="height:56px;border-radius:14px;background:#1F6FD1;color:#fff;padding:9px 10px;box-sizing:border-box;font-size:13px;font-weight:600;line-height:17px">Wi-Fi<br><span style="font-size:11.5px;font-weight:400;opacity:.86">eQuantic-5G</span></div>
+        <div style="height:56px;border-radius:14px;background:rgba(14,19,36,.06);padding:9px 10px;box-sizing:border-box;font-size:13px;font-weight:600;line-height:17px">Night light<br><span style="font-size:11.5px;font-weight:400;color:#4A5268">Off</span></div>
+        <div style="height:56px;border-radius:14px;background:rgba(14,19,36,.06);padding:9px 10px;box-sizing:border-box;font-size:13px;font-weight:600;line-height:17px">Do Not Disturb<br><span style="font-size:11.5px;font-weight:400;color:#4A5268">Off</span></div>
+        <div style="height:56px;border-radius:14px;background:rgba(14,19,36,.06);padding:9px 10px;box-sizing:border-box;font-size:13px;font-weight:600;line-height:17px">Appearance<br><span style="font-size:11.5px;font-weight:400;color:#4A5268">Light</span></div>
+      </div>
+    </div>
+    <span class="cap">Same rules as the light windows (board 08): glass at white 74–76 %, secondary text #4A5268 (7.8 : 1), selection stays #1F6FD1 with white text (4.9 : 1). Off tiles are ink 6 %, never white on white.</span>
+  </section>
+
+  <div style="display:flex;gap:24px">
+    <section class="panel" aria-label="Keys" style="width:520px;flex:none">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Keys</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:38%">Keys</th><th scope="col">Does</th></tr></thead>
+        <tbody>
+          <tr><td><span class="k">Super</span> tap</td><td>Opens or closes the launcher</td></tr>
+          <tr><td><span class="k">Super</span> + type</td><td>Opens it with the text already in the field</td></tr>
+          <tr><td><span class="k">Ctrl 1–5</span></td><td>All, Apps, Files, Actions, Settings</td></tr>
+          <tr><td><span class="k">Enter</span> · <span class="k">Ctrl Enter</span></td><td>Run · alternate (show in Acervo, new window)</td></tr>
+          <tr><td><span class="k">Esc</span></td><td>Clears, then closes. Backs out of a detail first</td></tr>
+          <tr><td><span class="k">Super N</span></td><td>Today and notifications</td></tr>
+          <tr><td><span class="k">Super A</span></td><td>Control centre</td></tr>
+          <tr><td><span class="k">Super D</span></td><td>Do Not Disturb on or off</td></tr>
+          <tr><td><span class="k">Super L</span> · <span class="k">Print</span></td><td>Lock · screenshot</td></tr>
+        </tbody>
+      </table>
+      <span class="mono">Super N and Super A match Windows, so switchers keep their hands. Super D in Windows shows the desktop; here that is Super H (hide all).</span>
+    </section>
+    <section class="panel" aria-label="Measurements" style="flex:1">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Measurements</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:22%">Surface</th><th scope="col" style="width:44%">Pointer</th><th scope="col">Touch</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" style="font-weight:500">Launcher</th><td>680 wide, top 84, r 22 · field 52, r 12 (22 − 10)</td><td>Full-width sheet, r 22 on top</td></tr>
+          <tr><th scope="row" style="font-weight:500">Results</th><td>Rows 44 · top hit and answers 64 · icons 28 / 40</td><td>Rows 56 · top hit 72</td></tr>
+          <tr><th scope="row" style="font-weight:500">Apps grid</th><td>6 columns · cell 104 × 96 · icon 56, r 15</td><td>4 to 6 columns · cell 88 · icon 60</td></tr>
+          <tr><th scope="row" style="font-weight:500">Banner</th><td>360 wide, r 18 · 3 at most, 8 apart · 2.5 s + 250 ms a word, 4 to 10 s</td><td>Full width minus 16 · min 72 tall</td></tr>
+          <tr><th scope="row" style="font-weight:500">Centre</th><td>380 wide, r 22 · items r 14 (22 − 8)</td><td>Sheet from the top, 480 max</td></tr>
+          <tr><th scope="row" style="font-weight:500">Control centre</th><td>360 wide, r 22 · tiles 56, r 14 · chevron 34</td><td>Tiles 64 · chevron 44 · sliders 44</td></tr>
+          <tr><th scope="row" style="font-weight:500">Glass</th><td>Thick: ink-850 72–74 %, blur 40, sat 200 %</td><td>Same · Reduce transparency: #232838</td></tr>
+          <tr><th scope="row" style="font-weight:500">Motion</th><td>Panels 180 ms ease-out from their anchor · banners slide 240 ms</td><td>Follow the finger, spring ζ 0.86</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1580}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

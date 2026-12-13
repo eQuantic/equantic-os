@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clock</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;min-width:0}
+.glass{background:rgba(255,255,255,.10);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(0,0,0,.18);box-sizing:border-box}
+.win{outline:none}.win:focus-visible{box-shadow:0 0 0 2px #66A9EA,0 40px 90px rgba(0,0,0,.55)}
+.seg{height:28px;padding:0 12px;border:0;border-radius:14px;font:500 12px Inter,system-ui,sans-serif;cursor:pointer}
+.seg:focus-visible,.btn:focus-visible,.sw:focus-visible,.chip:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
+.btn{height:44px;min-width:112px;padding:0 20px;border:0;border-radius:22px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;transition:filter .12s}
+.btn:hover{filter:brightness(1.15)}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.4;cursor:default;filter:none;transform:none}
+.chip{height:32px;padding:0 14px;border-radius:16px;border:0;font:500 13px Inter,system-ui,sans-serif;cursor:pointer}
+.sw{width:44px;height:26px;border-radius:13px;border:0;padding:3px;cursor:pointer;display:flex;transition:background .2s}
+.sw span{width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .2s cubic-bezier(.2,.9,.25,1)}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:900px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em">Clock</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Switch tabs, flip alarms, run the stopwatch, try the 10 s timer. Space starts and stops, L takes a lap, R resets.</p>
+  </div>
+
+  <div style="display:flex;gap:24px;flex:1;min-height:0">
+    <div style="width:860px;flex:none;display:flex;flex-direction:column;gap:10px">
+      <div style="position:relative;width:860px;height:640px;border-radius:16px;overflow:hidden;background:#0b1020">
+        <div aria-hidden="true" style="position:absolute;left:-60px;top:100px;width:480px;height:440px;border-radius:50%;background:#1F6FD1;filter:blur(100px);opacity:.5"></div>
+        <div aria-hidden="true" style="position:absolute;left:540px;top:-60px;width:400px;height:360px;border-radius:50%;background:#a23bff;filter:blur(110px);opacity:.28"></div>
+
+        <section class="win" tabindex="0" aria-label="Clock" onKeyDown="{{onKey}}" style="position:absolute;left:70px;top:60px;width:720px;height:520px;border-radius:18px;background:#141A2C;border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 90px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden">
+          <div style="position:relative;height:52px;flex:none;display:flex;align-items:center;padding:0 12px 0 16px">
+            <div style="display:flex;gap:10px" aria-hidden="true"><span style="width:14px;height:14px;border-radius:4px;background:#FF5A52;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)"></span><span style="width:14px;height:14px;border-radius:4px;background:#F5B83D;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)"></span><span style="width:14px;height:14px;border-radius:4px;background:#2FBF5B;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)"></span></div>
+            <div class="glass" role="tablist" aria-label="Clock sections" style="position:absolute;left:50%;top:10px;transform:translateX(-50%);height:32px;border-radius:16px;padding:2px;display:flex;gap:2px;align-items:center">
+              <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+                <button class="seg" role="tab" aria-selected="{{t.selected}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
+              </sc-for>
+            </div>
+            <span style="flex:1"></span>
+            <sc-if value="{{showAdd}}" hint-placeholder-val="{{ true }}">
+              <button class="glass seg" aria-label="{{addLabel}}" onClick="{{addHint}}" style="width:40px;height:32px;border-radius:16px;padding:0;display:flex;align-items:center;justify-content:center;color:#eef1f8"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+            </sc-if>
+          </div>
+
+          <div style="flex:1;min-height:0;padding:0 8px 8px;display:flex">
+            <sc-if value="{{isWorld}}" hint-placeholder-val="{{ true }}">
+              <div role="tabpanel" aria-label="World clock" style="flex:1;display:flex;gap:8px">
+                <div style="width:250px;flex:none;border-radius:10px;background:#0b1020;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;box-sizing:border-box">
+                  <svg width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="{{analogLabel}}">
+                    <circle cx="100" cy="100" r="96" fill="#141A2C" stroke="rgba(255,255,255,.12)" stroke-width="2"/>
+                    <path d="{{ticks}}" stroke="#a4acc0" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="100" y1="100" x2="100" y2="52" stroke="#EEF1F8" stroke-width="5" stroke-linecap="round" transform="{{hRot}}"/>
+                    <line x1="100" y1="100" x2="100" y2="26" stroke="#EEF1F8" stroke-width="3.5" stroke-linecap="round" transform="{{mRot}}"/>
+                    <line x1="100" y1="112" x2="100" y2="20" stroke="#ACF27F" stroke-width="1.5" stroke-linecap="round" transform="{{sRot}}"/>
+                    <circle cx="100" cy="100" r="4" fill="#ACF27F"/>
+                  </svg>
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+                    <span class="num" style="font-size:30px;font-weight:300;letter-spacing:-0.01em">{{homeTime}}<span style="font-size:16px;color:#a4acc0">{{homeSec}}</span></span>
+                    <span style="font-size:12.5px;color:#a4acc0">{{homeDate}}</span>
+                    <span style="font-size:12px;font-weight:600;color:#66A9EA">Lisbon · home</span>
+                  </div>
+                </div>
+                <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+                  <sc-for list="{{cities}}" as="c" hint-placeholder-count="3">
+                    <div style="height:76px;border-radius:10px;background:#1B2234;display:flex;align-items:center;gap:14px;padding:0 18px">
+                      <span aria-hidden="true" style="{{c.dot}}"></span>
+                      <div style="flex:1;display:flex;flex-direction:column;gap:3px"><strong style="font-size:15px;font-weight:600">{{c.name}}</strong><span style="font-size:12.5px;color:#a4acc0">{{c.rel}}</span></div>
+                      <span class="num" style="font-size:32px;font-weight:300">{{c.time}}</span>
+                    </div>
+                  </sc-for>
+                  <button onClick="{{addHint}}" style="height:52px;border-radius:10px;border:1.5px dashed rgba(255,255,255,.18);background:transparent;color:#a4acc0;font:500 13px Inter,system-ui,sans-serif;cursor:pointer">Add a city</button>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{isAlarms}}" hint-placeholder-val="{{ false }}">
+              <div role="tabpanel" aria-label="Alarms" style="flex:1;display:flex;flex-direction:column;gap:6px">
+                <div style="height:44px;border-radius:10px;background:#0b1020;display:flex;align-items:center;padding:0 16px;font-size:13px;color:#c9d0e2">{{nextAlarm}}</div>
+                <sc-for list="{{alarms}}" as="a" hint-placeholder-count="3">
+                  <div style="height:84px;border-radius:10px;background:#1B2234;display:flex;align-items:center;gap:16px;padding:0 18px">
+                    <div style="flex:1;display:flex;flex-direction:column;gap:2px"><span class="num" style="{{a.timeStyle}}">{{a.time}}</span><span style="font-size:12.5px;color:#a4acc0">{{a.sub}}</span></div>
+                    <button class="sw" role="switch" aria-checked="{{a.checked}}" aria-label="{{a.aria}}" onClick="{{a.toggle}}" style="{{a.swStyle}}"><span style="{{a.knob}}"></span></button>
+                  </div>
+                </sc-for>
+                <span style="font-size:12px;line-height:17px;color:#a4acc0;padding:4px 6px">Alarms ring even when Clock is closed or the computer sleeps. A system service owns them, not this window.</span>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{isStopwatch}}" hint-placeholder-val="{{ false }}">
+              <div role="tabpanel" aria-label="Stopwatch" style="flex:1;display:flex;gap:8px">
+                <div style="flex:1;border-radius:10px;background:#0b1020;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px">
+                  <span class="num" role="timer" aria-label="Elapsed time" style="font-size:68px;font-weight:300;letter-spacing:-0.02em">{{swTime}}</span>
+                  <div style="display:flex;gap:16px">
+                    <button class="btn" onClick="{{swLeft}}" disabled="{{swLeftDisabled}}" style="background:#2A3247;color:#EEF1F8">{{swLeftLabel}}</button>
+                    <button class="btn" onClick="{{swRight}}" style="{{swRightStyle}}">{{swRightLabel}}</button>
+                  </div>
+                </div>
+                <div style="width:250px;flex:none;border-radius:10px;background:#1B2234;padding:12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;overflow:hidden">
+                  <span style="font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;padding:2px 6px 8px">Laps</span>
+                  <sc-if value="{{noLaps}}" hint-placeholder-val="{{ true }}"><span style="font-size:12.5px;line-height:18px;color:#a4acc0;padding:0 6px">Press Lap while running. The fastest and slowest get a label, not just a colour.</span></sc-if>
+                  <sc-for list="{{laps}}" as="l" hint-placeholder-count="3">
+                    <div style="height:34px;display:flex;align-items:center;gap:8px;padding:0 6px;border-bottom:1px solid rgba(255,255,255,.06)">
+                      <span style="font-size:13px;color:#c9d0e2;width:52px">{{l.name}}</span>
+                      <span style="{{l.tagStyle}}">{{l.tag}}</span>
+                      <span style="flex:1"></span>
+                      <span class="num" style="{{l.timeStyle}}">{{l.time}}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{isTimer}}" hint-placeholder-val="{{ false }}">
+              <div role="tabpanel" aria-label="Timer" style="flex:1;border-radius:10px;background:#0b1020;display:flex;align-items:center;justify-content:center;gap:48px">
+                <div style="position:relative;width:240px;height:240px">
+                  <svg width="240" height="240" viewBox="0 0 240 240" aria-hidden="true">
+                    <circle cx="120" cy="120" r="96" fill="none" stroke="#1B2234" stroke-width="12"/>
+                    <circle cx="120" cy="120" r="96" fill="none" stroke="{{ringColor}}" stroke-width="12" stroke-linecap="round" stroke-dasharray="603.19" stroke-dashoffset="{{ringOffset}}" transform="rotate(-90 120 120)"/>
+                  </svg>
+                  <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px">
+                    <span class="num" role="timer" aria-label="Time left" style="{{tmTimeStyle}}">{{tmTime}}</span>
+                    <span style="font-size:12.5px;color:#a4acc0">{{tmSub}}</span>
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:18px;width:260px">
+                  <div style="display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="Presets">
+                    <sc-for list="{{presets}}" as="p" hint-placeholder-count="5">
+                      <button class="chip" aria-pressed="{{p.pressed}}" onClick="{{p.pick}}" style="{{p.style}}">{{p.label}}</button>
+                    </sc-for>
+                  </div>
+                  <div style="display:flex;gap:12px">
+                    <button class="btn" onClick="{{tmLeft}}" disabled="{{tmLeftDisabled}}" style="background:#2A3247;color:#EEF1F8">{{tmLeftLabel}}</button>
+                    <button class="btn" onClick="{{tmRight}}" style="{{tmRightStyle}}">{{tmRightLabel}}</button>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+          <span class="sr" aria-live="polite">{{announce}}</span>
+        </section>
+      </div>
+      <span class="mono" style="font-size:12px;color:#c9d0e2">{{status}}</span>
+    </div>
+
+    <section class="panel" aria-label="Anatomy" style="flex:1">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Anatomy</h2>
+      <div class="pt"><b>1</b><div><strong>Four tabs in the titlebar</strong><span>World, Alarms, Stopwatch, Timer as one glass segmented control. The add button only shows where adding makes sense.</span></div></div>
+      <div class="pt"><b>2</b><div><strong>World</strong><span>Home city as an analog face plus digits. Other cities show their offset from home and Today, Tomorrow or Yesterday instead of raw UTC.</span></div></div>
+      <div class="pt"><b>3</b><div><strong>Alarms</strong><span>Real switches. The line on top says when the next one rings, so a wrong toggle shows up at once.</span></div></div>
+      <div class="pt"><b>4</b><div><strong>Stopwatch</strong><span>Centiseconds on a monotonic clock, so changing the system time never breaks a run. Fastest and slowest laps carry a word, not just a colour.</span></div></div>
+      <div class="pt"><b>5</b><div><strong>Timer</strong><span>A ring that empties, presets from 10 s to 25 min, and a finish that says Time’s up in words and to screen readers.</span></div></div>
+      <div class="pt"><b>6</b><div><strong>Numbers that do not jitter</strong><span>Tabular numerals everywhere. 24 h by default for Portugal; Tweaks switches to 12 h.</span></div></div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"clock24":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+const HOME = 'Europe/Lisbon';
+const CITIES = [
+  { name: 'São Paulo', tz: 'America/Sao_Paulo' },
+  { name: 'New York', tz: 'America/New_York' },
+  { name: 'Tokyo', tz: 'Asia/Tokyo' }
+];
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const PRESETS = [{ label: '10 s', ms: 10000 }, { label: '1 min', ms: 60000 }, { label: '5 min', ms: 300000 }, { label: '10 min', ms: 600000 }, { label: '25 min', ms: 1500000 }];
+const RING = 603.19;
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function partsIn(tz, ms) {
+  const f = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hourCycle: 'h23', weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const o = {};
+  f.formatToParts(new Date(ms)).forEach((p) => { o[p.type] = p.value; });
+  return { y: +o.year, mo: +o.month, d: +o.day, h: (+o.hour) % 24, mi: +o.minute, s: +o.second, wd: DAYS.indexOf(o.weekday) };
+}
+function offsetMin(tz, ms) {
+  const p = partsIn(tz, ms);
+  return Math.round((Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, p.s) - Math.floor(ms / 1000) * 1000) / 60000);
+}
+function fmtSW(ms) {
+  const cs = Math.floor(ms / 10) % 100, s = Math.floor(ms / 1000) % 60, m = Math.floor(ms / 60000) % 60, h = Math.floor(ms / 3600000);
+  return (h ? h + ':' + pad(m) : pad(m)) + ':' + pad(s) + '.' + pad(cs);
+}
+function fmtTimer(ms) {
+  const t = Math.ceil(ms / 1000), s = t % 60, m = Math.floor(t / 60) % 60, h = Math.floor(t / 3600);
+  return h ? h + ':' + pad(m) + ':' + pad(s) : m + ':' + pad(s);
+}
+function daysLabel(days) {
+  const k = days.slice().sort().join('');
+  if (k === '12345') return 'Weekdays';
+  if (k === '06') return 'Weekends';
+  if (k === '0123456') return 'Every day';
+  return days.map((d) => DAYS[d]).join(' ');
+}
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const now = Date.now();
+    this.state = {
+      tab: 'world', now: now, pn: (typeof performance !== 'undefined' ? performance.now() : now),
+      alarms: [
+        { id: 1, h: 7, m: 0, label: 'Wake up', days: [1, 2, 3, 4, 5], on: true },
+        { id: 2, h: 9, m: 30, label: 'Weekend', days: [0, 6], on: false },
+        { id: 3, h: 13, m: 45, label: 'Stand-up', days: [1, 2, 3, 4, 5], on: true }
+      ],
+      swRunning: false, swStart: 0, swAcc: 0, laps: [],
+      tmDuration: 10000, tmRemaining: 10000, tmRunning: false, tmEndAt: 0, tmDone: false,
+      status: 'World clock · home is Lisbon', announce: ''
+    };
+    this.iv = null;
+  }
+  componentDidMount() { this.iv = setInterval(() => this.tick(), 50); }
+  componentWillUnmount() { if (this.iv) clearInterval(this.iv); }
+  perf() { return typeof performance !== 'undefined' ? performance.now() : Date.now(); }
+  tick() {
+    const s = this.state, now = Date.now(), pn = this.perf();
+    let upd = null;
+    if (s.tmRunning && pn >= s.tmEndAt) upd = { tmRunning: false, tmDone: true, tmRemaining: 0, announce: 'Timer finished. Time’s up.', status: 'Timer · time’s up' };
+    if (s.swRunning || s.tmRunning || upd || Math.floor(now / 1000) !== Math.floor(s.now / 1000)) this.setState(Object.assign({ now: now, pn: pn }, upd || {}));
+  }
+  fmtClock(h, m) {
+    if (this.props.clock24 === false) return (h % 12 || 12) + ':' + pad(m) + (h < 12 ? ' AM' : ' PM');
+    return pad(h) + ':' + pad(m);
+  }
+  swElapsed() { const s = this.state; return s.swAcc + (s.swRunning ? s.pn - s.swStart : 0); }
+  swToggle() {
+    const s = this.state, pn = this.perf();
+    if (s.swRunning) this.setState({ swRunning: false, swAcc: s.swAcc + pn - s.swStart, pn: pn, status: 'Stopwatch stopped' });
+    else this.setState({ swRunning: true, swStart: pn, pn: pn, status: 'Stopwatch running' });
+  }
+  swLapOrReset() {
+    const s = this.state;
+    if (s.swRunning) {
+      const total = this.swElapsed();
+      const prev = s.laps.reduce((a, b) => a + b, 0);
+      this.setState({ laps: s.laps.concat([total - prev]), status: 'Lap ' + (s.laps.length + 1) });
+    } else if (this.swElapsed() > 0) this.setState({ swAcc: 0, laps: [], status: 'Stopwatch reset' });
+  }
+  tmToggle() {
+    const s = this.state, pn = this.perf();
+    if (s.tmDone) { this.setState({ tmDone: false, tmRemaining: s.tmDuration, tmRunning: true, tmEndAt: pn + s.tmDuration, pn: pn, status: 'Timer repeated', announce: '' }); return; }
+    if (s.tmRunning) this.setState({ tmRunning: false, tmRemaining: Math.max(0, s.tmEndAt - pn), pn: pn, status: 'Timer paused' });
+    else this.setState({ tmRunning: true, tmEndAt: pn + s.tmRemaining, pn: pn, status: 'Timer running', announce: '' });
+  }
+  tmCancel() { const s = this.state; this.setState({ tmRunning: false, tmDone: false, tmRemaining: s.tmDuration, status: 'Timer cancelled', announce: '' }); }
+  nextAlarmText(home) {
+    const cur = home.h * 60 + home.mi;
+    let best = null;
+    this.state.alarms.forEach((a) => {
+      if (!a.on) return;
+      for (let d = 0; d <= 7; d++) {
+        const wd = (home.wd + d) % 7;
+        if (a.days.indexOf(wd) < 0) continue;
+        const t = d * 1440 + a.h * 60 + a.m - cur;
+        if (t > 0 && (best === null || t < best.t)) best = { t: t, a: a, wd: wd };
+      }
+    });
+    if (!best) return 'No alarms on';
+    const hh = Math.floor(best.t / 60), mm = best.t % 60;
+    return 'Next alarm in ' + (hh ? hh + ' h ' : '') + mm + ' min · ' + DAYS[best.wd] + ' ' + this.fmtClock(best.a.h, best.a.m) + ' · ' + best.a.label;
+  }
+  renderVals() {
+    const s = this.state;
+    const home = partsIn(HOME, s.now);
+    const homeOff = offsetMin(HOME, s.now);
+    const homeDay = Date.UTC(home.y, home.mo - 1, home.d);
+    const ticks = [];
+    for (let i = 0; i < 12; i++) {
+      const a = i * Math.PI / 6, r1 = 90, r2 = i % 3 === 0 ? 76 : 82;
+      ticks.push('M' + (100 + r1 * Math.sin(a)).toFixed(1) + ' ' + (100 - r1 * Math.cos(a)).toFixed(1) + 'L' + (100 + r2 * Math.sin(a)).toFixed(1) + ' ' + (100 - r2 * Math.cos(a)).toFixed(1));
+    }
+    const cities = CITIES.map((c) => {
+      const p = partsIn(c.tz, s.now);
+      const diffH = (offsetMin(c.tz, s.now) - homeOff) / 60;
+      const dayDiff = Math.round((Date.UTC(p.y, p.mo - 1, p.d) - homeDay) / 86400000);
+      const dayWord = dayDiff === 0 ? 'Today' : dayDiff > 0 ? 'Tomorrow' : 'Yesterday';
+      const offWord = diffH === 0 ? 'same time' : (diffH > 0 ? '+' : '−') + Math.abs(diffH) + ' h';
+      const isDay = p.h >= 7 && p.h < 19;
+      return {
+        name: c.name, time: this.fmtClock(p.h, p.mi), rel: dayWord + ' · ' + offWord,
+        dot: 'width:10px;height:10px;border-radius:50%;flex:none;' + (isDay ? 'background:#F5B83D;box-shadow:0 0 8px rgba(245,184,61,.6)' : 'background:#5d6680')
+      };
+    });
+    const tabDefs = [['world', 'World'], ['alarms', 'Alarms'], ['stopwatch', 'Stopwatch'], ['timer', 'Timer']];
+    const elapsed = this.swElapsed();
+    const laps = s.laps;
+    let fast = -1, slow = -1;
+    if (laps.length >= 2) {
+      fast = laps.indexOf(Math.min.apply(null, laps));
+      slow = laps.indexOf(Math.max.apply(null, laps));
+    }
+    const remaining = s.tmRunning ? Math.max(0, s.tmEndAt - s.pn) : s.tmRemaining;
+    const progress = s.tmDuration ? remaining / s.tmDuration : 0;
+    const longDate = new Intl.DateTimeFormat('en-GB', { timeZone: HOME, weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(s.now));
+    const onKey = (e) => {
+      const k = e.key;
+      let hit = false;
+      if (k === ' ' && (s.tab === 'stopwatch' || s.tab === 'timer')) { if (s.tab === 'stopwatch') this.swToggle(); else this.tmToggle(); hit = true; }
+      else if ((k === 'l' || k === 'L') && s.tab === 'stopwatch' && s.swRunning) { this.swLapOrReset(); hit = true; }
+      else if ((k === 'r' || k === 'R') && s.tab === 'stopwatch' && !s.swRunning) { this.swLapOrReset(); hit = true; }
+      else if ((k === 'r' || k === 'R') && s.tab === 'timer') { this.tmCancel(); hit = true; }
+      if (hit) e.preventDefault();
+    };
+    return {
+      onKey: onKey,
+      tabs: tabDefs.map((t) => ({
+        label: t[1], selected: s.tab === t[0] ? 'true' : 'false',
+        style: s.tab === t[0] ? 'background:#1F6FD1;color:#fff' : 'background:transparent;color:#c9d0e2',
+        pick: () => this.setState({ tab: t[0], status: t[1] })
+      })),
+      isWorld: s.tab === 'world', isAlarms: s.tab === 'alarms', isStopwatch: s.tab === 'stopwatch', isTimer: s.tab === 'timer',
+      showAdd: s.tab === 'world' || s.tab === 'alarms',
+      addLabel: s.tab === 'world' ? 'Add a city' : 'Add an alarm',
+      addHint: () => this.setState({ status: s.tab === 'world' ? 'Add a city: search sheet, typed name or map, next pass' : 'Add an alarm: time wheel and day chips, next pass' }),
+      ticks: ticks.join(''),
+      hRot: 'rotate(' + ((home.h % 12) * 30 + home.mi * 0.5) + ' 100 100)',
+      mRot: 'rotate(' + (home.mi * 6 + home.s * 0.1) + ' 100 100)',
+      sRot: 'rotate(' + home.s * 6 + ' 100 100)',
+      analogLabel: 'Lisbon, ' + this.fmtClock(home.h, home.mi),
+      homeTime: this.fmtClock(home.h, home.mi),
+      homeSec: this.props.clock24 === false ? '' : ':' + pad(home.s),
+      homeDate: longDate,
+      cities: cities,
+      nextAlarm: this.nextAlarmText(home),
+      alarms: s.alarms.map((a) => ({
+        time: this.fmtClock(a.h, a.m),
+        sub: a.label + ' · ' + daysLabel(a.days),
+        timeStyle: 'font-size:34px;font-weight:300;color:' + (a.on ? '#EEF1F8' : '#6f7894'),
+        checked: a.on ? 'true' : 'false',
+        aria: a.label + ' at ' + this.fmtClock(a.h, a.m),
+        swStyle: 'background:' + (a.on ? '#1F6FD1' : '#2A3247'),
+        knob: 'transform:translateX(' + (a.on ? 18 : 0) + 'px)',
+        toggle: () => this.setState({ alarms: this.state.alarms.map((q) => (q.id === a.id ? Object.assign({}, q, { on: !q.on }) : q)), status: a.label + (a.on ? ' off' : ' on') })
+      })),
+      swTime: fmtSW(elapsed),
+      swLeftLabel: s.swRunning ? 'Lap' : 'Reset',
+      swLeftDisabled: !s.swRunning && elapsed === 0,
+      swLeft: () => this.swLapOrReset(),
+      swRightLabel: s.swRunning ? 'Stop' : (elapsed > 0 ? 'Resume' : 'Start'),
+      swRightStyle: s.swRunning ? 'background:rgba(255,90,82,.22);color:#ffb0aa' : 'background:#0050A0;color:#fff',
+      swRight: () => this.swToggle(),
+      noLaps: laps.length === 0,
+      laps: laps.map((ms, i) => ({
+        name: 'Lap ' + (i + 1), time: fmtSW(ms),
+        tag: i === fast ? 'Fastest' : (i === slow ? 'Slowest' : ''),
+        tagStyle: 'font-size:11px;font-weight:600;color:' + (i === fast ? '#ACF27F' : '#ffb0aa'),
+        timeStyle: 'font-size:14px;color:' + (i === fast ? '#ACF27F' : i === slow ? '#ffb0aa' : '#EEF1F8')
+      })).reverse(),
+      ringOffset: (RING * (1 - progress)).toFixed(2),
+      ringColor: s.tmDone ? '#FF5A52' : '#1F6FD1',
+      tmTime: s.tmDone ? 'Time’s up' : fmtTimer(remaining),
+      tmTimeStyle: s.tmDone ? 'font-size:30px;font-weight:500;color:#ffb0aa' : 'font-size:52px;font-weight:300;letter-spacing:-0.02em',
+      tmSub: s.tmDone ? 'Repeat or stop' : (s.tmRunning ? 'Running' : (remaining === s.tmDuration ? 'Ready' : 'Paused')),
+      presets: PRESETS.map((p) => ({
+        label: p.label, pressed: s.tmDuration === p.ms ? 'true' : 'false',
+        style: s.tmDuration === p.ms ? 'background:#1F6FD1;color:#fff' : 'background:#1B2234;color:#c9d0e2',
+        pick: () => this.setState({ tmDuration: p.ms, tmRemaining: p.ms, tmRunning: false, tmDone: false, status: 'Timer set to ' + p.label, announce: '' })
+      })),
+      tmLeftLabel: s.tmDone ? 'Stop' : 'Cancel',
+      tmLeftDisabled: !s.tmDone && !s.tmRunning && remaining === s.tmDuration,
+      tmLeft: () => this.tmCancel(),
+      tmRightLabel: s.tmDone ? 'Repeat' : (s.tmRunning ? 'Pause' : (remaining === s.tmDuration ? 'Start' : 'Resume')),
+      tmRightStyle: s.tmRunning ? 'background:#2A3247;color:#EEF1F8' : 'background:#0050A0;color:#fff',
+      tmRight: () => this.tmToggle(),
+      status: s.status,
+      announce: s.announce
+    };
+  }
+}
+</script>
+</body>
+</html>

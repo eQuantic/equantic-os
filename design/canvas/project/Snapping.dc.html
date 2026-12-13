@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Window edges and snapping</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;min-width:0}
+.glass{background:rgba(255,255,255,.10);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.32);box-sizing:border-box}
+.w{position:absolute;touch-action:none}
+.wi{position:absolute;inset:0;overflow:hidden;background:rgba(20,24,38,.95);border:1px solid rgba(255,255,255,.14);box-sizing:border-box}
+.tb{height:36px;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid rgba(255,255,255,.06);cursor:grab;user-select:none;touch-action:none}
+.tb:active{cursor:grabbing}
+.sq{width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
+.h{position:absolute;z-index:2;touch-action:none}
+.h::after{content:'';position:absolute;opacity:0;transition:opacity .12s ease-out;pointer-events:none}
+.h:hover::after{opacity:1}
+.hn{top:-6px;left:10px;right:10px;height:8px;cursor:ns-resize}.hn::after{left:0;right:0;top:5px;height:2px;background:#66A9EA;border-radius:1px}
+.hs{bottom:-6px;left:10px;right:10px;height:8px;cursor:ns-resize}.hs::after{left:0;right:0;top:1px;height:2px;background:#66A9EA;border-radius:1px}
+.he{right:-6px;top:10px;bottom:10px;width:8px;cursor:ew-resize}.he::after{top:0;bottom:0;left:1px;width:2px;background:#66A9EA;border-radius:1px}
+.hw{left:-6px;top:10px;bottom:10px;width:8px;cursor:ew-resize}.hw::after{top:0;bottom:0;left:5px;width:2px;background:#66A9EA;border-radius:1px}
+.hnw{left:-6px;top:-6px;width:16px;height:16px;cursor:nwse-resize}.hnw::after{left:5px;top:5px;width:12px;height:12px;border-left:2px solid #66A9EA;border-top:2px solid #66A9EA;border-top-left-radius:12px}
+.hne{right:-6px;top:-6px;width:16px;height:16px;cursor:nesw-resize}.hne::after{right:5px;top:5px;width:12px;height:12px;border-right:2px solid #66A9EA;border-top:2px solid #66A9EA;border-top-right-radius:12px}
+.hsw{left:-6px;bottom:-6px;width:16px;height:16px;cursor:nesw-resize}.hsw::after{left:5px;bottom:5px;width:12px;height:12px;border-left:2px solid #66A9EA;border-bottom:2px solid #66A9EA;border-bottom-left-radius:12px}
+.hse{right:-6px;bottom:-6px;width:16px;height:16px;cursor:nwse-resize}.hse::after{right:5px;bottom:5px;width:12px;height:12px;border-right:2px solid #66A9EA;border-bottom:2px solid #66A9EA;border-bottom-right-radius:12px}
+.pill{height:30px;padding:0 12px;border-radius:15px;border:0;font:500 12px Inter,system-ui,sans-serif;cursor:pointer;background:rgba(255,255,255,.10);color:#eef1f8;display:flex;align-items:center;gap:8px}
+.pill:hover{background:#1F6FD1}.pill:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:7px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.lb{position:absolute;font-size:11px;line-height:14px;color:#eef1f8;white-space:nowrap}
+</style>
+</helmet>
+<div style="width:1440px;height:1880px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em">Window edges and snapping</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Hover the sides and corners. Drag a titlebar past a screen edge. Drag windows next to each other. Hold Alt to drag freely.</p>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div data-stage="1" style="position:relative;width:1328px;height:600px;border-radius:16px;overflow:hidden;background:#0b1020;user-select:none">
+      <div aria-hidden="true" style="position:absolute;left:-80px;top:80px;width:620px;height:520px;border-radius:50%;background:#1F6FD1;filter:blur(110px);opacity:.5"></div>
+      <div aria-hidden="true" style="position:absolute;left:800px;top:-80px;width:560px;height:440px;border-radius:50%;background:#12b5a5;filter:blur(110px);opacity:.35"></div>
+      <div class="glass" style="position:absolute;left:0;top:0;right:0;height:24px;border-width:0 0 1px 0;display:flex;align-items:center;gap:14px;padding:0 10px;font-size:11px;z-index:50">
+        <img src="/_blob/450307cfb3ec6f66202838ea08c10540" alt="" width="20" height="20" style="display:block;margin:0 -4px"><strong style="font-weight:600">Acervo</strong><span>File</span><span>Edit</span><span>View</span><span style="flex:1"></span><span>14:32</span>
+      </div>
+
+      <sc-for list="{{guides}}" as="g" hint-placeholder-count="0">
+        <div aria-hidden="true" style="{{g.style}}"></div>
+      </sc-for>
+
+      <sc-if value="{{hasPreview}}" hint-placeholder-val="{{ false }}">
+        <div aria-hidden="true" style="{{previewStyle}}"></div>
+      </sc-if>
+
+      <sc-for list="{{wins}}" as="win" hint-placeholder-count="3">
+        <section class="w" aria-label="{{win.title}} window" style="{{win.style}}">
+          <div class="wi" style="{{win.innerStyle}}">
+            <div class="tb" onPointerDown="{{win.moveDown}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerCancel="{{up}}" onDoubleClick="{{win.toggle}}">
+              <span class="sq" style="background:#FF5A52"></span><span class="sq" style="background:#F5B83D"></span><span class="sq" style="background:#2FBF5B"></span>
+              <span style="flex:1;text-align:center;font-size:13px;font-weight:600;margin-right:62px">{{win.title}}</span>
+            </div>
+            <div style="padding:12px 16px;display:flex;flex-direction:column;gap:8px">
+              <span style="{{win.chipStyle}}"></span>
+              <span style="height:8px;width:70%;border-radius:4px;background:rgba(255,255,255,.08)"></span>
+              <span style="height:8px;width:55%;border-radius:4px;background:rgba(255,255,255,.08)"></span>
+              <span style="height:8px;width:62%;border-radius:4px;background:rgba(255,255,255,.08)"></span>
+            </div>
+          </div>
+          <sc-for list="{{win.handles}}" as="hd" hint-placeholder-count="8">
+            <div class="{{hd.cls}}" aria-hidden="true" onPointerDown="{{hd.down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerCancel="{{up}}" onPointerEnter="{{hd.enter}}"></div>
+          </sc-for>
+        </section>
+      </sc-for>
+
+      <sc-if value="{{hasAssist}}" hint-placeholder-val="{{ false }}">
+        <div style="{{assistStyle}}">
+          <div class="glass" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;background:rgba(28,34,54,.85)">
+            <span style="font-size:13px;font-weight:600">Fill the other side</span>
+            <sc-for list="{{assistItems}}" as="it" hint-placeholder-count="2">
+              <button class="pill" onClick="{{it.pick}}"><span style="{{it.swatch}}"></span>{{it.title}}</button>
+            </sc-for>
+            <button class="pill" onClick="{{dismiss}}" style="background:transparent;color:#a4acc0">Not now</button>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center">
+      <button class="pill" onClick="{{reset}}">Reset windows</button>
+      <span class="mono" style="font-size:12px;color:#c9d0e2">{{last}}</span>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:24px">
+    <section class="panel" aria-label="Edge anatomy" style="width:640px;flex:none">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Where the pointer grabs · 1×</h2>
+      <div style="position:relative;height:300px;border-radius:14px;background:#0b1020;overflow:hidden">
+        <div style="position:absolute;left:116px;top:60px;width:360px;height:200px;border-radius:12px;background:rgba(20,24,38,.95);border:1px solid rgba(255,255,255,.16);box-sizing:border-box"></div>
+        <div style="position:absolute;left:126px;top:61px;width:340px;height:35px;outline:1.5px dashed rgba(255,255,255,.35);outline-offset:-2px;border-radius:10px 10px 0 0"></div>
+        <div style="position:absolute;left:132px;top:54px;width:328px;height:8px;background:rgba(102,169,234,.45)"></div>
+        <div style="position:absolute;left:132px;top:258px;width:328px;height:8px;background:rgba(102,169,234,.45)"></div>
+        <div style="position:absolute;left:110px;top:76px;width:8px;height:168px;background:rgba(102,169,234,.45)"></div>
+        <div style="position:absolute;left:474px;top:76px;width:8px;height:168px;background:rgba(102,169,234,.45)"></div>
+        <div style="position:absolute;left:110px;top:54px;width:16px;height:16px;background:rgba(255,176,170,.6);border-top-left-radius:12px"></div>
+        <div style="position:absolute;left:466px;top:54px;width:16px;height:16px;background:rgba(255,176,170,.6);border-top-right-radius:12px"></div>
+        <div style="position:absolute;left:110px;top:250px;width:16px;height:16px;background:rgba(255,176,170,.6);border-bottom-left-radius:12px"></div>
+        <div style="position:absolute;left:466px;top:250px;width:16px;height:16px;background:rgba(255,176,170,.6);border-bottom-right-radius:12px"></div>
+        <span class="lb" style="left:220px;top:72px;color:#c9d0e2">titlebar · move, double-click maximise</span>
+        <div style="position:absolute;left:482px;top:160px;width:40px;height:1px;background:#66A9EA"></div>
+        <span class="lb" style="left:526px;top:146px">edge band<br>8 px · ↔ ↕</span>
+        <div style="position:absolute;left:96px;top:62px;width:14px;height:1px;background:#ffb0aa"></div>
+        <span class="lb" style="left:14px;top:48px;color:#ffb0aa">corner<br>16 px · ⤡</span>
+        <span class="lb" style="left:132px;top:30px;color:#a4acc0">6 outside the frame + 2 inside</span>
+        <div style="position:absolute;left:290px;top:44px;width:1px;height:10px;background:rgba(255,255,255,.4)"></div>
+      </div>
+      <span style="font-size:12.5px;line-height:18px;color:#a4acc0">Blue bands resize one side, pink corners resize two and win any overlap. Only the band under the pointer lights up, as a 2 px line.</span>
+    </section>
+
+    <section class="panel" aria-label="Snap targets" style="flex:1">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Where a dragged window lands</h2>
+      <div style="position:relative;height:300px;border-radius:14px;background:#0b1020;overflow:hidden">
+        <div style="position:absolute;left:0;right:0;top:0;height:14px;background:rgba(255,255,255,.10)"></div>
+        <div style="position:absolute;left:40px;width:188px;top:14px;height:10px;background:#66A9EA"></div>
+        <div style="position:absolute;right:40px;width:188px;top:14px;height:10px;background:#66A9EA"></div>
+        <div style="position:absolute;left:228px;right:228px;top:14px;height:10px;background:#ACF27F"></div>
+        <div style="position:absolute;left:0;width:10px;top:54px;bottom:40px;background:#c9a7ff"></div>
+        <div style="position:absolute;right:0;width:10px;top:54px;bottom:40px;background:#c9a7ff"></div>
+        <div style="position:absolute;left:0;width:40px;top:14px;height:40px;border-left:10px solid #ffb0aa;border-top:10px solid #ffb0aa;box-sizing:border-box"></div>
+        <div style="position:absolute;right:0;width:40px;top:14px;height:40px;border-right:10px solid #ffb0aa;border-top:10px solid #ffb0aa;box-sizing:border-box"></div>
+        <div style="position:absolute;left:0;width:40px;bottom:0;height:40px;border-left:10px solid #ffb0aa;border-bottom:10px solid #ffb0aa;box-sizing:border-box"></div>
+        <div style="position:absolute;right:0;width:40px;bottom:0;height:40px;border-right:10px solid #ffb0aa;border-bottom:10px solid #ffb0aa;box-sizing:border-box"></div>
+        <div style="position:absolute;left:18px;top:32px;width:280px;height:250px;border-radius:6px;border:1.5px dashed rgba(201,167,255,.8);background:rgba(201,167,255,.10)"></div>
+        <span class="lb" style="left:40px;top:150px;color:#c9a7ff">half preview, before release</span>
+        <span class="lb" style="left:250px;top:30px;color:#ACF27F">top centre · layout strip</span>
+        <span class="lb" style="left:430px;top:30px;color:#66A9EA">top edge · maximise</span>
+        <span class="lb" style="left:470px;top:150px;color:#c9a7ff">side · half</span>
+        <span class="lb" style="left:360px;top:252px;color:#ffb0aa">within 72 px of a corner · quarter</span>
+      </div>
+      <span style="font-size:12.5px;line-height:18px;color:#a4acc0">The pointer decides, not the window: a target arms where the pointer meets the screen edge, after 150 ms, and a glass outline shows the result.</span>
+    </section>
+  </div>
+
+  <section class="panel" aria-label="Behaviour spec">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Behaviour and why</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:16%">Area</th><th scope="col" style="width:50%">Spec</th><th scope="col" style="width:34%">Why</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" style="font-weight:500">Edge band</th><td>8 px: 6 outside the frame, 2 inside. Cursor ↔ or ↕</td><td style="color:#c9d0e2">Fitts: the target is 8 px wide, not the 1 px frame</td></tr>
+        <tr><th scope="row" style="font-weight:500">Corner</th><td>16 × 16 L shape, wins over edges where they meet. Cursor ⤡</td><td style="color:#c9d0e2">The most used grip gets the biggest target</td></tr>
+        <tr><th scope="row" style="font-weight:500">Hover feedback</th><td>The edge or corner under the pointer shows a 2 px accent-300 line, 120 ms fade</td><td style="color:#c9d0e2">Feedforward: see what will move before dragging</td></tr>
+        <tr><th scope="row" style="font-weight:500">Screen edges</th><td>Top: maximise. Sides: half. Within 72 px of a corner: quarter</td><td style="color:#c9d0e2">Edges stop the pointer, so they are huge targets</td></tr>
+        <tr><th scope="row" style="font-weight:500">Preview</th><td>Glass outline with accent rim after 150 ms at the edge. Release commits, moving away cancels</td><td style="color:#c9d0e2">Feedforward plus hover intent: no accidental snaps</td></tr>
+        <tr><th scope="row" style="font-weight:500">Top centre</th><td>Dragging to the top centre drops down the layout strip from board 09</td><td style="color:#c9d0e2">Recognition over recall</td></tr>
+        <tr><th scope="row" style="font-weight:500">Magnetic edges</th><td>8 px pull to screen edges and to other windows' edges, with a guide line</td><td style="color:#c9d0e2">Gestalt alignment without pixel hunting</td></tr>
+        <tr><th scope="row" style="font-weight:500">Free drag</th><td>Hold Alt while dragging to switch snapping off</td><td style="color:#c9d0e2">Expert override that leaves no mode behind</td></tr>
+        <tr><th scope="row" style="font-weight:500">Snap assist</th><td>After a half snap, the other windows offer themselves for the space left</td><td style="color:#c9d0e2">The layout completes in one more click</td></tr>
+        <tr><th scope="row" style="font-weight:500">Shared edge</th><td>Windows side by side share an edge; dragging it resizes both</td><td style="color:#c9d0e2">The layout stays gap-free</td></tr>
+        <tr><th scope="row" style="font-weight:500">Drag out</th><td>A snapped window gets its old size back under the pointer, grab point kept</td><td style="color:#c9d0e2">Reversibility: undo by doing the opposite</td></tr>
+        <tr><th scope="row" style="font-weight:500">Touch</th><td>Corner handles on long press. Dragging to edges works the same</td><td style="color:#c9d0e2">No invisible bands for fingers (board 06)</td></tr>
+        <tr><th scope="row" style="font-weight:500">Keyboard</th><td>Super + arrows step through halves and quarters</td><td style="color:#c9d0e2">Same targets without a pointer (board 09)</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1880}}'>
+const SW = 1328, SH = 600, TOP = 24, MAG = 8, CZ = 72, MINW = 220, MINH = 140;
+const START = [
+  { id: 'files', title: 'Acervo', x: 110, y: 70, w: 520, h: 330, z: 1, tint: '#1F6FD1' },
+  { id: 'term', title: 'Terminal', x: 720, y: 100, w: 470, h: 300, z: 2, tint: '#5d6680' },
+  { id: 'web', title: 'Browser', x: 400, y: 250, w: 500, h: 300, z: 3, tint: '#12a594' }
+];
+const MODES = ['n', 's', 'e', 'w', 'nw', 'ne', 'sw', 'se'];
+const MODE_TEXT = { n: 'top edge · ns-resize', s: 'bottom edge · ns-resize', e: 'right edge · ew-resize', w: 'left edge · ew-resize', nw: 'top-left corner · nwse-resize', ne: 'top-right corner · nesw-resize', sw: 'bottom-left corner · nesw-resize', se: 'bottom-right corner · nwse-resize' };
+function overlap(a0, a1, b0, b1) { return Math.min(a1, b1) - Math.max(a0, b0); }
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { wins: START.map((w) => Object.assign({}, w)), preview: null, guides: [], assist: null, dragging: false, last: 'Hover an edge or corner, or drag a titlebar' };
+    this.drag = null;
+  }
+  raise(wins, id) {
+    const order = wins.slice().sort((a, b) => a.z - b.z).filter((v) => v.id !== id);
+    order.push(wins.find((v) => v.id === id));
+    const zmap = {};
+    order.forEach((v, i) => { zmap[v.id] = (i + 1) * 2; });
+    return wins.map((v) => Object.assign({}, v, { z: zmap[v.id] }));
+  }
+  componentWillUnmount() { if (this.drag && this.drag.timer) clearTimeout(this.drag.timer); }
+  metrics(el) {
+    const st = el.closest('[data-stage]');
+    const r = st.getBoundingClientRect();
+    return { s: r.width / SW, left: r.left, top: r.top };
+  }
+  local(e, m) {
+    const x = (e.clientX - m.left) / m.s, y = (e.clientY - m.top) / m.s;
+    return { x: Math.max(0, Math.min(SW, x)), y: Math.max(0, Math.min(SH, y)) };
+  }
+  zoneFor(p) {
+    const H = SH - TOP, hw = SW / 2, hh = H / 2;
+    if (p.y <= TOP + 2) return { x: 0, y: TOP, w: SW, h: H, kind: 'max', label: 'maximise' };
+    if (p.x <= 2) {
+      if (p.y < TOP + CZ) return { x: 0, y: TOP, w: hw, h: hh, kind: 'q', label: 'top-left quarter' };
+      if (p.y > SH - CZ) return { x: 0, y: TOP + hh, w: hw, h: hh, kind: 'q', label: 'bottom-left quarter' };
+      return { x: 0, y: TOP, w: hw, h: H, kind: 'L', label: 'left half' };
+    }
+    if (p.x >= SW - 2) {
+      if (p.y < TOP + CZ) return { x: hw, y: TOP, w: hw, h: hh, kind: 'q', label: 'top-right quarter' };
+      if (p.y > SH - CZ) return { x: hw, y: TOP + hh, w: hw, h: hh, kind: 'q', label: 'bottom-right quarter' };
+      return { x: hw, y: TOP, w: hw, h: H, kind: 'R', label: 'right half' };
+    }
+    return null;
+  }
+  linesFor(id, axis, a0, a1) {
+    const lines = axis === 'x' ? [0, SW] : [TOP, SH];
+    this.state.wins.forEach((o) => {
+      if (o.id === id) return;
+      if (axis === 'x' && overlap(a0, a1, o.y, o.y + o.h) > -40) { lines.push(o.x, o.x + o.w); }
+      if (axis === 'y' && overlap(a0, a1, o.x, o.x + o.w) > -40) { lines.push(o.y, o.y + o.h); }
+    });
+    return lines;
+  }
+  nearest(v, lines) {
+    let best = null;
+    lines.forEach((l) => { const d = Math.abs(l - v); if (d <= MAG && (best === null || d < Math.abs(best - v))) best = l; });
+    return best;
+  }
+  down(id, mode) {
+    return (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const el = e.currentTarget;
+      if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
+      const m = this.metrics(el);
+      const wins = this.state.wins;
+      const w = wins.find((v) => v.id === id);
+      let link = null;
+      if (mode === 'e' || mode === 'w' || mode === 'n' || mode === 's') {
+        const nb = wins.find((o) => {
+          if (o.id === id) return false;
+          if (mode === 'e') return Math.abs(o.x - (w.x + w.w)) < 2 && overlap(o.y, o.y + o.h, w.y, w.y + w.h) > 40;
+          if (mode === 'w') return Math.abs(o.x + o.w - w.x) < 2 && overlap(o.y, o.y + o.h, w.y, w.y + w.h) > 40;
+          if (mode === 'n') return Math.abs(o.y + o.h - w.y) < 2 && overlap(o.x, o.x + o.w, w.x, w.x + w.w) > 40;
+          return Math.abs(o.y - (w.y + w.h)) < 2 && overlap(o.x, o.x + o.w, w.x, w.x + w.w) > 40;
+        });
+        if (nb) link = Object.assign({}, nb);
+      }
+      this.drag = { id: id, mode: mode, m: m, p0: this.local(e, m), orig: Object.assign({}, w), link: link, moved: false };
+      this.setState({
+        wins: this.raise(wins, id),
+        assist: null,
+        dragging: true,
+        last: mode === 'move' ? 'Dragging ' + w.title + '. Push past a screen edge to snap' : (link ? 'Shared edge · resizing ' + w.title + ' and ' + link.title + ' together' : 'Resizing · ' + MODE_TEXT[mode])
+      });
+    };
+  }
+  onMove(e) {
+    const d = this.drag;
+    if (!d) return;
+    const p = this.local(e, d.m);
+    const dx = p.x - d.p0.x, dy = p.y - d.p0.y;
+    if (!d.moved && Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
+    d.moved = true;
+    const free = !!e.altKey;
+    if (d.mode === 'move') {
+      let o = d.orig;
+      if (o.snapped && !d.unsnapped) {
+        const pw = o.prev.w, ph = o.prev.h, frac = (d.p0.x - o.x) / o.w;
+        d.orig = Object.assign({}, o, { x: d.p0.x - frac * pw, y: o.y, w: pw, h: ph, snapped: false, prev: null });
+        d.unsnapped = true;
+        o = d.orig;
+      }
+      let nx = o.x + dx, ny = o.y + dy;
+      const zn = free ? null : this.zoneFor(p);
+      if (!zn) {
+        if (d.timer) clearTimeout(d.timer);
+        d.zone = null;
+      } else if (!d.zone || d.zone.label !== zn.label) {
+        if (d.timer) clearTimeout(d.timer);
+        d.zone = zn;
+        d.timer = setTimeout(() => {
+          if (this.drag === d && d.zone === zn) this.setState({ preview: zn, last: 'Release to snap · ' + zn.label });
+        }, 150);
+      }
+      const keepPreview = zn && this.state.preview && this.state.preview.label === zn.label;
+      const pv = keepPreview ? this.state.preview : null;
+      const guides = [];
+      if (!zn && !free) {
+        const gx1 = this.nearest(nx, this.linesFor(d.id, 'x', ny, ny + o.h));
+        const gx2 = this.nearest(nx + o.w, this.linesFor(d.id, 'x', ny, ny + o.h));
+        if (gx1 !== null && (gx2 === null || Math.abs(gx1 - nx) <= Math.abs(gx2 - nx - o.w))) { nx = gx1; guides.push({ v: true, at: gx1 }); }
+        else if (gx2 !== null) { nx = gx2 - o.w; guides.push({ v: true, at: gx2 }); }
+        const gy1 = this.nearest(ny, this.linesFor(d.id, 'y', nx, nx + o.w));
+        const gy2 = this.nearest(ny + o.h, this.linesFor(d.id, 'y', nx, nx + o.w));
+        if (gy1 !== null && (gy2 === null || Math.abs(gy1 - ny) <= Math.abs(gy2 - ny - o.h))) { ny = gy1; guides.push({ v: false, at: gy1 }); }
+        else if (gy2 !== null) { ny = gy2 - o.h; guides.push({ v: false, at: gy2 }); }
+      }
+      ny = Math.max(TOP, Math.min(ny, SH - 40));
+      this.setState({
+        wins: this.state.wins.map((v) => (v.id === d.id ? Object.assign({}, v, { x: nx, y: ny, w: o.w, h: o.h, snapped: false, prev: null }) : v)),
+        preview: pv,
+        guides: guides,
+        last: pv ? 'Release to snap · ' + pv.label : (zn ? 'At the edge · ' + zn.label + ' arms in 150 ms' : (free ? 'Alt held · snapping off' : (guides.length ? 'Magnetic edge · aligned' : 'Dragging')))
+      });
+      return;
+    }
+    const o = d.orig;
+    let x = o.x, y = o.y, w = o.w, h = o.h;
+    const mo = d.mode;
+    const guides = [];
+    if (mo.indexOf('e') >= 0) {
+      w = Math.max(MINW, o.w + dx);
+      const g = free ? null : this.nearest(x + w, this.linesFor(d.id, 'x', y, y + h).filter((l) => !d.link || l !== d.link.x));
+      if (g !== null && g - x >= MINW) { w = g - x; guides.push({ v: true, at: g }); }
+    }
+    if (mo.indexOf('w') >= 0) {
+      let nx = Math.min(o.x + dx, o.x + o.w - MINW);
+      const g = free ? null : this.nearest(nx, this.linesFor(d.id, 'x', y, y + h).filter((l) => !d.link || l !== d.link.x + d.link.w));
+      if (g !== null && o.x + o.w - g >= MINW) { nx = g; guides.push({ v: true, at: g }); }
+      x = nx; w = o.x + o.w - nx;
+    }
+    if (mo.indexOf('s') >= 0) {
+      h = Math.max(MINH, o.h + dy);
+      const g = free ? null : this.nearest(y + h, this.linesFor(d.id, 'y', x, x + w).filter((l) => !d.link || l !== d.link.y));
+      if (g !== null && g - y >= MINH) { h = g - y; guides.push({ v: false, at: g }); }
+    }
+    if (mo.indexOf('n') >= 0) {
+      let ny = Math.max(TOP, Math.min(o.y + dy, o.y + o.h - MINH));
+      const g = free ? null : this.nearest(ny, this.linesFor(d.id, 'y', x, x + w).filter((l) => !d.link || l !== d.link.y + d.link.h));
+      if (g !== null && o.y + o.h - g >= MINH) { ny = g; guides.push({ v: false, at: g }); }
+      y = ny; h = o.y + o.h - ny;
+    }
+    let linked = null;
+    if (d.link) {
+      const L = d.link;
+      if (mo === 'e') { const right = L.x + L.w; w = Math.min(w, right - MINW - x); linked = { x: x + w, w: right - (x + w) }; }
+      if (mo === 'w') { x = Math.max(x, L.x + MINW); w = o.x + o.w - x; linked = { w: x - L.x }; }
+      if (mo === 's') { const bottom = L.y + L.h; h = Math.min(h, bottom - MINH - y); linked = { y: y + h, h: bottom - (y + h) }; }
+      if (mo === 'n') { y = Math.max(y, L.y + MINH); h = o.y + o.h - y; linked = { h: y - L.y }; }
+    }
+    this.setState({
+      wins: this.state.wins.map((v) => {
+        if (v.id === d.id) return Object.assign({}, v, { x: x, y: y, w: w, h: h });
+        if (linked && d.link && v.id === d.link.id) return Object.assign({}, v, linked);
+        return v;
+      }),
+      guides: guides
+    });
+  }
+  onUp() {
+    const d = this.drag;
+    if (!d) return;
+    if (d.timer) clearTimeout(d.timer);
+    this.drag = null;
+    const pv = this.state.preview;
+    if (d.mode === 'move' && pv) {
+      const me = this.state.wins.find((v) => v.id === d.id);
+      const prev = d.unsnapped || !d.orig.snapped ? { w: d.orig.w, h: d.orig.h, x: d.orig.x, y: d.orig.y } : d.orig.prev;
+      const wins = this.state.wins.map((v) => (v.id === d.id ? Object.assign({}, v, { x: pv.x, y: pv.y, w: pv.w, h: pv.h, snapped: true, prev: prev }) : v));
+      let assist = null;
+      if (pv.kind === 'L' || pv.kind === 'R') {
+        const hw = SW / 2;
+        assist = { x: pv.kind === 'L' ? hw : 0, y: TOP, w: hw, h: SH - TOP, ids: wins.filter((v) => v.id !== d.id).map((v) => v.id) };
+      }
+      this.setState({ wins: wins, preview: null, guides: [], assist: assist, dragging: false, last: 'Snapped ' + me.title + ' · ' + pv.label + (assist ? '. Pick a window for the other half' : '') });
+      return;
+    }
+    this.setState({ preview: null, guides: [], dragging: false });
+  }
+  renderVals() {
+    const s = this.state;
+    const anim = s.dragging ? 'none' : 'left .32s cubic-bezier(.2,.9,.25,1),top .32s cubic-bezier(.2,.9,.25,1),width .32s cubic-bezier(.2,.9,.25,1),height .32s cubic-bezier(.2,.9,.25,1)';
+    const wins = s.wins.map((v) => {
+      const tiled = !!v.snapped;
+      const handles = MODES.map((mode) => ({
+        cls: 'h h' + mode,
+        down: this.down(v.id, mode),
+        enter: () => { if (!this.drag) this.setState({ last: 'Hover · ' + MODE_TEXT[mode] + ' on ' + v.title }); }
+      }));
+      return {
+        title: v.title,
+        style: 'left:' + Math.round(v.x) + 'px;top:' + Math.round(v.y) + 'px;width:' + Math.round(v.w) + 'px;height:' + Math.round(v.h) + 'px;z-index:' + v.z + ';transition:' + anim,
+        innerStyle: tiled ? 'border-radius:0;box-shadow:none' : 'border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.5)',
+        chipStyle: 'height:10px;width:40%;border-radius:5px;background:' + v.tint,
+        moveDown: this.down(v.id, 'move'),
+        toggle: () => {
+          const cur = this.state.wins.find((q) => q.id === v.id);
+          if (cur.snapped && cur.prev) this.setState({ wins: this.state.wins.map((q) => (q.id === v.id ? Object.assign({}, q, cur.prev, { snapped: false, prev: null }) : q)), last: 'Double-click · restored' });
+          else this.setState({ wins: this.state.wins.map((q) => (q.id === v.id ? Object.assign({}, q, { x: 0, y: TOP, w: SW, h: SH - TOP, snapped: true, prev: { x: cur.x, y: cur.y, w: cur.w, h: cur.h } }) : q)), last: 'Double-click · maximised' });
+        },
+        handles: handles
+      };
+    });
+    const pv = s.preview;
+    const assist = s.assist;
+    return {
+      wins: wins,
+      move: (e) => this.onMove(e),
+      up: () => this.onUp(),
+      guides: s.guides.map((g) => ({ style: g.v ? 'position:absolute;z-index:40;top:' + TOP + 'px;bottom:0;left:' + Math.round(g.at) + 'px;width:1px;background:#66A9EA;box-shadow:0 0 6px #66A9EA' : 'position:absolute;z-index:40;left:0;right:0;top:' + Math.round(g.at) + 'px;height:1px;background:#66A9EA;box-shadow:0 0 6px #66A9EA' })),
+      hasPreview: !!pv,
+      previewStyle: pv ? 'position:absolute;z-index:' + (2 * s.wins.length - 1) + ';left:' + (pv.x + 6) + 'px;top:' + (pv.y + 6) + 'px;width:' + (pv.w - 12) + 'px;height:' + (pv.h - 12) + 'px;border-radius:14px;background:rgba(102,169,234,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:2px solid rgba(102,169,234,.8);box-sizing:border-box;transition:all .15s ease-out' : '',
+      hasAssist: !!assist,
+      assistStyle: assist ? 'position:absolute;z-index:45;left:' + assist.x + 'px;top:' + assist.y + 'px;width:' + assist.w + 'px;height:' + assist.h + 'px;display:flex;align-items:center;justify-content:center;background:rgba(11,16,32,.35)' : '',
+      assistItems: assist ? assist.ids.map((id) => {
+        const v = s.wins.find((q) => q.id === id);
+        return {
+          title: v.title,
+          swatch: 'width:12px;height:12px;border-radius:4px;background:' + v.tint,
+          pick: () => this.setState({
+            wins: this.raise(this.state.wins.map((q) => (q.id === id ? Object.assign({}, q, { x: assist.x, y: assist.y, w: assist.w, h: assist.h, snapped: true, prev: { x: q.x, y: q.y, w: q.w, h: q.h } }) : q)), id),
+            assist: null,
+            last: v.title + ' fills the other half. Drag the shared edge between them'
+          })
+        };
+      }) : [],
+      dismiss: () => this.setState({ assist: null, last: 'Snap assist dismissed' }),
+      reset: () => { this.drag = null; this.setState({ wins: START.map((w) => Object.assign({}, w)), preview: null, guides: [], assist: null, dragging: false, last: 'Windows reset' }); },
+      last: s.last
+    };
+  }
+}
+</script>
+</body>
+</html>

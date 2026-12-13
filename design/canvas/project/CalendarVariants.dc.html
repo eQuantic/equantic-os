@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calendar variants</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.cap{font-size:12px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-width:0}
+.glass{background:rgba(255,255,255,.10);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.32);box-sizing:border-box}
+.thick{background:rgba(28,34,54,.9);-webkit-backdrop-filter:blur(40px) saturate(200%);backdrop-filter:blur(40px) saturate(200%);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 12px 32px rgba(0,0,0,.45);box-sizing:border-box}
+.win{border-radius:18px;background:#141A2C;border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 70px rgba(0,0,0,.5);box-sizing:border-box;overflow:hidden}
+.sq{width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
+.num{font-variant-numeric:tabular-nums}
+.f{height:38px;border-radius:10px;background:#0b1020;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:13px;gap:10px}
+.f span:first-child{color:#a4acc0}
+.hr{position:absolute;left:0;right:0;height:1px;background:rgba(255,255,255,.06)}
+.hl{position:absolute;left:8px;font-size:10px;color:#8a93ab}
+.ev{position:absolute;border-radius:6px;padding:4px 7px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}
+.rl{display:flex;flex-direction:column;gap:2px}.rl strong{font-size:13px}.rl span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+.dot{width:6px;height:6px;border-radius:50%}
+</style>
+</helmet>
+<div style="width:1440px;height:1360px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em">Calendar · variants</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Day view with a conflict, the event editor, a compact month in light mode, a touch schedule, reminders and invitations, and the rules.</p>
+  </div>
+
+  <div style="display:flex;gap:24px;align-items:flex-start">
+    <div style="width:460px;display:flex;flex-direction:column;gap:8px">
+      <span class="cap">Day · overlaps are flagged, not hidden</span>
+      <section class="win" aria-label="Day view" style="width:460px;height:560px;display:flex;flex-direction:column">
+        <div style="height:52px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px 0 16px">
+          <div style="display:flex;gap:10px" aria-hidden="true"><span class="sq" style="background:#FF5A52"></span><span class="sq" style="background:#F5B83D"></span><span class="sq" style="background:#2FBF5B"></span></div>
+          <strong style="font-size:14px;margin-left:8px">Thursday 10 December</strong>
+          <span style="flex:1"></span>
+          <div class="glass" style="height:32px;border-radius:16px;padding:2px;display:flex;gap:2px;align-items:center;font-size:12px;font-weight:500"><span style="height:28px;padding:0 10px;border-radius:14px;display:flex;align-items:center;background:#1F6FD1">Day</span><span style="height:28px;padding:0 10px;display:flex;align-items:center;color:#c9d0e2">Week</span><span style="height:28px;padding:0 10px;display:flex;align-items:center;color:#c9d0e2">Month</span></div>
+        </div>
+        <div style="position:relative;flex:1;margin:0 8px 8px;border-radius:10px;background:#0b1020;overflow:hidden">
+          <div class="hr" style="top:0"></div><span class="hl num" style="top:2px">08:00</span>
+          <div class="hr" style="top:44px"></div><span class="hl num" style="top:46px">09:00</span>
+          <div class="hr" style="top:88px"></div><span class="hl num" style="top:90px">10:00</span>
+          <div class="hr" style="top:132px"></div><span class="hl num" style="top:134px">11:00</span>
+          <div class="hr" style="top:176px"></div><span class="hl num" style="top:178px">12:00</span>
+          <div class="hr" style="top:220px"></div><span class="hl num" style="top:222px">13:00</span>
+          <div class="hr" style="top:264px"></div><span class="hl num" style="top:266px">14:00</span>
+          <div class="hr" style="top:308px"></div><span class="hl num" style="top:310px">15:00</span>
+          <div class="hr" style="top:352px"></div><span class="hl num" style="top:354px">16:00</span>
+          <div class="hr" style="top:396px"></div><span class="hl num" style="top:398px">17:00</span>
+          <div class="hr" style="top:440px"></div><span class="hl num" style="top:442px">18:00</span>
+          <div class="ev" style="left:56px;right:10px;top:66px;height:14px;background:rgba(128,184,92,.24);border:1px solid rgba(128,184,92,.6);padding:0 7px;flex-direction:row;align-items:center;gap:8px"><span style="font-size:10.5px;font-weight:600">Stand-up</span><span class="num" style="font-size:10px;color:#c9d0e2">09:30</span></div>
+          <div class="ev" style="left:56px;width:calc(50% - 36px);top:198px;height:44px;background:rgba(128,184,92,.24);border:1px solid rgba(128,184,92,.6)"><span style="font-size:11.5px;font-weight:600">Team lunch</span><span class="num" style="font-size:10.5px;color:#c9d0e2">12:30–13:30</span></div>
+          <div class="ev" style="left:calc(50% + 24px);right:10px;top:220px;height:44px;background:rgba(31,111,209,.32);border:1px solid rgba(102,169,234,.6)"><span style="font-size:11.5px;font-weight:600">Call with the bank</span><span class="num" style="font-size:10.5px;color:#c9d0e2">13:00–14:00</span></div>
+          <span style="position:absolute;left:calc(50% + 24px);top:270px;height:20px;padding:0 8px;border-radius:10px;background:rgba(245,184,61,.2);color:#F5B83D;font-size:11px;font-weight:600;display:flex;align-items:center">Overlaps Team lunch by 30 min</span>
+          <div class="ev" style="left:56px;right:10px;top:352px;height:44px;background:rgba(31,111,209,.32);border:1px solid rgba(102,169,234,.6)"><span style="font-size:11.5px;font-weight:600">Pick up the bike</span><span class="num" style="font-size:10.5px;color:#c9d0e2">16:00–17:00</span></div>
+        </div>
+      </section>
+    </div>
+
+    <div style="width:420px;display:flex;flex-direction:column;gap:8px">
+      <span class="cap">Event editor · popover from the event</span>
+      <section class="thick" aria-label="Event editor" style="width:420px;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px">
+        <span style="font-size:20px;font-weight:600;padding:4px 2px">Design review · window chrome</span>
+        <div style="display:flex;gap:8px"><div class="f" style="flex:1"><span>Date</span><span class="num">Tue 8 Dec</span></div><div class="f" style="flex:1"><span>Time</span><span class="num">14:00 – 15:30</span></div></div>
+        <div class="f"><span>All day</span><span style="width:44px;height:26px;border-radius:13px;background:#2A3247;display:flex;padding:3px;box-sizing:border-box"><span style="width:20px;height:20px;border-radius:50%;background:#fff"></span></span></div>
+        <div class="f"><span>Time zone</span><span>Lisbon · GMT+0</span></div>
+        <div class="f"><span>Calendar</span><span style="display:flex;align-items:center;gap:8px"><span class="dot" style="width:8px;height:8px;background:#80B85C"></span>Work</span></div>
+        <div class="f"><span>Repeats</span><span>Never</span></div>
+        <div class="f"><span>Alert</span><span>10 min before</span></div>
+        <div class="f"><span>Where</span><span>Room 2 · video link</span></div>
+        <div class="f"><span>People</span><span>3 invited · 2 going</span></div>
+        <div style="display:flex;gap:8px;align-items:center;padding-top:4px">
+          <span style="height:38px;padding:0 14px;border-radius:19px;display:flex;align-items:center;font-size:13px;font-weight:600;color:#ffb0aa">Delete</span>
+          <span style="flex:1"></span>
+          <span style="height:38px;padding:0 18px;border-radius:19px;background:#2A3247;display:flex;align-items:center;font-size:13px;font-weight:600">Cancel</span>
+          <span style="height:38px;padding:0 20px;border-radius:19px;background:#0050A0;display:flex;align-items:center;font-size:13px;font-weight:600">Save</span>
+        </div>
+      </section>
+    </div>
+
+    <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+      <span class="cap">Compact month · light · dots instead of chips</span>
+      <section aria-label="Compact month in light mode" style="border-radius:18px;background:#F5F7FB;border:1px solid rgba(14,19,36,.10);box-shadow:0 24px 60px rgba(0,0,0,.35);color:#0E1324;overflow:hidden">
+        <div style="height:52px;display:flex;align-items:center;gap:10px;padding:0 12px 0 16px">
+          <div style="display:flex;gap:10px" aria-hidden="true"><span class="sq" style="background:#FF5A52;box-shadow:inset 0 0 0 1px rgba(14,19,36,.3)"></span><span class="sq" style="background:#F5B83D;box-shadow:inset 0 0 0 1px rgba(14,19,36,.3)"></span><span class="sq" style="background:#2FBF5B;box-shadow:inset 0 0 0 1px rgba(14,19,36,.3)"></span></div>
+          <strong style="font-size:14px;margin-left:8px">December 2026</strong>
+        </div>
+        <div style="padding:0 8px 8px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;background:#FFFFFF;border-radius:10px;padding:6px;box-shadow:inset 0 0 0 1px rgba(14,19,36,.08)">
+            <sc-for list="{{wd}}" as="w" hint-placeholder-count="7"><span style="height:20px;font-size:10px;font-weight:600;color:#4A5268;display:flex;align-items:center;justify-content:center">{{w.l}}</span></sc-for>
+            <sc-for list="{{compact}}" as="d" hint-placeholder-count="35">
+              <span style="height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px">
+                <span class="num" style="{{d.num}}">{{d.n}}</span>
+                <span style="display:flex;gap:3px;height:6px"><sc-for list="{{d.dots}}" as="x" hint-placeholder-count="2"><span class="dot" style="{{x.s}}"></span></sc-for></span>
+              </span>
+            </sc-for>
+          </div>
+          <div style="border-radius:10px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(14,19,36,.08);padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:12.5px">
+            <strong style="font-size:13px">Sunday 13 December · today</strong>
+            <span style="display:flex;gap:8px;align-items:center"><span class="dot" style="background:#7a52c7"></span>All day · Trip to Porto</span>
+            <span style="display:flex;gap:8px;align-items:center"><span class="dot" style="background:#4e8a2e"></span><span class="num">16:30</span> · Boot test review</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:24px;align-items:flex-start">
+    <div style="width:420px;display:flex;flex-direction:column;gap:8px">
+      <span class="cap">Touch posture · schedule list, 64 px rows</span>
+      <section class="win" aria-label="Schedule in touch posture" style="width:420px">
+        <div style="height:60px;display:flex;align-items:center;padding:0 8px;gap:8px">
+          <span style="width:44px;height:44px;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="6" fill="#FF5A52"/><path d="m6.6 6.6 6.8 6.8M13.4 6.6l-6.8 6.8" stroke="rgba(77,0,0,.78)" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+          <strong style="font-size:16px;flex:1">Schedule</strong>
+          <span class="glass" style="width:52px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10" stroke="#eef1f8" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+        </div>
+        <div style="padding:0 8px 8px;display:flex;flex-direction:column;gap:4px">
+          <span style="font-size:12px;font-weight:600;color:#66A9EA;padding:8px 8px 4px">Today · Sunday 13</span>
+          <div style="height:64px;border-radius:12px;background:#1B2234;display:flex;align-items:center;gap:14px;padding:0 16px"><span style="width:64px;font-size:13px;color:#a4acc0">All day</span><span class="dot" style="width:10px;height:10px;background:#c9a7ff"></span><span style="font-size:15px;font-weight:600">Trip to Porto</span></div>
+          <div style="height:64px;border-radius:12px;background:#1B2234;display:flex;align-items:center;gap:14px;padding:0 16px"><span class="num" style="width:64px;font-size:13px;color:#a4acc0">16:30</span><span class="dot" style="width:10px;height:10px;background:#80B85C"></span><span style="font-size:15px;font-weight:600">Boot test review</span></div>
+          <span style="font-size:12px;font-weight:600;color:#a4acc0;padding:12px 8px 4px">Monday 14</span>
+          <div style="height:64px;border-radius:12px;background:#1B2234;display:flex;align-items:center;gap:14px;padding:0 16px"><span class="num" style="width:64px;font-size:13px;color:#a4acc0">08:30</span><span class="dot" style="width:10px;height:10px;background:#66A9EA"></span><span style="font-size:15px;font-weight:600">Dentist</span></div>
+          <div style="height:64px;border-radius:12px;background:#1B2234;display:flex;align-items:center;gap:14px;padding:0 16px"><span class="num" style="width:64px;font-size:13px;color:#a4acc0">09:30</span><span class="dot" style="width:10px;height:10px;background:#80B85C"></span><span style="font-size:15px;font-weight:600">Stand-up</span></div>
+          <div style="height:64px;border-radius:12px;background:#1B2234;display:flex;align-items:center;gap:14px;padding:0 16px"><span class="num" style="width:64px;font-size:13px;color:#a4acc0">10:00</span><span class="dot" style="width:10px;height:10px;background:#80B85C"></span><span style="font-size:15px;font-weight:600">Sprint planning</span></div>
+        </div>
+      </section>
+    </div>
+
+    <div style="width:420px;display:flex;flex-direction:column;gap:8px">
+      <span class="cap">Reminder and invitation · notifications</span>
+      <div style="position:relative;height:500px;border-radius:16px;overflow:hidden;background:#0b1020">
+        <div aria-hidden="true" style="position:absolute;left:-40px;top:160px;width:380px;height:380px;border-radius:50%;background:#1F6FD1;filter:blur(100px);opacity:.45"></div>
+        <div class="glass" style="position:absolute;left:0;right:0;top:0;height:28px;border-width:0 0 1px 0"></div>
+        <div style="position:absolute;right:8px;top:36px;width:380px;display:flex;flex-direction:column;gap:10px">
+          <div class="thick" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;gap:12px">
+              <span style="width:36px;height:36px;border-radius:10px;background:#0050A0;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;line-height:1"><span style="font-size:8px;font-weight:700;color:#ACF27F">TUE</span><span class="num" style="font-size:15px;font-weight:600">8</span></span>
+              <div style="flex:1;display:flex;flex-direction:column;gap:2px"><div style="display:flex;justify-content:space-between"><strong style="font-size:13px">Design review · window chrome</strong><span style="font-size:11px;color:#a4acc0">now</span></div><span class="num" style="font-size:12.5px;color:#c9d0e2">In 10 min · 14:00–15:30 · Room 2</span></div>
+            </div>
+            <div style="display:flex;gap:8px"><span style="flex:1;height:32px;border-radius:16px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500">Snooze 5 min</span><span style="flex:1;height:32px;border-radius:16px;background:#0050A0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">Join call</span></div>
+          </div>
+          <div class="thick" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;gap:12px">
+              <span style="width:36px;height:36px;border-radius:10px;background:#0050A0;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;line-height:1"><span style="font-size:8px;font-weight:700;color:#ACF27F">MON</span><span class="num" style="font-size:15px;font-weight:600">21</span></span>
+              <div style="flex:1;display:flex;flex-direction:column;gap:2px"><div style="display:flex;justify-content:space-between"><strong style="font-size:13px">Invitation · Sprint planning</strong><span style="font-size:11px;color:#a4acc0">2 min</span></div><span class="num" style="font-size:12.5px;color:#c9d0e2">Mon 21 Dec · 10:00–11:00 · fits your day</span></div>
+            </div>
+            <div style="display:flex;gap:8px"><span style="flex:1;height:32px;border-radius:16px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500">Decline</span><span style="flex:1;height:32px;border-radius:16px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500">Maybe</span><span style="flex:1;height:32px;border-radius:16px;background:#0050A0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">Accept</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="panel" aria-label="Rules" style="flex:1;margin-top:26px">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Rules</h2>
+      <div class="rl"><strong>Events keep their own zone</strong><span>Stored with a time zone, shown in local time. A 14:00 call set in Lisbon still reads right in São Paulo.</span></div>
+      <div class="rl"><strong>Editing a repeat asks once</strong><span>This event, this and the following, or all of them. The choice sits in the save button, not in a dialog after.</span></div>
+      <div class="rl"><strong>Conflicts are said, not blocked</strong><span>Overlaps get a badge in words. Invitations say whether they fit your day.</span></div>
+      <div class="rl"><strong>Holidays by region</strong><span>Portugal by default, from the locale. Others can be added as calendars.</span></div>
+      <div class="rl"><strong>Standards underneath</strong><span>iCalendar (RFC 5545) files and CalDAV sync, so events move in and out of any other app.</span></div>
+      <div class="rl"><strong>Keyboard</strong><span>Arrows move the day · Page Up and Down the month · T today · D, W, M views · N new event.</span></div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1360}}'>
+const DOTS = { p: '#1F6FD1', w: '#4e8a2e', f: '#7a52c7', h: '#c98a10' };
+const MARKS = { 1: 'wh', 2: 'w', 3: 'w', 4: 'w', 7: 'w', 8: 'wph', 9: 'w', 10: 'wwp', 11: 'wf', 12: 'f', 13: 'fw', 14: 'pw', 15: 'w', 16: 'w', 17: 'w', 18: 'w', 21: 'w', 22: 'w', 24: 'f', 25: 'h', 26: 'f' };
+class Component extends DCLogic {
+  renderVals() {
+    const compact = [];
+    for (let i = 0; i < 35; i++) {
+      const n = i - 0;
+      const day = n === 0 ? 30 : n;
+      const inMonth = n >= 1 && n <= 31;
+      const label = inMonth ? n : (n === 0 ? 30 : n - 31);
+      const marks = inMonth ? (MARKS[n] || '') : '';
+      compact.push({
+        n: label,
+        num: 'font-size:12.5px;font-weight:600;width:24px;height:24px;border-radius:12px;display:flex;align-items:center;justify-content:center;' + (inMonth && n === 13 ? 'background:#0050A0;color:#fff' : 'color:' + (inMonth ? '#0E1324' : '#6B7387')),
+        dots: marks.split('').slice(0, 3).map((m) => ({ s: 'background:' + DOTS[m] }))
+      });
+    }
+    return { wd: ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l) => ({ l: l })), compact: compact };
+  }
+}
+</script>
+</body>
+</html>

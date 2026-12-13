@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Acervo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:22px 24px;box-sizing:border-box;min-width:0}
+.glass{background:rgba(255,255,255,.10);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(0,0,0,.18);box-sizing:border-box}
+.thick{background:rgba(28,34,54,.94);-webkit-backdrop-filter:blur(40px) saturate(200%);backdrop-filter:blur(40px) saturate(200%);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 12px 32px rgba(0,0,0,.45);box-sizing:border-box}
+.win{outline:none}
+.nav{width:100%;height:28px;border:0;border-radius:7px;display:flex;align-items:center;gap:10px;padding:0 8px;font:400 13px Inter,system-ui,sans-serif;cursor:pointer;text-align:left;color:#EEF1F8;background:transparent}
+.nav:hover{background:rgba(255,255,255,.06)}
+.card{border:0;border-radius:12px;background:#1B2234;padding:10px;display:flex;flex-direction:column;gap:8px;text-align:left;cursor:pointer;font-family:Inter,system-ui,sans-serif;color:#EEF1F8;min-width:0}
+.card:hover,.lrow:hover{filter:brightness(1.12)}
+.lrow{width:100%;border:0;height:38px;border-radius:8px;display:grid;grid-template-columns:30px minmax(0,1fr) 120px 80px 54px;align-items:center;gap:10px;padding:0 10px;font:400 13px Inter,system-ui,sans-serif;color:#EEF1F8;cursor:pointer;text-align:left}
+.tile{border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;letter-spacing:.02em;flex:none}
+.chipb{height:28px;padding:0 10px;border-radius:14px;border:0;display:flex;align-items:center;gap:7px;font:500 12px Inter,system-ui,sans-serif;cursor:pointer}
+.pill{height:30px;padding:0 12px;border:0;border-radius:15px;font:600 12px Inter,system-ui,sans-serif;cursor:pointer}
+.ib{height:32px;min-width:32px;border:0;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;font:500 12px Inter,system-ui,sans-serif;color:#EEF1F8;cursor:pointer}
+.fld{height:30px;box-sizing:border-box;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:#0b1020;color:#EEF1F8;font:400 13px Inter,system-ui,sans-serif;padding:0 10px}
+.nav:focus-visible,.card:focus-visible,.lrow:focus-visible,.chipb:focus-visible,.pill:focus-visible,.ib:focus-visible,.fld:focus-visible{outline:2px solid #66A9EA;outline-offset:1px}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1160px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;display:flex;align-items:baseline;gap:12px;font-size:34px;font-weight:700;letter-spacing:-0.02em">Acervo<span style="font-size:15px;font-weight:500;color:#a4acc0;letter-spacing:0">your collection</span></h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Pick a file, add it to a second collection, restore yesterday’s version, move it to Trash, then open History and undo any of it.</p>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <div style="position:relative;width:1328px;height:700px;border-radius:16px;overflow:hidden;background:#0b1020">
+      <div aria-hidden="true" style="position:absolute;left:-80px;top:120px;width:600px;height:520px;border-radius:50%;background:#1F6FD1;filter:blur(110px);opacity:.45"></div>
+      <div aria-hidden="true" style="position:absolute;left:820px;top:-80px;width:560px;height:460px;border-radius:50%;background:#80B85C;filter:blur(120px);opacity:.22"></div>
+
+      <section class="win" tabindex="0" aria-label="Acervo" onKeyDown="{{onKey}}" style="position:absolute;left:44px;top:30px;width:1240px;height:640px;border-radius:18px;background:#141A2C;border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 90px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden">
+        <div style="position:relative;height:52px;flex:none;display:flex;align-items:center;gap:12px;padding:0 12px 0 16px">
+          <div style="display:flex;gap:10px" aria-hidden="true"><span style="width:14px;height:14px;border-radius:4px;background:#FF5A52;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)"></span><span style="width:14px;height:14px;border-radius:4px;background:#F5B83D;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)"></span><span style="width:14px;height:14px;border-radius:4px;background:#2FBF5B;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)"></span></div>
+          <h2 style="margin:0 0 0 160px;font-size:15px;font-weight:600">{{viewTitle}}</h2>
+          <span style="font-size:12.5px;color:#a4acc0">{{viewCount}}</span>
+          <span style="flex:1"></span>
+          <div class="glass" style="height:32px;border-radius:16px;display:flex;align-items:center;gap:6px;padding:0 10px;width:220px">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><circle cx="6" cy="6" r="4.2" fill="none" stroke="#a4acc0" stroke-width="1.5"/><path d="m9.2 9.2 3 3" stroke="#a4acc0" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <label class="sr" for="acv-q">Search files</label>
+            <input id="acv-q" placeholder="Search" value="{{q}}" onChange="{{onSearch}}" style="flex:1;min-width:0;height:28px;border:0;background:transparent;color:#EEF1F8;font:400 13px Inter,system-ui,sans-serif;outline:none">
+          </div>
+          <button class="glass ib" aria-label="{{historyLabel}}" aria-pressed="{{historyPressed}}" onClick="{{toggleHistory}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v2.6h2.6M8 5v3l2 1.3" fill="none" stroke="#EEF1F8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>History<span style="{{badgeStyle}}">{{journalCount}}</span></button>
+        </div>
+
+        <div style="flex:1;min-height:0;display:flex;gap:8px;padding:0 8px 8px">
+          <aside class="glass" aria-label="Places and collections" style="width:220px;flex:none;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:1px;background:rgba(255,255,255,.06);overflow:hidden">
+            <sc-for list="{{nav}}" as="n" hint-placeholder-count="16">
+              <sc-if value="{{n.isHeader}}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;padding:10px 8px 4px">{{n.name}}</span></sc-if>
+              <sc-if value="{{n.isItem}}" hint-placeholder-val="{{ true }}">
+                <button class="nav" aria-current="{{n.current}}" onClick="{{n.pick}}" style="{{n.style}}"><span aria-hidden="true" style="{{n.mark}}"></span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{n.name}}</span><span style="font-size:11.5px;color:#a4acc0">{{n.count}}</span></button>
+              </sc-if>
+            </sc-for>
+          </aside>
+
+          <div style="flex:1;min-width:0;border-radius:10px;background:#0f1424;padding:14px;box-sizing:border-box;overflow-y:auto;display:flex;flex-direction:column;gap:16px">
+            <sc-if value="{{hasNote}}" hint-placeholder-val="{{ false }}"><span style="font-size:12.5px;line-height:18px;color:#c9d0e2;padding:8px 10px;border-radius:8px;background:rgba(102,169,234,.08)">{{note}}</span></sc-if>
+            <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#a4acc0;padding:8px">{{emptyText}}</span></sc-if>
+            <sc-if value="{{isGrid}}" hint-placeholder-val="{{ true }}">
+              <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+                <div style="display:flex;flex-direction:column;gap:8px">
+                  <div style="display:flex;align-items:baseline;gap:10px"><strong style="font-size:14px">{{g.title}}</strong><span style="font-size:12px;color:#a4acc0">{{g.context}}</span></div>
+                  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+                    <sc-for list="{{g.files}}" as="f" hint-placeholder-count="4">
+                      <button class="card" aria-label="{{f.aria}}" aria-pressed="{{f.pressed}}" onClick="{{f.pick}}" style="{{f.cardStyle}}">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start"><span class="tile" style="{{f.tile}}">{{f.ext}}</span><span style="display:flex;gap:3px;margin-top:4px"><sc-for list="{{f.dots}}" as="d" hint-placeholder-count="1"><span class="dot" style="{{d.s}}"></span></sc-for></span></div>
+                        <span style="font-size:12.5px;font-weight:500;line-height:16px;height:32px;overflow:hidden;word-break:break-word">{{f.name}}</span>
+                        <span style="font-size:11px;color:#a4acc0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{f.sub}}</span>
+                      </button>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-for>
+            </sc-if>
+            <sc-if value="{{isList}}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;gap:2px">
+                <div style="display:grid;grid-template-columns:30px minmax(0,1fr) 120px 80px 54px;gap:10px;padding:0 10px;font-size:11px;font-weight:600;color:#a4acc0;height:22px;align-items:center"><span></span><span>Name</span><span>Modified</span><span>Size</span><span>In</span></div>
+                <sc-for list="{{rows}}" as="f" hint-placeholder-count="4">
+                  <button class="lrow" aria-label="{{f.aria}}" aria-pressed="{{f.pressed}}" onClick="{{f.pick}}" style="{{f.rowStyle}}">
+                    <span class="tile" style="{{f.tileSm}}">{{f.ext}}</span>
+                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{f.name}}</span>
+                    <span style="color:#a4acc0;font-variant-numeric:tabular-nums">{{f.when}}</span>
+                    <span style="color:#a4acc0;font-variant-numeric:tabular-nums">{{f.size}}</span>
+                    <span style="display:flex;gap:3px"><sc-for list="{{f.dots}}" as="d" hint-placeholder-count="1"><span class="dot" style="{{d.s}}"></span></sc-for></span>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+
+          <aside aria-label="Inspector" style="width:280px;flex:none;border-radius:10px;background:#1B2234;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;overflow:hidden">
+            <sc-if value="{{noSel}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;line-height:19px;color:#a4acc0">Pick a file to see where it lives, which collections hold it and its earlier versions.</span></sc-if>
+            <sc-if value="{{hasSel}}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex;gap:12px;align-items:center">
+                <span class="tile" style="{{selTile}}">{{selExt}}</span>
+                <div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:12px;color:#a4acc0">{{selKind}}</span><span style="font-size:12px;color:#a4acc0">{{selWhere}}</span></div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:4px">
+                <label for="acv-name" style="font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0">Name · F2, Enter to save</label>
+                <input id="acv-name" class="fld" value="{{draft}}" onChange="{{onDraft}}" onKeyDown="{{onDraftKey}}" onBlur="{{commitRename}}">
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <span style="font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0">Collections · no copies</span>
+                <div style="display:flex;flex-wrap:wrap;gap:6px">
+                  <sc-for list="{{selCols}}" as="c" hint-placeholder-count="3"><button class="chipb" aria-pressed="{{c.on}}" onClick="{{c.toggle}}" style="{{c.style}}"><span class="dot" style="{{c.dot}}"></span>{{c.name}}</button></sc-for>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <span style="font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0">Versions · from snapshots</span>
+                <sc-if value="{{noVersions}}" hint-placeholder-val="{{ false }}"><span style="font-size:12.5px;color:#a4acc0">Disk images are not snapshotted.</span></sc-if>
+                <sc-for list="{{selVersions}}" as="v" hint-placeholder-count="3">
+                  <div style="display:flex;align-items:center;gap:8px;height:30px"><span class="dot" style="{{v.dot}}"></span><span style="flex:1;font-size:12.5px;font-variant-numeric:tabular-nums">{{v.label}}</span><sc-if value="{{v.canRestore}}" hint-placeholder-val="{{ true }}"><button class="pill" onClick="{{v.restore}}" style="height:26px;background:rgba(255,255,255,.10);color:#EEF1F8">Restore</button></sc-if><sc-if value="{{v.isCurrent}}" hint-placeholder-val="{{ false }}"><span style="font-size:11.5px;color:#a4acc0">current</span></sc-if></div>
+                </sc-for>
+              </div>
+              <span style="flex:1"></span>
+              <button class="pill" onClick="{{selPrimary}}" style="{{selPrimaryStyle}}">{{selPrimaryLabel}}</button>
+            </sc-if>
+          </aside>
+        </div>
+
+        <sc-if value="{{showHistory}}" hint-placeholder-val="{{ false }}">
+          <div class="thick" role="dialog" aria-label="History" style="position:absolute;right:12px;top:56px;width:380px;max-height:520px;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;z-index:5;overflow:hidden">
+            <div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:15px">History</strong><button class="pill" onClick="{{toggleHistory}}" style="background:transparent;color:#a4acc0">Close</button></div>
+            <span style="font-size:12px;line-height:17px;color:#a4acc0">Every change is journalled and undoes on its own, in any order, after a restart too.</span>
+            <sc-if value="{{journalEmpty}}" hint-placeholder-val="{{ false }}"><span style="font-size:12.5px;color:#a4acc0;padding:6px 0">Nothing changed yet in this session.</span></sc-if>
+            <sc-for list="{{journal}}" as="j" hint-placeholder-count="3">
+              <div style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:rgba(255,255,255,.05)">
+                <div style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><span style="{{j.textStyle}}">{{j.text}}</span><span style="font-size:11px;color:#a4acc0">{{j.when}}</span></div>
+                <sc-if value="{{j.canUndo}}" hint-placeholder-val="{{ true }}"><button class="pill" onClick="{{j.undo}}" style="background:#0050A0;color:#fff">Undo</button></sc-if>
+                <sc-if value="{{j.done}}" hint-placeholder-val="{{ false }}"><span style="font-size:11.5px;color:#a4acc0">Undone</span></sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{showToast}}" hint-placeholder-val="{{ false }}">
+          <div class="thick" role="status" style="position:absolute;left:50%;bottom:20px;transform:translateX(-50%);border-radius:22px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:12px;z-index:6">
+            <span style="font-size:13px">{{toastText}}</span>
+            <button class="pill" onClick="{{undoLast}}" style="background:#0050A0;color:#fff">Undo</button>
+          </div>
+        </sc-if>
+        <span class="sr" aria-live="polite">{{announce}}</span>
+      </section>
+    </div>
+    <span class="mono" style="font-size:12px;color:#c9d0e2">{{status}}</span>
+  </div>
+
+  <section class="panel" aria-label="Anatomy" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:32px;row-gap:16px">
+    <div class="pt"><b>1</b><div><strong>Timeline is home</strong><span>Files grouped by day, each day with the place most of its work happened. Folders are one click away, not gone.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>Collections, no copies</strong><span>One file can sit in several collections. The inspector’s chips add or remove it; the file never moves.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Versions from snapshots</strong><span>Each file lists earlier states. Restoring is a change like any other, so it undoes too.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Undo everything</strong><span>History journals every rename, move, delete, collection change and restore. Any entry undoes on its own; Ctrl Z takes the last.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>Trash with a way back</strong><span>Delete moves to Trash with an Undo toast. Put back from Trash is journalled as well.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>Keyboard</strong><span>Delete to Trash · F2 rename · Ctrl Z undo · / search · Esc closes History.</span></div></div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1160}}'>
+const PLACES = [
+  { id: 'home', name: 'Home' }, { id: 'documents', name: 'Documents' }, { id: 'downloads', name: 'Downloads' },
+  { id: 'pictures', name: 'Pictures' }, { id: 'projects', name: 'Projects › equantic-os' }
+];
+const PLACE = {};
+PLACES.forEach((p) => { PLACE[p.id] = p; });
+const COLS = [
+  { id: 'eqos', name: 'eqos release', color: '#66A9EA' },
+  { id: 'tax', name: 'Taxes 2026', color: '#F5B83D' },
+  { id: 'trip', name: 'Trip to Porto', color: '#c9a7ff' }
+];
+const COL = {};
+COLS.forEach((c) => { COL[c.id] = c; });
+const KIND = {
+  pdf: { label: 'PDF document', color: '#c2453f' }, md: { label: 'Text', color: '#5d6680' }, log: { label: 'Log', color: '#5d6680' },
+  json: { label: 'JSON', color: '#357a24' }, img: { label: 'Disk image', color: '#9a6000' }, xz: { label: 'Archive', color: '#9a6000' },
+  jpg: { label: 'Image', color: '#7a4fd6' }, png: { label: 'Image', color: '#7a4fd6' }, ods: { label: 'Spreadsheet', color: '#1F6FD1' }
+};
+const FILES = [
+  { id: 'f1', name: 'window-chrome-notes.md', place: 'projects', size: '8 KB', ago: 12, cols: ['eqos'] },
+  { id: 'f2', name: 'glass-tokens.json', place: 'projects', size: '3 KB', ago: 50, cols: ['eqos'] },
+  { id: 'f3', name: 'base.img', place: 'projects', size: '412 MB', ago: 95, cols: ['eqos'], noVersions: true },
+  { id: 'f4', name: 'Screenshot desktop.png', place: 'pictures', size: '2.1 MB', ago: 180, cols: ['eqos'] },
+  { id: 'f5', name: 'forge-build.log', place: 'projects', size: '640 KB', d: 1, t: '18:40', cols: [] },
+  { id: 'f6', name: 'systemd-262.2.tar.xz', place: 'downloads', size: '15 MB', d: 1, t: '17:05', cols: ['eqos'], noVersions: true },
+  { id: 'f7', name: 'Boarding pass OPO.pdf', place: 'downloads', size: '180 KB', d: 1, t: '09:20', cols: ['trip'] },
+  { id: 'f8', name: 'Ribeira at dusk.jpg', place: 'pictures', size: '4.8 MB', d: 3, t: '19:12', cols: ['trip'] },
+  { id: 'f9', name: 'Dom Luís bridge.jpg', place: 'pictures', size: '5.2 MB', d: 3, t: '18:55', cols: ['trip'] },
+  { id: 'f10', name: 'IRS 2026.pdf', place: 'documents', size: '240 KB', d: 4, t: '21:30', cols: ['tax'] },
+  { id: 'f11', name: 'Budget 2027.ods', place: 'home', size: '36 KB', d: 5, t: '22:10', cols: ['tax'] },
+  { id: 'f12', name: 'invoice-1127.pdf', place: 'downloads', size: '96 KB', d: 9, t: '11:02', cols: ['tax'] },
+  { id: 'f13', name: 'Rent receipts.pdf', place: 'documents', size: '1.2 MB', d: 12, t: '10:15', cols: ['tax'] },
+  { id: 'f14', name: 'Contract · flat.pdf', place: 'documents', size: '2.4 MB', d: 30, t: '16:45', cols: [] }
+];
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function extOf(name) { const m = name.toLowerCase().match(/\.([a-z0-9]+)$/); return m ? m[1] : ''; }
+function dayStart(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const now = this.props.now ? new Date(this.props.now) : new Date();
+    this.nowD = now;
+    const files = {};
+    FILES.forEach((f) => {
+      let mod;
+      if (f.ago !== undefined) mod = now.getTime() - f.ago * 60000;
+      else { const tp = f.t.split(':'); mod = new Date(now.getFullYear(), now.getMonth(), now.getDate() - f.d, +tp[0], +tp[1]).getTime(); }
+      const versions = f.noVersions ? [] : [mod, mod - 86400000 * 1 - 3600000 * 2, mod - 86400000 * 3 - 3600000 * 5];
+      files[f.id] = { id: f.id, name: f.name, place: f.place, size: f.size, mod: mod, cols: f.cols.slice(), trashed: false, versions: versions, ver: 0 };
+    });
+    this.state = { files: files, view: 'timeline', sel: null, draft: '', q: '', journal: [], history: false, toast: null, status: 'Timeline · the last few days, newest first', announce: '' };
+    this.seq = 0;
+    this.toastTimer = null;
+  }
+  componentWillUnmount() { if (this.toastTimer) clearTimeout(this.toastTimer); }
+  when(ms) {
+    const now = this.nowD, d = new Date(ms);
+    const diff = Math.round((dayStart(now) - dayStart(d)) / 86400000);
+    const hm = pad(d.getHours()) + ':' + pad(d.getMinutes());
+    if (diff <= 0) return 'Today ' + hm;
+    if (diff === 1) return 'Yesterday ' + hm;
+    if (diff < 7) return new Intl.DateTimeFormat('en-GB', { weekday: 'short' }).format(d) + ' ' + hm;
+    return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(d);
+  }
+  commit(entry, files, extra) {
+    this.seq += 1;
+    const j = Object.assign({ id: 'j' + this.seq, at: Date.now(), done: false }, entry);
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => this.setState({ toast: null }), 6000);
+    this.setState(Object.assign({ files: files, journal: [j].concat(this.state.journal), toast: j.id, status: j.text, announce: j.text }, extra || {}));
+  }
+  patch(id, change) {
+    const files = Object.assign({}, this.state.files);
+    files[id] = Object.assign({}, files[id], change);
+    return files;
+  }
+  trash(id) {
+    const f = this.state.files[id];
+    if (!f || f.trashed) return;
+    this.commit({ op: 'trash', fid: id, text: 'Moved “' + f.name + '” to Trash' }, this.patch(id, { trashed: true }), { sel: null });
+  }
+  putBack(id) {
+    const f = this.state.files[id];
+    this.commit({ op: 'putback', fid: id, text: 'Put back “' + f.name + '” in ' + PLACE[f.place].name }, this.patch(id, { trashed: false }));
+  }
+  rename(id, name) {
+    const f = this.state.files[id];
+    const clean = name.trim();
+    if (!clean || clean === f.name) return;
+    this.commit({ op: 'rename', fid: id, from: f.name, to: clean, text: 'Renamed “' + f.name + '” to “' + clean + '”' }, this.patch(id, { name: clean }), { draft: clean });
+  }
+  toggleCol(id, cid) {
+    const f = this.state.files[id];
+    const on = f.cols.indexOf(cid) >= 0;
+    const cols = on ? f.cols.filter((c) => c !== cid) : f.cols.concat([cid]);
+    this.commit({ op: 'col', fid: id, cid: cid, added: !on, text: (on ? 'Took “' + f.name + '” out of ' : 'Added “' + f.name + '” to ') + COL[cid].name }, this.patch(id, { cols: cols }));
+  }
+  restore(id, idx) {
+    const f = this.state.files[id];
+    const label = this.when(f.versions[idx]);
+    this.commit({ op: 'restore', fid: id, fromVer: f.ver, fromMod: f.mod, toVer: idx, text: 'Restored “' + f.name + '” to its ' + label + ' version' }, this.patch(id, { ver: idx, mod: this.nowD.getTime() }));
+  }
+  undo(jid) {
+    const s = this.state;
+    const j = s.journal.find((x) => x.id === jid);
+    if (!j || j.done) return;
+    const f = s.files[j.fid];
+    let files;
+    if (j.op === 'trash') files = this.patch(j.fid, { trashed: false });
+    else if (j.op === 'putback') files = this.patch(j.fid, { trashed: true });
+    else if (j.op === 'rename') files = this.patch(j.fid, { name: j.from });
+    else if (j.op === 'col') files = this.patch(j.fid, { cols: j.added ? f.cols.filter((c) => c !== j.cid) : f.cols.concat([j.cid]) });
+    else if (j.op === 'restore') files = this.patch(j.fid, { ver: j.fromVer, mod: j.fromMod });
+    const journal = s.journal.map((x) => (x.id === jid ? Object.assign({}, x, { done: true }) : x));
+    const extra = (j.op === 'rename' && s.sel === j.fid) ? { draft: j.from } : {};
+    this.setState(Object.assign({ files: files, journal: journal, toast: null, status: 'Undone · ' + j.text, announce: 'Undone: ' + j.text }, extra));
+  }
+  undoLast() { const j = this.state.journal.find((x) => !x.done); if (j) this.undo(j.id); }
+  visible() {
+    const s = this.state, q = s.q.trim().toLowerCase();
+    let list = Object.keys(s.files).map((k) => s.files[k]);
+    if (s.view === 'trash') list = list.filter((f) => f.trashed);
+    else {
+      list = list.filter((f) => !f.trashed);
+      if (s.view.indexOf('place:') === 0) list = list.filter((f) => f.place === s.view.slice(6));
+      if (s.view.indexOf('col:') === 0) list = list.filter((f) => f.cols.indexOf(s.view.slice(4)) >= 0);
+    }
+    if (q) list = list.filter((f) => f.name.toLowerCase().indexOf(q) >= 0);
+    return list.sort((a, b) => b.mod - a.mod);
+  }
+  fileVals(f) {
+    const ext = extOf(f.name), k = KIND[ext] || { label: 'File', color: '#5d6680' };
+    const sel = this.state.sel === f.id;
+    const where = this.state.view.indexOf('col:') === 0 ? 'in ' + PLACE[f.place].name : this.when(f.mod);
+    return {
+      name: f.name, ext: ext.toUpperCase().slice(0, 4) || 'FILE', when: this.when(f.mod), size: f.size, sub: where,
+      aria: f.name + ', ' + k.label + ', ' + this.when(f.mod), pressed: sel ? 'true' : 'false',
+      tile: 'width:44px;height:44px;font-size:10px;background:' + k.color,
+      tileSm: 'width:26px;height:26px;font-size:7.5px;border-radius:7px;background:' + k.color,
+      dots: f.cols.map((c) => ({ s: 'background:' + COL[c].color })),
+      cardStyle: sel ? 'box-shadow:inset 0 0 0 2px #66A9EA' : '',
+      rowStyle: 'background:' + (sel ? 'rgba(102,169,234,.16)' : 'transparent'),
+      pick: () => this.setState({ sel: f.id, draft: f.name, status: f.name })
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const all = Object.keys(s.files).map((k) => s.files[k]);
+    const live = all.filter((f) => !f.trashed);
+    const list = this.visible();
+    const nav = [{ isHeader: false, isItem: true, key: 'timeline', name: 'Timeline', mark: 'width:10px;height:10px;border-radius:3px;background:#66A9EA', count: '' }];
+    nav.push({ isHeader: true, isItem: false, name: 'Places' });
+    PLACES.forEach((p) => nav.push({ isHeader: false, isItem: true, key: 'place:' + p.id, name: p.name, mark: 'width:10px;height:10px;border-radius:3px;border:1.5px solid #a4acc0;box-sizing:border-box', count: String(live.filter((f) => f.place === p.id).length) }));
+    nav.push({ isHeader: true, isItem: false, name: 'Collections' });
+    COLS.forEach((c) => nav.push({ isHeader: false, isItem: true, key: 'col:' + c.id, name: c.name, mark: 'width:9px;height:9px;border-radius:50%;background:' + c.color, count: String(live.filter((f) => f.cols.indexOf(c.id) >= 0).length) }));
+    nav.push({ isHeader: true, isItem: false, name: 'Devices' });
+    nav.push({ isHeader: false, isItem: true, key: 'trash', name: 'Trash', mark: 'width:10px;height:10px;border-radius:2px;background:#5d6680', count: String(all.filter((f) => f.trashed).length) });
+    nav.forEach((n) => {
+      if (!n.isItem) return;
+      const on = s.view === n.key;
+      n.current = on ? 'page' : 'false';
+      n.style = on ? 'background:rgba(102,169,234,.22)' : '';
+      n.pick = () => this.setState({ view: n.key, status: n.name });
+    });
+    const isTimeline = s.view === 'timeline', isCol = s.view.indexOf('col:') === 0;
+    let groups = [];
+    if (isTimeline) {
+      const buckets = [['Today', 0, 0], ['Yesterday', 1, 1], ['Earlier this week', 2, 6], ['Earlier', 7, 9999]];
+      const today = dayStart(this.nowD);
+      groups = buckets.map((b) => {
+        const files = list.filter((f) => { const dd = Math.round((today - dayStart(new Date(f.mod))) / 86400000); return dd >= b[1] && dd <= b[2]; });
+        const counts = {};
+        files.forEach((f) => { counts[f.place] = (counts[f.place] || 0) + 1; });
+        const top = Object.keys(counts).sort((a, b2) => counts[b2] - counts[a])[0];
+        return { title: b[0], context: files.length ? files.length + ' file' + (files.length > 1 ? 's' : '') + ' · mostly in ' + PLACE[top].name : '', files: files.map((f) => this.fileVals(f)) };
+      }).filter((g) => g.files.length);
+    } else if (isCol) {
+      groups = [{ title: 'Everything in this collection', context: 'from ' + Array.from(new Set(list.map((f) => PLACE[f.place].name))).join(', '), files: list.map((f) => this.fileVals(f)) }];
+    }
+    const f = s.sel ? s.files[s.sel] : null;
+    const titleOf = s.view === 'timeline' ? 'Timeline' : s.view === 'trash' ? 'Trash' : isCol ? COL[s.view.slice(4)].name : PLACE[s.view.slice(6)].name;
+    const kind = f ? (KIND[extOf(f.name)] || { label: 'File', color: '#5d6680' }) : null;
+    const onKey = (e) => {
+      const tag = e.target && e.target.tagName;
+      if (e.key === 'Escape' && s.history) { this.setState({ history: false }); return; }
+      if (tag === 'INPUT') return;
+      if ((e.key === 'Delete' || e.key === 'Backspace') && s.sel && !s.files[s.sel].trashed) { e.preventDefault(); this.trash(s.sel); }
+      else if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); this.undoLast(); }
+      else if (e.key === 'F2' && s.sel) { e.preventDefault(); const inp = e.currentTarget.querySelector('#acv-name'); if (inp) inp.focus(); }
+      else if (e.key === '/') { e.preventDefault(); const inp = e.currentTarget.querySelector('#acv-q'); if (inp) inp.focus(); }
+    };
+    const toastJ = s.toast ? s.journal.find((x) => x.id === s.toast) : null;
+    const notes = {
+      timeline: 'Grouped by day. Each day says where most of its work happened.',
+      trash: 'Files here can be put back, and putting back can be undone too.'
+    };
+    const note = isCol ? 'Files stay where they are. This collection only points to them, so one file can be in several.' : (notes[s.view] || '');
+    return {
+      onKey: onKey,
+      viewTitle: titleOf,
+      viewCount: list.length + ' item' + (list.length === 1 ? '' : 's'),
+      q: s.q,
+      onSearch: (e) => this.setState({ q: e.target.value }),
+      nav: nav,
+      hasNote: !!note && !s.q, note: note,
+      isEmpty: list.length === 0,
+      emptyText: s.q ? 'No file called “' + s.q + '” here.' : (s.view === 'trash' ? 'Trash is empty.' : 'Nothing here yet.'),
+      isGrid: isTimeline || isCol, isList: !isTimeline && !isCol && list.length > 0,
+      groups: groups,
+      rows: list.map((x) => this.fileVals(x)),
+      noSel: !f, hasSel: !!f,
+      selTile: f ? 'width:52px;height:52px;font-size:11px;background:' + kind.color : '',
+      selExt: f ? (extOf(f.name).toUpperCase().slice(0, 4) || 'FILE') : '',
+      selKind: f ? kind.label + ' · ' + f.size : '',
+      selWhere: f ? (f.trashed ? 'In Trash · from ' + PLACE[f.place].name : 'Lives in ' + PLACE[f.place].name + ' · ' + this.when(f.mod)) : '',
+      draft: s.draft,
+      onDraft: (e) => this.setState({ draft: e.target.value }),
+      onDraftKey: (e) => { if (e.key === 'Enter') { e.preventDefault(); this.rename(s.sel, s.draft); } else if (e.key === 'Escape') { this.setState({ draft: f.name }); } },
+      commitRename: () => { if (f && s.draft !== f.name) this.rename(s.sel, s.draft); },
+      selCols: f ? COLS.map((c) => {
+        const on = f.cols.indexOf(c.id) >= 0;
+        return { name: c.name, on: on ? 'true' : 'false', dot: 'background:' + c.color, style: on ? 'background:rgba(255,255,255,.14);color:#EEF1F8;box-shadow:inset 0 0 0 1.5px ' + c.color : 'background:transparent;color:#a4acc0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)', toggle: () => this.toggleCol(f.id, c.id) };
+      }) : [],
+      noVersions: f ? f.versions.length === 0 : false,
+      selVersions: f ? f.versions.map((ms, i) => ({
+        label: i === 0 ? 'Latest · ' + this.when(ms) : this.when(ms),
+        dot: 'background:' + (i === f.ver ? '#ACF27F' : '#5d6680'),
+        isCurrent: i === f.ver, canRestore: i !== f.ver && !f.trashed,
+        restore: () => this.restore(f.id, i)
+      })) : [],
+      selPrimary: () => (f.trashed ? this.putBack(f.id) : this.trash(f.id)),
+      selPrimaryLabel: f && f.trashed ? 'Put back' : 'Move to Trash',
+      selPrimaryStyle: f && f.trashed ? 'background:#0050A0;color:#fff' : 'background:rgba(255,90,82,.18);color:#ffb0aa',
+      showHistory: s.history,
+      toggleHistory: () => this.setState({ history: !s.history }),
+      historyLabel: s.history ? 'Close history' : 'Open history',
+      historyPressed: s.history ? 'true' : 'false',
+      journalCount: String(s.journal.filter((x) => !x.done).length),
+      badgeStyle: s.journal.some((x) => !x.done) ? 'min-width:18px;height:18px;border-radius:9px;background:#0050A0;font-size:10.5px;display:flex;align-items:center;justify-content:center;padding:0 4px;box-sizing:border-box' : 'display:none',
+      journalEmpty: s.journal.length === 0,
+      journal: s.journal.map((j) => ({ text: j.text, textStyle: 'font-size:12.5px;line-height:17px;' + (j.done ? 'color:#a4acc0;text-decoration:line-through' : ''), when: 'just now', canUndo: !j.done, done: j.done, undo: () => this.undo(j.id) })),
+      showToast: !!toastJ && !toastJ.done,
+      toastText: toastJ ? toastJ.text : '',
+      undoLast: () => this.undoLast(),
+      status: s.status,
+      announce: s.announce
+    };
+  }
+}
+</script>
+</body>
+</html>

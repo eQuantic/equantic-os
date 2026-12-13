@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Light mode</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#0050A0}a:hover{color:#003a75}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#4A5268}
+.panel{background:#FFFFFF;border:1px solid rgba(14,19,36,.08);border-radius:18px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;min-width:0;box-shadow:0 1px 2px rgba(14,19,36,.04)}
+.lg{background:rgba(255,255,255,.60);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(14,19,36,.06),0 8px 24px rgba(14,19,36,.10);box-sizing:border-box}
+.c{border-radius:4px;box-shadow:inset 0 0 0 1px rgba(14,19,36,.30)}
+.c2{width:28px;height:28px;border-radius:8px;box-shadow:inset 0 0 0 2px rgba(14,19,36,.30);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;border:1px solid rgba(14,19,36,.10);font-size:12px;line-height:16px}
+.t th,.t td{text-align:left;vertical-align:top;padding:6px 10px;border-bottom:1px solid rgba(14,19,36,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#4A5268;background:#F5F7FB}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.rule{display:flex;flex-direction:column;gap:6px}.rule strong{font-size:14px}.rule span{font-size:13px;line-height:19px;color:#4A5268}
+</style>
+</helmet>
+<div style="width:1440px;height:1360px;box-sizing:border-box;padding:48px 56px;background:#EEF1F6;color:#0E1324;display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em">Light mode</h1>
+    <p style="margin:0;font-size:14px;color:#4A5268">Same components, same geometry. New tokens, each one measured again, because light is not dark turned inside out.</p>
+  </div>
+
+  <div style="display:flex;gap:24px">
+    <div style="width:760px;flex:none;display:flex;flex-direction:column;gap:10px">
+      <div style="position:relative;width:760px;height:500px;border-radius:18px;overflow:hidden;background:#E9EEF7;box-shadow:0 1px 2px rgba(14,19,36,.06)">
+        <div aria-hidden="true" style="position:absolute;left:-80px;top:120px;width:420px;height:380px;border-radius:50%;background:#b9d2ff;filter:blur(70px)"></div>
+        <div aria-hidden="true" style="position:absolute;left:460px;top:-80px;width:380px;height:320px;border-radius:50%;background:#d4f5bd;filter:blur(70px)"></div>
+        <div aria-hidden="true" style="position:absolute;left:420px;top:300px;width:360px;height:280px;border-radius:50%;background:#ffd9c2;filter:blur(80px)"></div>
+
+        <header class="lg" style="position:absolute;left:0;top:0;right:0;height:28px;border-width:0 0 1px 0;border-radius:0;display:flex;align-items:center;gap:16px;padding:0 10px;font-size:12px">
+          <img src="/_blob/e326abf97df0190bcaf944bd73e46804" alt="eQuanticOS menu" width="22" height="22" style="display:block;margin:0 -4px">
+          <strong style="font-weight:600">Acervo</strong><span>File</span><span>Edit</span><span>View</span><span>Go</span>
+          <span style="flex:1"></span><span style="font-variant-numeric:tabular-nums">Sun 13 Dec 14:32</span>
+        </header>
+
+        <section aria-label="Inactive window" style="position:absolute;left:40px;top:56px;width:360px;height:220px;border-radius:12px;background:#F5F7FB;border:1px solid rgba(14,19,36,.10);box-shadow:0 10px 28px rgba(14,19,36,.10);overflow:hidden">
+          <div style="height:32px;display:flex;align-items:center;gap:10px;padding:0 12px">
+            <span class="c" style="width:14px;height:14px;background:rgba(14,19,36,.12);box-shadow:inset 0 0 0 1px rgba(14,19,36,.44)"></span><span class="c" style="width:14px;height:14px;background:rgba(14,19,36,.12);box-shadow:inset 0 0 0 1px rgba(14,19,36,.44)"></span><span class="c" style="width:14px;height:14px;background:rgba(14,19,36,.12);box-shadow:inset 0 0 0 1px rgba(14,19,36,.44)"></span>
+            <span style="flex:1;text-align:center;font-size:13px;font-weight:600;color:rgba(14,19,36,.62);margin-right:62px">eqos — forge build</span>
+          </div>
+          <pre style="margin:0;padding:4px 16px;font:12px/1.7 'JetBrains Mono',ui-monospace,monospace;color:#6B7387">$ ./eqos test base
+PASS marker reached serial console</pre>
+        </section>
+
+        <section aria-label="Active window" style="position:absolute;left:190px;top:100px;width:520px;height:300px;border-radius:18px;background:#F5F7FB;border:1px solid rgba(14,19,36,.10);box-shadow:0 24px 60px rgba(14,19,36,.18),0 0 0 .5px rgba(14,19,36,.12);overflow:hidden;display:flex">
+          <aside class="lg" style="margin:8px;width:150px;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:2px;font-size:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(14,19,36,.05)">
+            <div style="display:flex;gap:10px;height:20px;align-items:center;padding:0 4px 14px">
+              <span class="c" style="width:14px;height:14px;background:#FF5A52"></span><span class="c" style="width:14px;height:14px;background:#F5B83D"></span><span class="c" style="width:14px;height:14px;background:#2FBF5B"></span>
+            </div>
+            <span style="font-size:11px;font-weight:600;color:#4A5268;padding:4px 6px">Favourites</span>
+            <a href="#" style="color:#fff;text-decoration:none;padding:6px;border-radius:7px;background:#1F6FD1">Projects</a>
+            <a href="#" style="color:#0E1324;text-decoration:none;padding:6px">Documents</a>
+            <a href="#" style="color:#0E1324;text-decoration:none;padding:6px">Downloads</a>
+          </aside>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+            <div style="height:52px;display:flex;align-items:center;gap:8px;padding:0 10px 0 4px">
+              <div class="lg" style="width:56px;height:32px;border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 1px 3px rgba(14,19,36,.10)"></div>
+              <strong style="font-size:14px;font-weight:600;margin-left:4px">Projects</strong>
+              <span style="flex:1"></span>
+              <div class="lg" style="width:110px;height:32px;border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 1px 3px rgba(14,19,36,.10);display:flex;align-items:center;padding:0 10px;font-size:12px;color:#6B7387">Search</div>
+            </div>
+            <div style="flex:1;background:#FFFFFF;margin:0 8px 8px;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:2px;font-size:12px">
+              <div style="display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border-radius:6px;background:rgba(31,111,209,.10)"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5.5a1.5 1.5 0 0 1 1.5-1.5H8l2 2h6.5A1.5 1.5 0 0 1 18 7.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 2 14.5z" fill="#1F6FD1"/></svg>equantic-os<span style="flex:1"></span><span style="color:#4A5268">Today 14:05</span></div>
+              <div style="display:flex;align-items:center;gap:8px;height:28px;padding:0 8px"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5.5a1.5 1.5 0 0 1 1.5-1.5H8l2 2h6.5A1.5 1.5 0 0 1 18 7.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 2 14.5z" fill="#1F6FD1"/></svg>core-data<span style="flex:1"></span><span style="color:#4A5268">Yesterday</span></div>
+              <div style="display:flex;align-items:center;gap:8px;height:28px;padding:0 8px"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2h7l4 4v12H5z" fill="none" stroke="#6B7387" stroke-width="1.4" stroke-linejoin="round"/></svg>glass-tokens.json<span style="flex:1"></span><span style="color:#4A5268">Today 12:10</span></div>
+              <div style="display:flex;align-items:center;gap:8px;height:28px;padding:0 8px"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2h7l4 4v12H5z" fill="none" stroke="#6B7387" stroke-width="1.4" stroke-linejoin="round"/></svg>base.img<span style="flex:1"></span><span style="color:#4A5268">Today 14:31</span></div>
+            </div>
+          </div>
+        </section>
+
+        <nav class="lg" aria-label="Dock" style="position:absolute;left:50%;bottom:12px;transform:translateX(-50%);height:56px;border-radius:20px;padding:0 8px;display:flex;align-items:center;gap:8px">
+          <a href="#" aria-label="Launcher" style="width:40px;height:40px;border-radius:12px;background:#0050A0;display:flex;align-items:center;justify-content:center"><img src="/_blob/450307cfb3ec6f66202838ea08c10540" alt="" width="34" height="34"></a>
+          <a href="#" aria-label="Acervo" style="width:40px;height:40px;border-radius:12px;background:#1F6FD1"></a>
+          <a href="#" aria-label="Terminal" style="width:40px;height:40px;border-radius:12px;background:#1b2234"></a>
+          <a href="#" aria-label="Browser" style="width:40px;height:40px;border-radius:12px;background:#12a594"></a>
+          <a href="#" aria-label="Settings" style="width:40px;height:40px;border-radius:12px;background:#6B7387"></a>
+        </nav>
+      </div>
+      <span class="mono">Scene at about 0.6 scale: menu bar, inactive and active window, dock.</span>
+    </div>
+
+    <section class="panel" aria-label="Light tokens" style="flex:1">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Tokens · light next to dark</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:34%">Token</th><th scope="col" style="width:38%">Light · contrast</th><th scope="col" style="width:28%">Dark</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" style="font-weight:500">Desktop base</th><td class="mono">#E9EEF7</td><td class="mono">#0B1020</td></tr>
+          <tr><th scope="row" style="font-weight:500">Window surface</th><td class="mono">#F5F7FB</td><td class="mono">#141A2C</td></tr>
+          <tr><th scope="row" style="font-weight:500">Content</th><td class="mono">#FFFFFF</td><td class="mono">#0E1324</td></tr>
+          <tr><th scope="row" style="font-weight:500">Text primary</th><td class="mono">#0E1324 · 18.5</td><td class="mono">#EEF1F8</td></tr>
+          <tr><th scope="row" style="font-weight:500">Text secondary</th><td class="mono">#4A5268 · 7.8</td><td class="mono">#A4ACC0</td></tr>
+          <tr><th scope="row" style="font-weight:500">Text tertiary</th><td class="mono">#6B7387 · 4.7</td><td class="mono">white 46 %, 18 px+</td></tr>
+          <tr><th scope="row" style="font-weight:500">Link</th><td class="mono">#0050A0 · 7.9</td><td class="mono">#66A9EA</td></tr>
+          <tr><th scope="row" style="font-weight:500">Selection, focus</th><td class="mono">#1F6FD1 · 4.9</td><td class="mono">#1F6FD1 · #66A9EA</td></tr>
+          <tr><th scope="row" style="font-weight:500">Control ring</th><td class="mono">ink 30 % · min 3.2</td><td class="mono">black 30 %</td></tr>
+          <tr><th scope="row" style="font-weight:500">Inactive control</th><td class="mono">ink 12 % + ring 44 % · 3.0</td><td class="mono">white 36 %</td></tr>
+          <tr><th scope="row" style="font-weight:500">Inactive title</th><td class="mono">ink 62 % · 5.4</td><td class="mono">ink-50 at 50 %</td></tr>
+          <tr><th scope="row" style="font-weight:500">Glass regular</th><td class="mono">white 60 % · blur 28</td><td class="mono">white 12 % · blur 28</td></tr>
+          <tr><th scope="row" style="font-weight:500">Glass fallback</th><td class="mono">#F2F4F8</td><td class="mono">#232838</td></tr>
+          <tr><th scope="row" style="font-weight:500">Shadow e2</th><td class="mono">0 24 60 · ink 18 %</td><td class="mono">0 40 90 · black 55 %</td></tr>
+        </tbody>
+      </table>
+      <span style="font-size:12px;line-height:17px;color:#4A5268">Contrast is measured on #F5F7FB, the window surface, the lightest place a control or a line of text sits.</span>
+    </section>
+  </div>
+
+  <div style="display:flex;gap:24px">
+    <section class="panel" aria-label="Controls in light" style="width:760px;flex:none">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Window controls in light · 2×</h2>
+      <div style="display:grid;grid-template-columns:72px repeat(6,minmax(0,1fr));row-gap:12px;align-items:center;background:#F5F7FB;border-radius:12px;padding:14px 12px">
+        <span></span><span class="mono" style="text-align:center">rest</span><span class="mono" style="text-align:center">hover</span><span class="mono" style="text-align:center">press</span><span class="mono" style="text-align:center">focus</span><span class="mono" style="text-align:center">inactive</span><span class="mono" style="text-align:center">disabled</span>
+        <span style="font-size:12px">Close</span>
+        <span class="c2" style="justify-self:center;background:#FF5A52"></span>
+        <span class="c2" style="justify-self:center;background:#FF5A52"><svg width="28" height="28" viewBox="0 0 14 14" aria-hidden="true"><path d="m4.6 4.6 4.8 4.8M9.4 4.6 4.6 9.4" stroke="rgba(77,0,0,.78)" stroke-width="1.3" stroke-linecap="round"/></svg></span>
+        <span class="c2" style="justify-self:center;background:#FF5A52;filter:brightness(.85)"><svg width="28" height="28" viewBox="0 0 14 14" aria-hidden="true"><path d="m4.6 4.6 4.8 4.8M9.4 4.6 4.6 9.4" stroke="rgba(77,0,0,.78)" stroke-width="1.3" stroke-linecap="round"/></svg></span>
+        <span class="c2" style="justify-self:center;background:#FF5A52;outline:2px solid #1F6FD1;outline-offset:3px"><svg width="28" height="28" viewBox="0 0 14 14" aria-hidden="true"><path d="m4.6 4.6 4.8 4.8M9.4 4.6 4.6 9.4" stroke="rgba(77,0,0,.78)" stroke-width="1.3" stroke-linecap="round"/></svg></span>
+        <span class="c2" style="justify-self:center;background:rgba(14,19,36,.12);box-shadow:inset 0 0 0 2px rgba(14,19,36,.44)"></span>
+        <span class="c2" style="justify-self:center;background:transparent;box-shadow:inset 0 0 0 2px rgba(14,19,36,.20)"></span>
+        <span style="font-size:12px">Minimise</span>
+        <span class="c2" style="justify-self:center;background:#F5B83D"></span>
+        <span class="c2" style="justify-self:center;background:#F5B83D"><svg width="28" height="28" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 7h6" stroke="rgba(90,50,0,.78)" stroke-width="1.3" stroke-linecap="round"/></svg></span>
+        <span class="c2" style="justify-self:center;background:#F5B83D;filter:brightness(.85)"><svg width="28" height="28" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 7h6" stroke="rgba(90,50,0,.78)" stroke-width="1.3" stroke-linecap="round"/></svg></span>
+        <span class="c2" style="justify-self:center;background:#F5B83D;outline:2px solid #1F6FD1;outline-offset:3px"><svg width="28" height="28" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 7h6" stroke="rgba(90,50,0,.78)" stroke-width="1.3" stroke-linecap="round"/></svg></span>
+        <span class="c2" style="justify-self:center;background:rgba(14,19,36,.12);box-shadow:inset 0 0 0 2px rgba(14,19,36,.44)"></span>
+        <span class="c2" style="justify-self:center;background:transparent;box-shadow:inset 0 0 0 2px rgba(14,19,36,.20)"></span>
+        <span style="font-size:12px">Maximise</span>
+        <span class="c2" style="justify-self:center;background:#2FBF5B"></span>
+        <span class="c2" style="justify-self:center;background:#2FBF5B"><svg width="28" height="28" viewBox="0 0 14 14" aria-hidden="true"><path d="M4.4 7.4V4.4h3M9.6 6.6v3h-3" fill="none" stroke="rgba(0,60,15,.78)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="c2" style="justify-self:center;background:#2FBF5B;filter:brightness(.85)"><svg width="28" height="28" viewBox="0 0 14 14" aria-hidden="true"><path d="M4.4 7.4V4.4h3M9.6 6.6v3h-3" fill="none" stroke="rgba(0,60,15,.78)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="c2" style="justify-self:center;background:#2FBF5B;outline:2px solid #1F6FD1;outline-offset:3px"><svg width="28" height="28" viewBox="0 0 14 14" aria-hidden="true"><path d="M4.4 7.4V4.4h3M9.6 6.6v3h-3" fill="none" stroke="rgba(0,60,15,.78)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="c2" style="justify-self:center;background:rgba(14,19,36,.12);box-shadow:inset 0 0 0 2px rgba(14,19,36,.44)"></span>
+        <span class="c2" style="justify-self:center;background:transparent;box-shadow:inset 0 0 0 2px rgba(14,19,36,.20)"></span>
+      </div>
+      <span style="font-size:12.5px;line-height:18px;color:#4A5268">On a pale bar red, amber and green alone reach only 1.7 to 2.9 : 1. The 1 px ink ring is what clears 3 : 1. Disabled stays faint on purpose: WCAG exempts it, and it must not look clickable.</span>
+    </section>
+
+    <section class="panel" aria-label="Glass in light" style="flex:1;padding:0;overflow:hidden">
+      <div style="position:relative;height:100%;min-height:300px;background:#E9EEF7">
+        <div aria-hidden="true" style="position:absolute;left:-40px;top:40px;width:300px;height:260px;border-radius:50%;background:#9cc0ff;filter:blur(50px)"></div>
+        <div aria-hidden="true" style="position:absolute;right:-40px;top:120px;width:280px;height:220px;border-radius:50%;background:#ffc9a8;filter:blur(50px)"></div>
+        <div aria-hidden="true" style="position:absolute;left:0;right:0;top:150px;font-size:36px;font-weight:700;color:rgba(14,19,36,.55);white-space:nowrap;padding-left:20px;letter-spacing:-0.02em">Wallpaper text behind glass · Wallpaper</div>
+        <h2 style="position:absolute;left:24px;top:20px;margin:0;font-size:17px;font-weight:600">Glass in light</h2>
+        <div style="position:absolute;left:24px;right:24px;top:60px;bottom:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+          <div style="border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(14,19,36,.08)"><strong style="font-size:14px">Thin</strong><span class="mono" style="color:#0E1324">white 45 % · blur 20</span></div>
+          <div style="border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.60);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(14,19,36,.06),0 8px 24px rgba(14,19,36,.10)"><strong style="font-size:14px">Regular</strong><span class="mono" style="color:#0E1324">white 60 % · blur 28</span></div>
+          <div style="border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(40px) saturate(200%);backdrop-filter:blur(40px) saturate(200%);border:1px solid #fff;box-shadow:inset 0 1px 0 #fff,0 12px 32px rgba(14,19,36,.16)"><strong style="font-size:14px">Thick</strong><span class="mono" style="color:#0E1324">white 72 % · blur 40</span></div>
+          <div style="border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:4px;background:#F2F4F8;border:1px solid rgba(14,19,36,.10)"><strong style="font-size:14px">Solid fallback</strong><span class="mono" style="color:#0E1324">#F2F4F8 · no blur</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel" aria-label="Light mode rules">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Light is not inverted dark</h2>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:28px">
+      <div class="rule"><strong>Thicker glass</strong><span>White 60 % against 12 % in dark. Light wallpapers swing more in luminance, so the glass has to even them out.</span></div>
+      <div class="rule"><strong>Shadows separate</strong><span>In dark a light rim draws the edge. In light a soft ink shadow does it, and the rim only adds shine.</span></div>
+      <div class="rule"><strong>Controls get a ring</strong><span>Red, amber and green fade on a pale bar. A 1 px ink ring keeps every square at 3 : 1 or better.</span></div>
+      <div class="rule"><strong>Brand blue reads as text</strong><span>#0050A0 is 7.9 : 1 on white, so it becomes the link colour. Dark keeps #66A9EA, where the brand blue would vanish.</span></div>
+    </div>
+    <span class="mono">Appearance setting: Light, Dark, or Auto (switches at local sunset and sunrise).</span>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1360}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
