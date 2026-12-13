@@ -106,6 +106,34 @@ v().onKeyDown(ev('KeyC', 8100)); v().onKeyUp(ev('KeyC', 8150)); v().onKeyUp(ev('
 assert(v().rows.find((x) => x.pressed === '↓ C').sent[0].key === 'Ctrl C', 'Caps Lock held while the settings change still makes Ctrl C');
 v().setApp({ target: { value: 'Terminal' } });
 
+// A key's state ends when it goes up, even if its rule was turned off meanwhile.
+v().clear();
+v().onKeyDown(ev('CapsLock', 10000));
+v().setProfile({ target: { value: 'Plain' } });
+v().onKeyUp(ev('CapsLock', 10400));
+v().onKeyDown(ev('KeyC', 10500)); v().onKeyUp(ev('KeyC', 10550));
+assert(v().rows.find((x) => x.pressed === '↓ C').sent[0].key === 'C', 'Caps Lock let go after switching to Plain leaves nothing stuck: C is C');
+v().setProfile({ target: { value: 'Default' } });
+
+// Leaving the window lets go of what is held, without sending it.
+v().clear(); v().onFocus();
+v().onKeyDown(ev('AltLeft', 11000));
+v().onKeyDown(ev('CapsLock', 11050));
+v().onBlur({ timeStamp: 11100 });
+assert(v().noneDown && v().rows.filter((x) => x.note === 'Let go by the system: the window lost the keyboard').length === 2, 'leaving the window lets go of Alt and Caps Lock, marked as the system’s');
+assert(v().rows.every((x) => x.sent.every((o) => o.key !== 'Escape')), 'a Caps Lock let go by the system sends no Escape');
+v().onFocus();
+v().onKeyDown(ev('KeyC', 11500)); v().onKeyUp(ev('KeyC', 11550));
+assert(v().rows.find((x) => x.pressed === '↓ C').sent[0].key === 'C', 'back in the window, C is C: nothing held stuck');
+
+// Terminal’s copy is Super C alone; other modifiers keep their meaning.
+v().clear();
+[['MetaLeft', 1], ['ShiftLeft', 1], ['KeyC', 1], ['KeyC', 0], ['ShiftLeft', 0], ['MetaLeft', 0]].forEach(([code, d], i) => (d ? v().onKeyDown : v().onKeyUp)(ev(code, 12000 + i * 40)));
+assert(v().rows.find((x) => x.pressed === '↓ C').sent[0].key === 'Shift Super C', 'Super Shift C in Terminal stays Super Shift C');
+v().clear();
+[['CapsLock', 1], ['MetaLeft', 1], ['KeyC', 1], ['KeyC', 0], ['MetaLeft', 0], ['CapsLock', 0]].forEach(([code, d], i) => (d ? v().onKeyDown : v().onKeyUp)(ev(code, 13000 + i * 30)));
+assert(v().rows.find((x) => x.pressed === '↓ C').sent[0].key === 'Ctrl Super C' && v().rows.every((x) => x.sent.every((o) => o.key !== 'Escape')), 'Caps Lock with Super C is Ctrl Super C, and no stray Escape');
+
 // Escape three times leaves the capture area; nothing traps a keyboard.
 v().clear(); v().onFocus();
 let blurred = 0;

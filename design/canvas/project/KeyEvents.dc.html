@@ -109,7 +109,8 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
 // The rule engine. The same text is in KeyRemap and KeyEvents, and a check keeps the copies equal.
 // In: key events in time order, [key, down (1 or 0), ms, settings], where settings, when given, is
-// { on, app, device, fkeys } for that event and replaces on and ctx. Out: { sent, quiet }. sent is what the
+// { on, app, device, fkeys, leave } for that event and replaces on and ctx; leave marks a release the
+// system made when the window lost the keyboard, which clears the key and sends nothing. Out: { sent, quiet }. sent is what the
 // focused app receives, [{ at, key, rules }]: at is the index of the event that sent it, rules the ids
 // that changed it. quiet is every event a rule kept back, [{ at, rule, note }], so nothing vanishes unexplained.
 const TAP_MS = 200, CHORD_MS = 50;
@@ -166,7 +167,7 @@ function remap(seq, on, ctx) {
         if (n && n[1] && n[0] === other && n[2] - t <= CHORD_MS) { send(i, 'Escape', 'jk'); skipDown.add(i + 1); skipUp.push(k, other); continue; }
       }
       if (space && ARROWS[k]) { space.used = true; send(i, ARROWS[k], 'space'); continue; }
-      if (rules.term && cx.app === 'Terminal' && held.has('Super') && !hyper && (k === 'C' || k === 'V')) {
+      if (rules.term && cx.app === 'Terminal' && held.size === 1 && held.has('Super') && !hyper && !caps && (k === 'C' || k === 'V')) {
         out.push({ at: i, key: 'Ctrl Shift ' + k, rules: ['term'].concat(held.get('Super').rule ? [held.get('Super').rule] : []) });
         continue;
       }
@@ -174,19 +175,24 @@ function remap(seq, on, ctx) {
     } else {
       const s = skipUp.indexOf(k);
       if (s >= 0) { skipUp.splice(s, 1); hold(i, 'jk', 'Part of J + K'); continue; }
-      if (k === 'CapsLock' && rules.caps) {
+      // A key's state ends when it goes up, whatever the rules are by then: a rule turned off
+      // while its key is held never leaves that key stuck.
+      if (k === 'CapsLock' && caps) {
         const c = caps; caps = null;
-        if (c && !c.used && t - c.t < TAP_MS) send(i, 'Escape', 'caps');
-        else if (c && !c.used) hold(i, 'caps', 'Caps Lock held alone past ' + TAP_MS + ' ms: a Control with no key sends nothing');
+        if (cx.leave) hold(i, null, 'Let go by the system: the window lost the keyboard');
+        else if (rules.caps && !c.used && t - c.t < TAP_MS) send(i, 'Escape', 'caps');
+        else if (!c.used) hold(i, 'caps', 'Caps Lock held alone past ' + TAP_MS + ' ms: a Control with no key sends nothing');
         continue;
       }
-      if (k === 'Space' && rules.space) {
+      if (k === 'Space' && space) {
         const sp = space; space = null;
-        if (sp && !sp.used && t - sp.t < TAP_MS) send(i, 'Space', 'space');
-        else if (sp && !sp.used) hold(i, 'space', 'Space held alone past ' + TAP_MS + ' ms: the layer opened and nothing was pressed on it');
+        if (cx.leave) hold(i, null, 'Let go by the system: the window lost the keyboard');
+        else if (rules.space && !sp.used && t - sp.t < TAP_MS) send(i, 'Space', 'space');
+        else if (!sp.used) hold(i, 'space', 'Space held alone past ' + TAP_MS + ' ms: the layer opened and nothing was pressed on it');
         continue;
       }
-      if (k === 'AltRight' && rules.hyper) { hyper = false; continue; }
+      if (k === 'AltRight' && hyper) { hyper = false; if (cx.leave) hold(i, null, 'Let go by the system: the window lost the keyboard'); continue; }
+      if (cx.leave) hold(i, null, 'Let go by the system: the window lost the keyboard');
       const m = k === 'AltRight' ? 'Alt' : k;
       const h = held.get(m);
       if (h && h.n > 1) held.set(m, { n: h.n - 1, rule: h.rule }); else held.delete(m);
@@ -235,18 +241,26 @@ class Component extends DCLogic {
     let t = 0;
     ['Tap Caps Lock', 'Caps Lock + C', 'Right Alt + T'].forEach((label) => { SIMS.find((s) => s[0] === label)[1].forEach(([code, down, dt]) => this.ingest(code, down, t + dt, this.state)); t += 1000; });
   }
-  ingest(code, down, t, st) {
+  ingest(code, down, t, st, leave) {
     if (!st.capturing) return null;
     if (down) this.down.add(code); else this.down.delete(code);
     const hatch = !!down && code === 'Escape' && this.down.has('ShiftLeft') && this.down.has('ShiftRight');
-    this.log.push({ code, key: keyOf(code), down, t, dev: st.device, app: st.app, profile: st.paused ? null : st.profile, hatch });
+    this.log.push({ code, key: keyOf(code), down, t, dev: st.device, app: st.app, profile: st.paused ? null : st.profile, hatch, leave: !!leave });
     if (this.log.length > LIMIT) this.log.splice(0, this.log.length - LIMIT);
     return hatch;
+  }
+  // The window lost the keyboard: what is still held is let go, as a compositor does on leave,
+  // so no key stays down in the log.
+  letGo(t) {
+    const st = this.state;
+    const when = t != null ? Math.round(t) : this.log.length ? this.log[this.log.length - 1].t : 0;
+    Array.from(this.down).forEach((code) => this.ingest(code, 0, when, st, true));
+    this.down = new Set();
   }
   analyse() {
     // One pass over the whole log, each event with the settings it was pressed under, so a key held
     // across a change of settings still counts.
-    const res = remap(this.log.map((e) => [e.key, e.down, e.t, { on: e.profile ? PROFILES[e.profile] : {}, app: e.app, device: e.dev, fkeys: false }]), {}, {});
+    const res = remap(this.log.map((e) => [e.key, e.down, e.t, { on: e.profile ? PROFILES[e.profile] : {}, app: e.app, device: e.dev, fkeys: false, leave: e.leave }]), {}, {});
     return this.log.map((e, j) => e.hatch
       ? { e, sent: [], quiet: [{ rule: null, note: 'Escape hatch: kept from the app, every rule paused' }] }
       : { e, sent: res.sent.filter((o) => o.at === j), quiet: res.quiet.filter((q) => q.at === j) });
@@ -264,7 +278,7 @@ class Component extends DCLogic {
       if (this.escapes.length >= 3) {
         this.escapes = [];
         this.ingest(e.code, 1, Math.round(e.timeStamp), st);
-        this.down = new Set();
+        this.letGo(e.timeStamp);
         if (e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
         this.setState({ rev: st.rev + 1, focused: false, status: 'Escape three times: left the capture area, Tab goes on from here' });
         return;
@@ -314,7 +328,7 @@ class Component extends DCLogic {
       onKeyDown: (e) => this.onKey(e, true),
       onKeyUp: (e) => this.onKey(e, false),
       onFocus: () => this.setState({ focused: true }),
-      onBlur: () => { this.down = new Set(); this.setState({ focused: false }); },
+      onBlur: (e) => { const n = this.down.size; if (st.capturing) this.letGo(e && e.timeStamp); else this.down = new Set(); this.setState({ focused: false, rev: st.rev + 1, status: n && st.capturing ? 'Left the window: keys still held were let go' : st.status }); },
       capStyle: 'display:flex;align-items:center;gap:14px;padding:0 16px;height:56px;border-radius:12px;cursor:text;outline:none;background:' + (st.focused && st.capturing ? 'rgba(31,111,209,.14)' : 'rgba(255,255,255,.04)') + ';border:1px ' + (st.focused ? 'solid #1F6FD1' : 'dashed rgba(255,255,255,.22)'),
       capTitle: !st.capturing ? 'Capture paused' : st.focused ? 'Listening' : 'Click here, then press keys',
       capNote: st.focused ? 'Keys stay here, Tab and Escape too. Escape three times, or click outside, to leave.' : 'This window sees keys only while it is in front',
