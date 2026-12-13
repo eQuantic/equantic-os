@@ -1,5 +1,5 @@
 use crate::display::Screen;
-use crate::image::{Assembled, DisplaySpec, Scenario, TestSpec};
+use crate::image::{Assembled, DisplayStep, Scenario, TestSpec};
 use crate::keys::Tls;
 use anyhow::{Context, Result, bail};
 use std::fs::File;
@@ -24,7 +24,8 @@ struct Boot<'a> {
     reboot: bool,
     /// systemd credentials for the guest: name and base64 value.
     credentials: Vec<(String, String)>,
-    /// A virtio-gpu display, and a QMP socket to read it back through.
+    /// A virtio-gpu display, a virtio keyboard and tablet, and a QMP socket
+    /// to read the screen and drive the input through.
     qmp: Option<&'a Path>,
 }
 
@@ -40,6 +41,9 @@ fn qemu(image: &Assembled, boot: &Boot) -> Result<Command> {
         // that QMP's screendump reads. q35's default VGA would be the first
         // screen, and the one screendump reads: virtio-gpu is the only one.
         cmd.args(["-vga", "none", "-device", "virtio-gpu-pci"])
+            // An absolute pointer, so a position the test sends is where the
+            // pointer lands; and a keyboard.
+            .args(["-device", "virtio-tablet-pci", "-device", "virtio-keyboard-pci"])
             .arg("-qmp")
             .arg(format!("unix:{},server=on,wait=off", socket.display()));
     }
@@ -118,10 +122,10 @@ pub fn test(image: &Assembled, spec: &TestSpec) -> Result<()> {
         scratch: true,
         reboot: false,
         credentials: Vec::new(),
-        qmp: spec.display.as_ref().map(|_| socket.as_path()),
+        qmp: (!spec.display.is_empty()).then_some(socket.as_path()),
     };
-    let display = spec.display.as_ref().map(|d| DisplayCheck {
-        spec: d,
+    let display = (!spec.display.is_empty()).then(|| DisplayCheck {
+        steps: &spec.display,
         screen: Screen::new(&socket, &image.dir().join("screen.ppm")),
     });
     watch(
@@ -223,9 +227,9 @@ fn base64(bytes: &[u8]) -> String {
     out
 }
 
-/// What the screen must show once the guest says it has drawn it.
+/// What the screen must show, and what the test does to it, step by step.
 struct DisplayCheck<'a> {
-    spec: &'a DisplaySpec,
+    steps: &'a [DisplayStep],
     screen: Screen,
 }
 
@@ -241,7 +245,7 @@ fn watch(
     timeout_secs: u64,
     mut display: Option<DisplayCheck>,
 ) -> Result<()> {
-    let mut screen_checked = false;
+    let mut display_next = 0;
     let mut log = File::create(log_path)?;
     let mut child = cmd
         .stdin(Stdio::null())
@@ -283,15 +287,20 @@ fn watch(
                     bail!("boot failed: saw '{bad}' (log: {})", log_path.display());
                 }
                 if let Some(check) = display.as_mut() {
-                    if !screen_checked && line.contains(&check.spec.after) {
-                        match check.screen.expect(check.spec) {
+                    if let Some(step) = check.steps.get(display_next).filter(|s| line.contains(&s.wait)) {
+                        match check.screen.step(step) {
                             Ok(summary) => {
-                                println!("  screen  {summary}");
-                                screen_checked = true;
+                                println!("  screen {}/{}  {summary}", display_next + 1, check.steps.len());
+                                display_next += 1;
                             }
                             Err(e) => {
                                 kill(&mut child);
-                                return Err(e.context(format!("screen check failed (log: {})", log_path.display())));
+                                return Err(e.context(format!(
+                                    "screen step {} ('{}') failed (log: {})",
+                                    display_next + 1,
+                                    step.wait,
+                                    log_path.display()
+                                )));
                             }
                         }
                     }
@@ -326,8 +335,8 @@ fn watch(
         bail!("every step passed but qemu exited with {status}");
     }
     if let Some(check) = &display {
-        if !screen_checked {
-            bail!("the screen was never checked: '{}' did not reach the console", check.spec.after);
+        if let Some(step) = check.steps.get(display_next) {
+            bail!("screen step {} never ran: '{}' did not reach the console", display_next + 1, step.wait);
         }
     }
     println!("  PASS");

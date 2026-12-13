@@ -1,0 +1,27 @@
+name = "libinput"
+version = "1.32.0"
+depends = ["glibc", "systemd", "libevdev", "mtdev"]
+# Touchpads, mice, keyboards and tablets. libwacom (tablet names) and Lua
+# plugins come later.
+build = '''
+meson setup build --cross-file "$MESON_CROSS_FILE" \
+    --prefix=/usr --libdir=lib --libexecdir=lib --buildtype=release \
+    -Dudev-dir=/usr/lib/udev -Dlibwacom=false -Dlua-plugins=disabled \
+    -Ddebug-gui=false -Dtests=false -Dinstall-tests=false \
+    -Ddocumentation=false -Dzshcompletiondir=no
+meson compile -C build -j "$JOBS"
+DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+
+test -e "$DESTDIR/usr/lib/libinput.so.10"
+test -e "$DESTDIR/usr/lib/pkgconfig/libinput.pc"
+# Device quirks: without them libinput still runs, but treats hardware it
+# knows to be odd as if it were not.
+test -d "$DESTDIR/usr/share/libinput"
+'''
+
+# libinput releases are signed git tags, not tarballs. The tag 1.32.0
+# verified as signed by Peter Hutterer (3C2C43D9447D5938EF4551EBE23B7E70B467F0BF)
+# and this archive held exactly the tagged tree.
+[source]
+url = "https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.32.0/libinput-1.32.0.tar.gz"
+sha256 = "7dd6c1ca964c86eb6810ccd6639cda634e68bdca43bf3afec39e94e942fac8d4"

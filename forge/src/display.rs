@@ -1,6 +1,7 @@
-//! Reads the guest's screen back from QEMU's display device and checks it.
+//! Reads the guest's screen back from QEMU's display device and checks it,
+//! and drives the guest's pointer, through QMP.
 
-use crate::image::DisplaySpec;
+use crate::image::{Button, DisplayStep};
 use anyhow::{Context, Result, bail};
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixStream;
@@ -27,10 +28,53 @@ impl Screen {
         }
     }
 
-    /// Passes when every pixel in `spec` matches. The guest has just said it
+    /// Runs one step: checks its pixels, then moves the pointer and clicks.
+    /// Returns what was done, for the test's output.
+    pub fn step(&mut self, step: &DisplayStep) -> Result<String> {
+        let mut done = Vec::new();
+        if !step.pixels.is_empty() {
+            done.push(self.expect(step)?);
+        }
+        if let Some([fx, fy]) = step.pointer {
+            if !(0.0..1.0).contains(&fx) || !(0.0..1.0).contains(&fy) {
+                bail!("pointer position {:?} must be fractions in [0, 1)", [fx, fy]);
+            }
+            // QEMU's absolute axes run from 0 to 0x7fff across the screen.
+            let axis = |f: f64| (f * f64::from(0x7fff)).round() as u32;
+            self.command(
+                "input-send-event",
+                &format!(
+                    r#"{{"events":[{{"type":"abs","data":{{"axis":"x","value":{}}}}},{{"type":"abs","data":{{"axis":"y","value":{}}}}}]}}"#,
+                    axis(fx),
+                    axis(fy)
+                ),
+            )?;
+            done.push(format!("pointer to {fx},{fy}"));
+        }
+        if let Some(button) = step.click {
+            let name = match button {
+                Button::Left => "left",
+                Button::Right => "right",
+                Button::Middle => "middle",
+            };
+            for down in [true, false] {
+                self.command(
+                    "input-send-event",
+                    &format!(r#"{{"events":[{{"type":"btn","data":{{"down":{down},"button":"{name}"}}}}]}}"#),
+                )?;
+            }
+            done.push(format!("{name} click"));
+        }
+        if done.is_empty() {
+            done.push("seen".into());
+        }
+        Ok(done.join(", "))
+    }
+
+    /// Passes when every pixel in `step` matches. The guest has just said it
     /// drew; the host side may lag a frame behind, so a mismatch is retried
     /// for a few seconds before it fails.
-    pub fn expect(&mut self, spec: &DisplaySpec) -> Result<String> {
+    fn expect(&mut self, spec: &DisplayStep) -> Result<String> {
         let mut last = String::new();
         for _ in 0..10 {
             let picture = self.capture()?;
@@ -56,6 +100,13 @@ impl Screen {
         if path.contains(['"', '\\']) {
             bail!("screenshot path {path} cannot go into a QMP command");
         }
+        self.command("screendump", &format!(r#"{{"filename":"{path}"}}"#))?;
+        parse_ppm(&std::fs::read(&self.dump).with_context(|| format!("read {path}"))?)
+    }
+
+    /// One QMP command on a fresh connection. `arguments` is JSON that forge
+    /// wrote itself; nothing from the guest goes into it.
+    fn command(&self, name: &str, arguments: &str) -> Result<()> {
         let stream = UnixStream::connect(&self.socket)
             .with_context(|| format!("connect to QMP at {}", self.socket.display()))?;
         stream.set_read_timeout(Some(Duration::from_secs(20)))?;
@@ -64,9 +115,8 @@ impl Screen {
         read_reply(&mut reader, "greeting", "\"QMP\"")?;
         writeln!(writer, r#"{{"execute":"qmp_capabilities"}}"#)?;
         read_reply(&mut reader, "qmp_capabilities", "\"return\"")?;
-        writeln!(writer, r#"{{"execute":"screendump","arguments":{{"filename":"{path}"}}}}"#)?;
-        read_reply(&mut reader, "screendump", "\"return\"")?;
-        parse_ppm(&std::fs::read(&self.dump).with_context(|| format!("read {path}"))?)
+        writeln!(writer, r#"{{"execute":"{name}","arguments":{arguments}}}"#)?;
+        read_reply(&mut reader, name, "\"return\"")
     }
 }
 
@@ -87,7 +137,7 @@ fn read_reply(reader: &mut impl BufRead, what: &str, want: &str) -> Result<()> {
     }
 }
 
-fn mismatches(picture: &Picture, spec: &DisplaySpec) -> Result<Vec<String>> {
+fn mismatches(picture: &Picture, spec: &DisplayStep) -> Result<Vec<String>> {
     let mut wrong = Vec::new();
     for pixel in &spec.pixels {
         let want = parse_rgb(&pixel.rgb)?;
@@ -95,8 +145,12 @@ fn mismatches(picture: &Picture, spec: &DisplaySpec) -> Result<Vec<String>> {
         if !(0.0..1.0).contains(&fx) || !(0.0..1.0).contains(&fy) {
             bail!("pixel position {:?} must be fractions in [0, 1)", pixel.at);
         }
-        let x = (fx * picture.width as f64) as usize;
-        let y = (fy * picture.height as f64) as usize;
+        let x = (fx * picture.width as f64) as i64 + i64::from(pixel.offset[0]);
+        let y = (fy * picture.height as f64) as i64 + i64::from(pixel.offset[1]);
+        if x < 0 || y < 0 || x >= picture.width as i64 || y >= picture.height as i64 {
+            bail!("pixel {:?} + {:?} is off the {}x{} screen", pixel.at, pixel.offset, picture.width, picture.height);
+        }
+        let (x, y) = (x as usize, y as usize);
         let i = (y * picture.width + x) * 3;
         let got = [picture.rgb[i], picture.rgb[i + 1], picture.rgb[i + 2]];
         if got.iter().zip(want).any(|(g, w)| g.abs_diff(w) > spec.tolerance) {

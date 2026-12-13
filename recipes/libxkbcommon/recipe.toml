@@ -1,0 +1,23 @@
+name = "libxkbcommon"
+version = "1.13.1"
+depends = ["glibc"]
+# Keymaps: turns key codes into symbols. Only the library; the keymap data
+# is xkeyboard-config.
+build = '''
+meson setup build --cross-file "$MESON_CROSS_FILE" \
+    --prefix=/usr --libdir=lib --buildtype=release \
+    -Dxkb-config-root=/usr/share/X11/xkb -Dx-locale-root=/usr/share/X11/locale \
+    -Denable-x11=false -Denable-wayland=false -Denable-docs=false \
+    -Denable-tools=false -Denable-xkbregistry=false -Denable-bash-completion=false
+meson compile -C build -j "$JOBS"
+DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+
+test -e "$DESTDIR/usr/lib/libxkbcommon.so.0"
+'''
+
+# The tag is not signed and there are no release tarballs. This GitHub
+# archive held the same tree as Debian's libxkbcommon_1.13.1.orig.tar.gz.
+[source]
+url = "https://github.com/xkbcommon/libxkbcommon/archive/refs/tags/xkbcommon-1.13.1.tar.gz"
+file = "libxkbcommon-1.13.1.tar.gz"
+sha256 = "aeb951964c2f7ecc08174cb5517962d157595e9e3f38fc4a130b91dc2f9fec18"

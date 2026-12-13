@@ -7,6 +7,9 @@ This repository holds the base system: the recipes that build every component
 from source, the images that combine them, and `forge`, the Rust tool that
 does both.
 
+The documentation, from a first build to how updates and rollbacks work, is
+in the [wiki](https://github.com/eQuantic/equantic-os/wiki).
+
 ## Requirements
 
 Docker. Everything else (cross compilers, Rust, QEMU) runs inside the toolbox
@@ -62,7 +65,7 @@ refuses a package that ships any of them as a real directory.
 | `minimal` | a busybox shell script | `/init` runs glibc itself |
 | `base` | systemd | `systemctl is-system-running --wait` says `running`: no unit failed |
 | `disk` | systemd, from a GPT disk via UEFI | as `base`, plus `/usr` is erofs from a usr slot, root is ext4, systemd-boot booted it and DHCP gave an address; then its update scenarios |
-| `desktop` | systemd | as `base`, plus `kms-probe` sets a mode through KMS and the screen QEMU shows has its four colours |
+| `desktop` | systemd | as `base`, plus the compositor shows a client's window, the pointer the test moves, and passes the test's click to the client, each read back from the screen |
 
 `base` masks two things for now: `getty.target` (there is no `agetty` yet; a
 root shell on the serial console stands in, outside test boots) and
@@ -140,13 +143,25 @@ enable everything, automatic update and reboot timers included.
 
 ## Graphics
 
-The kernel drives displays itself (KMS); `libdrm` is the only library between
-a program and it. `kms-probe` (`recipes/eqos-kms-probe`) is the proof: it sets
-the preferred mode of the first connected display and paints four quadrants
-in fixed colours. The `desktop` test boots with QEMU's virtio-gpu, and when the
-probe reports, forge reads the screen back through QMP's `screendump` and
-fails unless each quadrant shows its colour (`[test.display]` in
-`images/desktop/image.toml`). The screenshot stays in `out/images/desktop/`.
+The desktop is `eqos-compositor`, eQuanticOS's own Wayland compositor, in
+Rust on Smithay (`desktop/compositor`, built by `recipes/eqos-desktop`). It
+drives the display through KMS and draws in software for now (pixman on dumb
+buffers, no Mesa yet), reads input through libinput, keymaps through
+xkbcommon, and gets its devices from libseat. It runs as
+`eqos-compositor.service` (`Type=notify`: ready once its first frame is on the
+screen), with its socket at `/run/equanticos-desktop/wayland-0`.
+
+The `desktop` test drives it like a person would. `boot-check` starts
+`probe-client`, a Wayland client that shows a 640x400 window in a known colour
+and waits for a click. forge reads the screen back through QMP's `screendump`
+and checks the desktop and the window, moves the pointer through QEMU's
+virtio tablet and checks the arrow under it, clicks, and the click must reach
+the client (`[[test.display]]` in `images/desktop/image.toml`). The last
+screenshot stays in `out/images/desktop/`.
+
+Recipes can build from this repository instead of a download (`local =
+"desktop"`); Rust builds cross-compile against the target's standard library,
+which the toolbox installs as `libstd-rust-dev:amd64`.
 
 ## Network and trust
 
@@ -184,4 +199,7 @@ of them ships in the image.
 - Milestone 5a: pixels reach the screen through kernel modesetting, checked
   in a screenshot of the display device.
 
-Next: the compositor, input and fonts, then the desktop.
+- Milestone 5b: our own Wayland compositor shows a client's window, moves the
+  pointer and delivers a click, each proved on the screen and at the client.
+
+Next: GPU rendering (Mesa), fonts and the shell.

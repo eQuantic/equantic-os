@@ -42,13 +42,17 @@ if [ -e /etc/equanticos/expect-network ]; then
     facts="$facts net=${address:-none}"
 fi
 
-if [ -e /etc/equanticos/expect-display ]; then
-    # kms-probe prints its line as soon as the picture is up, and the test
-    # reads the screen then; tee passes it on without waiting for the end.
-    /usr/lib/equanticos/kms-probe 10 | tee /run/equanticos-kms
-    display="$(sed -n 's/^EQUANTICOS_KMS_OK .*connector=\([^ ]*\) mode=\([^ ]*\).*/\1:\2/p' /run/equanticos-kms)"
-    [ -n "$display" ] || problems="$problems no-display"
-    facts="$facts display=${display:-none}"
+if [ -e /etc/equanticos/expect-desktop ] && grep -qw equanticos.test=1 /proc/cmdline; then
+    # The compositor is a Type=notify unit: a running system has it up. The
+    # probe client shows a window and waits for the click the test sends.
+    if XDG_RUNTIME_DIR=/run/equanticos-desktop WAYLAND_DISPLAY=wayland-0 \
+        /usr/lib/equanticos/probe-client; then
+        desktop=click-received
+    else
+        desktop=no-click
+        problems="$problems desktop"
+    fi
+    facts="$facts desktop=$desktop"
 fi
 
 if [ "$state" = running ] && [ -z "$problems" ]; then

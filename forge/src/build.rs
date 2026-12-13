@@ -90,6 +90,13 @@ fn build_one(repo: &Repo, layout: &Layout, recipe: &Recipe) -> Result<()> {
         }
     }
 
+    if let Some(local) = &recipe.local_dir {
+        run(Command::new("rsync")
+            .args(["-a", "--exclude=target/", "--exclude=.DS_Store"])
+            .arg(format!("{}/", local.display()))
+            .arg(&src))?;
+    }
+
     // The sysroot holds every dependency, so the build compiles and links
     // against what we built, not against the toolbox's own libraries.
     for dep in repo.closure(&recipe.file.depends)? {
@@ -155,10 +162,13 @@ fn build_one(repo: &Repo, layout: &Layout, recipe: &Recipe) -> Result<()> {
     Ok(())
 }
 
+/// Rust's name for TARGET.
+const RUST_TARGET: &str = "x86_64-unknown-linux-gnu";
+
 /// Writes the two ways a recipe can point a build system at the target and
-/// its sysroot: a shell file to `source` (autotools, plain make) and a meson
-/// cross file. They are opt-in, so the kernel's host tools keep finding the
-/// toolbox's own libraries.
+/// its sysroot: a shell file to `source` (autotools, plain make, cargo) and a
+/// meson cross file. They are opt-in, so the kernel's host tools keep finding
+/// the toolbox's own libraries.
 fn write_toolchain(work: &Path, sysroot: &Path) -> Result<(PathBuf, PathBuf)> {
     let sysroot = sysroot.display();
     let pkg_libdir = format!("{sysroot}/usr/lib/pkgconfig:{sysroot}/usr/share/pkgconfig");
@@ -173,7 +183,13 @@ fn write_toolchain(work: &Path, sysroot: &Path) -> Result<(PathBuf, PathBuf)> {
              export PKG_CONFIG=pkg-config PKG_CONFIG_PATH=\n\
              export PKG_CONFIG_SYSROOT_DIR='{sysroot}'\n\
              export PKG_CONFIG_LIBDIR='{pkg_libdir}'\n\
-             export HOST_ARGS='--host={TARGET} --prefix=/usr --libdir=/usr/lib --bindir=/usr/bin --sbindir=/usr/bin --libexecdir=/usr/lib --sysconfdir=/etc --localstatedir=/var'\n"
+             export HOST_ARGS='--host={TARGET} --prefix=/usr --libdir=/usr/lib --bindir=/usr/bin --sbindir=/usr/bin --libexecdir=/usr/lib --sysconfdir=/etc --localstatedir=/var'\n\
+             export CARGO_BUILD_TARGET={RUST_TARGET}\n\
+             export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER={TARGET}-gcc\n\
+             export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS='-C link-arg=--sysroot={sysroot}'\n\
+             export CARGO_TARGET_DIR='{cargo_target}'\n\
+             export PKG_CONFIG_ALLOW_CROSS=1\n",
+            cargo_target = work.join("cargo-target").display(),
         ),
     )?;
     let meson_path = work.join("meson-cross.ini");

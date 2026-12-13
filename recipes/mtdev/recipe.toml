@@ -1,0 +1,18 @@
+name = "mtdev"
+version = "1.1.7"
+depends = ["glibc"]
+build = '''
+. "$TOOLCHAIN_ENV"
+./configure $HOST_ARGS --build="$(gcc -dumpmachine)" --disable-static
+make -j"$JOBS"
+make install DESTDIR="$DESTDIR"
+find "$DESTDIR" -name '*.la' -delete
+rm -rf "$DESTDIR/usr/bin"
+test -e "$DESTDIR/usr/lib/libmtdev.so.1"
+'''
+
+# mtdev publishes no checksum or signature. This sha256 was the same on
+# bitmath.org and on Debian's copy (mtdev_1.1.7.orig.tar.gz).
+[source]
+url = "https://bitmath.org/code/mtdev/mtdev-1.1.7.tar.gz"
+sha256 = "a55bd02a9af4dd266c0042ec608744fff3a017577614c057da09f1f4566ea32c"

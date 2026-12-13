@@ -1,0 +1,23 @@
+name = "pixman"
+version = "0.46.4"
+depends = ["glibc"]
+# The compositor's software renderer. SIMD paths (SSE2, SSSE3) are picked at
+# run time by pixman itself.
+build = '''
+meson setup build --cross-file "$MESON_CROSS_FILE" \
+    --prefix=/usr --libdir=lib --buildtype=release \
+    -Dtests=disabled -Ddemos=disabled -Dgtk=disabled -Dlibpng=disabled \
+    -Dopenmp=disabled -Dgnuplot=false -Dtimers=false
+meson compile -C build -j "$JOBS"
+DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+
+test -e "$DESTDIR/usr/lib/libpixman-1.so.0"
+test -e "$DESTDIR/usr/lib/pkgconfig/pixman-1.pc"
+'''
+
+# cairographics.org publishes a sha512 signed by Matt Turner
+# (16238A7D92448B02B7B10344B6B1CEAE5103DB07); the tarball matched it, and
+# this sha256 was taken from that tarball.
+[source]
+url = "https://cairographics.org/releases/pixman-0.46.4.tar.xz"
+sha256 = "a098c33924754ad43f981b740f6d576c70f9ed1006e12221b1845431ebce1239"

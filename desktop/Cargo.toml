@@ -1,0 +1,14 @@
+# eQuanticOS's own desktop programs, built by recipes/eqos-desktop.
+[workspace]
+members = ["compositor", "probe-client"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+# The toolbox's Rust. Cargo picks dependency versions that build with it.
+rust-version = "1.85"
+license = "MIT"
+publish = false
+
+[profile.release]
+debug = "line-tables-only"

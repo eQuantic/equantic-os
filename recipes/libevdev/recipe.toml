@@ -1,0 +1,18 @@
+name = "libevdev"
+version = "1.14.0"
+depends = ["glibc"]
+build = '''
+meson setup build --cross-file "$MESON_CROSS_FILE" \
+    --prefix=/usr --libdir=lib --buildtype=release \
+    -Dtests=disabled -Dtools=disabled -Ddocumentation=disabled
+meson compile -C build -j "$JOBS"
+DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+
+test -e "$DESTDIR/usr/lib/libevdev.so.2"
+'''
+
+# Detached signature only; it verified as a good signature by Peter Hutterer
+# (3C2C43D9447D5938EF4551EBE23B7E70B467F0BF). sha256 taken from that tarball.
+[source]
+url = "https://www.freedesktop.org/software/libevdev/libevdev-1.14.0.tar.xz"
+sha256 = "5a0966c7110648665983848bad696c7acba614a2160d2865d535397101007332"

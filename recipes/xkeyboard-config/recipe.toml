@@ -1,0 +1,21 @@
+name = "xkeyboard-config"
+version = "2.48"
+# Data only: the keyboard layouts libxkbcommon reads.
+build = '''
+meson setup build --prefix=/usr --buildtype=release \
+    -Dnls=false -Dxorg-rules-symlinks=false -Dnon-latin-layouts-list=false
+meson compile -C build -j "$JOBS"
+DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+
+# Since 2.45 the data lives in xkeyboard-config-2/ and X11/xkb is an
+# absolute link to it (resolved inside the image, not here).
+data="$DESTDIR/usr/share/xkeyboard-config-2"
+for f in rules/evdev symbols/us symbols/br symbols/pt; do test -e "$data/$f"; done
+test "$(readlink "$DESTDIR/usr/share/X11/xkb")" = /usr/share/xkeyboard-config-2
+'''
+
+# Detached signature only; it verified as a good signature by Sergey Udaltsov
+# (FFB4CCD275AAA422F5F9808E0661D98FC933A145). sha256 taken from that tarball.
+[source]
+url = "https://www.x.org/releases/individual/data/xkeyboard-config/xkeyboard-config-2.48.tar.xz"
+sha256 = "b77041324f0109f77161ee43743fe04baa485866af8460d31e476ad3f7648fd5"

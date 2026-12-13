@@ -1,0 +1,27 @@
+name = "eqos-desktop"
+version = "0.1.0"
+depends = ["glibc", "gcc-runtime", "systemd", "pixman", "libinput", "libxkbcommon", "seatd"]
+# eQuanticOS's own desktop programs, from desktop/ in this repository: the
+# compositor and the probe client the boot test drives it with. Crates come
+# from crates.io as Cargo.lock pins them, each checked against its sha256.
+local = "desktop"
+build = '''
+. "$TOOLCHAIN_ENV"
+cargo build --release --locked
+bin="$CARGO_TARGET_DIR/$CARGO_BUILD_TARGET/release"
+install -Dm755 "$bin/eqos-compositor" "$DESTDIR/usr/bin/eqos-compositor"
+install -Dm755 "$bin/eqos-probe-client" "$DESTDIR/usr/lib/equanticos/probe-client"
+install -Dm644 "$FILES/eqos-compositor.service" "$DESTDIR/usr/lib/systemd/system/eqos-compositor.service"
+$STRIP "$DESTDIR/usr/bin/eqos-compositor" "$DESTDIR/usr/lib/equanticos/probe-client"
+
+# Fail loudly: x86_64 binaries, loading our dynamic loader and linked against
+# the libraries we built, not the toolbox's.
+for f in "$DESTDIR/usr/bin/eqos-compositor" "$DESTDIR/usr/lib/equanticos/probe-client"; do
+    file "$f" | grep -q 'x86-64'
+    readelf -l "$f" | grep -q '/lib64/ld-linux-x86-64.so.2'
+done
+needed="$(readelf -d "$DESTDIR/usr/bin/eqos-compositor" | sed -n 's/.*Shared library: \[\(.*\)\]/\1/p')"
+for lib in libinput.so.10 libseat.so.1 libxkbcommon.so.0 libpixman-1.so.0 libudev.so.1; do
+    echo "$needed" | grep -qx "$lib" || { echo "eqos-compositor does not link $lib" >&2; exit 1; }
+done
+'''

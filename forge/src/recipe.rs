@@ -18,6 +18,9 @@ pub struct RecipeFile {
     #[serde(default)]
     pub depends: Vec<String>,
     pub source: Option<Source>,
+    /// Source kept in this repository instead of downloaded: a folder
+    /// relative to the repository root. Its files are part of the build key.
+    pub local: Option<String>,
     pub build: String,
 }
 
@@ -44,7 +47,9 @@ pub struct Recipe {
     pub file: RecipeFile,
     /// The recipe's directory: recipe.toml plus any files the build uses.
     pub dir: PathBuf,
-    /// Hash of every file in the recipe's directory.
+    /// The `local` source folder, resolved.
+    pub local_dir: Option<PathBuf>,
+    /// Hash of every file in the recipe's directory and its local source.
     content_hash: String,
 }
 
@@ -83,12 +88,25 @@ impl Repo {
                     dir_name
                 );
             }
-            let content_hash = hash_dir(&dir)?;
+            let mut content_hash = hash_dir(&dir)?;
+            let local_dir = match (&file.local, &file.source) {
+                (Some(_), Some(_)) => bail!("{}: has both a source and a local source", manifest.display()),
+                (Some(local), None) => {
+                    let local_dir = root.join(local);
+                    if !local_dir.is_dir() {
+                        bail!("{}: local source {} does not exist", manifest.display(), local_dir.display());
+                    }
+                    content_hash.push_str(&hash_dir(&local_dir)?);
+                    Some(local_dir)
+                }
+                (None, _) => None,
+            };
             recipes.insert(
                 file.name.clone(),
                 Recipe {
                     file,
                     dir,
+                    local_dir,
                     content_hash,
                 },
             );
@@ -182,8 +200,9 @@ fn hash_dir(dir: &Path) -> Result<String> {
     fn collect(dir: &Path, base: &Path, out: &mut Vec<PathBuf>) -> Result<()> {
         for entry in fs::read_dir(dir)? {
             let path = entry?.path();
-            // Finder drops these into any folder it opens.
-            if path.file_name().is_some_and(|n| n == ".DS_Store") {
+            // Finder drops .DS_Store into any folder it opens; target/ is
+            // cargo's output when someone builds a local source by hand.
+            if path.file_name().is_some_and(|n| n == ".DS_Store" || n == "target") {
                 continue;
             }
             if path.is_dir() {

@@ -1,0 +1,24 @@
+name = "seatd"
+version = "0.9.3"
+depends = ["glibc"]
+# libseat hands the compositor its display and input devices. The builtin
+# backend runs seatd inside the compositor when it runs as root; logind takes
+# over once there is a D-Bus.
+build = '''
+meson setup build --cross-file "$MESON_CROSS_FILE" \
+    --prefix=/usr --libdir=lib --buildtype=release \
+    -Dlibseat-logind=disabled -Dlibseat-seatd=enabled -Dlibseat-builtin=enabled \
+    -Dserver=disabled -Dexamples=disabled -Dman-pages=disabled
+meson compile -C build -j "$JOBS"
+DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+
+test -e "$DESTDIR/usr/lib/libseat.so.1"
+test -e "$DESTDIR/usr/lib/pkgconfig/libseat.pc"
+'''
+
+# The tag is not signed. 0.9.3 is the same commit (daa8196e10b1) on sr.ht and
+# on the GitHub mirror, and this archive held exactly that tree.
+[source]
+url = "https://git.sr.ht/~kennylevinsen/seatd/archive/0.9.3.tar.gz"
+file = "seatd-0.9.3.tar.gz"
+sha256 = "302564d54d8e28191fadfd734f2675ecb0c9e0615a58011b89ef15dfa4dbaa96"

@@ -1,7 +1,7 @@
 # eQuanticOS
 
 Own Linux base, built from source with `forge` (Rust). See README.md for usage
-and how a build works.
+and how a build works, and the wiki for everything else.
 
 ## Rules
 
@@ -23,3 +23,21 @@ and how a build works.
   stays inside the toolbox's tmpfs or inside a tarball.
 - Builds cross-compile from the host's architecture to `x86_64-linux-gnu`.
   Never assume the build machine can run target binaries.
+
+## Documentation: the wiki
+
+The documentation is the GitHub wiki, checked out next to this repository at
+`../equantic-os.wiki` (`git@github.com:eQuantic/equantic-os.wiki.git`). Its
+structure follows `../equantic-ui.wiki`: English pages at the root, each
+translation in `locale/<pt-BR|es|fr|de>/<Page>-<lang>.md` with the same headings
+in the same order, a line of languages under every title, and `_Sidebar.md`
+per language.
+
+- **A change someone building or running the OS would notice updates its wiki
+  page in the same piece of work**: English first, then the four translations.
+  A recipe adds its row to `Packages`, a new image or test fact goes in
+  `Images` and `Testing`, a milestone adds its `Changelog` entry and moves its
+  item off the `Roadmap`.
+- Write what the code on `main` does, checked against the code; an example in
+  the wiki is one that was run (the Tutorial's was booted).
+- Wiki commits follow the same message format, in English.

@@ -1,0 +1,12 @@
+[package]
+name = "eqos-probe-client"
+version = "0.1.0"
+description = "A Wayland client that proves a window can be drawn and clicked"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client"] }

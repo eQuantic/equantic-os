@@ -1,0 +1,20 @@
+[Unit]
+Description=eQuanticOS compositor
+# The display and input devices are the ones udev has seen.
+After=systemd-udev-trigger.service systemd-udevd.service
+
+[Service]
+# Ready once its first frame is on the screen and clients can connect.
+Type=notify
+NotifyAccess=main
+ExecStart=/usr/bin/eqos-compositor
+RuntimeDirectory=equanticos-desktop
+RuntimeDirectoryMode=0700
+Environment=XDG_RUNTIME_DIR=/run/equanticos-desktop
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/console
+TimeoutStartSec=30
+
+[Install]
+WantedBy=multi-user.target

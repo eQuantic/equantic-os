@@ -5,7 +5,9 @@ FROM debian:trixie
 
 ARG DEBIAN_FRONTEND=noninteractive
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# amd64 as a foreign architecture: only for the Rust standard library of the
+# target (libstd-rust-dev:amd64), which recipes written in Rust link against.
+RUN dpkg --add-architecture amd64 && apt-get update && apt-get install -y --no-install-recommends \
         build-essential \
         gcc-x86-64-linux-gnu g++-x86-64-linux-gnu binutils-x86-64-linux-gnu \
         bc bison flex gawk perl python3 texinfo \
@@ -16,7 +18,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libelf-dev libssl-dev \
         cpio xz-utils bzip2 zstd gzip file rsync \
         curl ca-certificates git \
-        cargo rustc \
+        cargo rustc libstd-rust-dev:amd64 \
         qemu-system-x86 \
     && rm -rf /var/lib/apt/lists/*
 
