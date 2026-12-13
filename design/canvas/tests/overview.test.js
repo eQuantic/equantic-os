@@ -69,4 +69,7 @@ assert(o.state.sel === -1, 'hovering a window the filter dimmed does not select 
 o.setState({ sel: o.order().indexOf('w6') });
 o.key({ key: 'Enter', preventDefault() {} });
 assert(o.state.mru[0] === 'w7', 'Enter opens the match even when a dimmed window was selected');
+const g = new Component({});
+g.renderVals().tiles.find((x) => x.title === 'Wayland book').close({ stopPropagation() {} });
+assert(!g.state.wins.find((w) => w.id === 'w1').group && g.renderVals().groups.length === 0, 'closing one of a snapped pair leaves its partner on its own');
 console.log('ALL PASS');

@@ -174,7 +174,8 @@ class Component extends DCLogic {
     const st = this.state;
     const w = st.wins.find((x) => x.id === id);
     if (w.app === 'Text Editor') { this.setState({ ask: 'Text Editor asks: save the changes to README.md before closing? Answer in its window.' }); return; }
-    this.setState({ wins: st.wins.filter((x) => x.id !== id), mru: st.mru.filter((x) => x !== id), status: 'Closed ' + w.title });
+    const wins = st.wins.filter((x) => x.id !== id).map((x) => (w.group && x.group === w.group ? Object.assign({}, x, { group: undefined }) : x));
+    this.setState({ wins, mru: st.mru.filter((x) => x !== id), status: 'Closed ' + w.title + (w.group ? ' · its partner is on its own now' : '') });
   }
   toggle(how) { const st = this.state; this.setState({ open: !st.open, sel: -1, filter: '', ask: null, status: (st.open ? 'Back to the desktop' : 'Overview of ' + st.spaces[st.cur]) + ' · ' + how }); }
   renderVals() {
