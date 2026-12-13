@@ -272,7 +272,12 @@ class Component extends DCLogic {
         label: s[1], pressed: s[0] === 'hardware' && st.hardware ? 'true' : 'false', style: s[0] === 'hardware' && st.hardware ? 'background:#1F6FD1;border-color:#1F6FD1' : '',
         press: () => {
           if (s[0] === 'hardware') this.setState({ hardware: !st.hardware, open: st.hardware ? st.open : false, status: st.hardware ? 'Keyboard detached · the on-screen one opens on the next field' : 'Keyboard attached · the on-screen one stays down' });
-          if (s[0] === 'hold') { if (!this.state.focus) { this.setState({ status: 'Tap a field first' }); return; } if (pass) { this.setState({ status: 'No accent popover in a password field: it would show the letter' }); return; } this.setState({ pop: 'a', status: 'Accents for a' }); }
+          if (s[0] === 'hold') {
+            if (!open) { this.setState({ status: 'Open the keyboard on a text field first' }); return; }
+            if (pass) { this.setState({ status: 'No accent popover in a password field: it would show the letter' }); return; }
+            if (f.type === 'number' || st.page !== 'letters') { this.setState({ status: 'No accents on this layout' }); return; }
+            this.setState({ pop: 'a', status: 'Accents for a' });
+          }
           if (s[0] === 'double') { const t = Date.now(); this.setState({ shift: 'lock', lastShift: t, status: 'Capitals locked · ⇧ again to unlock' }); }
         }
       })),

@@ -97,6 +97,14 @@ h.renderVals().sims.find((s) => s.label === 'Attach a keyboard').press();
 h.renderVals().fields[0].focus(); h.renderVals().showKb();
 key(h, 'Next').press();
 assert(h.renderVals().kbOpen && h.state.focus === 'email', 'opened by hand with a keyboard attached, it stays up on Next');
+const n = new Component({});
+n.renderVals().fields[2].focus();
+n.renderVals().sims.find((s) => s.label === 'Hold “a”').press();
+assert(!n.renderVals().hasPop && n.state.status === 'No accents on this layout', 'no accents over the number pad');
+n.renderVals().fields[0].focus(); key(n, 'hide').press();
+n.renderVals().sims.find((s) => s.label === 'Hold “a”').press();
+n.renderVals().fields[0].focus();
+assert(!n.renderVals().hasPop, 'a hold with the keyboard down leaves nothing waiting for the next time');
 // React batches setState inside a handler: run a sequence of handlers under a batched stub.
 class DCLogicBatched { constructor(p) { this.props = p; this._q = null; } setState(u) { if (this._q) this._q.push(u); else this.state = Object.assign({}, this.state, u); } }
 const Batched = new Function('DCLogic', 'setTimeout', 'clearTimeout', src + '\nreturn Component;')(DCLogicBatched, () => 1, () => {});
