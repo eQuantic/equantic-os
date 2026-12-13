@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clock variants</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.cap{font-size:12px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-width:0}
+.glass{background:rgba(255,255,255,.10);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.32);box-sizing:border-box}
+.thick{background:rgba(28,34,54,.78);-webkit-backdrop-filter:blur(40px) saturate(200%);backdrop-filter:blur(40px) saturate(200%);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 12px 32px rgba(0,0,0,.45);box-sizing:border-box}
+.tile{position:relative;height:560px;border-radius:16px;overflow:hidden;background:#0b1020}
+.num{font-variant-numeric:tabular-nums}
+.sq{width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
+.rl{display:flex;flex-direction:column;gap:2px}.rl strong{font-size:13px}.rl span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+.day{width:36px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+</style>
+</helmet>
+<div style="width:1440px;height:1360px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em">Clock · variants</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">What happens outside the window: an alarm ringing, the top bar clock, a timer finishing in the background. Then light mode, the new-alarm sheet and the rules.</p>
+  </div>
+
+  <div style="display:flex;gap:24px">
+    <div style="width:480px;display:flex;flex-direction:column;gap:8px">
+      <span class="cap">Alarm ringing · full screen, above everything</span>
+      <div class="tile">
+        <div aria-hidden="true" style="position:absolute;left:-60px;top:40px;width:420px;height:420px;border-radius:50%;background:#1F6FD1;filter:blur(90px);opacity:.55"></div>
+        <div aria-hidden="true" style="position:absolute;right:-80px;bottom:-40px;width:380px;height:360px;border-radius:50%;background:#a23bff;filter:blur(100px);opacity:.35"></div>
+        <div style="position:absolute;inset:0;background:rgba(11,16,32,.35);display:flex;flex-direction:column;align-items:center;padding:56px 40px 32px;box-sizing:border-box">
+          <span style="font-size:14px;color:#c9d0e2">Monday 14 December</span>
+          <span class="num" style="font-size:104px;font-weight:300;letter-spacing:-0.03em;line-height:1.05;margin-top:8px">07:00</span>
+          <span style="font-size:18px;font-weight:500">Wake up</span>
+          <span style="flex:1"></span>
+          <div style="width:100%;display:flex;flex-direction:column;gap:20px">
+            <span style="height:64px;border-radius:32px;background:#0050A0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600">Snooze · 9 min</span>
+            <span style="position:relative;height:64px;border-radius:32px;background:#2A3247;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;overflow:hidden"><span aria-hidden="true" style="position:absolute;left:0;top:0;bottom:0;width:42%;background:rgba(255,90,82,.35)"></span><span style="position:relative">Hold to stop</span></span>
+          </div>
+          <span class="mono" style="margin-top:16px;color:#c9d0e2">Breaks through Do Not Disturb · Stop needs a 0.6 s hold on touch</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="width:400px;display:flex;flex-direction:column;gap:8px">
+      <span class="cap">Top bar clock · click opens a popover</span>
+      <div class="tile">
+        <div aria-hidden="true" style="position:absolute;left:40px;top:120px;width:360px;height:360px;border-radius:50%;background:#12b5a5;filter:blur(100px);opacity:.4"></div>
+        <div class="glass" style="position:absolute;left:0;right:0;top:0;height:28px;border-width:0 0 1px 0;display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:0 8px;font-size:12px">
+          <span style="color:#c9d0e2">Sun 13 Dec</span>
+          <span class="num" style="height:22px;padding:0 8px;border-radius:11px;background:rgba(255,255,255,.22);display:flex;align-items:center;font-weight:600">16:00</span>
+        </div>
+        <div class="thick" style="position:absolute;right:8px;top:36px;width:320px;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">Sunday 13 December</span><span class="num" style="font-size:12.5px;color:#a4acc0">Lisbon · 16:00:07</span></div>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:13px">
+            <div style="display:flex;justify-content:space-between"><span>São Paulo</span><span class="num" style="color:#c9d0e2">13:00 · −3 h</span></div>
+            <div style="display:flex;justify-content:space-between"><span>New York</span><span class="num" style="color:#c9d0e2">11:00 · −5 h</span></div>
+            <div style="display:flex;justify-content:space-between"><span>Tokyo</span><span class="num" style="color:#c9d0e2">01:00 tomorrow</span></div>
+          </div>
+          <div style="height:1px;background:rgba(255,255,255,.1)"></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px"><span>Next alarm</span><span class="num" style="color:#c9d0e2">Mon 07:00 · in 15 h</span></div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:13px">
+            <span style="flex:1">Timer · 25 min focus</span><span class="num" style="color:#66A9EA;font-weight:600">4:32</span>
+            <span style="width:28px;height:28px;border-radius:14px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2v6M7 2v6" stroke="#eef1f8" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+          </div>
+          <span style="height:32px;border-radius:16px;background:rgba(255,255,255,.10);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500">Open Clock</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+      <span class="cap">Timer done in the background · notification</span>
+      <div class="tile">
+        <div aria-hidden="true" style="position:absolute;left:-40px;top:200px;width:380px;height:380px;border-radius:50%;background:#1F6FD1;filter:blur(100px);opacity:.45"></div>
+        <div class="glass" style="position:absolute;left:0;right:0;top:0;height:28px;border-width:0 0 1px 0"></div>
+        <div style="position:absolute;left:30px;top:150px;width:300px;height:260px;border-radius:14px;background:rgba(20,24,38,.9);border:1px solid rgba(255,255,255,.1);box-shadow:0 18px 40px rgba(0,0,0,.35)">
+          <div style="height:32px;display:flex;align-items:center;gap:8px;padding:0 12px"><span class="sq" style="background:rgba(255,255,255,.36)"></span><span class="sq" style="background:rgba(255,255,255,.36)"></span><span class="sq" style="background:rgba(255,255,255,.36)"></span></div>
+          <div style="padding:12px 16px;display:flex;flex-direction:column;gap:8px"><span style="height:8px;width:70%;border-radius:4px;background:rgba(255,255,255,.08)"></span><span style="height:8px;width:52%;border-radius:4px;background:rgba(255,255,255,.08)"></span><span style="height:8px;width:62%;border-radius:4px;background:rgba(255,255,255,.08)"></span></div>
+        </div>
+        <div class="thick" style="position:absolute;right:8px;top:36px;width:340px;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <span style="width:36px;height:36px;border-radius:10px;background:#0050A0;display:flex;align-items:center;justify-content:center;flex:none"><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="#fff" stroke-width="1.4"/><path d="M8 4.8V8l2.2 1.4" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+            <div style="flex:1;display:flex;flex-direction:column;gap:2px"><div style="display:flex;justify-content:space-between"><strong style="font-size:13px">Timer</strong><span style="font-size:11px;color:#a4acc0">now</span></div><span style="font-size:13px;color:#c9d0e2">Time’s up · 25 min focus</span></div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <span style="flex:1;height:32px;border-radius:16px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500">Repeat</span>
+            <span style="flex:1;height:32px;border-radius:16px;background:#0050A0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">Stop</span>
+          </div>
+        </div>
+        <span class="mono" style="position:absolute;left:20px;right:20px;bottom:20px;color:#c9d0e2;white-space:normal;line-height:16px">Stays until answered. The sound repeats every 30 s for up to 5 min, then the banner moves to the notification list.</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:24px;align-items:flex-start">
+    <div style="width:420px;display:flex;flex-direction:column;gap:8px">
+      <span class="cap">Light · World · narrow window</span>
+      <section aria-label="Clock in light mode" style="width:420px;border-radius:18px;background:#F5F7FB;border:1px solid rgba(14,19,36,.10);box-shadow:0 24px 60px rgba(0,0,0,.35);box-sizing:border-box;color:#0E1324;overflow:hidden">
+        <div style="position:relative;height:52px;display:flex;align-items:center;padding:0 12px 0 16px">
+          <div style="display:flex;gap:10px" aria-hidden="true"><span class="sq" style="background:#FF5A52;box-shadow:inset 0 0 0 1px rgba(14,19,36,.3)"></span><span class="sq" style="background:#F5B83D;box-shadow:inset 0 0 0 1px rgba(14,19,36,.3)"></span><span class="sq" style="background:#2FBF5B;box-shadow:inset 0 0 0 1px rgba(14,19,36,.3)"></span></div>
+          <div style="position:absolute;left:50%;top:10px;transform:translateX(-50%);height:32px;border-radius:16px;padding:2px;display:flex;gap:2px;align-items:center;font-size:12px;font-weight:500;background:rgba(255,255,255,.7);box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(14,19,36,.12)">
+            <span style="height:28px;padding:0 9px;border-radius:14px;display:flex;align-items:center;background:#1F6FD1;color:#fff">World</span><span style="height:28px;padding:0 9px;display:flex;align-items:center">Alarms</span><span style="height:28px;padding:0 9px;display:flex;align-items:center">Stopwatch</span><span style="height:28px;padding:0 9px;display:flex;align-items:center">Timer</span>
+          </div>
+        </div>
+        <div style="padding:0 8px 8px;display:flex;flex-direction:column;gap:6px">
+          <div style="height:120px;border-radius:10px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(14,19,36,.08);display:flex;align-items:center;gap:18px;padding:0 18px">
+            <svg width="84" height="84" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="94" fill="#F5F7FB" stroke="rgba(14,19,36,.15)" stroke-width="4"/><line x1="100" y1="100" x2="100" y2="52" stroke="#0E1324" stroke-width="9" stroke-linecap="round" transform="rotate(120 100 100)"/><line x1="100" y1="100" x2="100" y2="26" stroke="#0E1324" stroke-width="6" stroke-linecap="round"/><line x1="100" y1="112" x2="100" y2="22" stroke="#1F6FD1" stroke-width="3" stroke-linecap="round" transform="rotate(42 100 100)"/><circle cx="100" cy="100" r="7" fill="#1F6FD1"/></svg>
+            <div style="display:flex;flex-direction:column;gap:2px"><span class="num" style="font-size:34px;font-weight:300">16:00<span style="font-size:16px;color:#4A5268">:07</span></span><span style="font-size:12.5px;color:#4A5268">Sunday 13 December</span><span style="font-size:12px;font-weight:600;color:#0050A0">Lisbon · home</span></div>
+          </div>
+          <div style="height:68px;border-radius:10px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(14,19,36,.08);display:flex;align-items:center;gap:12px;padding:0 16px"><span style="width:10px;height:10px;border-radius:50%;background:#E0A21F"></span><div style="flex:1;display:flex;flex-direction:column;gap:2px"><strong style="font-size:14px">São Paulo</strong><span style="font-size:12px;color:#4A5268">Today · −3 h</span></div><span class="num" style="font-size:28px;font-weight:300">13:00</span></div>
+          <div style="height:68px;border-radius:10px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(14,19,36,.08);display:flex;align-items:center;gap:12px;padding:0 16px"><span style="width:10px;height:10px;border-radius:50%;background:#E0A21F"></span><div style="flex:1;display:flex;flex-direction:column;gap:2px"><strong style="font-size:14px">New York</strong><span style="font-size:12px;color:#4A5268">Today · −5 h</span></div><span class="num" style="font-size:28px;font-weight:300">11:00</span></div>
+          <div style="height:68px;border-radius:10px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(14,19,36,.08);display:flex;align-items:center;gap:12px;padding:0 16px"><span style="width:10px;height:10px;border-radius:50%;background:#6B7387"></span><div style="flex:1;display:flex;flex-direction:column;gap:2px"><strong style="font-size:14px">Tokyo</strong><span style="font-size:12px;color:#4A5268">Tomorrow · +9 h</span></div><span class="num" style="font-size:28px;font-weight:300">01:00</span></div>
+        </div>
+      </section>
+    </div>
+
+    <div style="width:420px;display:flex;flex-direction:column;gap:8px">
+      <span class="cap">New alarm · sheet over the window</span>
+      <section aria-label="New alarm sheet" class="thick" style="width:420px;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:16px;background:rgba(28,34,54,.94)">
+        <div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:17px">New alarm</strong><span class="mono">type or use ↑ ↓</span></div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:10px">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><span style="width:44px;height:28px;display:flex;align-items:center;justify-content:center;color:#a4acc0">▲</span><span class="num" style="width:110px;height:84px;border-radius:14px;background:#0b1020;box-shadow:inset 0 0 0 2px #66A9EA;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:300">07</span><span style="width:44px;height:28px;display:flex;align-items:center;justify-content:center;color:#a4acc0">▼</span></div>
+          <span style="font-size:48px;font-weight:300;color:#a4acc0">:</span>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><span style="width:44px;height:28px;display:flex;align-items:center;justify-content:center;color:#a4acc0">▲</span><span class="num" style="width:110px;height:84px;border-radius:14px;background:#0b1020;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:300">00</span><span style="width:44px;height:28px;display:flex;align-items:center;justify-content:center;color:#a4acc0">▼</span></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <span style="font-size:12px;font-weight:600;color:#a4acc0">Repeat</span>
+          <div style="display:flex;justify-content:space-between">
+            <span class="day" style="background:#1F6FD1">M</span><span class="day" style="background:#1F6FD1">T</span><span class="day" style="background:#1F6FD1">W</span><span class="day" style="background:#1F6FD1">T</span><span class="day" style="background:#1F6FD1">F</span><span class="day" style="background:#2A3247;color:#c9d0e2">S</span><span class="day" style="background:#2A3247;color:#c9d0e2">S</span>
+          </div>
+          <span style="font-size:12px;color:#a4acc0">Weekdays · days start on Monday here, from the locale</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;font-size:13px">
+          <div style="height:40px;border-radius:10px;background:#0b1020;display:flex;align-items:center;justify-content:space-between;padding:0 12px"><span style="color:#a4acc0">Label</span><span>Wake up</span></div>
+          <div style="height:40px;border-radius:10px;background:#0b1020;display:flex;align-items:center;justify-content:space-between;padding:0 12px"><span style="color:#a4acc0">Sound</span><span>Glass chime ▾</span></div>
+          <div style="height:40px;border-radius:10px;background:#0b1020;display:flex;align-items:center;justify-content:space-between;padding:0 12px"><span style="color:#a4acc0">Snooze</span><span style="display:flex;align-items:center;gap:10px">9 min<span style="width:44px;height:26px;border-radius:13px;background:#1F6FD1;display:flex;padding:3px;box-sizing:border-box;justify-content:flex-end"><span style="width:20px;height:20px;border-radius:50%;background:#fff"></span></span></span></div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end">
+          <span style="height:40px;padding:0 20px;border-radius:20px;background:#2A3247;display:flex;align-items:center;font-size:14px;font-weight:600">Cancel</span>
+          <span style="height:40px;padding:0 24px;border-radius:20px;background:#0050A0;display:flex;align-items:center;font-size:14px;font-weight:600">Save</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" aria-label="Rules" style="flex:1;margin-top:26px">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Rules</h2>
+      <div class="rl"><strong>The system owns alarms</strong><span>A system service schedules them as timers that can wake the machine (systemd’s WakeSystem=). Closing Clock changes nothing.</span></div>
+      <div class="rl"><strong>Ringing</strong><span>Full screen, above everything, through Do Not Disturb. Snooze is the big easy target; Stop needs a short hold on touch.</span></div>
+      <div class="rl"><strong>Monotonic time</strong><span>Stopwatch and timers ignore clock changes, time zones and DST.</span></div>
+      <div class="rl"><strong>Wall time for alarms</strong><span>07:00 stays 07:00 after a DST change or a trip. World clock re-labels itself.</span></div>
+      <div class="rl"><strong>Missed while off</strong><span>Shows as a notification at the next start. Never rings late.</span></div>
+      <div class="rl"><strong>Keyboard</strong><span>Space start or stop · L lap · R reset · Ctrl 1 to 4 switch tabs.</span></div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1360}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

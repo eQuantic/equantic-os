@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calculator</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;min-width:0}
+.glass{background:rgba(255,255,255,.10);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(0,0,0,.18);box-sizing:border-box}
+.calc{outline:none}
+.calc:focus-visible{box-shadow:0 0 0 2px #66A9EA,0 40px 90px rgba(0,0,0,.55)}
+.k{height:56px;border:0;border-radius:10px;font:500 22px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;transition:filter .12s ease-out,transform .08s ease-out}
+.k:hover{filter:brightness(1.18)}.k:active{transform:scale(.96);filter:brightness(.85)}
+.k:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
+.seg{height:28px;padding:0 12px;border:0;border-radius:14px;font:500 12px Inter,system-ui,sans-serif;cursor:pointer}
+.hi{width:100%;text-align:right;border:0;background:transparent;color:#eef1f8;padding:8px 10px;border-radius:8px;cursor:pointer;display:flex;flex-direction:column;gap:2px;font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.hi:hover{background:rgba(255,255,255,.08)}.hi:focus-visible{outline:2px solid #66A9EA;outline-offset:-2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:840px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em">Calculator</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">It works. Click the keys, or click into the window and type: digits, + − * /, Enter, Backspace, Esc, %.</p>
+  </div>
+
+  <div style="display:flex;gap:24px;flex:1;min-height:0">
+    <div style="width:860px;flex:none;display:flex;flex-direction:column;gap:10px">
+      <div style="position:relative;width:860px;height:640px;border-radius:16px;overflow:hidden;background:#0b1020">
+        <div aria-hidden="true" style="position:absolute;left:-60px;top:80px;width:480px;height:460px;border-radius:50%;background:#1F6FD1;filter:blur(100px);opacity:.5"></div>
+        <div aria-hidden="true" style="position:absolute;left:520px;top:-60px;width:420px;height:380px;border-radius:50%;background:#80B85C;filter:blur(110px);opacity:.28"></div>
+
+        <section class="calc" tabindex="0" aria-label="Calculator" onKeyDown="{{onKey}}" style="{{winStyle}}">
+          <div style="position:relative;height:52px;display:flex;align-items:center;padding:0 12px 0 16px;gap:10px">
+            <div style="display:flex;gap:10px" aria-hidden="true"><span style="width:14px;height:14px;border-radius:4px;background:#FF5A52;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)"></span><span style="width:14px;height:14px;border-radius:4px;background:#F5B83D;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)"></span><span style="width:14px;height:14px;border-radius:4px;background:#2FBF5B;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)"></span></div>
+            <div class="glass" role="group" aria-label="Mode" style="position:absolute;left:50%;top:10px;transform:translateX(-50%);height:32px;border-radius:16px;padding:2px;display:flex;gap:2px;align-items:center">
+              <button class="seg" aria-pressed="true" style="background:#1F6FD1;color:#fff">Standard</button>
+              <button class="seg" aria-pressed="false" onClick="{{sciHint}}" style="background:transparent;color:#c9d0e2">Scientific</button>
+            </div>
+            <span style="flex:1"></span>
+            <button class="glass seg" aria-label="{{historyLabel}}" aria-pressed="{{historyPressed}}" onClick="{{toggleHistory}}" style="width:40px;height:32px;border-radius:16px;padding:0;display:flex;align-items:center;justify-content:center;color:#eef1f8"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.8V8l2.2 1.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+          </div>
+
+          <div style="display:flex;gap:8px;padding:0 8px 8px">
+            <sc-if value="{{showHistory}}" hint-placeholder-val="{{ true }}">
+              <aside class="glass" aria-label="History" style="width:200px;flex:none;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.06);height:452px">
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 4px 6px"><span style="font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0">History</span><button class="seg" onClick="{{clearHistory}}" style="height:22px;padding:0 8px;background:transparent;color:#a4acc0">Clear</button></div>
+                <sc-if value="{{historyEmpty}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;line-height:17px;color:#a4acc0;padding:4px 6px">Results land here. Click one to use it again.</span></sc-if>
+                <div style="display:flex;flex-direction:column;gap:2px;overflow:hidden">
+                  <sc-for list="{{history}}" as="h" hint-placeholder-count="3">
+                    <button class="hi" onClick="{{h.reuse}}" aria-label="{{h.aria}}"><span style="font-size:11.5px;color:#a4acc0">{{h.expr}}</span><span style="font-size:17px;font-weight:500">{{h.result}}</span></button>
+                  </sc-for>
+                </div>
+              </aside>
+            </sc-if>
+
+            <div style="width:368px;flex:none;display:flex;flex-direction:column;gap:8px">
+              <div style="height:132px;border-radius:10px;background:#0b1020;padding:14px 16px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;gap:4px;overflow:hidden;font-variant-numeric:tabular-nums">
+                <span style="font-size:16px;color:{{smallColor}};white-space:nowrap;min-height:20px">{{small}}</span>
+                <output style="font-size:{{bigSize}};font-weight:300;letter-spacing:-0.02em;white-space:nowrap;line-height:1.1;color:{{bigColor}}">{{big}}</output>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+                <sc-for list="{{keys}}" as="k" hint-placeholder-count="20">
+                  <button class="k" aria-label="{{k.aria}}" onClick="{{k.press}}" style="{{k.style}}">{{k.label}}</button>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+          <span class="sr" aria-live="polite">{{announce}}</span>
+        </section>
+      </div>
+      <span class="mono" style="font-size:12px;color:#c9d0e2">{{status}}</span>
+    </div>
+
+    <section class="panel" aria-label="Anatomy" style="flex:1">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Anatomy</h2>
+      <div class="pt"><b>1</b><div><strong>Titlebar</strong><span>Unified, 52 px. The mode switch takes the title's place; the history toggle sits at the end.</span></div></div>
+      <div class="pt"><b>2</b><div><strong>History</strong><span>Regular-glass sidebar, newest on top. Click a result to use it again. Hides below 560 px of width.</span></div></div>
+      <div class="pt"><b>3</b><div><strong>Display</strong><span>Solid content. The expression is big while you type, with the live result above it. After = they swap. Tabular numerals; the font shrinks, digits are never cut.</span></div></div>
+      <div class="pt"><b>4</b><div><strong>Keypad</strong><span>Keys 86 × 56, r 10 = window 18 − inset 8, gaps 8. 7-8-9 on top, like the numeric keypad.</span></div></div>
+      <div class="pt"><b>5</b><div><strong>Colour roles</strong><span>Digits ink-800, functions ink-700, operators in accent tint and filled while pending, equals in brand blue.</span></div></div>
+      <div class="pt"><b>6</b><div><strong>Keyboard and voice</strong><span>Every key is a real button with a spoken name. Results are announced. The decimal key follows the locale (Tweaks).</span></div></div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"locale":{"editor":"enum","options":["en-GB","pt-PT","en-US","de-DE"],"default":"en-GB"},"$preview":{"width":1440,"height":840}}'>
+const SYM = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+const NAME = { '+': 'plus', '-': 'minus', '*': 'times', '/': 'divided by' };
+function isOp(t) { return t === '+' || t === '-' || t === '*' || t === '/'; }
+function evaluate(tokens) {
+  const t = tokens.slice();
+  if (t.length && isOp(t[t.length - 1])) t.pop();
+  if (!t.length) return 0;
+  const a = [parseFloat(t[0])];
+  const ops = [];
+  for (let i = 1; i < t.length; i += 2) {
+    const op = t[i], n = parseFloat(t[i + 1]);
+    if (op === '*') a[a.length - 1] = a[a.length - 1] * n;
+    else if (op === '/') { if (n === 0) throw new Error('div0'); a[a.length - 1] = a[a.length - 1] / n; }
+    else { ops.push(op); a.push(n); }
+  }
+  let r = a[0];
+  for (let i = 0; i < ops.length; i++) r = ops[i] === '+' ? r + a[i + 1] : r - a[i + 1];
+  return parseFloat(r.toPrecision(12));
+}
+function numToToken(r) {
+  if (r === 0) return '0';
+  if (Math.abs(r) >= 1e15 || Math.abs(r) < 1e-9) return r.toExponential(6);
+  return String(r);
+}
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tokens: [], done: false, lastExpr: '', error: '', history: [], showHistory: true, flash: null, status: 'Standard mode · history open', announce: '' };
+    this.flashTimer = null;
+  }
+  componentWillUnmount() { if (this.flashTimer) clearTimeout(this.flashTimer); }
+  loc() { return this.props.locale || 'en-GB'; }
+  decSep() {
+    const p = new Intl.NumberFormat(this.loc()).formatToParts(1.5).find((x) => x.type === 'decimal');
+    return p ? p.value : '.';
+  }
+  fmt(tok) {
+    if (tok.indexOf('e') >= 0) return tok.replace('-', '−').replace('e', ' × 10^').replace('+', '');
+    const neg = tok.charAt(0) === '-';
+    const s = neg ? tok.slice(1) : tok;
+    const parts = s.split('.');
+    const intFmt = new Intl.NumberFormat(this.loc(), { maximumFractionDigits: 0 }).format(Number(parts[0] || '0'));
+    return (neg ? '−' : '') + intFmt + (s.indexOf('.') >= 0 ? this.decSep() + parts[1] : '');
+  }
+  exprText(tokens) { return tokens.map((t) => (isOp(t) ? SYM[t] : this.fmt(t))).join(' '); }
+  input(kind, v) {
+    const s = this.state;
+    let tokens = s.tokens.slice();
+    let done = s.done;
+    const last = tokens[tokens.length - 1];
+    if (s.error) { tokens = []; done = false; }
+    if (kind === 'digit') {
+      if (done) { tokens = []; done = false; }
+      const l = tokens[tokens.length - 1];
+      if (l !== undefined && !isOp(l)) {
+        if (l.replace(/[-.]/g, '').length >= 15) return;
+        tokens[tokens.length - 1] = l === '0' ? v : (l === '-0' ? '-' + v : l + v);
+      } else tokens.push(v);
+    } else if (kind === 'dec') {
+      if (done) { tokens = []; done = false; }
+      const l = tokens[tokens.length - 1];
+      if (l !== undefined && !isOp(l)) { if (l.indexOf('.') < 0) tokens[tokens.length - 1] = l + '.'; }
+      else tokens.push('0.');
+    } else if (kind === 'op') {
+      done = false;
+      if (!tokens.length) tokens.push('0');
+      const l = tokens[tokens.length - 1];
+      if (isOp(l)) tokens[tokens.length - 1] = v; else tokens.push(v);
+    } else if (kind === 'neg') {
+      if (done) done = false;
+      const l = tokens[tokens.length - 1];
+      if (l !== undefined && !isOp(l)) tokens[tokens.length - 1] = l.charAt(0) === '-' ? l.slice(1) : '-' + l;
+    } else if (kind === 'pct') {
+      const l = tokens[tokens.length - 1];
+      if (l !== undefined && !isOp(l)) {
+        const n = parseFloat(l);
+        const prevOp = tokens[tokens.length - 2], base = tokens[tokens.length - 3];
+        const val = (prevOp === '+' || prevOp === '-') && base !== undefined ? parseFloat(base) * n / 100 : n / 100;
+        tokens[tokens.length - 1] = numToToken(parseFloat(val.toPrecision(12)));
+        done = false;
+      }
+    } else if (kind === 'back') {
+      if (done) { tokens = []; done = false; }
+      else if (tokens.length) {
+        const l = tokens[tokens.length - 1];
+        if (isOp(l) || l.length <= 1 || l === '-0' || (l.length === 2 && l.charAt(0) === '-')) tokens.pop();
+        else tokens[tokens.length - 1] = l.slice(0, -1);
+      }
+    } else if (kind === 'clear') {
+      tokens = []; done = false;
+    } else if (kind === 'eq') {
+      if (!tokens.length || done) return;
+      if (isOp(tokens[tokens.length - 1])) tokens.pop();
+      const exprStr = this.exprText(tokens);
+      try {
+        const r = evaluate(tokens);
+        const tok = numToToken(r);
+        const entry = { expr: exprStr + ' =', result: tok };
+        this.setState({ tokens: [tok], done: true, lastExpr: exprStr + ' =', error: '', history: [entry].concat(s.history).slice(0, 12), announce: exprStr + ' equals ' + this.fmt(tok) });
+      } catch (err) {
+        this.setState({ tokens: [], done: false, error: 'Can’t divide by zero', lastExpr: exprStr, announce: 'Cannot divide by zero' });
+      }
+      return;
+    }
+    this.setState({ tokens: tokens, done: done, error: '', announce: '' });
+  }
+  flashKey(id) {
+    if (this.flashTimer) clearTimeout(this.flashTimer);
+    this.setState({ flash: id });
+    this.flashTimer = setTimeout(() => this.setState({ flash: null }), 140);
+  }
+  keyDefs() {
+    const d = (label, aria, kind, v, id, cls) => ({ label: label, aria: aria, kind: kind, v: v, id: id, cls: cls });
+    return [
+      d('C', 'Clear', 'clear', null, 'clear', 'fn'), d('⌫', 'Delete last', 'back', null, 'back', 'fn'), d('%', 'Percent', 'pct', null, 'pct', 'fn'), d('÷', 'Divide', 'op', '/', '/', 'op'),
+      d('7', '7', 'digit', '7', '7', 'dg'), d('8', '8', 'digit', '8', '8', 'dg'), d('9', '9', 'digit', '9', '9', 'dg'), d('×', 'Multiply', 'op', '*', '*', 'op'),
+      d('4', '4', 'digit', '4', '4', 'dg'), d('5', '5', 'digit', '5', '5', 'dg'), d('6', '6', 'digit', '6', '6', 'dg'), d('−', 'Minus', 'op', '-', '-', 'op'),
+      d('1', '1', 'digit', '1', '1', 'dg'), d('2', '2', 'digit', '2', '2', 'dg'), d('3', '3', 'digit', '3', '3', 'dg'), d('+', 'Plus', 'op', '+', '+', 'op'),
+      d('±', 'Change sign', 'neg', null, 'neg', 'fn'), d('0', '0', 'digit', '0', '0', 'dg'), d(this.decSep(), 'Decimal separator', 'dec', null, 'dec', 'dg'), d('=', 'Equals', 'eq', null, 'eq', 'eq')
+    ];
+  }
+  renderVals() {
+    const s = this.state;
+    const last = s.tokens[s.tokens.length - 1];
+    const pendingOp = last !== undefined && isOp(last) ? last : null;
+    const keyMap = {};
+    const keys = this.keyDefs().map((k) => {
+      let bg, fg;
+      if (k.cls === 'dg') { bg = '#1B2234'; fg = '#EEF1F8'; }
+      else if (k.cls === 'fn') { bg = '#2A3247'; fg = '#EEF1F8'; }
+      else if (k.cls === 'op') { const on = pendingOp === k.v; bg = on ? '#1F6FD1' : 'rgba(31,111,209,.28)'; fg = on ? '#fff' : '#66A9EA'; }
+      else { bg = '#0050A0'; fg = '#fff'; }
+      keyMap[k.id] = k;
+      return {
+        label: k.label, aria: k.aria,
+        style: 'background:' + bg + ';color:' + fg + (s.flash === k.id ? ';filter:brightness(1.4);transform:scale(.96)' : ''),
+        press: () => this.input(k.kind, k.v)
+      };
+    });
+    let big, small, smallColor = '#a4acc0', bigColor = '#EEF1F8';
+    if (s.error) { big = s.error; small = s.lastExpr; bigColor = '#ffb0aa'; }
+    else if (s.done) { big = this.fmt(s.tokens[0]); small = s.lastExpr; }
+    else if (!s.tokens.length) { big = '0'; small = ''; }
+    else {
+      big = this.exprText(s.tokens);
+      small = '';
+      if (s.tokens.length >= 3 && !pendingOp) {
+        try { small = '= ' + this.fmt(numToToken(evaluate(s.tokens))); smallColor = '#6f7894'; } catch (e) { small = ''; }
+      }
+    }
+    const len = big.length;
+    const bigSize = s.error ? '26px' : (len <= 11 ? '46px' : len <= 15 ? '36px' : len <= 20 ? '28px' : '22px');
+    if (len > 28) big = '…' + big.slice(len - 27);
+    const width = s.showHistory ? 600 : 392;
+    const onKey = (e) => {
+      const k = e.key;
+      let id = null;
+      if (/^[0-9]$/.test(k)) { this.input('digit', k); id = k; }
+      else if (k === '.' || k === ',') { this.input('dec'); id = 'dec'; }
+      else if (k === '+' || k === '-' || k === '*' || k === '/') { this.input('op', k); id = k; }
+      else if (k === 'x' || k === 'X') { this.input('op', '*'); id = '*'; }
+      else if (k === 'Enter' || k === '=') { this.input('eq'); id = 'eq'; }
+      else if (k === 'Backspace') { this.input('back'); id = 'back'; }
+      else if (k === 'Escape' || k === 'Delete') { this.input('clear'); id = 'clear'; }
+      else if (k === '%') { this.input('pct'); id = 'pct'; }
+      if (id) { e.preventDefault(); this.flashKey(id); }
+    };
+    return {
+      winStyle: 'position:absolute;left:' + Math.round((860 - width) / 2) + 'px;top:56px;width:' + width + 'px;border-radius:18px;background:#141A2C;border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 90px rgba(0,0,0,.55);transition:width .32s cubic-bezier(.2,.9,.25,1),left .32s cubic-bezier(.2,.9,.25,1)',
+      onKey: onKey,
+      keys: keys,
+      big: big, small: small, smallColor: smallColor, bigColor: bigColor, bigSize: bigSize,
+      showHistory: s.showHistory,
+      historyEmpty: s.history.length === 0,
+      history: s.history.map((h) => ({
+        expr: h.expr, result: this.fmt(h.result), aria: 'Use ' + this.fmt(h.result),
+        reuse: () => {
+          const t = this.state.tokens.slice();
+          const l = t[t.length - 1];
+          if (l !== undefined && isOp(l) && !this.state.done) t.push(h.result); else { t.length = 0; t.push(h.result); }
+          this.setState({ tokens: t, done: false, error: '', status: 'Reused ' + this.fmt(h.result) + ' from history' });
+        }
+      })),
+      clearHistory: () => this.setState({ history: [], status: 'History cleared' }),
+      toggleHistory: () => this.setState({ showHistory: !s.showHistory, status: s.showHistory ? 'History hidden · window narrows to the keypad' : 'History shown' }),
+      historyLabel: s.showHistory ? 'Hide history' : 'Show history',
+      historyPressed: s.showHistory ? 'true' : 'false',
+      sciHint: () => this.setState({ status: 'Scientific mode is drawn on the Calculator · variants board' }),
+      status: s.status,
+      announce: s.announce
+    };
+  }
+}
+</script>
+</body>
+</html>

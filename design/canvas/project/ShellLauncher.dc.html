@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Launcher and search</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
+.lq{width:100%;height:52px;box-sizing:border-box;border-radius:12px;padding:0 44px 0 46px;font:400 20px Inter,system-ui,sans-serif;outline:none}
+.lq:focus-visible{box-shadow:0 0 0 2px #66A9EA}
+.chip{height:26px;padding:0 12px;border:0;border-radius:13px;font:500 12px Inter,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px}
+.chip:focus-visible,.row:focus-visible,.cell:focus-visible,.dkb:focus-visible,.clr:focus-visible{outline:2px solid #66A9EA;outline-offset:1px}
+.row{width:100%;border:0;border-radius:10px;display:flex;align-items:center;gap:12px;padding:0 10px;text-align:left;cursor:pointer;font-family:Inter,system-ui,sans-serif;box-sizing:border-box}
+.ic{border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none}
+.cell{width:104px;height:96px;border:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;font:500 12px Inter,system-ui,sans-serif;padding:0}
+.dkb{position:relative;width:52px;height:52px;border-radius:14px;border:0;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.clr{position:absolute;right:12px;top:12px;width:28px;height:28px;border-radius:8px;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;background:transparent}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</helmet>
+<div style="width:1440px;height:1140px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Launcher and search</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Type “te”, “termnal”, “finder”, “2+3*4”, “5 km in mi”, “time in tokyo”, “dark” or “readme”. Arrows move, Enter runs, Esc clears then closes, the dock’s first icon opens it again.</p>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <div aria-label="Desktop with the launcher" onClick="{{clickOutside}}" style="{{sceneStyle}}">
+      <div aria-hidden="true" style="{{blobA}}"></div>
+      <div aria-hidden="true" style="{{blobB}}"></div>
+      <div aria-hidden="true" style="{{blobC}}"></div>
+
+      <div aria-hidden="true" style="{{winStyle}}">
+        <div style="{{winBar}}"><span style="width:14px;height:14px;border-radius:4px;background:#FF5A52"></span><span style="width:14px;height:14px;border-radius:4px;background:#F5B83D"></span><span style="width:14px;height:14px;border-radius:4px;background:#2FBF5B"></span><span style="{{winTitle}}">equantic-os — Terminal</span></div>
+        <div style="{{winBody}}">$ ./eqos test desktop<br>[forge] eqos-desktop ........ ok<br>[test] window mapped · pointer · click<br>EQUANTICOS_BOOT_OK</div>
+      </div>
+
+      <div style="{{barStyle}}">
+        <img src="/_blob/450307cfb3ec6f66202838ea08c10540" alt="System menu" width="22" height="22" style="{{symbolStyle}}">
+        <strong style="font-weight:600">Terminal</strong><span>Shell</span><span>Edit</span><span>View</span><span>Window</span>
+        <span style="flex:1"></span>
+        <sc-if value="{{dnd}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" aria-label="Do Not Disturb is on"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" fill="{{barInk}}"/></svg></sc-if>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6.5a9 9 0 0 1 12 0M4.3 9a5.5 5.5 0 0 1 7.4 0M6.6 11.4a2 2 0 0 1 2.8 0" fill="none" stroke="{{barInk}}" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6h2l3-3v10l-3-3H3z" fill="{{barInk}}"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="{{barInk}}" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <span style="font-variant-numeric:tabular-nums">Sun 13 Dec 20:40</span>
+      </div>
+
+      <sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
+        <section role="dialog" aria-label="Launcher" onClick="{{stop}}" style="{{panelStyle}}">
+          <div style="position:relative">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" style="position:absolute;left:16px;top:16px"><circle cx="8.5" cy="8.5" r="5.8" fill="none" stroke="{{subColor}}" stroke-width="1.8"/><path d="m13 13 4 4" stroke="{{subColor}}" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <label class="sr" for="ln-q">Search apps, files, settings and actions</label>
+            <input id="ln-q" class="lq" role="combobox" aria-expanded="true" aria-controls="ln-list" aria-activedescendant="{{activeId}}" autocomplete="off" spellcheck="false" placeholder="Search apps, files, settings and actions" value="{{q}}" onChange="{{onInput}}" onKeyDown="{{onKey}}" style="{{fieldStyle}}">
+            <sc-if value="{{hasQuery}}" hint-placeholder-val="{{ false }}"><button class="clr" aria-label="Clear search" onClick="{{clear}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="{{subColor}}" opacity=".35"/><path d="m5.5 5.5 5 5m0-5-5 5" stroke="{{textColor}}" stroke-width="1.5" stroke-linecap="round"/></svg></button></sc-if>
+          </div>
+
+          <div role="tablist" aria-label="Search in" style="display:flex;gap:6px;padding:0 2px">
+            <sc-for list="{{chips}}" as="c" hint-placeholder-count="5">
+              <button class="chip" role="tab" aria-selected="{{c.checked}}" onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}<span style="{{c.keyStyle}}">{{c.key}}</span></button>
+            </sc-for>
+          </div>
+
+          <div id="ln-list" role="listbox" aria-label="Results" style="{{listStyle}}">
+            <sc-if value="{{empty}}" hint-placeholder-val="{{ true }}">
+              <div style="{{headStyle}}">Recent</div>
+              <div style="display:flex;gap:8px;padding:0 2px 6px">
+                <sc-for list="{{recent}}" as="r" hint-placeholder-count="4">
+                  <button class="row" onClick="{{r.open}}" style="{{r.style}}"><span class="ic" style="{{r.iconStyle}}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="{{r.glyph}}" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span style="{{r.nameStyle}}">{{r.name}}</span></button>
+                </sc-for>
+              </div>
+              <div style="{{headStyle}}">All apps · A to Z</div>
+              <div style="display:grid;grid-template-columns:repeat(6,104px);justify-content:space-between;row-gap:4px">
+                <sc-for list="{{grid}}" as="g" hint-placeholder-count="12">
+                  <button class="cell" id="{{g.domId}}" role="option" aria-selected="{{g.selected}}" onClick="{{g.open}}" onMouseMove="{{g.hover}}" style="{{g.style}}"><span style="{{g.iconStyle}}"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="{{g.glyph}}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>{{g.name}}</span></button>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{listing}}" hint-placeholder-val="{{ false }}">
+              <sc-for list="{{groups}}" as="gr" hint-placeholder-count="3">
+                <div style="{{gr.headStyle}}">{{gr.title}}</div>
+                <sc-for list="{{gr.rows}}" as="r" hint-placeholder-count="3">
+                  <button class="row" id="{{r.domId}}" role="option" aria-selected="{{r.selected}}" onClick="{{r.run}}" onMouseMove="{{r.hover}}" style="{{r.style}}">
+                    <span class="ic" style="{{r.iconStyle}}"><sc-if value="{{r.hasGlyph}}" hint-placeholder-val="{{ true }}"><svg width="{{r.glyphSize}}" height="{{r.glyphSize}}" viewBox="0 0 24 24" aria-hidden="true"><path d="{{r.glyph}}" fill="none" stroke="{{r.glyphInk}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if><sc-if value="{{r.hasMark}}" hint-placeholder-val="{{ false }}"><span style="{{r.markStyle}}">{{r.mark}}</span></sc-if></span>
+                    <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                      <span style="{{r.titleStyle}}">{{r.title}}</span>
+                      <span style="{{r.subStyle}}">{{r.sub}}</span>
+                    </span>
+                    <span style="{{r.keyStyle}}">{{r.keys}}</span>
+                  </button>
+                </sc-for>
+              </sc-for>
+              <sc-if value="{{noResults}}" hint-placeholder-val="{{ false }}">
+                <div style="{{noStyle}}">{{noText}}</div>
+              </sc-if>
+            </sc-if>
+          </div>
+
+          <div style="{{footStyle}}">
+            <span>{{footKeys}}</span>
+            <span style="display:flex;align-items:center;gap:6px"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z" fill="none" stroke="{{subColor}}" stroke-width="2" stroke-linejoin="round"/></svg>Nothing typed here leaves this computer</span>
+          </div>
+        </section>
+      </sc-if>
+
+      <nav aria-label="Dock" onClick="{{stop}}" style="{{dockStyle}}">
+        <sc-for list="{{dock}}" as="d" hint-placeholder-count="5">
+          <button class="dkb" aria-label="{{d.label}}" aria-pressed="{{d.pressed}}" onClick="{{d.press}}" style="{{d.style}}"><sc-if value="{{d.isSymbol}}" hint-placeholder-val="{{ false }}"><img src="/_blob/450307cfb3ec6f66202838ea08c10540" alt="" width="34" height="34" style="display:block"></sc-if><sc-if value="{{d.isGlyph}}" hint-placeholder-val="{{ true }}"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="{{d.glyph}}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if><span style="{{d.dot}}"></span></button>
+        </sc-for>
+      </nav>
+    </div>
+    <div role="status" class="mono" style="color:#a4acc0;height:16px">{{status}}</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>One surface</strong><span>The apps grid is what search shows before you type. Typing turns it into results in place: no mode to pick, no second window.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>A to Z never moves</strong><span>The grid is alphabetical and stays put, so your hand learns where Terminal is. What you use often only reorders search results, never the grid.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Answers first</strong><span>Maths, units and the time in a city answer on the first row before any app. Enter copies the answer.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>It learns your picks</strong><span>“te” opens Terminal until you pick Text Editor for “te”; from then on it is the top hit. The memory lives on this machine and is cleared in Settings.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>It speaks other systems’ words</strong><span>Finder, Explorer, Control Panel, Task Manager and App Store find our apps, and the row says which word matched. Switching systems should not mean relearning names.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>Safe by default</strong><span>Enter on a script opens it in Text Editor, never runs it. A file with no app says so and offers Software. Web search is an opt-in row, off.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1140}}'>
+const NOW = Date.parse('2026-12-13T20:40:00Z');
+const P = '~/equantic-os';
+const G = {
+  acervo: 'M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z',
+  browser: 'M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM4 12h16M12 4c2.5 2.5 2.5 13.5 0 16M12 4c-2.5 2.5-2.5 13.5 0 16',
+  calculator: 'M7 4h10a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM9 8h6M9 12h.01M12 12h.01M15 12h.01M9 15.5h.01M12 15.5h.01M15 15.5h.01',
+  calendar: 'M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10h16M8 4v4M16 4v4',
+  clock: 'M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM12 8v4l3 2',
+  images: 'M4 6h16v12H4zM4 15l4-4 4 4 3-3 5 5M15.5 9.5h.01',
+  monitor: 'M3 12h4l2-5 3 10 2-5h7',
+  screenshot: 'M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M12 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z',
+  settings: 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1',
+  software: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8',
+  terminal: 'm5 8 4 4-4 4M12 16h7',
+  editor: 'M6 4h8l4 4v12H6zM14 4v4h4M9 12h6M9 15.5h6',
+  doc: 'M6 4h8l4 4v12H6zM14 4v4h4',
+  lock: 'M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z',
+  moon: 'M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z',
+  restart: 'M5 12a7 7 0 1 0 2-4.9M5 4v4h4',
+  power: 'M12 4v8M7.5 6.8a7 7 0 1 0 9 0',
+  logout: 'M14 5h5v14h-5M10 8l-4 4 4 4M6 12h10',
+  theme: 'M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM12 4v16',
+  bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20h4',
+  down: 'M12 4v10M8 10l4 4 4-4M5 19h14',
+  back: 'M9 7 4 12l5 5M4 12h10a6 6 0 0 1 0 12',
+  find: 'M10.5 5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11zM15 15l5 5',
+  trash: 'M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13'
+};
+const APPS = [
+  { id: 'acervo', name: 'Acervo', desc: 'Your files', color: '#1F6FD1', glyph: G.acervo, kw: 'files folders documents', aka: ['Finder', 'Explorer', 'File Explorer', 'Files', 'Nautilus', 'Dolphin'] },
+  { id: 'browser', name: 'Browser', desc: 'The web', color: '#12a594', glyph: G.browser, kw: 'web internet www', aka: ['Safari', 'Chrome', 'Firefox', 'Edge'] },
+  { id: 'calculator', name: 'Calculator', desc: 'Sums and conversions', color: '#D9620F', glyph: G.calculator, kw: 'calc maths math sum', aka: [] },
+  { id: 'calendar', name: 'Calendar', desc: 'Events and holidays', color: '#D93B42', glyph: G.calendar, kw: 'agenda events schedule date', aka: ['Outlook'] },
+  { id: 'clock', name: 'Clock', desc: 'World time, alarms, timers', color: '#2A3247', glyph: G.clock, kw: 'alarm timer stopwatch world', aka: [] },
+  { id: 'images', name: 'Images', desc: 'Photos and pictures', color: '#B83A8E', glyph: G.images, kw: 'photos pictures viewer gallery', aka: ['Photos', 'Preview'] },
+  { id: 'monitor', name: 'Monitor', desc: 'What is running and how hard', color: '#23864A', glyph: G.monitor, kw: 'processes cpu memory top htop', aka: ['Task Manager', 'Activity Monitor', 'System Monitor'] },
+  { id: 'screenshot', name: 'Screenshot', desc: 'Capture the screen', color: '#7A4FD6', glyph: G.screenshot, kw: 'capture screen print grab record', aka: ['Snipping Tool'] },
+  { id: 'settings', name: 'Settings', desc: 'How this computer behaves', color: '#5D6680', glyph: G.settings, kw: 'preferences options config system', aka: ['Control Panel', 'System Settings', 'System Preferences'] },
+  { id: 'software', name: 'Software', desc: 'Install apps and updates', color: '#0050A0', glyph: G.software, kw: 'install packages store apps', aka: ['App Store', 'Microsoft Store', 'Discover'] },
+  { id: 'terminal', name: 'Terminal', desc: 'Command line', color: '#1b2234', glyph: G.terminal, kw: 'console shell command line bash prompt', aka: ['Command Prompt', 'cmd', 'PowerShell', 'Konsole'] },
+  { id: 'editor', name: 'Text Editor', desc: 'Plain text and code', color: '#A15C12', glyph: G.editor, kw: 'text code write plain', aka: ['Notepad', 'TextEdit', 'gedit'] }
+];
+const ACTIONS = [
+  { id: 'lock', name: 'Lock screen', kw: 'lock away secure', keys: 'Super L', glyph: G.lock },
+  { id: 'sleep', name: 'Sleep', kw: 'suspend standby', keys: '', glyph: G.moon },
+  { id: 'restart', name: 'Restart', kw: 'reboot', keys: '', glyph: G.restart },
+  { id: 'shutdown', name: 'Shut down', kw: 'power off turn off halt', keys: '', glyph: G.power },
+  { id: 'logout', name: 'Log out', kw: 'sign out logoff', keys: '', glyph: G.logout },
+  { id: 'theme', name: '', kw: 'dark light appearance theme mode', keys: '', glyph: G.theme },
+  { id: 'dnd', name: '', kw: 'do not disturb silence quiet focus mute notifications', keys: '', glyph: G.bell },
+  { id: 'shot', name: 'Take a screenshot', kw: 'screen capture print snip grab', keys: 'Print', glyph: G.screenshot },
+  { id: 'newterm', name: 'New Terminal window', kw: 'shell console command', keys: '', glyph: G.terminal },
+  { id: 'updates', name: 'Check for updates', kw: 'upgrade update software sysupdate', keys: '', glyph: G.down },
+  { id: 'previous', name: 'Restart into the previous image', kw: 'rollback undo update recovery', keys: '', glyph: G.back }
+];
+const PANES = { network: 'Wi-Fi & network', bluetooth: 'Bluetooth', displays: 'Displays', sound: 'Sound', keyboard: 'Keyboard & pointer', appearance: 'Appearance', windows: 'Windows & desktop', notifications: 'Notifications', accessibility: 'Accessibility', datetime: 'Date & time', language: 'Language & region', privacy: 'Privacy', updates: 'Updates', about: 'About' };
+const SETTINGS = [
+  ['wifi', 'network', 'Wi-Fi', 'wifi wireless internet wlan'], ['vpn', 'network', 'VPN', 'tunnel wireguard'], ['bt', 'bluetooth', 'Bluetooth', 'wireless devices pair'],
+  ['res', 'displays', 'Resolution', 'screen monitor size'], ['scale', 'displays', 'Scale', 'zoom hidpi'], ['night', 'displays', 'Night light', 'blue light warm'],
+  ['vol', 'sound', 'Output volume', 'loud speaker'], ['layout', 'keyboard', 'Keyboard layout', 'keys input'], ['natural', 'keyboard', 'Natural scrolling', 'trackpad mouse scroll direction'],
+  ['mode', 'appearance', 'Appearance', 'theme dark mode light mode colour color scheme night'], ['accent', 'appearance', 'Accent colour', 'color highlight selection'], ['wall', 'appearance', 'Wallpaper', 'background desktop picture'],
+  ['side', 'windows', 'Window controls', 'buttons titlebar close minimise minimize maximise maximize'], ['snap', 'windows', 'Snap windows to screen edges', 'tiling layout arrange'], ['density', 'windows', 'Density', 'tablet touch size'],
+  ['dndset', 'notifications', 'Do Not Disturb', 'silence focus quiet mute'], ['rt', 'accessibility', 'Reduce transparency', 'glass blur solid'], ['rm', 'accessibility', 'Reduce motion', 'animation vestibular'],
+  ['ts', 'accessibility', 'Text size', 'font bigger larger zoom'], ['sr', 'accessibility', 'Screen reader', 'voice blind spoken'], ['tz', 'datetime', 'Time zone', 'timezone city clock'],
+  ['h24', 'datetime', '24-hour time', 'clock am pm 12-hour'], ['region', 'language', 'Region', 'country format locale'], ['diag', 'privacy', 'Share diagnostics', 'telemetry analytics data'],
+  ['cam', 'privacy', 'Camera and microphone', 'webcam mic permissions'], ['rollback', 'updates', 'Keep the previous image', 'rollback restore recovery'], ['kernel', 'about', 'Kernel', 'linux version']
+].map((s) => ({ id: s[0], pane: s[1], name: s[2], kw: s[3] + ' ' + PANES[s[1]] }));
+const FILES = [
+  [P + '/README.md', '2026-12-13T20:32'], [P + '/CLAUDE.md', '2026-12-13T20:19'], [P + '/eqos', '2026-12-11T22:25'],
+  [P + '/images/desktop/image.toml', '2026-12-13T20:31'], [P + '/images/disk/image.toml', '2026-12-13T16:29'], [P + '/images/base/image.toml', '2026-12-12T06:41'],
+  [P + '/desktop/compositor/src/main.rs', '2026-12-13T20:22'], [P + '/desktop/compositor/src/input.rs', '2026-12-13T20:24'], [P + '/desktop/compositor/src/screen.rs', '2026-12-13T20:23'],
+  [P + '/forge/src/display.rs', '2026-12-13T20:26'], [P + '/recipes/linux/recipe.toml', '2026-12-11T22:25'], [P + '/recipes/systemd/recipe.toml', '2026-12-13T16:10'],
+  [P + '/recipes/libinput/recipe.toml', '2026-12-13T20:09'], [P + '/recipes/eqos-desktop/recipe.toml', '2026-12-13T20:25'],
+  ['~/Pictures/Ribeira at dusk.jpg', '2026-12-10T19:12'], ['~/Pictures/Tram 28.jpg', '2026-12-07T11:40'], ['~/Pictures/Azulejos.jpg', '2026-12-07T12:05'],
+  ['~/Documents/IRS 2026.pdf', '2026-12-09T21:30'], ['~/Documents/Budget 2027.ods', '2026-12-08T22:10'], ['~/Documents/Contract · flat.pdf', '2026-11-13T16:45'],
+  ['~/Downloads/Boarding pass OPO.pdf', '2026-12-12T09:20'], ['~/Downloads/systemd-262.2.tar.xz', '2026-12-12T17:05']
+].map((f) => { const name = f[0].split('/').pop(); return { id: f[0], name, path: f[0], dir: f[0].slice(0, f[0].length - name.length - 1), mtime: Date.parse(f[1] + ':00Z') }; });
+const CITIES = [['Lisbon', 'Europe/Lisbon'], ['Porto', 'Europe/Lisbon'], ['London', 'Europe/London'], ['Berlin', 'Europe/Berlin'], ['New York', 'America/New_York'], ['São Paulo', 'America/Sao_Paulo'], ['San Francisco', 'America/Los_Angeles'], ['Tokyo', 'Asia/Tokyo'], ['Sydney', 'Australia/Sydney']];
+const UNITS = { km: ['len', 1000, 'km'], m: ['len', 1, 'm'], cm: ['len', 0.01, 'cm'], mi: ['len', 1609.344, 'mi'], ft: ['len', 0.3048, 'ft'], kg: ['mass', 1, 'kg'], g: ['mass', 0.001, 'g'], lb: ['mass', 0.45359237, 'lb'], l: ['vol', 1, 'L'], gal: ['vol', 3.785411784, 'gal'], c: ['temp', 0, '°C'], f: ['temp', 0, '°F'] };
+const SCOPES = [['all', 'All'], ['app', 'Apps'], ['file', 'Files'], ['act', 'Actions'], ['set', 'Settings']];
+const GROUP_TITLE = { app: 'Apps', act: 'Actions', set: 'Settings', file: 'Files' };
+const CAP = { app: 4, act: 3, set: 3, file: 4 };
+
+function norm(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+function words(s) { return norm(s).split(/[^a-z0-9]+/).filter(Boolean); }
+function osa(a, b) {
+  const d = [];
+  for (let i = 0; i <= a.length; i++) { d[i] = [i]; }
+  for (let j = 0; j <= b.length; j++) { d[0][j] = j; }
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
+}
+function nameScore(q, name) {
+  const n = norm(name);
+  if (!q) return 0;
+  if (n === q) return 100;
+  if (n.startsWith(q)) return 90;
+  const ws = words(name);
+  const qs = q.split(' ');
+  if (qs.length > 1 && qs.every((t) => ws.some((w) => w.startsWith(t)))) return 82;
+  if (ws.some((w) => w.startsWith(q))) return 80;
+  const acr = ws.map((w) => w[0]).join('');
+  if (q.length >= 2 && acr.length >= 2 && acr.startsWith(q)) return 70;
+  if (q.length >= 3 && n.includes(q)) return 50;
+  if (q.length >= 4) {
+    for (const L of [q.length - 1, q.length, q.length + 1]) { if (osa(q, n.replace(/ /g, '').slice(0, L)) <= 1) return q.length >= 5 ? 72 : 45; }
+  }
+  return 0;
+}
+function kwScore(q, kw) {
+  if (q.length < 2) return 0;
+  const ws = words(kw);
+  return q.split(' ').every((t) => ws.some((w) => w.startsWith(t))) ? 60 : 0;
+}
+function akaScore(q, aka) {
+  for (const a of aka) {
+    const n = norm(a);
+    if (n === q || (q.length >= 3 && n.startsWith(q))) return { s: 75, a };
+  }
+  return null;
+}
+function evalExpr(src) {
+  const s = src.replace(/,/g, '').replace(/×|x/g, '*').replace(/÷/g, '/').replace(/\s+/g, '');
+  let i = 0;
+  const peek = () => s[i];
+  function primary() {
+    if (peek() === '(') { i++; const v = expr(); if (peek() !== ')') throw new Error('paren'); i++; return v; }
+    const m = /^\d*\.?\d+/.exec(s.slice(i));
+    if (!m) throw new Error('num');
+    i += m[0].length;
+    return parseFloat(m[0]);
+  }
+  function postfix() { let v = primary(); while (peek() === '%') { i++; v = v / 100; } return v; }
+  function unary() { if (peek() === '-') { i++; return -unary(); } if (peek() === '+') { i++; return unary(); } return postfix(); }
+  function power() { const b = unary(); if (peek() === '^') { i++; return Math.pow(b, power()); } return b; }
+  function term() {
+    let v = power();
+    while (peek() === '*' || peek() === '/') {
+      const op = s[i++]; const r = power();
+      if (op === '/' && r === 0) throw new Error('div0');
+      v = op === '*' ? v * r : v / r;
+    }
+    return v;
+  }
+  function expr() { let v = term(); while (peek() === '+' || peek() === '-') { const op = s[i++]; const r = term(); v = op === '+' ? v + r : v - r; } return v; }
+  const v = expr();
+  if (i !== s.length) throw new Error('trail');
+  return v;
+}
+function fmtNum(v, max) { return Number(v.toPrecision(10)).toLocaleString('en-GB', { maximumFractionDigits: max == null ? 10 : max }); }
+function tzParts(tz) {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: tz, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date(NOW));
+  const o = {}; parts.forEach((p) => { o[p.type] = Number(p.value); });
+  return o;
+}
+function answerFor(raw) {
+  const q = raw.trim();
+  if (!q) return null;
+  if (/^[\d\s.,+\-*/×÷^%()x]+$/.test(q) && /\d/.test(q) && /[+\-*/×÷^%x]/.test(q.replace(/^[-+]/, ''))) {
+    try {
+      const v = evalExpr(q);
+      if (!isFinite(v)) return null;
+      return { kind: 'calc', title: fmtNum(v), copy: fmtNum(v).replace(/,/g, ''), sub: q + ' · Calculator · Enter copies' };
+    } catch (e) {
+      if (e.message === 'div0') return { kind: 'calc', title: 'Can’t divide by zero', copy: '', sub: q + ' · Calculator' };
+      return null;
+    }
+  }
+  const u = /^(-?[\d.,]+)\s*([a-z°]+)\s+(?:in|to|as)\s+([a-z°]+)$/i.exec(q);
+  if (u) {
+    const from = UNITS[u[2].toLowerCase().replace('°', '')]; const to = UNITS[u[3].toLowerCase().replace('°', '')];
+    const n = parseFloat(u[1].replace(/,/g, ''));
+    if (from && to && from[0] === to[0] && isFinite(n)) {
+      let v;
+      if (from[0] === 'temp') v = from[2] === to[2] ? n : (from[2] === '°F' ? (n - 32) * 5 / 9 : n * 9 / 5 + 32);
+      else v = n * from[1] / to[1];
+      const t = fmtNum(v, 2) + ' ' + to[2];
+      return { kind: 'unit', title: t, copy: fmtNum(v, 2).replace(/,/g, ''), sub: fmtNum(n) + ' ' + from[2] + ' · Calculator · Enter copies' };
+    }
+  }
+  const n = norm(q);
+  const asksTime = /\btime\b/.test(n);
+  const place = n.replace(/^(what )?time (is it )?in /, '').replace(/ time$/, '').replace(/^time /, '');
+  const city = CITIES.find((c) => { const cn = norm(c[0]); return asksTime ? (place.length >= 3 && cn.startsWith(place)) : cn === n; });
+  if (city) {
+    const here = tzParts('Europe/Lisbon'); const there = tzParts(city[1]);
+    const diff = Math.round((Date.UTC(there.year, there.month - 1, there.day, there.hour, there.minute) - Date.UTC(here.year, here.month - 1, here.day, here.hour, here.minute)) / 3600000);
+    const when = new Intl.DateTimeFormat('en-GB', { timeZone: city[1], weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(NOW));
+    const hhmm = String(there.hour).padStart(2, '0') + ':' + String(there.minute).padStart(2, '0');
+    const rel = diff === 0 ? 'same time as Lisbon' : (diff > 0 ? '+' + diff : '−' + Math.abs(diff)) + ' h from Lisbon';
+    return { kind: 'time', title: city[0] + ' ' + hhmm, copy: hhmm, sub: when + ' · ' + rel + ' · Clock' };
+  }
+  return null;
+}
+function ext(name) { const m = /\.([a-z0-9]+)$/i.exec(name); return m ? m[1].toLowerCase() : ''; }
+function opener(f) {
+  if (/\.tar\.xz$|\.zip$/.test(f.name)) return 'Acervo';
+  const e = ext(f.name);
+  if (['jpg', 'jpeg', 'png'].includes(e)) return 'Images';
+  if (e === 'pdf') return 'Browser';
+  if (e === 'ods') return null;
+  return 'Text Editor';
+}
+function fileMark(f) {
+  const e = ext(f.name);
+  if (['jpg', 'jpeg', 'png'].includes(e)) return { color: '#B83A8E', glyph: G.images };
+  if (e === 'pdf') return { color: '#D93B42', mark: 'PDF' };
+  if (e === 'rs') return { color: '#A15C12', mark: 'RS' };
+  if (e === 'toml') return { color: '#2A3247', mark: 'TOML' };
+  if (e === 'md') return { color: '#2A3247', mark: 'MD' };
+  if (e === 'ods') return { color: '#23864A', mark: 'ODS' };
+  if (/\.tar\.xz$/.test(f.name)) return { color: '#5D6680', mark: 'TAR' };
+  return { color: '#2A3247', glyph: G.doc };
+}
+function when(t) {
+  const d = new Date(t); const today = new Date(NOW);
+  const days = Math.floor((Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()) - Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())) / 86400000);
+  const hm = String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+  if (days === 0) return 'Today ' + hm;
+  if (days === 1) return 'Yesterday';
+  return d.getUTCDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()];
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { open: true, q: '', scope: 'all', sel: 0, theme: 'dark', dnd: false, learn: {}, recent: ['app:terminal', 'app:acervo', 'file:' + P + '/README.md', 'file:' + P + '/images/desktop/image.toml'], status: 'Launcher open · start typing' };
+  }
+  actionName(a) {
+    if (a.id === 'theme') return this.state.theme === 'dark' ? 'Switch to light appearance' : 'Switch to dark appearance';
+    if (a.id === 'dnd') return this.state.dnd ? 'Turn off Do Not Disturb' : 'Turn on Do Not Disturb';
+    return a.name;
+  }
+  // Pure search: returns { answer, top, groups, total }
+  search(raw, scope) {
+    scope = scope || 'all';
+    const q = norm(raw);
+    const learnt = this.state.learn[q];
+    const out = [];
+    const push = (kind, obj, s, extra) => { if (s > 0) out.push(Object.assign({ kind, key: kind + ':' + obj.id, obj, s: s + ({ app: 8, act: 4, set: 2, file: 0 })[kind] + (learnt === kind + ':' + obj.id ? 30 : 0) }, extra || {})); };
+    APPS.forEach((a) => {
+      const ns = nameScore(q, a.name); const ak = akaScore(q, a.aka); const ks = kwScore(q, a.kw);
+      const best = Math.max(ns, ak ? ak.s : 0, ks);
+      push('app', a, best, { via: ak && ak.s === best && ns < best ? ak.a : null });
+    });
+    ACTIONS.forEach((a) => { const nm = this.actionName(a); push('act', Object.assign({}, a, { name: nm }), Math.max(nameScore(q, nm), kwScore(q, a.kw))); });
+    SETTINGS.forEach((st) => push('set', st, Math.max(nameScore(q, st.name), kwScore(q, st.kw))));
+    FILES.forEach((f) => {
+      const base = Math.max(nameScore(q, f.name), nameScore(q, f.name.replace(/\.[^.]+$/, '')), kwScore(q, f.dir) ? 40 : 0);
+      push('file', f, base ? base + Math.max(0, 5 - Math.floor((NOW - f.mtime) / 86400000)) : 0);
+    });
+    out.sort((a, b) => b.s - a.s || a.obj.name.localeCompare(b.obj.name));
+    const answer = scope === 'all' ? answerFor(raw) : null;
+    const pool = scope === 'all' ? out : out.filter((r) => r.kind === scope);
+    const top = scope === 'all' && pool.length && pool[0].s >= 70 ? pool[0] : null;
+    const groups = {};
+    ['app', 'act', 'set', 'file'].forEach((k) => { groups[k] = pool.filter((r) => r.kind === k && r !== top); });
+    return { answer, top, groups, total: pool.length };
+  }
+  listAll(scope) {
+    if (scope === 'app') return APPS.map((a) => ({ kind: 'app', key: 'app:' + a.id, obj: a }));
+    if (scope === 'act') return ACTIONS.map((a) => ({ kind: 'act', key: 'act:' + a.id, obj: Object.assign({}, a, { name: this.actionName(a) }) })).sort((a, b) => a.obj.name.localeCompare(b.obj.name));
+    if (scope === 'set') return SETTINGS.map((st) => ({ kind: 'set', key: 'set:' + st.id, obj: st })).sort((a, b) => a.obj.name.localeCompare(b.obj.name));
+    return FILES.slice().sort((a, b) => b.mtime - a.mtime).map((f) => ({ kind: 'file', key: 'file:' + f.id, obj: f }));
+  }
+  suggestion(raw) {
+    const q = norm(raw);
+    if (q.length < 4) return null;
+    let best = null;
+    APPS.forEach((a) => { const d = osa(q, norm(a.name)); if (d <= 2 && (!best || d < best.d)) best = { d, a }; });
+    return best ? best.a : null;
+  }
+  // Rows in display order, each selectable
+  rows() {
+    const st = this.state;
+    const q = st.q.trim();
+    if (!q && st.scope === 'all') return { grid: true, groups: [] };
+    const groups = [];
+    if (!q) {
+      groups.push({ title: GROUP_TITLE[st.scope] + ' · ' + (st.scope === 'file' ? 'newest first' : 'A to Z'), rows: this.listAll(st.scope) });
+      return { grid: false, groups };
+    }
+    const r = this.search(q, st.scope);
+    if (r.answer) groups.push({ title: 'Answer', rows: [{ kind: 'ans', key: 'ans', obj: r.answer }] });
+    if (r.top) groups.push({ title: 'Top hit', rows: [Object.assign({ isTop: true }, r.top)] });
+    ['app', 'act', 'set', 'file'].forEach((k) => {
+      const all = r.groups[k];
+      const cap = st.scope === 'all' ? CAP[k] : 12;
+      const rows = all.slice(0, cap);
+      if (all.length > cap) rows.push({ kind: 'more', key: 'more:' + k, scope: k, count: all.length });
+      if (k === 'file' && (st.scope === 'all' || st.scope === 'file') && /[a-z]/i.test(q)) rows.push({ kind: 'find', key: 'find', q });
+      if (rows.length) groups.push({ title: GROUP_TITLE[k], rows });
+    });
+    if (!r.answer && !r.total) {
+      const sug = this.suggestion(q);
+      const rows = [];
+      if (sug) rows.push({ kind: 'app', key: 'app:' + sug.id, obj: sug, didYouMean: true });
+      rows.push({ kind: 'find', key: 'find', q });
+      return { grid: false, groups: [{ title: 'No matches', rows }] };
+    }
+    return { grid: false, groups };
+  }
+  flat() { const r = this.rows(); return r.grid ? [] : [].concat(...r.groups.map((g) => g.rows)); }
+  gridApps() { return APPS.slice().sort((a, b) => a.name.localeCompare(b.name)); }
+  pushRecent(key) { const rec = [key].concat(this.state.recent.filter((k) => k !== key)).slice(0, 4); return rec; }
+  learnFor(key) {
+    const q = norm(this.state.q);
+    if (!q) return this.state.learn;
+    const learn = Object.assign({}, this.state.learn);
+    for (let i = 1; i <= q.length; i++) learn[q.slice(0, i)] = key;
+    return learn;
+  }
+  close(status) { this.setState({ open: false, q: '', scope: 'all', sel: 0, status }); }
+  run(row, secondary) {
+    if (!row) return;
+    const st = this.state;
+    if (row.kind === 'more') { this.setState({ scope: row.scope, sel: 0, status: 'Showing all ' + row.count + ' ' + GROUP_TITLE[row.scope].toLowerCase() }); return; }
+    if (row.kind === 'find') { this.close('Opened Acervo searching for “' + row.q + '”'); return; }
+    if (row.kind === 'ans') { this.close(row.obj.copy ? 'Copied ' + row.obj.copy + ' to the clipboard' : 'Nothing to copy'); return; }
+    const learn = this.learnFor(row.key);
+    if (row.kind === 'app') {
+      const a = row.obj;
+      this.setState({ learn, recent: this.pushRecent(row.key) });
+      this.close(secondary ? 'Opened a new ' + a.name + ' window' : 'Opened ' + a.name);
+      return;
+    }
+    if (row.kind === 'set') { this.setState({ learn }); this.close('Opened Settings › ' + PANES[row.obj.pane] + ' › ' + row.obj.name); return; }
+    if (row.kind === 'file') {
+      const f = row.obj;
+      this.setState({ learn, recent: this.pushRecent(row.key) });
+      if (secondary) { this.close('Showed ' + f.name + ' in Acervo, selected, in ' + f.dir); return; }
+      const app = opener(f);
+      if (!app) { this.close('No app opens .' + ext(f.name) + ' files yet · Software can find one'); return; }
+      this.close('Opened ' + f.name + ' in ' + app + (f.name === 'eqos' ? ' (scripts open, never run)' : ''));
+      return;
+    }
+    if (row.kind === 'act') {
+      const id = row.obj.id;
+      this.setState({ learn });
+      if (id === 'theme') { const theme = st.theme === 'dark' ? 'light' : 'dark'; this.setState({ theme }); this.close('Switched to ' + theme + ' appearance'); return; }
+      if (id === 'dnd') { const dnd = !st.dnd; this.setState({ dnd }); this.close(dnd ? 'Do Not Disturb on · until you turn it off' : 'Do Not Disturb off'); return; }
+      if (id === 'newterm') { this.setState({ recent: this.pushRecent('app:terminal') }); this.close('Opened a new Terminal window'); return; }
+      if (id === 'previous') { this.close('Would ask first: restart into the previous image? (demo)'); return; }
+      this.close('Would ' + row.obj.name.toLowerCase() + ' (demo)');
+    }
+  }
+  openGrid(i) { const a = this.gridApps()[i]; if (a) this.run({ kind: 'app', key: 'app:' + a.id, obj: a }); }
+  key(e) {
+    const st = this.state;
+    const k = e.key;
+    if ((e.ctrlKey || e.metaKey) && /^[1-5]$/.test(k)) { e.preventDefault && e.preventDefault(); this.setState({ scope: SCOPES[Number(k) - 1][0], sel: 0 }); return; }
+    const grid = !st.q.trim() && st.scope === 'all';
+    const n = grid ? APPS.length : this.flat().length;
+    if (k === 'Escape') { e.preventDefault && e.preventDefault(); if (st.q || st.scope !== 'all') this.setState({ q: '', scope: 'all', sel: 0, status: 'Cleared · Esc again closes' }); else this.close('Launcher closed'); return; }
+    if (k === 'ArrowDown') { e.preventDefault && e.preventDefault(); this.setState({ sel: Math.min(n - 1, st.sel + (grid ? 6 : 1)) }); return; }
+    if (k === 'ArrowUp') { e.preventDefault && e.preventDefault(); this.setState({ sel: Math.max(0, st.sel - (grid ? 6 : 1)) }); return; }
+    if (grid && k === 'ArrowRight') { e.preventDefault && e.preventDefault(); this.setState({ sel: Math.min(n - 1, st.sel + 1) }); return; }
+    if (grid && k === 'ArrowLeft') { e.preventDefault && e.preventDefault(); this.setState({ sel: Math.max(0, st.sel - 1) }); return; }
+    if (k === 'Enter') {
+      e.preventDefault && e.preventDefault();
+      if (grid) { this.openGrid(st.sel); return; }
+      this.run(this.flat()[st.sel], e.ctrlKey || e.metaKey);
+    }
+  }
+  typed(v) { this.setState({ q: v, sel: 0, status: v ? 'Searching ' + (this.state.scope === 'all' ? 'everything' : GROUP_TITLE[this.state.scope].toLowerCase()) : 'Launcher open · start typing' }); }
+  toggle() {
+    if (this.state.open) { this.close('Launcher closed'); return; }
+    this.setState({ open: true, q: '', scope: 'all', sel: 0, status: 'Launcher open · start typing' });
+    setTimeout(() => { if (typeof document !== 'undefined') { const el = document.getElementById('ln-q'); if (el) el.focus(); } }, 30);
+  }
+  renderVals() {
+    const st = this.state;
+    const dark = st.theme === 'dark';
+    const T = dark
+      ? { text: '#EEF1F8', sub: '#A4ACC0', hover: 'rgba(255,255,255,.06)', field: 'rgba(255,255,255,.07)', fieldBorder: 'rgba(255,255,255,.12)', chip: 'rgba(255,255,255,.08)', panel: 'background:rgba(20,26,44,.72);-webkit-backdrop-filter:blur(40px) saturate(200%);backdrop-filter:blur(40px) saturate(200%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 30px 80px rgba(0,0,0,.5)', bar: 'background:rgba(255,255,255,.10);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);color:#EEF1F8', dock: 'background:rgba(255,255,255,.10);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(0,0,0,.18)', scene: '#0b1020', blobs: ['#1F6FD1', '#a23bff', '#12a594'], win: '#141A2C', winText: '#C9D0E2', mark: 'rgba(255,255,255,.12)' }
+      : { text: '#0E1324', sub: '#4A5268', hover: 'rgba(14,19,36,.05)', field: 'rgba(14,19,36,.05)', fieldBorder: 'rgba(14,19,36,.12)', chip: 'rgba(14,19,36,.06)', panel: 'background:rgba(255,255,255,.74);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);border:1px solid rgba(14,19,36,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 30px 80px rgba(14,19,36,.22)', bar: 'background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);color:#0E1324', dock: 'background:rgba(255,255,255,.40);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.7);box-shadow:0 8px 24px rgba(14,19,36,.12)', scene: '#e9eef7', blobs: ['#b9d2ff', '#ffc9a8', '#bfe8df'], win: '#F5F7FB', winText: '#2A3247', mark: 'rgba(14,19,36,.08)' };
+    const rowsInfo = this.rows();
+    const flat = rowsInfo.grid ? [] : [].concat(...rowsInfo.groups.map((g) => g.rows));
+    const sel = Math.min(st.sel, Math.max(0, (rowsInfo.grid ? APPS.length : flat.length) - 1));
+    let idx = -1;
+    const iconBox = (size, color) => 'width:' + size + 'px;height:' + size + 'px;border-radius:' + Math.round(size * 0.27) + 'px;background:' + color;
+    const groups = rowsInfo.groups.map((g, gi) => ({
+      title: g.title,
+      headStyle: 'font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:' + T.sub + ';padding:' + (gi ? '10px' : '2px') + ' 10px 4px',
+      rows: g.rows.map((r) => {
+        idx += 1;
+        const me = idx;
+        const on = me === sel;
+        const big = !!r.isTop || r.kind === 'ans';
+        let title = ''; let sub = ''; let color = T.mark; let glyph = ''; let mark = ''; let keys = '';
+        if (r.kind === 'app') { title = r.obj.name; sub = r.didYouMean ? 'Did you mean ' + r.obj.name + '?' : r.obj.desc + (r.via ? ' · known elsewhere as ' + r.via : ''); color = r.obj.color; glyph = r.obj.glyph; keys = on ? 'Enter opens · Ctrl Enter new window' : ''; }
+        if (r.kind === 'act') { title = r.obj.name; sub = 'Action' + (r.obj.keys ? ' · ' + r.obj.keys : ''); color = '#2A3247'; glyph = r.obj.glyph; keys = on ? 'Enter runs' : ''; }
+        if (r.kind === 'set') { title = r.obj.name; sub = 'Settings › ' + PANES[r.obj.pane]; color = '#5D6680'; glyph = G.settings; keys = on ? 'Enter opens' : ''; }
+        if (r.kind === 'file') { const fm = fileMark(r.obj); title = r.obj.name; sub = r.obj.dir + ' · ' + when(r.obj.mtime); color = fm.color; glyph = fm.glyph || ''; mark = fm.mark || ''; keys = on ? 'Enter opens · Ctrl Enter shows in Acervo' : ''; }
+        if (r.kind === 'ans') { title = r.obj.title; sub = r.obj.sub; color = r.obj.kind === 'time' ? '#2A3247' : '#D9620F'; glyph = r.obj.kind === 'time' ? G.clock : G.calculator; keys = on && r.obj.copy ? 'Enter copies' : ''; }
+        if (r.kind === 'more') { title = 'Show all ' + r.count + ' ' + GROUP_TITLE[r.scope].toLowerCase(); sub = 'Ctrl ' + (SCOPES.findIndex((s) => s[0] === r.scope) + 1); glyph = G.down; keys = ''; }
+        if (r.kind === 'find') { title = 'Search Acervo for “' + r.q + '”'; sub = 'Inside files, by content and name'; glyph = G.find; color = '#1F6FD1'; keys = on ? 'Enter' : ''; }
+        const size = big ? 40 : 28;
+        const ink = on ? '#FFFFFF' : T.text;
+        return {
+          domId: 'ln-opt-' + me,
+          selected: on ? 'true' : 'false',
+          run: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.run(r, e && (e.ctrlKey || e.metaKey)); },
+          hover: () => { if (this.state.sel !== me) this.setState({ sel: me }); },
+          style: 'height:' + (big ? 64 : 44) + 'px;color:' + ink + ';background:' + (on ? '#1F6FD1' : 'transparent'),
+          iconStyle: iconBox(size, (r.kind === 'more' || (r.kind === 'find' && !on)) ? T.mark : color) + (r.kind === 'more' ? '' : ''),
+          hasGlyph: !!glyph, hasMark: !glyph && !!mark,
+          glyph, glyphSize: big ? 22 : 16, glyphInk: (r.kind === 'more' || r.kind === 'find') && !on ? T.text : '#FFFFFF',
+          mark, markStyle: 'font:700 ' + (mark.length > 3 ? 7.5 : 9) + 'px Inter,system-ui,sans-serif;color:#fff;letter-spacing:.02em',
+          title, sub,
+          titleStyle: 'font-size:' + (r.kind === 'ans' ? 24 : big ? 16 : 14) + 'px;font-weight:' + (big ? 600 : 500) + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums',
+          subStyle: 'font-size:12px;color:' + (on ? 'rgba(255,255,255,.86)' : T.sub) + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis',
+          keys, keyStyle: "font:500 11px 'JetBrains Mono',ui-monospace,monospace;color:rgba(255,255,255,.86);white-space:nowrap;flex:none"
+        };
+      })
+    }));
+    const gridApps = this.gridApps();
+    const recentRows = st.recent.map((key) => {
+      const [kind, ...rest] = key.split(':'); const id = rest.join(':');
+      if (kind === 'app') { const a = APPS.find((x) => x.id === id); return { name: a.name, color: a.color, glyph: a.glyph, open: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.run({ kind: 'app', key, obj: a }); } }; }
+      const f = FILES.find((x) => x.id === id); const fm = fileMark(f);
+      return { name: f.name, color: fm.color, glyph: fm.glyph || G.doc, open: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.run({ kind: 'file', key, obj: f }); } };
+    });
+    const activeId = rowsInfo.grid ? 'ln-grid-' + sel : (flat.length ? 'ln-opt-' + sel : '');
+    const dockApps = [['launcher', 'Launcher', null], ['acervo', 'Acervo', G.acervo], ['terminal', 'Terminal', G.terminal], ['browser', 'Browser', G.browser], ['settings', 'Settings', G.settings]];
+    const running = st.recent.filter((k) => k.startsWith('app:')).map((k) => k.slice(4));
+    return {
+      sceneStyle: 'position:relative;width:1328px;height:720px;border-radius:16px;overflow:hidden;background:' + T.scene + ';transition:background .3s',
+      blobA: 'position:absolute;left:-80px;top:140px;width:620px;height:520px;border-radius:50%;background:' + T.blobs[0] + ';filter:blur(110px);opacity:.5',
+      blobB: 'position:absolute;left:860px;top:-80px;width:540px;height:440px;border-radius:50%;background:' + T.blobs[1] + ';filter:blur(120px);opacity:.3',
+      blobC: 'position:absolute;left:560px;top:430px;width:480px;height:360px;border-radius:50%;background:' + T.blobs[2] + ';filter:blur(130px);opacity:.25',
+      winStyle: 'position:absolute;left:90px;top:120px;width:620px;height:340px;border-radius:18px;background:' + T.win + ';border:1px solid ' + (dark ? 'rgba(255,255,255,.12)' : 'rgba(14,19,36,.10)') + ';box-shadow:0 30px 70px rgba(0,0,0,' + (dark ? '.5' : '.18') + ');overflow:hidden',
+      winBar: 'height:40px;display:flex;align-items:center;gap:10px;padding:0 14px;color:' + T.sub + ';font-size:13px',
+      winTitle: 'flex:1;text-align:center;margin-right:62px;color:' + T.sub,
+      winBody: "padding:6px 18px;font:400 13px/22px 'JetBrains Mono',ui-monospace,monospace;color:" + T.winText,
+      barStyle: 'position:absolute;left:0;right:0;top:0;height:28px;display:flex;align-items:center;gap:18px;padding:0 14px;font-size:13px;white-space:nowrap;' + T.bar,
+      symbolStyle: 'display:block;flex:none;margin:0 -2px;' + (dark ? '' : 'filter:invert(1) brightness(.2)'),
+      barInk: T.text,
+      dnd: st.dnd,
+      open: st.open,
+      panelStyle: 'position:absolute;left:324px;top:84px;width:680px;max-height:540px;box-sizing:border-box;border-radius:22px;padding:10px;display:flex;flex-direction:column;gap:10px;color:' + T.text + ';' + T.panel,
+      fieldStyle: 'background:' + T.field + ';border:1px solid ' + T.fieldBorder + ';color:' + T.text + ';caret-color:#66A9EA',
+      textColor: T.text, subColor: T.sub,
+      q: st.q, hasQuery: !!st.q,
+      onInput: (e) => this.typed(e.target.value),
+      onKey: (e) => this.key(e),
+      clear: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.typed(''); },
+      chips: SCOPES.map((s, i) => ({ label: s[1], key: 'Ctrl ' + (i + 1), checked: st.scope === s[0] ? 'true' : 'false', keyStyle: "font:400 10px 'JetBrains Mono',ui-monospace,monospace;opacity:.7", style: st.scope === s[0] ? 'background:#1F6FD1;color:#fff' : 'background:' + T.chip + ';color:' + T.text, pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ scope: s[0], sel: 0 }); } })),
+      listStyle: 'flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:2px;padding:0 2px',
+      headStyle: 'font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:' + T.sub + ';padding:4px 10px',
+      empty: rowsInfo.grid, listing: !rowsInfo.grid,
+      recent: recentRows.map((r) => ({ name: r.name, glyph: r.glyph, open: r.open, style: 'height:40px;flex:1;min-width:0;padding:0 8px;gap:8px;color:' + T.text + ';background:' + T.hover, iconStyle: 'width:24px;height:24px;border-radius:7px;background:' + r.color, nameStyle: 'font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' })),
+      grid: gridApps.map((a, i) => ({
+        domId: 'ln-grid-' + i, name: a.name, glyph: a.glyph, selected: i === sel && rowsInfo.grid ? 'true' : 'false',
+        open: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.openGrid(i); },
+        hover: () => { if (this.state.sel !== i) this.setState({ sel: i }); },
+        style: 'color:' + T.text + ';background:' + (i === sel && rowsInfo.grid ? (dark ? 'rgba(255,255,255,.12)' : 'rgba(14,19,36,.08)') : 'transparent') + ';box-shadow:' + (i === sel && rowsInfo.grid ? 'inset 0 0 0 2px #1F6FD1' : 'none'),
+        iconStyle: 'width:56px;height:56px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:' + a.color + ';box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 12px rgba(0,0,0,.2)'
+      })),
+      groups,
+      noResults: false, noText: '',
+      activeId,
+      footStyle: "display:flex;justify-content:space-between;align-items:center;height:28px;padding:0 10px;border-top:1px solid " + T.fieldBorder + ";font:400 11px 'JetBrains Mono',ui-monospace,monospace;color:" + T.sub,
+      footKeys: rowsInfo.grid ? '← → ↑ ↓ move · Enter opens · Esc closes' : '↑ ↓ move · Enter runs · Ctrl Enter alternate · Esc clears',
+      dockStyle: 'position:absolute;left:50%;bottom:14px;transform:translateX(-50%);height:72px;border-radius:24px;padding:0 10px;display:flex;align-items:center;gap:10px;box-sizing:border-box;' + T.dock,
+      dock: dockApps.map((d) => ({
+        label: d[1], isSymbol: !d[2], isGlyph: !!d[2], glyph: d[2] || '',
+        pressed: d[0] === 'launcher' ? (st.open ? 'true' : 'false') : 'false',
+        style: 'background:' + (d[0] === 'launcher' ? '#0050A0' : APPS.find((a) => a.id === d[0]).color) + (d[0] === 'launcher' && st.open ? ';box-shadow:0 0 0 2px #66A9EA' : ''),
+        dot: 'position:absolute;bottom:-8px;left:24px;width:4px;height:4px;border-radius:50%;background:' + (running.includes(d[0]) ? (dark ? 'rgba(238,241,248,.8)' : 'rgba(14,19,36,.6)') : 'transparent'),
+        press: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (d[0] === 'launcher') this.toggle(); else { this.setState({ recent: this.pushRecent('app:' + d[0]) }); this.close('Opened ' + d[1] + ' from the dock'); } }
+      })),
+      stop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
+      clickOutside: () => { if (this.state.open) this.close('Clicked outside · launcher closed'); },
+      status: st.status
+    };
+  }
+}
+</script>
+</body>
+</html>

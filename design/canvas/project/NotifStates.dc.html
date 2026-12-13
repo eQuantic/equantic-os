@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notifications: states and research</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:22px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;min-width:0}
+.scr{position:relative;height:230px;border-radius:14px;overflow:hidden;background:#0b1020}
+.bn{border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;box-sizing:border-box;background:rgba(20,26,44,.86);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 12px 30px rgba(0,0,0,.4);color:#eef1f8;font-size:12px}
+.cap{font-size:12.5px;line-height:18px;color:#c9d0e2}
+.card{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card strong{font-size:14px}.card .src{font-size:11.5px;color:#a4acc0}.card .says{font-size:12.5px;line-height:18px;color:#c9d0e2}.card .so{font-size:12.5px;line-height:18px;color:#66A9EA}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:7px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.k{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);white-space:nowrap}
+</style>
+</helmet>
+<div style="width:1440px;height:1900px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Notifications · states and research</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">The moments the centre doesn’t show: locked, in Do Not Disturb, presenting, flooded, read aloud. Then what others do and the decisions D27 to D31.</p>
+  </div>
+
+  <section class="panel" aria-label="States">
+    <h2 style="margin:0;font-size:17px;font-weight:600">States</h2>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr" style="background:linear-gradient(160deg,#16244a,#0b1020)">
+          <div style="position:absolute;left:0;right:0;top:34px;text-align:center;font-size:44px;font-weight:300;letter-spacing:-.02em">21:12</div>
+          <div style="position:absolute;left:0;right:0;top:92px;text-align:center;font-size:13px;color:#c9d0e2">Sunday 13 December</div>
+          <div class="bn" style="position:absolute;left:50%;top:128px;transform:translateX(-50%);width:270px;flex-direction:row;align-items:center;gap:10px"><span style="width:18px;height:18px;border-radius:5px;background:#6B5BD6"></span><span style="flex:1">9 from Claude</span><span class="mono">21:10</span></div>
+          <div class="bn" style="position:absolute;left:50%;top:176px;transform:translateX(-50%);width:270px;flex-direction:row;align-items:center;gap:10px"><span style="width:18px;height:18px;border-radius:5px;background:#2FBF5B"></span><span style="flex:1">1 from Messages</span><span class="mono">20:25</span></div>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">Locked.</strong> Count and app only, by default. No title, no body, no sender: someone at your desk learns nothing. Requests wait for the unlock.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr">
+          <div style="position:absolute;left:0;right:0;top:0;height:22px;background:rgba(255,255,255,.10);display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:0 10px;font-size:11px"><svg width="12" height="12" viewBox="0 0 24 24" aria-label="Do Not Disturb is on"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" fill="#EEF1F8"/></svg>21:30</div>
+          <div class="bn" style="position:absolute;right:10px;top:32px;width:250px;box-shadow:0 0 0 2px #66A9EA"><span style="color:#c9d0e2">Clock · notified anyway</span><strong style="font-size:13px">Alarm · 21:30</strong></div>
+          <div class="bn" style="position:absolute;left:14px;bottom:14px;width:290px;background:linear-gradient(135deg,rgba(31,111,209,.3),rgba(20,26,44,.9))"><span style="color:#a9cdf3">Do Not Disturb ended</span><span style="font-size:12.5px">9 waited: Claude 6, Messages 2, Calendar 1</span></div>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">Do Not Disturb.</strong> Only urgent passes, labelled “notified anyway” so you know why. When it ends, one card says what waited, never nine banners at once.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr">
+          <div style="position:absolute;left:16px;right:16px;top:16px;bottom:16px;border-radius:10px;background:#1b2234;box-shadow:inset 0 0 0 2px #FF5A52"></div>
+          <div style="position:absolute;left:28px;top:26px;height:22px;padding:0 10px;border-radius:11px;background:#FF5A52;color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center">Sharing your screen</div>
+          <div style="position:absolute;right:28px;top:26px;height:22px;padding:0 10px;border-radius:11px;background:rgba(255,255,255,.12);font-size:11px;display:flex;align-items:center;gap:6px"><svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" fill="#EEF1F8"/></svg>3 waiting</div>
+          <div style="position:absolute;left:0;right:0;top:110px;text-align:center;font-size:14px;color:#a4acc0">slides.pdf</div>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">Presenting or sharing.</strong> Do Not Disturb turns on by itself and nothing reaches the shared screen. A small count says how many wait, visible only to you.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr">
+          <div class="bn" style="position:absolute;right:10px;top:14px;width:270px"><span style="color:#c9d0e2">Claude · now</span><strong style="font-size:13px">12 updates in the last minute</strong><span style="color:#c9d0e2">Grouped into their 4 sessions</span><div style="display:flex;gap:6px;margin-top:4px"><span style="flex:1;height:26px;border-radius:8px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center">Show</span><span style="flex:1;height:26px;border-radius:8px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center">Show quietly</span></div></div>
+          <div class="mono" style="position:absolute;left:14px;bottom:14px;line-height:16px">burst: &gt; 10 a minute from one app<br>→ 1 banner, the app is rate limited</div>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">A flood.</strong> Past ten a minute, one app gets one banner for all of it, with Show quietly right there. The screen never fills with copies.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr" style="padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px">
+          <span class="mono" style="color:#ACF27F">screen reader · polite</span>
+          <span style="font-size:13px;line-height:19px;color:#eef1f8">“Notification from Calendar. Design review in 10 minutes. Two actions: Join, Snooze. Super N to open.”</span>
+          <span class="mono" style="color:#F5B83D">screen reader · assertive</span>
+          <span style="font-size:13px;line-height:19px;color:#eef1f8">“Urgent. Clock. Alarm 21:30. Stop or snooze.”</span>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">Read aloud.</strong> Normal ones wait for a pause in speech; urgent ones interrupt. The text names the actions and the key to reach them, never “new notification”.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr" style="display:flex;gap:16px;align-items:center;justify-content:center">
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:center"><div class="bn" style="width:150px;transform:translateX(0);opacity:1"><strong style="font-size:12px">Slides in</strong><span style="color:#c9d0e2">240 ms from the right</span></div><span class="mono">default</span></div>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:center"><div class="bn" style="width:150px;opacity:.85"><strong style="font-size:12px">Fades in</strong><span style="color:#c9d0e2">160 ms, no movement</span></div><span class="mono">Reduce motion</span></div>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">Motion, contrast, time.</strong> Reduce motion fades instead of sliding. Increase contrast makes banners solid with a 2 px edge. “Until dismissed” keeps every banner until you act.</span>
+      </div>
+    </div>
+  </section>
+
+  <div style="display:flex;gap:24px">
+    <section class="panel" aria-label="Keys" style="width:460px;flex:none">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Keys</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:46%">Keys</th><th scope="col">Does</th></tr></thead>
+        <tbody>
+          <tr><td><span class="k">Super N</span></td><td>Open or close the centre</td></tr>
+          <tr><td><span class="k">Super Shift N</span></td><td>Focus the newest banner</td></tr>
+          <tr><td><span class="k">Enter</span></td><td>Its default action</td></tr>
+          <tr><td><span class="k">Tab</span></td><td>Its actions, then reply</td></tr>
+          <tr><td><span class="k">Space</span></td><td>Expand a thread</td></tr>
+          <tr><td><span class="k">Delete</span></td><td>Clear it, Undo for 6 s</td></tr>
+          <tr><td><span class="k">Super D</span></td><td>Do Not Disturb on or off</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="panel" aria-label="Sampling" style="flex:1">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Sampling</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:18%">System</th><th scope="col" style="width:48%">What it has</th><th scope="col">We take</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" style="font-weight:600">iOS / iPadOS</th><td>Interruption levels (passive, active, time-sensitive, critical), thread identifiers, scheduled summary, Focus</td><td>Levels, threads, summaries</td></tr>
+          <tr><th scope="row" style="font-weight:600">Android</th><td>Channels with an importance each, a Conversations section, live updates for ongoing jobs</td><td>Per-kind levels, jobs in place</td></tr>
+          <tr><th scope="row" style="font-weight:600">freedesktop</th><td>urgency low, normal, critical; replaces_id; actions; hints. GNOME and KDE build on it</td><td>The base contract, unchanged</td></tr>
+          <tr><th scope="row" style="font-weight:600">GNOME 48</th><td>Stacks by app in the list, still in time order</td><td>Stacks, plus threads inside</td></tr>
+          <tr><th scope="row" style="font-weight:600">macOS</th><td>Grouping by app or thread, Focus, summaries of notifications on recent versions</td><td>Group by thread as the default</td></tr>
+          <tr><th scope="row" style="font-weight:600">Windows 11</th><td>Toasts, “turn off notifications from this app” on the toast, Do not disturb</td><td>The off switch on the notification</td></tr>
+        </tbody>
+      </table>
+      <span class="mono">From documented behaviour of each platform, as of 2026; re-check on devices in round 2.</span>
+    </section>
+  </div>
+
+  <section aria-label="Theory" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+    <div class="card"><strong>Repeated alerts get ignored</strong><span class="src">Ancker et al., BMC Medical Informatics 2017</span><span class="says">Clinicians accepted alerts less often the more they had already seen, repeats above all.</span><span class="so">So threads, in-place updates and the burst fold: one card, not twelve.</span></div>
+    <div class="card"><strong>Defer to a break</strong><span class="src">Iqbal &amp; Bailey, CHI 2008</span><span class="says">Holding notifications until a task breakpoint cut frustration and the time to resume.</span><span class="so">So Quiet, summaries, and the summary when you come back or leave Do Not Disturb.</span></div>
+    <div class="card"><strong>Phishing works through trust cues</strong><span class="src">Dhamija, Tygar &amp; Hearst, CHI 2006</span><span class="says">People judge by look and familiar names, not by the address behind a link.</span><span class="so">So the system draws the sender’s identity, and links are never one tap away in a notification.</span></div>
+    <div class="card"><strong>Most notifications aren’t opened</strong><span class="src">Pielot, Church &amp; de Oliveira, MobileHCI 2014</span><span class="says">About 60 a day, most handled later or not at all, with more stress as the count grew.</span><span class="so">So the weekly count per app, and a suggestion when 9 in 10 go unopened.</span></div>
+  </section>
+
+  <section class="panel" aria-label="Decisions">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Decisions · continue the log on board 05</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:6%">#</th><th scope="col" style="width:40%">Decision</th><th scope="col" style="width:38%">Because</th><th scope="col" style="width:16%">Status</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">D27</th><td>Threads and update-in-place are part of the app contract; one card per conversation, session or job</td><td>Repeats get ignored (Ancker 2017); iOS threads, Android live updates</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D28</th><td>Requests pin under Needs you; Clear all never clears them; the answer stays in the thread</td><td>A question you didn’t see is worse than a banner you did</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D29</th><td>Identity from the sandbox, plain-text bodies, likely scams folded, links never clickable from a notification</td><td>Phishing works through trust cues (Dhamija 2006)</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D30</th><td>A noise budget: weekly counts per app, a suggestion at 50 a week with under 1 in 10 opened, bursts over 10 a minute folded</td><td>Pielot 2014; alert fatigue</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D31</th><td>Lock screen count-only by default; Do Not Disturb on while presenting; summaries when it ends; banners can stay until dismissed</td><td>Iqbal &amp; Bailey 2008; WCAG 2.2.1</td><td style="color:#F5B83D">Proposed</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

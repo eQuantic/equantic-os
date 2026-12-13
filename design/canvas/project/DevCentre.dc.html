@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Developer panel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
+.seg{flex:1;height:28px;border:0;border-radius:8px;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.card{border-radius:14px;background:rgba(255,255,255,.06);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.mini{height:26px;padding:0 10px;border-radius:8px;border:0;background:rgba(255,255,255,.10);color:#eef1f8;font:500 12px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.mini:hover{background:rgba(255,255,255,.16)}
+.sw{width:34px;height:20px;border-radius:10px;border:0;padding:2px;cursor:pointer;display:flex;flex:none}
+.sw span{width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.fld{height:26px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#eef1f8;padding:0 8px;font:400 12.5px 'JetBrains Mono',ui-monospace,monospace;outline:none;width:120px}
+.lnk{border:0;background:transparent;color:#66A9EA;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer;padding:0 4px;height:26px}
+.dvb{height:22px;border:0;border-radius:7px;display:flex;align-items:center;gap:6px;padding:0 8px;cursor:pointer;font:600 12px 'JetBrains Mono',ui-monospace,monospace}
+.seg:focus-visible,.mini:focus-visible,.sw:focus-visible,.fld:focus-visible,.lnk:focus-visible,.dvb:focus-visible{outline:2px solid #66A9EA;outline-offset:1px}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1220px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Developer panel</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live, Development profile only. Start and stop project boxes, open ports by name over local HTTPS, share one on the network, restart a service and read its log.</p>
+  </div>
+
+  <div onClick="{{outside}}" onKeyDown="{{onKey}}" style="position:relative;width:1328px;height:680px;border-radius:16px;overflow:hidden;background:#0b1020">
+    <div aria-hidden="true" style="position:absolute;left:-80px;top:120px;width:620px;height:520px;border-radius:50%;background:#1F6FD1;filter:blur(110px);opacity:.42"></div>
+    <div aria-hidden="true" style="position:absolute;left:820px;top:-80px;width:540px;height:440px;border-radius:50%;background:#80B85C;filter:blur(130px);opacity:.22"></div>
+    <div aria-hidden="true" style="position:absolute;left:60px;top:80px;width:700px;height:470px;border-radius:18px;background:#141A2C;border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 70px rgba(0,0,0,.5);overflow:hidden">
+      <div style="height:40px;display:flex;align-items:center;gap:10px;padding:0 14px;color:#a4acc0;font-size:13px"><span style="width:14px;height:14px;border-radius:4px;background:#FF5A52"></span><span style="width:14px;height:14px;border-radius:4px;background:#F5B83D"></span><span style="width:14px;height:14px;border-radius:4px;background:#2FBF5B"></span><span style="flex:1;text-align:center;margin-right:62px">equantic-web · box dotnet-node — Terminal</span></div>
+      <div style="padding:8px 18px;font:400 13px/22px 'JetBrains Mono',ui-monospace,monospace;color:#c9d0e2">[equantic-web] $ pnpm dev<br>  VITE ready in 412 ms<br>  ➜  Local:   http://localhost:5173/<br>  ➜  Named:   https://web.equantic.test<br>[equantic-web] $ dotnet watch --project src/eQuantic.Web<br>  Now listening on: http://localhost:8080<br>  Named:            https://api.equantic.test</div>
+    </div>
+
+    <div style="position:absolute;left:0;right:0;top:0;height:28px;display:flex;align-items:center;gap:16px;padding:0 14px;font-size:13px;white-space:nowrap;background:rgba(255,255,255,.10);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%)">
+      <img src="/_blob/450307cfb3ec6f66202838ea08c10540" alt="System menu" width="22" height="22" style="display:block;flex:none;margin:0 -2px">
+      <strong style="font-weight:600">Terminal</strong><span>Shell</span><span>Edit</span><span>View</span><span>Window</span>
+      <span style="flex:1"></span>
+      <button class="dvb" aria-label="{{dvLabel}}" aria-expanded="{{openStr}}" onClick="{{toggle}}" style="{{dvStyle}}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4" fill="none" stroke="#EEF1F8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>{{dvCount}}</button>
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6.5a9 9 0 0 1 12 0M4.3 9a5.5 5.5 0 0 1 7.4 0M6.6 11.4a2 2 0 0 1 2.8 0" fill="none" stroke="#EEF1F8" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span style="font-variant-numeric:tabular-nums">Sun 13 Dec 20:40</span>
+    </div>
+
+    <sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
+      <section role="dialog" aria-label="Developer panel" onClick="{{stop}}" style="position:absolute;right:120px;top:36px;width:440px;max-height:628px;box-sizing:border-box;border-radius:22px;padding:10px;display:flex;flex-direction:column;gap:10px;color:#eef1f8;background:rgba(20,26,44,.76);-webkit-backdrop-filter:blur(40px) saturate(200%);backdrop-filter:blur(40px) saturate(200%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 24px 64px rgba(0,0,0,.5)">
+        <div role="tablist" aria-label="Developer panel" style="display:flex;gap:4px;padding:3px;border-radius:11px;background:rgba(255,255,255,.06)">
+          <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button class="seg" role="tab" aria-selected="{{t.selected}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+        </div>
+        <div style="flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px">
+          <sc-if value="{{onProjects}}" hint-placeholder-val="{{ true }}">
+            <sc-for list="{{projects}}" as="p" hint-placeholder-count="3">
+              <div class="card">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <span style="{{p.dot}}"></span>
+                  <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><strong style="font-size:13.5px">{{p.name}}</strong><span class="mono" style="color:#a4acc0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{p.meta}}</span></span>
+                  <button class="mini" onClick="{{p.power}}" style="{{p.powerStyle}}">{{p.powerLabel}}</button>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button class="mini" onClick="{{p.term}}">Terminal in box</button>
+                  <button class="mini" onClick="{{p.acervo}}">Acervo</button>
+                  <button class="mini" onClick="{{p.editor}}">Text Editor</button>
+                  <span style="flex:1"></span>
+                  <span class="mono" style="{{p.gitStyle}}">{{p.git}}</span>
+                </div>
+              </div>
+            </sc-for>
+            <span style="font-size:11.5px;line-height:16px;color:#a4acc0;padding:0 4px">A box is a rootless Podman container made from the project’s own recipe. Its toolchains stay inside; the folder is shared, nothing else.</span>
+          </sc-if>
+
+          <sc-if value="{{onPorts}}" hint-placeholder-val="{{ false }}">
+            <sc-if value="{{noPorts}}" hint-placeholder-val="{{ false }}"><div style="padding:20px 0;text-align:center;font-size:13px;color:#a4acc0">Nothing of yours is listening. Start a box or a dev server.</div></sc-if>
+            <sc-for list="{{ports}}" as="o" hint-placeholder-count="3">
+              <div class="card">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <span class="mono" style="font-size:15px;font-weight:500;color:#eef1f8;width:46px">{{o.port}}</span>
+                  <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px">{{o.proc}}</span><span class="mono" style="color:#a4acc0">{{o.where}}</span></span>
+                  <button class="mini" onClick="{{o.open}}">Open</button>
+                  <button class="mini" onClick="{{o.copy}}">Copy</button>
+                  <button class="mini" onClick="{{o.kill}}" style="{{o.killStyle}}">{{o.killLabel}}</button>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <sc-if value="{{o.named}}" hint-placeholder-val="{{ true }}"><span class="mono" style="flex:1;color:#7ee2a8">🔒 {{o.url}}</span></sc-if>
+                  <sc-if value="{{o.unnamed}}" hint-placeholder-val="{{ false }}"><span class="mono" style="color:#a4acc0">https://</span><input class="fld" aria-label="{{o.nameLabel}}" placeholder="name" value="{{o.draft}}" onChange="{{o.setDraft}}" onKeyDown="{{o.nameKey}}" onClick="{{stop}}"><span class="mono" style="flex:1;color:#a4acc0">.test</span><button class="mini" onClick="{{o.saveName}}">Name it</button></sc-if>
+                  <span style="font-size:11.5px;color:#a4acc0">LAN</span><button class="sw" role="switch" aria-checked="{{o.lan}}" aria-label="{{o.lanLabel}}" onClick="{{o.toggleLan}}" style="{{o.lanSw}}"><span></span></button>
+                </div>
+                <sc-if value="{{o.lanOn}}" hint-placeholder-val="{{ false }}"><span style="font-size:11.5px;line-height:16px;color:#F5B83D">Reachable from your network at https://192.168.1.42:{{o.port}} · turns off when the box stops</span></sc-if>
+              </div>
+            </sc-for>
+            <button class="lnk" style="align-self:flex-start" aria-expanded="{{sysStr}}" onClick="{{toggleSys}}">{{sysLabel}}</button>
+            <sc-if value="{{showSys}}" hint-placeholder-val="{{ false }}">
+              <sc-for list="{{sysPorts}}" as="s" hint-placeholder-count="2"><div style="display:flex;gap:10px;padding:6px 12px;font-size:12.5px;color:#a4acc0"><span class="mono" style="width:46px;color:#c9d0e2">{{s.port}}</span><span style="flex:1">{{s.proc}}</span><span class="mono">system · read only</span></div></sc-for>
+            </sc-if>
+          </sc-if>
+
+          <sc-if value="{{onServices}}" hint-placeholder-val="{{ false }}">
+            <sc-for list="{{services}}" as="v" hint-placeholder-count="3">
+              <div class="card">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <span style="{{v.dot}}"></span>
+                  <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px">{{v.name}}</span><span class="mono" style="color:#a4acc0">{{v.meta}}</span></span>
+                  <button class="mini" onClick="{{v.power}}" disabled="{{v.boxDown}}">{{v.powerLabel}}</button>
+                  <button class="mini" onClick="{{v.restart}}" disabled="{{v.notRunning}}">Restart</button>
+                  <button class="mini" aria-expanded="{{v.logStr}}" onClick="{{v.toggleLog}}">Log</button>
+                </div>
+                <sc-if value="{{v.logOpen}}" hint-placeholder-val="{{ false }}"><div class="mono" style="padding:8px 10px;border-radius:9px;background:rgba(0,0,0,.28);color:#c9d0e2;line-height:17px;white-space:pre-wrap">{{v.log}}</div></sc-if>
+              </div>
+            </sc-for>
+          </sc-if>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 4px 0;border-top:1px solid rgba(255,255,255,.08)">
+          <button class="lnk" onClick="{{crash}}">{{crashLabel}}</button>
+          <button class="lnk" onClick="{{devSettings}}">Developer settings…</button>
+        </div>
+      </section>
+    </sc-if>
+  </div>
+  <div role="status" class="mono" style="color:#a4acc0;height:14px;margin-top:-8px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>A project is a box</strong><span>Each project folder gets a rootless container built from its own recipe, with its toolchains inside. The system image stays signed and untouched; deleting a box leaves no trace.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>Ports have names</strong><span>Every listening port shows its process and project, and can get a https://name.test address with a certificate trusted by this computer only. No more “what is on 8080?”.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Nothing is exposed by default</strong><span>Sharing on the network is per port, off, and it switches off by itself when the box stops. The warning says the exact address others will use.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Services without the incantations</strong><span>Databases and queues run as systemd user units inside their box: start, stop, restart and the last log lines, without remembering a single container command.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>Your ports apart from the system’s</strong><span>System listeners sit folded under their own line and can’t be stopped from here, so tidying up never takes down printing or name resolution.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>Stopping asks once</strong><span>Stop on a port names the process and its PID and waits for a second click. A box stop is safe: its state stays in the project folder.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1220}}'>
+const PROJECTS = [
+  { id: 'web', name: 'equantic-web', box: 'dotnet-node', stack: '.NET · Node.js', path: '~/Projects/equantic-web', git: 'main · clean' },
+  { id: 'os', name: 'equantic-os', box: 'forge', stack: 'Rust · toolbox image', path: '~/equantic-os', git: 'main · 20 changes' },
+  { id: 'api', name: 'core-api', box: 'dotnet', stack: '.NET', path: '~/Projects/core-api', git: 'feature/crud-paging · 3 ahead' }
+];
+const PORTS = [
+  { port: 5173, proc: 'vite (node)', pid: 41231, project: 'web', name: 'web.equantic' },
+  { port: 8080, proc: 'eQuantic.Web (dotnet)', pid: 41307, project: 'web', name: 'api.equantic' },
+  { port: 6379, proc: 'redis-server', pid: 41102, project: 'web', name: null, service: 'redis' },
+  { port: 3000, proc: 'python3 -m http.server', pid: 40877, project: null, where: '~/Pictures · outside any box', name: null },
+  { port: 5432, proc: 'postgres', pid: 0, project: 'api', name: null, service: 'postgres' }
+];
+const SYS_PORTS = [{ port: 631, proc: 'cups · printing' }, { port: 5353, proc: 'systemd-resolved · local names' }];
+const SERVICES = [
+  { id: 'redis', name: 'redis', project: 'web', log: '20:31:02 Ready to accept connections tcp\n20:39:58 DB saved on disk\n20:40:01 1 changes in 300 seconds. Saving...' },
+  { id: 'postgres', name: 'postgres 17', project: 'api', log: '18:02:11 database system is shut down\n— box stopped at 18:02 —' },
+  { id: 'mailpit', name: 'mailpit · test mail', project: 'api', log: '— box stopped at 18:02 —' }
+];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { open: true, tab: 'ports', boxes: { web: true, os: true, api: false }, killed: {}, asking: null, names: { 5173: 'web.equantic', 8080: 'api.equantic' }, drafts: {}, lan: {}, svcDown: { mailpit: true }, logs: {}, showSys: false, status: 'Developer panel open' };
+  }
+  portsLive() {
+    const st = this.state;
+    return PORTS.filter((p) => !st.killed[p.port]).filter((p) => !p.project || st.boxes[p.project]).filter((p) => !p.service || !st.svcDown[p.service]);
+  }
+  setBox(id, on) {
+    const st = this.state;
+    const boxes = Object.assign({}, st.boxes, { [id]: on });
+    const upd = { boxes };
+    if (!on) {
+      const lan = Object.assign({}, st.lan);
+      PORTS.filter((p) => p.project === id).forEach((p) => { delete lan[p.port]; });
+      upd.lan = lan;
+    }
+    const pr = PROJECTS.find((p) => p.id === id);
+    upd.status = on ? 'Started box ' + pr.box + ' · ' + SERVICES.filter((v) => v.project === id && !st.svcDown[v.id]).map((v) => v.name).concat(['dev servers as you start them']).join(', ') : 'Stopped box ' + pr.box + ' · its ports closed, network sharing off';
+    this.setState(upd);
+  }
+  renderVals() {
+    const st = this.state;
+    const stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
+    const live = this.portsLive();
+    const dot = (on) => 'width:10px;height:10px;border-radius:3px;flex:none;background:' + (on ? '#2FBF5B' : 'rgba(255,255,255,.25)') + (on ? ';box-shadow:0 0 6px rgba(47,191,91,.6)' : '');
+    const sw = (on) => 'background:' + (on ? '#F5B83D' : 'rgba(255,255,255,.22)') + ';justify-content:' + (on ? 'flex-end' : 'flex-start');
+    return {
+      stop,
+      outside: () => { if (this.state.open) this.setState({ open: false, asking: null, status: 'Panel closed' }); },
+      onKey: (e) => { if (e.key === 'Escape' && this.state.open) this.setState({ open: false, asking: null, status: 'Panel closed' }); },
+      open: st.open, openStr: st.open ? 'true' : 'false',
+      dvCount: String(live.length),
+      dvLabel: 'Developer panel, ' + live.length + ' ports listening',
+      dvStyle: 'color:#EEF1F8;background:' + (st.open ? 'rgba(255,255,255,.22)' : 'rgba(255,255,255,.10)') + ';box-shadow:inset 0 0 0 1px rgba(172,242,127,.45)',
+      toggle: (e) => { stop(e); this.setState({ open: !st.open, asking: null, status: st.open ? 'Panel closed' : 'Developer panel open' }); },
+      tabs: [['projects', 'Projects'], ['ports', 'Ports · ' + live.length], ['services', 'Services']].map((t) => ({ label: t[1], selected: st.tab === t[0] ? 'true' : 'false', style: st.tab === t[0] ? 'background:#1F6FD1;color:#fff' : 'background:transparent;color:#eef1f8', pick: (e) => { stop(e); this.setState({ tab: t[0], asking: null }); } })),
+      onProjects: st.tab === 'projects', onPorts: st.tab === 'ports', onServices: st.tab === 'services',
+      projects: PROJECTS.map((p) => {
+        const on = !!st.boxes[p.id];
+        const n = live.filter((x) => x.project === p.id).length;
+        return {
+          name: p.name, dot: dot(on), meta: 'box ' + p.box + ' · ' + p.stack + (on ? ' · ' + n + ' port' + (n === 1 ? '' : 's') : ' · stopped'),
+          powerLabel: on ? 'Stop box' : 'Start box', powerStyle: on ? '' : 'background:#1F6FD1',
+          power: (e) => { stop(e); this.setBox(p.id, !on); },
+          term: (e) => { stop(e); if (!on) this.setBox(p.id, true); this.setState({ status: 'Opened Terminal in box ' + p.box + ' at ' + p.path }); },
+          acervo: (e) => { stop(e); this.setState({ status: 'Opened ' + p.path + ' in Acervo · Git column on' }); },
+          editor: (e) => { stop(e); this.setState({ status: 'Opened ' + p.name + ' in Text Editor · language servers run inside the box' }); },
+          git: p.git, gitStyle: 'color:' + (/changes|ahead/.test(p.git) ? '#F5B83D' : '#7ee2a8')
+        };
+      }),
+      noPorts: live.length === 0,
+      ports: live.map((p) => {
+        const name = st.names[p.port];
+        const asking = st.asking === p.port;
+        const proj = PROJECTS.find((x) => x.id === p.project);
+        const url = name ? 'https://' + name + '.test' : 'http://localhost:' + p.port;
+        return {
+          port: String(p.port), proc: p.proc, where: proj ? proj.name + ' · box ' + proj.box + ' · pid ' + p.pid : p.where + ' · pid ' + p.pid,
+          named: !!name, unnamed: !name, url: name ? name + '.test' : '',
+          draft: st.drafts[p.port] || '', nameLabel: 'Name for port ' + p.port,
+          setDraft: (e) => this.setState({ drafts: Object.assign({}, this.state.drafts, { [p.port]: e.target.value.toLowerCase().replace(/[^a-z0-9.-]/g, '') }) }),
+          saveName: (e) => { stop(e); this.nameIt(p.port); },
+          nameKey: (e) => { if (e.key === 'Enter') this.nameIt(p.port); },
+          open: (e) => { stop(e); this.setState({ status: 'Opened ' + url + ' in Browser' }); },
+          copy: (e) => { stop(e); this.setState({ status: 'Copied ' + url }); },
+          killLabel: asking ? 'Stop pid ' + p.pid + '?' : 'Stop', killStyle: asking ? 'background:#D93B42;color:#fff' : '',
+          kill: (e) => {
+            stop(e);
+            if (!asking) { this.setState({ asking: p.port, status: 'Stop ' + p.proc + ' (pid ' + p.pid + ')? Click again' }); return; }
+            const lan = Object.assign({}, st.lan); delete lan[p.port];
+            this.setState({ killed: Object.assign({}, st.killed, { [p.port]: true }), lan, asking: null, status: 'Stopped ' + p.proc + ' · port ' + p.port + ' is free' });
+          },
+          lan: st.lan[p.port] ? 'true' : 'false', lanOn: !!st.lan[p.port], lanSw: sw(!!st.lan[p.port]), lanLabel: 'Share port ' + p.port + ' on the local network',
+          toggleLan: (e) => { stop(e); const on = !st.lan[p.port]; this.setState({ lan: Object.assign({}, st.lan, { [p.port]: on }), status: on ? 'Port ' + p.port + ' shared on the network · ' + (p.project ? 'until the box stops' : 'until you turn it off') : 'Port ' + p.port + ' private again' }); }
+        };
+      }),
+      showSys: st.showSys, sysStr: st.showSys ? 'true' : 'false', sysLabel: (st.showSys ? 'Hide' : 'Show') + ' system ports (' + SYS_PORTS.length + ')',
+      toggleSys: (e) => { stop(e); this.setState({ showSys: !st.showSys }); },
+      sysPorts: SYS_PORTS.map((s) => ({ port: String(s.port), proc: s.proc })),
+      services: SERVICES.map((v) => {
+        const boxOn = !!st.boxes[v.project];
+        const running = boxOn && !st.svcDown[v.id];
+        const proj = PROJECTS.find((x) => x.id === v.project);
+        return {
+          name: v.name, dot: dot(running),
+          meta: proj.name + ' · ' + (running ? 'running' : boxOn ? 'stopped' : 'box stopped') + ' · user unit',
+          powerLabel: running ? 'Stop' : 'Start', boxDown: !boxOn, notRunning: !running,
+          power: (e) => { stop(e); if (!boxOn) return; this.setState({ svcDown: Object.assign({}, st.svcDown, { [v.id]: running }), status: (running ? 'Stopped ' : 'Started ') + v.name }); },
+          restart: (e) => { stop(e); if (!running) return; this.setState({ logs: Object.assign({}, st.logs, { [v.id]: (st.logs[v.id] || v.log) + '\n20:40:12 restarted from the developer panel' }), status: 'Restarted ' + v.name }); },
+          logOpen: !!st.logs[v.id + ':open'], logStr: st.logs[v.id + ':open'] ? 'true' : 'false',
+          toggleLog: (e) => { stop(e); this.setState({ logs: Object.assign({}, st.logs, { [v.id + ':open']: !st.logs[v.id + ':open'] }) }); },
+          log: running || boxOn ? (st.logs[v.id] || v.log) : v.log
+        };
+      }),
+      crashLabel: 'Crash reports · 1 new',
+      crash: (e) => { stop(e); this.setState({ status: 'Would open the newest crash report with its backtrace · reports stay on this computer (demo)' }); },
+      devSettings: (e) => { stop(e); this.setState({ open: false, status: 'Opened Settings › Developer' }); },
+      status: st.status
+    };
+  }
+  nameIt(port) {
+    const d = (this.state.drafts[port] || '').replace(/\.test$/, '');
+    if (!/^[a-z0-9][a-z0-9-]*(\.[a-z0-9-]+)*$/.test(d)) { this.setState({ status: 'Names use letters, digits, dots and hyphens' }); return; }
+    if (Object.values(this.state.names).includes(d)) { this.setState({ status: d + '.test is taken by another port' }); return; }
+    this.setState({ names: Object.assign({}, this.state.names, { [port]: d }), status: 'https://' + d + '.test → localhost:' + port + ' · certificate from this computer’s own CA' });
+  }
+}
+</script>
+</body>
+</html>

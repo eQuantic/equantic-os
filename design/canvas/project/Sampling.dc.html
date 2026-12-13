@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sampling: window controls across systems</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.tile{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.bar{height:40px;border-radius:8px;background:#1f2638;position:relative;overflow:hidden}
+.t{width:1328px;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:14px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:20px 24px;display:flex;flex-direction:column;gap:10px;min-width:0}
+</style>
+</helmet>
+<div style="width:1440px;height:1000px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em">Sampling</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Six current desktops, one row each. Schematic sketches, not screenshots: they show placement and shape only.</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px">
+    <div class="tile"><strong style="font-size:13px">macOS 15</strong><span class="mono">Sequoia</span>
+      <div class="bar"><div style="position:absolute;left:12px;top:14px;display:flex;gap:8px"><span style="width:12px;height:12px;border-radius:50%;background:#FF5F57"></span><span style="width:12px;height:12px;border-radius:50%;background:#FEBC2E"></span><span style="width:12px;height:12px;border-radius:50%;background:#28C840"></span></div></div></div>
+    <div class="tile"><strong style="font-size:13px">macOS 26</strong><span class="mono">Tahoe · Liquid Glass</span>
+      <div class="bar" style="background:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)"><div style="position:absolute;left:16px;top:14px;display:flex;gap:8px"><span style="width:12px;height:12px;border-radius:50%;background:#FF5F57"></span><span style="width:12px;height:12px;border-radius:50%;background:#FEBC2E"></span><span style="width:12px;height:12px;border-radius:50%;background:#28C840"></span></div></div></div>
+    <div class="tile"><strong style="font-size:13px">Windows 11</strong><span class="mono">Mica · 24H2</span>
+      <div class="bar"><div style="position:absolute;right:0;top:4px;display:flex">
+        <span style="width:46px;height:32px;display:flex;align-items:center;justify-content:center"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10" stroke="#eef1f8" stroke-width="1"/></svg></span>
+        <span style="width:46px;height:32px;display:flex;align-items:center;justify-content:center"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x=".5" y=".5" width="9" height="9" rx="1.5" fill="none" stroke="#eef1f8" stroke-width="1"/></svg></span>
+        <span style="width:46px;height:32px;display:flex;align-items:center;justify-content:center;background:#C42B1C"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="m0 0 10 10M10 0 0 10" stroke="#fff" stroke-width="1"/></svg></span>
+      </div></div></div>
+    <div class="tile"><strong style="font-size:13px">GNOME 47</strong><span class="mono">libadwaita</span>
+      <div class="bar"><span style="position:absolute;right:8px;top:8px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="m1.5 1.5 7 7M8.5 1.5l-7 7" stroke="#eef1f8" stroke-width="1.5" stroke-linecap="round"/></svg></span></div></div>
+    <div class="tile"><strong style="font-size:13px">KDE Plasma 6</strong><span class="mono">Breeze</span>
+      <div class="bar"><div style="position:absolute;right:10px;top:11px;display:flex;gap:10px">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="m5 7 4 4 4-4" fill="none" stroke="#eef1f8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="m5 11 4-4 4 4" fill="none" stroke="#eef1f8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="#da4453"/><path d="m6 6 6 6M12 6l-6 6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </div></div></div>
+    <div class="tile"><strong style="font-size:13px">elementary OS 8</strong><span class="mono">Pantheon</span>
+      <div class="bar"><svg style="position:absolute;left:12px;top:11px" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="m5 5 8 8M13 5l-8 8" stroke="#eef1f8" stroke-width="1.6" stroke-linecap="round"/></svg><svg style="position:absolute;right:12px;top:11px" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M10 4h4v4M8 14H4v-4M14 4l-4 4M4 14l4-4" fill="none" stroke="#eef1f8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+    <div class="tile" style="border-color:rgba(102,169,234,.55);background:#18213a"><strong style="font-size:13px">eQuanticOS v1</strong><span class="mono" style="color:#66A9EA">this proposal</span>
+      <div class="bar" style="background:rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)"><div style="position:absolute;left:16px;top:13px;display:flex;gap:10px"><span style="width:14px;height:14px;border-radius:4px;background:#FF5A52"></span><span style="width:14px;height:14px;border-radius:4px;background:#F5B83D"></span><span style="width:14px;height:14px;border-radius:4px;background:#2FBF5B"></span></div></div></div>
+  </div>
+
+  <table class="t">
+    <thead><tr>
+      <th scope="col" style="width:13%">System</th>
+      <th scope="col" style="width:15%">Placement · order</th>
+      <th scope="col" style="width:16%">Size · hit target</th>
+      <th scope="col" style="width:16%">Shape · colour</th>
+      <th scope="col" style="width:14%">Glyphs</th>
+      <th scope="col" style="width:14%">Material</th>
+      <th scope="col" style="width:12%">Window corner</th>
+    </tr></thead>
+    <tbody>
+      <tr><th scope="row" style="font-weight:600">macOS 15</th><td>Left · close, minimise, zoom</td><td>12 px dots, 20 px pitch · hit ≈ the dot</td><td>Circles · red, yellow, green</td><td>On hover, all three at once</td><td>Opaque or vibrant titlebar</td><td>≈ 10 px</td></tr>
+      <tr><th scope="row" style="font-weight:600">macOS 26</th><td>Left · same order</td><td>Same 12 px class ≈, more air around the cluster</td><td>Circles · same colours</td><td>On hover</td><td>Liquid Glass toolbar floating over content</td><td>Larger, follows toolbar style ≈</td></tr>
+      <tr><th scope="row" style="font-weight:600">Windows 11</th><td>Right · minimise, maximise, close</td><td>46 × 32 px buttons · hit = whole button</td><td>Flat · close turns red #C42B1C on hover</td><td>Always visible, 10 px icons</td><td>Mica, tinted by wallpaper</td><td>8 px</td></tr>
+      <tr><th scope="row" style="font-weight:600">GNOME 47</th><td>Right · close only by default</td><td>24 px round button · hit larger ≈</td><td>Neutral circle, no colour</td><td>Always visible, symbolic</td><td>Solid header bar</td><td>12 px ≈</td></tr>
+      <tr><th scope="row" style="font-weight:600">KDE Plasma 6</th><td>Right · minimise, maximise, close · user-configurable</td><td>≈ 18 px icons</td><td>Neutral · close red circle on hover</td><td>Always visible</td><td>Solid, follows colour scheme</td><td>Small ≈</td></tr>
+      <tr><th scope="row" style="font-weight:600">elementary OS 8</th><td>Close left, maximise right · no minimise</td><td>≈ 24 px icons</td><td>Neutral icons</td><td>Always visible</td><td>Solid header bar</td><td>Rounded ≈</td></tr>
+      <tr><th scope="row" style="font-weight:600;background:#18213a;color:#66A9EA">eQuanticOS v1</th><td style="background:#18213a">Left · close, minimise, maximise</td><td style="background:#18213a">14 px squares r 4, 24 px pitch · 24 × 24 hit</td><td style="background:#18213a">Rounded squares · tuned red, amber, green</td><td style="background:#18213a">On hover or focus · “always” option</td><td style="background:#18213a">Glass on controls only, content solid</td><td style="background:#18213a">18 px, concentric</td></tr>
+    </tbody>
+  </table>
+  <span class="mono" style="margin-top:-10px">≈ estimated from public screenshots and docs. Round 2: capture each system at 1× and measure in pixels before freezing a value.</span>
+
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+    <section class="panel" aria-label="What we take">
+      <h2 style="margin:0;font-size:17px;font-weight:600;color:#7ee2a8">What we take</h2>
+      <span style="font-size:13px;line-height:19px;color:#d7dceb">macOS: left placement and the cluster as one group, glyphs revealed together.</span>
+      <span style="font-size:13px;line-height:19px;color:#d7dceb">Windows: a hit target as big as the button, and tiling layouts from maximise.</span>
+      <span style="font-size:13px;line-height:19px;color:#d7dceb">KDE: button layout is a setting, not a dogma.</span>
+    </section>
+    <section class="panel" aria-label="What we leave">
+      <h2 style="margin:0;font-size:17px;font-weight:600;color:#ffb0aa">What we leave</h2>
+      <span style="font-size:13px;line-height:19px;color:#d7dceb">macOS: 12 px targets 20 px apart, under the WCAG 2.2 target-size minimum.</span>
+      <span style="font-size:13px;line-height:19px;color:#d7dceb">Windows: 138 px of titlebar spent on three buttons.</span>
+      <span style="font-size:13px;line-height:19px;color:#d7dceb">GNOME: hiding minimise and maximise hurts discoverability for newcomers.</span>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

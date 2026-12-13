@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Acervo folder views</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:22px 24px;box-sizing:border-box;min-width:0}
+.glass{background:rgba(255,255,255,.10);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(0,0,0,.18);box-sizing:border-box}
+.menu{position:absolute;z-index:20;min-width:240px;border-radius:12px;padding:5px;background:rgba(28,34,54,.96);-webkit-backdrop-filter:blur(40px) saturate(200%);backdrop-filter:blur(40px) saturate(200%);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 12px 32px rgba(0,0,0,.5);box-sizing:border-box;display:flex;flex-direction:column}
+.mi{height:28px;border:0;border-radius:7px;background:transparent;color:#EEF1F8;font:400 13px Inter,system-ui,sans-serif;display:flex;align-items:center;gap:10px;padding:0 10px;cursor:pointer;text-align:left;width:100%}
+.mi:hover,.mi:focus-visible{background:#1F6FD1;color:#fff;outline:none}
+.mi:disabled{color:#5d6680;background:transparent;cursor:default}
+.sep{height:1px;background:rgba(255,255,255,.1);margin:4px 6px}
+.nav{width:100%;height:28px;border:0;border-radius:7px;display:flex;align-items:center;gap:10px;padding:0 8px;font:400 13px Inter,system-ui,sans-serif;cursor:pointer;text-align:left;color:#EEF1F8;background:transparent}
+.nav:hover{background:rgba(255,255,255,.06)}
+.vb{width:32px;height:28px;border:0;border-radius:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.ib{height:32px;min-width:32px;border:0;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;font:500 12px Inter,system-ui,sans-serif;color:#EEF1F8;cursor:pointer;background:transparent}
+.ib:hover{background:rgba(255,255,255,.10)}.ib:disabled{color:#5d6680;cursor:default;background:transparent}
+.crumb{height:24px;border:0;background:transparent;color:#c9d0e2;font:500 12.5px Inter,system-ui,sans-serif;padding:0 4px;border-radius:6px;cursor:pointer}
+.crumb:hover{background:rgba(255,255,255,.08);color:#fff}
+.it{border:0;background:transparent;color:#EEF1F8;cursor:default;font-family:Inter,system-ui,sans-serif;padding:0;text-align:left}
+.tile{border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex:none;box-sizing:border-box}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.th{border:0;background:transparent;color:#a4acc0;font:600 11px Inter,system-ui,sans-serif;text-align:left;cursor:pointer;padding:0;display:flex;align-items:center;gap:4px}
+.rn{height:22px;box-sizing:border-box;border-radius:5px;border:1.5px solid #66A9EA;background:#0b1020;color:#EEF1F8;font:400 12.5px Inter,system-ui,sans-serif;padding:0 6px;width:100%;outline:none}
+.mi:focus-visible,.nav:focus-visible,.vb:focus-visible,.ib:focus-visible,.crumb:focus-visible,.it:focus-visible,.th:focus-visible{outline:2px solid #66A9EA;outline-offset:1px}
+.pre{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;line-height:17px;white-space:pre-wrap;word-break:break-word;color:#c9d0e2;margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1180px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em">Acervo · a folder open</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">The real equantic-os tree, 13 Dec. Switch views, drag the icon size, sort by a column, right-click a file or the background, Shift- and Ctrl-click to select.</p>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <div data-stage="1" style="position:relative;width:1328px;height:720px;border-radius:16px;overflow:hidden;background:#0b1020">
+      <div aria-hidden="true" style="position:absolute;left:-80px;top:120px;width:600px;height:520px;border-radius:50%;background:#1F6FD1;filter:blur(110px);opacity:.42"></div>
+      <div aria-hidden="true" style="position:absolute;left:820px;top:-80px;width:560px;height:460px;border-radius:50%;background:#80B85C;filter:blur(120px);opacity:.2"></div>
+
+      <section tabindex="0" aria-label="Acervo, folder" onKeyDown="{{onKey}}" onClick="{{closeMenu}}" style="position:absolute;left:44px;top:24px;width:1240px;height:672px;border-radius:18px;background:#141A2C;border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 90px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden;outline:none">
+        <div style="height:52px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px 0 16px">
+          <div style="display:flex;gap:10px;margin-right:6px" aria-hidden="true"><span style="width:14px;height:14px;border-radius:4px;background:#FF5A52;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)"></span><span style="width:14px;height:14px;border-radius:4px;background:#F5B83D;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)"></span><span style="width:14px;height:14px;border-radius:4px;background:#2FBF5B;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)"></span></div>
+          <div class="glass" style="height:32px;border-radius:16px;display:flex;align-items:center;margin-left:66px">
+            <button class="ib" aria-label="Back" disabled="{{noBack}}" onClick="{{goBack}}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5 4 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="ib" aria-label="Forward" disabled="{{noFwd}}" onClick="{{goFwd}}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6 4.5 9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+          <nav aria-label="Path" style="display:flex;align-items:center;gap:2px;min-width:0;overflow:hidden">
+            <sc-for list="{{crumbs}}" as="c" hint-placeholder-count="3"><sc-if value="{{c.notFirst}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="color:#5d6680;font-size:12px">›</span></sc-if><button class="crumb" aria-current="{{c.current}}" onClick="{{c.go}}" style="{{c.style}}">{{c.name}}</button></sc-for>
+          </nav>
+          <span style="flex:1"></span>
+          <div class="glass" role="radiogroup" aria-label="View as" style="height:32px;border-radius:16px;padding:2px;display:flex;gap:2px;align-items:center">
+            <sc-for list="{{views}}" as="v" hint-placeholder-count="4"><button class="vb" role="radio" aria-checked="{{v.on}}" aria-label="{{v.label}}" onClick="{{v.pick}}" style="{{v.style}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="{{v.icon}}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></sc-for>
+          </div>
+          <button class="glass ib" aria-haspopup="menu" onClick="{{openSortMenu}}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3h8M3 7h5.5M3 11h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>{{sortLabel}}</button>
+          <button class="glass ib" aria-label="Preview pane" aria-pressed="{{previewOn}}" onClick="{{togglePreview}}" style="{{previewBtnStyle}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12v10H2zM10 3v10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
+        </div>
+
+        <div style="flex:1;min-height:0;display:flex;gap:8px;padding:0 8px">
+          <aside class="glass" aria-label="Places" style="width:200px;flex:none;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:1px;background:rgba(255,255,255,.06)">
+            <span style="font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;padding:4px 8px">Places</span>
+            <sc-for list="{{places}}" as="p" hint-placeholder-count="5"><button class="nav" aria-current="{{p.current}}" onClick="{{p.go}}" style="{{p.style}}"><span aria-hidden="true" style="width:10px;height:10px;border-radius:3px;border:1.5px solid #a4acc0;box-sizing:border-box"></span>{{p.name}}</button></sc-for>
+            <span style="font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;padding:12px 8px 4px">Collections</span>
+            <sc-for list="{{colNav}}" as="c" hint-placeholder-count="3"><div class="nav" style="cursor:default"><span class="dot" style="{{c.dot}}"></span>{{c.name}}<span style="flex:1"></span><span style="font-size:11.5px;color:#a4acc0">{{c.count}}</span></div></sc-for>
+          </aside>
+
+          <div style="flex:1;min-width:0;border-radius:10px;background:#0f1424;position:relative;overflow:hidden;display:flex;flex-direction:column">
+            <div onContextMenu="{{bgMenu}}" onClick="{{bgClick}}" style="flex:1;min-height:0;overflow:auto;padding:14px;box-sizing:border-box">
+              <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#a4acc0">{{emptyText}}</span></sc-if>
+
+              <sc-if value="{{isGrid}}" hint-placeholder-val="{{ true }}">
+                <sc-for list="{{groups}}" as="g" hint-placeholder-count="1">
+                  <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+                    <sc-if value="{{g.hasTitle}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:600;color:#a4acc0">{{g.title}}</span></sc-if>
+                    <div style="{{gridStyle}}">
+                      <sc-for list="{{g.items}}" as="f" hint-placeholder-count="8">
+                        <div style="{{f.gridStyle}}">
+                          <button class="it" aria-label="{{f.aria}}" aria-pressed="{{f.selected}}" onClick="{{f.click}}" onDoubleClick="{{f.open}}" onContextMenu="{{f.menu}}" style="position:absolute;inset:0;border-radius:10px;background:transparent"></button>
+                          <span style="{{f.iconBox}}">
+                            <sc-if value="{{f.isDir}}" hint-placeholder-val="{{ true }}"><svg width="100%" height="100%" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5.5a1.5 1.5 0 0 1 1.5-1.5H8l2 2h6.5A1.5 1.5 0 0 1 18 7.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 2 14.5z" fill="#66A9EA"/></svg></sc-if>
+                            <sc-if value="{{f.isImage}}" hint-placeholder-val="{{ false }}"><span class="tile" style="{{f.imgTile}}"><svg width="45%" height="45%" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="#c9a7ff" stroke-width="1.6"/><path d="m4 17 5-5 4 4 3-3 4 4" fill="none" stroke="#c9a7ff" stroke-width="1.6" stroke-linejoin="round"/></svg></span></sc-if>
+                            <sc-if value="{{f.isDoc}}" hint-placeholder-val="{{ false }}"><span class="tile" style="{{f.docTile}}">{{f.ext}}</span></sc-if>
+                          </span>
+                          <sc-if value="{{f.renaming}}" hint-placeholder-val="{{ false }}"><input class="rn" aria-label="New name" value="{{renameDraft}}" onChange="{{onRename}}" onKeyDown="{{onRenameKey}}" onClick="{{stop}}" style="position:relative;z-index:1"></sc-if>
+                          <sc-if value="{{f.notRenaming}}" hint-placeholder-val="{{ true }}"><span style="{{f.label}}">{{f.name}}</span></sc-if>
+                          <span style="display:flex;gap:3px;height:7px;pointer-events:none"><sc-for list="{{f.dots}}" as="d" hint-placeholder-count="0"><span class="dot" style="{{d.s}}"></span></sc-for></span>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </div>
+                </sc-for>
+              </sc-if>
+
+              <sc-if value="{{isList}}" hint-placeholder-val="{{ false }}">
+                <div role="grid" aria-label="Files" style="display:flex;flex-direction:column">
+                  <div role="row" style="display:grid;grid-template-columns:minmax(0,1fr) 150px 80px 120px;gap:12px;height:26px;align-items:center;padding:0 10px;border-bottom:1px solid rgba(255,255,255,.08)">
+                    <sc-for list="{{headers}}" as="h" hint-placeholder-count="4"><button class="th" role="columnheader" aria-sort="{{h.ariaSort}}" onClick="{{h.sort}}" style="{{h.style}}">{{h.label}}<span>{{h.arrow}}</span></button></sc-for>
+                  </div>
+                  <sc-for list="{{groups}}" as="g" hint-placeholder-count="1">
+                    <sc-if value="{{g.hasTitle}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:600;color:#a4acc0;padding:10px 10px 4px">{{g.title}}</span></sc-if>
+                    <sc-for list="{{g.items}}" as="f" hint-placeholder-count="6">
+                      <div role="row" aria-selected="{{f.selected}}" style="{{f.rowStyle}}">
+                        <button class="it" aria-label="{{f.aria}}" onClick="{{f.click}}" onDoubleClick="{{f.open}}" onContextMenu="{{f.menu}}" style="position:absolute;inset:0;border-radius:7px;background:transparent"></button>
+                        <span style="display:flex;align-items:center;gap:10px;min-width:0;pointer-events:none">
+                          <sc-if value="{{f.isDir}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" style="flex:none"><path d="M2 5.5a1.5 1.5 0 0 1 1.5-1.5H8l2 2h6.5A1.5 1.5 0 0 1 18 7.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 2 14.5z" fill="#66A9EA"/></svg></sc-if>
+                          <sc-if value="{{f.notDir}}" hint-placeholder-val="{{ false }}"><span class="tile" style="{{f.smallTile}}">{{f.ext}}</span></sc-if>
+                          <sc-if value="{{f.renaming}}" hint-placeholder-val="{{ false }}"><input class="rn" aria-label="New name" value="{{renameDraft}}" onChange="{{onRename}}" onKeyDown="{{onRenameKey}}" onClick="{{stop}}" style="pointer-events:auto;position:relative;z-index:1"></sc-if>
+                          <sc-if value="{{f.notRenaming}}" hint-placeholder-val="{{ true }}"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{f.name}}</span></sc-if>
+                          <span style="display:flex;gap:3px"><sc-for list="{{f.dots}}" as="d" hint-placeholder-count="0"><span class="dot" style="{{d.s}}"></span></sc-for></span>
+                        </span>
+                        <span style="color:inherit;opacity:.8;font-variant-numeric:tabular-nums;pointer-events:none">{{f.when}}</span>
+                        <span style="color:inherit;opacity:.8;font-variant-numeric:tabular-nums;text-align:right;pointer-events:none">{{f.size}}</span>
+                        <span style="color:inherit;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none">{{f.kind}}</span>
+                      </div>
+                    </sc-for>
+                  </sc-for>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{isColumns}}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;height:100%;gap:0;min-width:max-content">
+                  <sc-for list="{{columns}}" as="col" hint-placeholder-count="3">
+                    <div role="list" aria-label="{{col.name}}" style="width:210px;flex:none;border-right:1px solid rgba(255,255,255,.07);padding:0 6px;display:flex;flex-direction:column;gap:1px;overflow:hidden">
+                      <sc-for list="{{col.items}}" as="f" hint-placeholder-count="5">
+                        <button class="it" role="listitem" aria-label="{{f.aria}}" aria-selected="{{f.selected}}" onClick="{{f.click}}" onDoubleClick="{{f.open}}" onContextMenu="{{f.menu}}" style="{{f.colStyle}}">
+                          <sc-if value="{{f.isDir}}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" style="flex:none"><path d="M2 5.5a1.5 1.5 0 0 1 1.5-1.5H8l2 2h6.5A1.5 1.5 0 0 1 18 7.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 2 14.5z" fill="#66A9EA"/></svg></sc-if>
+                          <sc-if value="{{f.notDir}}" hint-placeholder-val="{{ false }}"><span class="tile" style="{{f.tinyTile}}">{{f.ext}}</span></sc-if>
+                          <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{f.name}}</span>
+                          <sc-if value="{{f.isDir}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="color:#7d87a3">›</span></sc-if>
+                        </button>
+                      </sc-for>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{isGallery}}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-direction:column;gap:12px;height:100%">
+                  <div style="flex:1;min-height:0;border-radius:12px;background:#0b1020;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
+                    <span style="{{galleryIcon}}">{{galleryExt}}</span>
+                    <strong style="font-size:15px">{{galleryName}}</strong>
+                    <span style="font-size:12.5px;color:#a4acc0">{{galleryMeta}}</span>
+                  </div>
+                  <div style="display:flex;gap:8px;overflow:hidden;flex:none">
+                    <sc-for list="{{strip}}" as="f" hint-placeholder-count="6"><button class="it" aria-label="{{f.aria}}" aria-pressed="{{f.selected}}" onClick="{{f.click}}" onDoubleClick="{{f.open}}" onContextMenu="{{f.menu}}" style="{{f.stripStyle}}"><span style="{{f.stripIcon}}">{{f.ext}}</span><span style="font-size:10.5px;width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center">{{f.name}}</span></button></sc-for>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+            <div style="height:30px;flex:none;border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:12px;padding:0 12px;font-size:12px;color:#a4acc0">
+              <span>{{statusLine}}</span>
+              <span style="flex:1"></span>
+              <sc-if value="{{isGrid}}" hint-placeholder-val="{{ true }}"><label for="acf-size" style="display:flex;align-items:center;gap:8px">Icon size<input id="acf-size" type="range" min="48" max="144" step="16" value="{{size}}" onChange="{{onSize}}" style="accent-color:#1F6FD1;width:120px"><span style="width:30px;font-variant-numeric:tabular-nums">{{size}}</span></label></sc-if>
+            </div>
+          </div>
+
+          <sc-if value="{{previewOn}}" hint-placeholder-val="{{ true }}">
+            <aside aria-label="Preview" style="width:280px;flex:none;border-radius:10px;background:#1B2234;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;overflow:hidden">
+              <sc-if value="{{pvNone}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;line-height:19px;color:#a4acc0">{{pvNoneText}}</span></sc-if>
+              <sc-if value="{{pvOne}}" hint-placeholder-val="{{ true }}">
+                <div style="height:150px;border-radius:12px;background:#0b1020;display:flex;align-items:center;justify-content:center"><span style="{{pvIcon}}">{{pvExt}}</span></div>
+                <div style="display:flex;flex-direction:column;gap:2px"><strong style="font-size:14px;word-break:break-word">{{pvName}}</strong><span style="font-size:12px;color:#a4acc0">{{pvKind}}</span></div>
+                <div style="display:flex;flex-direction:column;gap:5px;font-size:12px">
+                  <sc-for list="{{pvFacts}}" as="x" hint-placeholder-count="3"><div style="display:flex;justify-content:space-between;gap:10px"><span style="color:#a4acc0">{{x.k}}</span><span style="text-align:right;font-variant-numeric:tabular-nums">{{x.v}}</span></div></sc-for>
+                </div>
+                <sc-if value="{{pvHasText}}" hint-placeholder-val="{{ false }}"><div style="border-radius:8px;background:#0b1020;padding:8px 10px"><sc-for list="{{pvText}}" as="t" hint-placeholder-count="2"><pre class="pre">{{t.l}}</pre></sc-for></div></sc-if>
+              </sc-if>
+              <sc-if value="{{pvMany}}" hint-placeholder-val="{{ false }}">
+                <strong style="font-size:14px">{{pvManyTitle}}</strong>
+                <span style="font-size:12.5px;color:#a4acc0">{{pvManySub}}</span>
+                <div style="display:flex;flex-direction:column;gap:4px;font-size:12px"><sc-for list="{{pvManyList}}" as="m" hint-placeholder-count="3"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{m.n}}</span></sc-for></div>
+              </sc-if>
+            </aside>
+          </sc-if>
+        </div>
+        <div style="height:8px;flex:none"></div>
+
+        <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+          <div role="menu" aria-label="{{menuLabel}}" class="menu" style="{{menuStyle}}" onClick="{{stop}}" onContextMenu="{{stopCtx}}">
+            <sc-for list="{{menuItems}}" as="m" hint-placeholder-count="8">
+              <sc-if value="{{m.isSep}}" hint-placeholder-val="{{ false }}"><div class="sep" role="separator"></div></sc-if>
+              <sc-if value="{{m.isHead}}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;color:#a4acc0;padding:4px 10px 2px">{{m.label}}</span></sc-if>
+              <sc-if value="{{m.isItem}}" hint-placeholder-val="{{ true }}"><button class="mi" role="{{m.role}}" aria-checked="{{m.checked}}" disabled="{{m.disabled}}" onClick="{{m.act}}" onMouseEnter="{{m.hover}}" style="{{m.style}}"><span style="width:14px;flex:none;text-align:center">{{m.check}}</span><span style="flex:1">{{m.label}}</span><span style="font-size:11.5px;opacity:.7">{{m.hint}}</span></button></sc-if>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{subOpen}}" hint-placeholder-val="{{ false }}">
+          <div role="menu" aria-label="{{subLabel}}" class="menu" style="{{subStyle}}" onClick="{{stop}}" onContextMenu="{{stopCtx}}">
+            <sc-for list="{{subItems}}" as="m" hint-placeholder-count="4">
+              <sc-if value="{{m.isSep}}" hint-placeholder-val="{{ false }}"><div class="sep" role="separator"></div></sc-if>
+              <sc-if value="{{m.isItem}}" hint-placeholder-val="{{ true }}"><button class="mi" role="{{m.role}}" aria-checked="{{m.checked}}" onClick="{{m.act}}"><span style="width:14px;flex:none;text-align:center">{{m.check}}</span><span style="flex:1">{{m.label}}</span><span style="font-size:11.5px;opacity:.7">{{m.hint}}</span></button></sc-if>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{showToast}}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:15;border-radius:22px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:12px;background:rgba(28,34,54,.96);border:1px solid rgba(255,255,255,.2);box-shadow:0 12px 32px rgba(0,0,0,.45)">
+            <span style="font-size:13px">{{toastText}}</span>
+            <button class="ib" onClick="{{undoTrash}}" style="background:#0050A0">Undo</button>
+          </div>
+        </sc-if>
+        <span class="sr" aria-live="polite">{{announce}}</span>
+      </section>
+    </div>
+    <span class="mono" style="font-size:12px;color:#c9d0e2">{{status}}</span>
+  </div>
+
+  <section class="panel" aria-label="Anatomy" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:32px;row-gap:16px">
+    <div class="pt"><b>1</b><div><strong>Four views, one selection</strong><span>Grid, List, Columns and Gallery keep the same selection and sort. Ctrl 1 to 4 switch them.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>Size is a slider</strong><span>Grid icons from 48 to 144 in steps of 16, the 4 px grid times four. Labels wrap to two lines, then end in an ellipsis.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Sort and group</strong><span>Click a list header to sort, again to flip. Folders first by default. Group by kind or date adds headers in every view.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Preview pane</strong><span>Space or the titlebar button. One file: facts and the first lines. Several: a count and total size.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>Context menus</strong><span>On a file: open, rename, collections, copy, Trash last and apart. On the background: new folder, paste, view, sort, group.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>Keyboard</strong><span>Arrows move, Shift extends, Enter opens, Alt ↑ goes up, Ctrl A selects all, F2 renames, Delete to Trash.</span></div></div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+const P = '~/equantic-os';
+const VER = { busybox: '1.38.0', 'ca-certificates': '2026-12-03', curl: '8.24.0', filesystem: '0.1', 'gcc-runtime': 'toolbox', glibc: '2.44', gnupg: '2.5.24', libassuan: '3.0.2', libgcrypt: '1.12.5', 'libgpg-error': '1.62', libksba: '1.9.2', 'linux-headers': '7.3.8', linux: '7.3.8', npth: '1.8', openssl: '3.5.10', systemd: '262.2', 'util-linux': '2.42.4', xz: '5.8.5', zlib: '1.4' };
+const RSIZE = { busybox: [1414, '2026-12-11T22:30'], 'ca-certificates': [662, '2026-12-13T16:14'], curl: [1100, '2026-12-13T16:14'], filesystem: [526, '2026-12-11T22:24'], 'gcc-runtime': [658, '2026-12-12T06:38'], glibc: [1265, '2026-12-11T22:28'], gnupg: [1330, '2026-12-13T16:13'], libassuan: [855, '2026-12-13T16:12'], libgcrypt: [858, '2026-12-13T16:12'], 'libgpg-error': [661, '2026-12-13T16:12'], libksba: [847, '2026-12-13T16:12'], 'linux-headers': [364, '2026-12-11T22:25'], linux: [929, '2026-12-11T22:25'], npth: [595, '2026-12-13T16:12'], openssl: [809, '2026-12-13T15:21'], systemd: [3015, '2026-12-13T16:10'], 'util-linux': [1326, '2026-12-13T15:21'], xz: [589, '2026-12-13T15:21'], zlib: [426, '2026-12-13T15:21'] };
+const FILES = {};
+const add = (p, b, m) => { FILES[p] = [b, m]; };
+add(P + '/CLAUDE.md', 1217, '2026-12-11T22:26'); add(P + '/README.md', 6794, '2026-12-13T15:39'); add(P + '/eqos', 1199, '2026-12-11T22:25');
+add(P + '/forge/Cargo.toml', 341, '2026-12-11T22:23'); add(P + '/forge/Cargo.lock', 10323, '2026-12-11T22:25');
+[['boot.rs', 10025, '2026-12-13T16:20'], ['build.rs', 8778, '2026-12-13T16:14'], ['image.rs', 19779, '2026-12-13T16:16'], ['keys.rs', 5742, '2026-12-13T16:15'], ['main.rs', 3499, '2026-12-13T16:16'], ['recipe.rs', 6587, '2026-12-13T16:14'], ['util.rs', 2594, '2026-12-11T22:23']].forEach((x) => add(P + '/forge/src/' + x[0], x[1], x[2]));
+add(P + '/toolbox/Containerfile', 967, '2026-12-13T16:15');
+add(P + '/images/base/image.toml', 484, '2026-12-12T06:41'); add(P + '/images/disk/image.toml', 3587, '2026-12-13T16:16'); add(P + '/images/minimal/image.toml', 401, '2026-12-11T22:25');
+Object.keys(RSIZE).forEach((r) => add(P + '/recipes/' + r + '/recipe.toml', RSIZE[r][0], RSIZE[r][1]));
+add(P + '/recipes/linux/equanticos.config', 1185, '2026-12-13T16:20');
+[['Ribeira at dusk.jpg', 4812000, '2026-12-10T19:12'], ['Dom Luís bridge.jpg', 5204000, '2026-12-10T18:55'], ['Tram 28.jpg', 3906000, '2026-12-07T11:40'], ['Azulejos.jpg', 6120000, '2026-12-07T12:05'], ['Cascais sunset.jpg', 4410000, '2026-11-29T17:22'], ['Screenshot desktop.png', 2140000, '2026-12-13T13:10']].forEach((x) => add('~/Pictures/' + x[0], x[1], x[2]));
+[['IRS 2026.pdf', 240000, '2026-12-09T21:30'], ['Rent receipts.pdf', 1200000, '2026-12-01T10:15'], ['Contract · flat.pdf', 2400000, '2026-11-13T16:45'], ['Budget 2027.ods', 36000, '2026-12-08T22:10']].forEach((x) => add('~/Documents/' + x[0], x[1], x[2]));
+[['systemd-262.2.tar.xz', 15200000, '2026-12-12T17:05'], ['Boarding pass OPO.pdf', 180000, '2026-12-12T09:20'], ['invoice-1127.pdf', 96000, '2026-12-04T11:02']].forEach((x) => add('~/Downloads/' + x[0], x[1], x[2]));
+const DIRS = ['~', '~/Documents', '~/Downloads', '~/Pictures', P, P + '/forge', P + '/forge/src', P + '/images', P + '/images/base', P + '/images/base/overlay', P + '/images/disk', P + '/images/disk/overlay', P + '/images/minimal', P + '/out', P + '/recipes', P + '/toolbox'].concat(Object.keys(RSIZE).map((r) => P + '/recipes/' + r));
+const PREVIEW = {};
+PREVIEW[P + '/README.md'] = ['# eQuanticOS', '', 'A Linux distribution built from source, aiming at macOS-level quality on a', '…'];
+PREVIEW[P + '/CLAUDE.md'] = ['# eQuanticOS', '', 'Own Linux base, built from source with `forge` (Rust). See README.md for usage', '…'];
+PREVIEW[P + '/eqos'] = ['#!/usr/bin/env bash', '# Runs forge inside the toolbox container, so the host needs only Docker.', '#   ./eqos list | build <recipe>... | image <image> | run <image> | test <image>'];
+PREVIEW[P + '/images/base/image.toml'] = ['name = "base"', 'packages = ["filesystem", "glibc", "gcc-runtime", "util-linux", "busybox", "systemd"]'];
+PREVIEW[P + '/images/minimal/image.toml'] = ['name = "minimal"', 'packages = ["filesystem", "glibc", "busybox"]'];
+PREVIEW[P + '/images/disk/image.toml'] = ['name = "disk"', '# scenarios: update, rollback, untrusted-signature, corrupt-download'];
+Object.keys(VER).forEach((r) => { PREVIEW[P + '/recipes/' + r + '/recipe.toml'] = ['name = "' + r + '"', 'version = "' + VER[r] + '"', '# sources, sha256 and build steps follow']; });
+const KIND = { md: ['Markdown', '#5d6680'], toml: ['TOML', '#357a24'], rs: ['Rust source', '#9a4a1c'], lock: ['Lockfile', '#5d6680'], config: ['Kernel config', '#5d6680'], jpg: ['JPEG image', '#7a4fd6'], png: ['PNG image', '#7a4fd6'], pdf: ['PDF document', '#c2453f'], ods: ['Spreadsheet', '#1F6FD1'], xz: ['Archive', '#9a6000'], zip: ['Archive', '#9a6000'] };
+const NAMED = { eqos: ['Shell script', '#2f7a3a', 'SH'], Containerfile: ['Containerfile', '#2a6db0', 'CTR'] };
+const COLS = [{ id: 'eqos', name: 'eqos release', color: '#66A9EA' }, { id: 'tax', name: 'Taxes 2026', color: '#F5B83D' }, { id: 'trip', name: 'Trip to Porto', color: '#c9a7ff' }];
+const VIEWS = [
+  { id: 'grid', label: 'Grid', icon: 'M2.5 2.5h4.5v4.5H2.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5H2.5zM9 9h4.5v4.5H9z' },
+  { id: 'list', label: 'List', icon: 'M2 4h12M2 8h12M2 12h12' },
+  { id: 'columns', label: 'Columns', icon: 'M2 3h12v10H2zM6 3v10M10 3v10' },
+  { id: 'gallery', label: 'Gallery', icon: 'M2 2.5h12v7.5H2zM2 12.5h3M6.5 12.5h3M11 12.5h3' }
+];
+const SORTS = [['name', 'Name'], ['kind', 'Kind'], ['date', 'Date modified'], ['size', 'Size']];
+function base(p) { return p.slice(p.lastIndexOf('/') + 1); }
+function parent(p) { return p.slice(0, p.lastIndexOf('/')); }
+function extOf(n) { const m = n.match(/\.([A-Za-z0-9]+)$/); return m ? m[1].toLowerCase() : ''; }
+function fmtSize(b) { if (b < 1000) return b + ' B'; if (b < 1e6) return (b / 1000).toFixed(1).replace(/\.0$/, '') + ' KB'; return (b / 1e6).toFixed(1).replace(/\.0$/, '') + ' MB'; }
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.now = this.props.now ? new Date(this.props.now) : new Date('2026-12-13T16:30');
+    this.state = { path: P, root: P, back: [], fwd: [], view: 'grid', size: 80, sortKey: 'name', sortDir: 1, foldersFirst: true, groupBy: 'none', preview: true, sel: [], anchor: null, menu: null, sub: null, renaming: null, renameDraft: '', clip: null, added: {}, renamed: {}, trashed: {}, lastTrash: null, colsOf: { [P + '/README.md']: ['eqos'], [P + '/images/disk/image.toml']: ['eqos'], '~/Pictures/Ribeira at dusk.jpg': ['trip'], '~/Pictures/Dom Luís bridge.jpg': ['trip'], '~/Documents/IRS 2026.pdf': ['tax'] }, status: 'equantic-os · Grid · sorted by name, folders first', announce: '' };
+  }
+  isDir(p) { return DIRS.indexOf(p) >= 0 || (this.state.added[p] && this.state.added[p].dir); }
+  displayName(p) { return this.state.renamed[p] || base(p); }
+  children(dir) {
+    const s = this.state;
+    const kids = DIRS.filter((d) => parent(d) === dir).concat(Object.keys(FILES).filter((f) => parent(f) === dir)).concat(Object.keys(s.added).filter((a) => parent(a) === dir));
+    return kids.filter((k) => !s.trashed[k]);
+  }
+  info(p) {
+    const s = this.state;
+    const dir = this.isDir(p);
+    const name = this.displayName(p);
+    const ext = extOf(name);
+    let bytes = 0, mod;
+    if (dir) {
+      const desc = Object.keys(FILES).filter((f) => f.indexOf(p + '/') === 0);
+      mod = desc.reduce((m, f) => (FILES[f][1] > m ? FILES[f][1] : m), (s.added[p] && s.added[p].mod) || '2026-12-11T22:23');
+      return { path: p, name: name, dir: true, bytes: -1, mod: mod, kind: 'Folder', ext: '', color: '#66A9EA', count: this.children(p).length };
+    }
+    const f = FILES[p] || [s.added[p] ? s.added[p].bytes : 0, s.added[p] ? s.added[p].mod : '2026-12-13T16:30'];
+    const named = NAMED[name];
+    const k = named || KIND[ext] || ['File', '#5d6680'];
+    return { path: p, name: name, dir: false, bytes: f[0], mod: f[1], kind: k[0], ext: named ? named[2] : (ext ? ext.toUpperCase().slice(0, 4) : 'FILE'), color: k[1], image: ext === 'jpg' || ext === 'png' };
+  }
+  when(iso) {
+    const d = new Date(iso), n = this.now;
+    const same = d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
+    const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    if (same) return 'Today ' + hm;
+    const y = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1);
+    if (d.getFullYear() === y.getFullYear() && d.getMonth() === y.getMonth() && d.getDate() === y.getDate()) return 'Yesterday ' + hm;
+    return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(d) + ' ' + hm;
+  }
+  sorted(dir) {
+    const s = this.state;
+    const list = this.children(dir).map((p) => this.info(p));
+    const key = s.sortKey, dirn = s.sortDir;
+    list.sort((a, b) => {
+      if (s.foldersFirst && a.dir !== b.dir) return a.dir ? -1 : 1;
+      let c = 0;
+      if (key === 'name') c = a.name.localeCompare(b.name, 'en', { numeric: true, sensitivity: 'base' });
+      else if (key === 'kind') c = a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name);
+      else if (key === 'date') c = a.mod < b.mod ? -1 : a.mod > b.mod ? 1 : 0;
+      else if (key === 'size') c = (a.bytes - b.bytes) || a.name.localeCompare(b.name);
+      return c * dirn;
+    });
+    return list;
+  }
+  groupsOf(list) {
+    const g = this.state.groupBy;
+    if (g === 'none') return [{ title: '', items: list }];
+    const order = [], map = {};
+    list.forEach((f) => {
+      let t;
+      if (g === 'kind') t = f.dir ? 'Folders' : f.kind;
+      else { const d = Math.round((new Date(this.now.getFullYear(), this.now.getMonth(), this.now.getDate()) - new Date(new Date(f.mod).getFullYear(), new Date(f.mod).getMonth(), new Date(f.mod).getDate())) / 86400000); t = d <= 0 ? 'Today' : d === 1 ? 'Yesterday' : d < 7 ? 'Earlier this week' : 'Earlier'; }
+      if (!map[t]) { map[t] = []; order.push(t); }
+      map[t].push(f);
+    });
+    return order.map((t) => ({ title: t, items: map[t] }));
+  }
+  go(path, opts) {
+    const s = this.state;
+    if (path === s.path) return;
+    const root = (opts && opts.root) || (path.indexOf(s.root) === 0 ? s.root : path);
+    this.setState({ path: path, root: root, back: (opts && opts.noHist) ? s.back : s.back.concat([s.path]), fwd: (opts && opts.keepFwd) ? s.fwd : [], sel: [], anchor: null, menu: null, sub: null, renaming: null, status: this.displayName(path) || 'Home' });
+  }
+  open(p) {
+    if (this.isDir(p)) { this.go(p); return; }
+    this.setState({ status: 'Opened ' + this.displayName(p) + ' in its default app', menu: null, sub: null });
+  }
+  flat() { return this.groupsOf(this.sorted(this.state.path)).reduce((a, g) => a.concat(g.items), []); }
+  clickItem(p, e) {
+    const s = this.state;
+    const list = this.flat().map((f) => f.path);
+    let sel;
+    if (e && e.shiftKey && s.anchor && list.indexOf(s.anchor) >= 0) {
+      const a = list.indexOf(s.anchor), b = list.indexOf(p);
+      sel = list.slice(Math.min(a, b), Math.max(a, b) + 1);
+      this.setState({ sel: sel, menu: null, sub: null, status: sel.length + ' selected' });
+      return;
+    }
+    if (e && (e.ctrlKey || e.metaKey)) sel = s.sel.indexOf(p) >= 0 ? s.sel.filter((x) => x !== p) : s.sel.concat([p]);
+    else sel = [p];
+    this.setState({ sel: sel, anchor: p, menu: null, sub: null, status: sel.length === 1 ? this.displayName(p) : sel.length + ' selected' });
+  }
+  colClick(p, depthDir) {
+    const s = this.state;
+    if (this.isDir(p)) {
+      if (p !== s.path) this.setState({ path: p, back: s.back.concat([s.path]), fwd: [], sel: [], anchor: null, status: this.displayName(p) });
+    } else {
+      this.setState({ path: depthDir, sel: [p], anchor: p, status: this.displayName(p) });
+    }
+  }
+  localXY(e) {
+    const st = e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest('[data-stage]') : null;
+    if (!st) return { x: 300, y: 200 };
+    const r = st.getBoundingClientRect(), sc = r.width / 1328;
+    return { x: Math.round((e.clientX - r.left) / sc) - 44, y: Math.round((e.clientY - r.top) / sc) - 24 };
+  }
+  openMenu(kind, e, p) {
+    if (e && e.preventDefault) e.preventDefault();
+    if (e && e.stopPropagation) e.stopPropagation();
+    const s = this.state;
+    const pos = e ? this.localXY(e) : { x: 500, y: 200 };
+    let sel = s.sel;
+    if (kind === 'item' && sel.indexOf(p) < 0) sel = [p];
+    if (kind === 'bg') sel = [];
+    this.setState({ menu: { kind: kind, x: Math.min(pos.x, 1240 - 250), y: Math.min(pos.y, 672 - 360) }, sub: null, sel: sel, anchor: p || s.anchor, status: kind === 'item' ? 'Menu for ' + (sel.length > 1 ? sel.length + ' items' : this.displayName(sel[0])) : 'Menu for this folder' });
+  }
+  setSort(key) {
+    const s = this.state;
+    const dir = s.sortKey === key ? -s.sortDir : (key === 'date' || key === 'size' ? -1 : 1);
+    this.setState({ sortKey: key, sortDir: dir, menu: null, sub: null, status: 'Sorted by ' + SORTS.find((x) => x[0] === key)[1].toLowerCase() + (dir === 1 ? ', ascending' : ', descending') });
+  }
+  trash(paths) {
+    if (!paths.length) return;
+    const trashed = Object.assign({}, this.state.trashed);
+    paths.forEach((p) => { trashed[p] = true; });
+    const label = paths.length === 1 ? '“' + this.displayName(paths[0]) + '”' : paths.length + ' items';
+    this.setState({ trashed: trashed, lastTrash: paths, sel: [], menu: null, sub: null, status: 'Moved ' + label + ' to Trash', announce: 'Moved ' + label + ' to Trash' });
+  }
+  undoTrash() {
+    const s = this.state;
+    if (!s.lastTrash) return;
+    const trashed = Object.assign({}, s.trashed);
+    s.lastTrash.forEach((p) => { delete trashed[p]; });
+    this.setState({ trashed: trashed, sel: s.lastTrash, lastTrash: null, status: 'Put back from Trash' });
+  }
+  newFolder() {
+    const s = this.state;
+    let n = 'untitled folder', i = 2;
+    const names = this.children(s.path).map((p) => this.displayName(p));
+    while (names.indexOf(n) >= 0) { n = 'untitled folder ' + i; i++; }
+    const p = s.path + '/' + n;
+    this.setState({ added: Object.assign({}, s.added, { [p]: { dir: true, mod: '2026-12-13T16:30' } }), sel: [p], anchor: p, renaming: p, renameDraft: n, menu: null, sub: null, status: 'New folder · type a name, Enter to keep' });
+  }
+  paste() {
+    const s = this.state;
+    if (!s.clip) return;
+    const added = Object.assign({}, s.added);
+    const made = s.clip.map((src) => {
+      const nm = this.displayName(src), dot = nm.lastIndexOf('.');
+      const copyName = (dot > 0 ? nm.slice(0, dot) + ' copy' + nm.slice(dot) : nm + ' copy');
+      const dst = s.path + '/' + copyName;
+      const inf = this.info(src);
+      added[dst] = { dir: inf.dir, bytes: inf.bytes, mod: '2026-12-13T16:30' };
+      return dst;
+    });
+    this.setState({ added: added, sel: made, menu: null, sub: null, status: 'Pasted ' + made.length + ' item' + (made.length > 1 ? 's' : '') });
+  }
+  commitRename() {
+    const s = this.state;
+    if (!s.renaming) return;
+    const clean = s.renameDraft.trim();
+    const old = this.displayName(s.renaming);
+    if (clean && clean !== old) this.setState({ renamed: Object.assign({}, s.renamed, { [s.renaming]: clean }), renaming: null, status: 'Renamed “' + old + '” to “' + clean + '”' });
+    else this.setState({ renaming: null });
+  }
+  toggleCol(p, cid) {
+    const cur = this.state.colsOf[p] || [];
+    const next = cur.indexOf(cid) >= 0 ? cur.filter((c) => c !== cid) : cur.concat([cid]);
+    this.setState({ colsOf: Object.assign({}, this.state.colsOf, { [p]: next }), status: (cur.indexOf(cid) >= 0 ? 'Took it out of ' : 'Added to ') + COLS.find((c) => c.id === cid).name });
+  }
+  gridCols() {
+    const avail = 1240 - 16 - 200 - 8 - (this.state.preview ? 288 : 0) - 28;
+    const tw = this.state.size + 40;
+    return Math.max(1, Math.floor((avail + 8) / (tw + 8)));
+  }
+  menuItems() {
+    const s = this.state, m = s.menu;
+    if (!m) return [];
+    const sep = { isSep: true };
+    const item = (label, act, extra) => Object.assign({ isItem: true, label: label, act: act, hint: '', check: '', role: 'menuitem', checked: 'false', disabled: false, style: '' }, extra || {});
+    if (m.kind === 'item') {
+      const sel = s.sel, one = sel.length === 1, p = sel[0];
+      const many = sel.length > 1;
+      return [
+        item(many ? 'Open ' + sel.length + ' items' : (this.isDir(p) ? 'Open' : 'Open'), () => this.open(p), { hint: 'Enter' }),
+        item('Open with', () => this.setState({ sub: 'openwith' }), { hint: '›', hover: () => this.setState({ sub: 'openwith' }) }),
+        item('Quick look', () => this.setState({ preview: true, menu: null, sub: null, status: 'Preview pane on' }), { hint: 'Space' }),
+        sep,
+        item('Rename', () => this.setState({ renaming: p, renameDraft: this.displayName(p), menu: null, sub: null, status: 'Rename · Enter to keep, Esc to cancel' }), { hint: 'F2', disabled: !one }),
+        item('Add to collection', () => this.setState({ sub: 'collections' }), { hint: '›', disabled: !one, hover: () => one && this.setState({ sub: 'collections' }) }),
+        item('Versions…', () => this.setState({ menu: null, sub: null, status: 'Versions of ' + this.displayName(p) + ' open in the versions browser' }), { disabled: !one || this.isDir(p) }),
+        sep,
+        item('Copy', () => this.setState({ clip: sel.slice(), menu: null, sub: null, status: 'Copied ' + (many ? sel.length + ' items' : this.displayName(p)) }), { hint: 'Ctrl C' }),
+        item('Copy path', () => this.setState({ menu: null, sub: null, status: 'Copied ' + p.replace('~', '/home/you') }), { disabled: !one }),
+        item('Open in Terminal', () => this.setState({ menu: null, sub: null, status: 'Terminal opens in ' + (this.isDir(p) ? p : parent(p)) }), { disabled: !one }),
+        sep,
+        item('Move to Trash', () => this.trash(sel.slice()), { hint: 'Delete', style: 'color:#ffb0aa' })
+      ];
+    }
+    return [
+      item('New folder', () => this.newFolder(), { hint: 'Ctrl Shift N' }),
+      item(s.clip ? 'Paste ' + s.clip.length + ' item' + (s.clip.length > 1 ? 's' : '') : 'Paste', () => this.paste(), { hint: 'Ctrl V', disabled: !s.clip }),
+      sep,
+      item('View as', () => this.setState({ sub: 'view' }), { hint: '›', hover: () => this.setState({ sub: 'view' }) }),
+      item('Sort by', () => this.setState({ sub: 'sort' }), { hint: '›', hover: () => this.setState({ sub: 'sort' }) }),
+      item('Group by', () => this.setState({ sub: 'group' }), { hint: '›', hover: () => this.setState({ sub: 'group' }) }),
+      sep,
+      item('Preview pane', () => this.setState({ preview: !s.preview, menu: null, sub: null }), { check: s.preview ? '✓' : '', role: 'menuitemcheckbox', checked: s.preview ? 'true' : 'false', hint: 'Space' }),
+      item('Open in Terminal', () => this.setState({ menu: null, sub: null, status: 'Terminal opens in ' + s.path }))
+    ];
+  }
+  subItems() {
+    const s = this.state, k = s.sub;
+    const sep = { isSep: true };
+    const radio = (label, on, act, hint) => ({ isItem: true, label: label, act: act, check: on ? '•' : '', role: 'menuitemradio', checked: on ? 'true' : 'false', hint: hint || '' });
+    if (k === 'view') return VIEWS.map((v, i) => radio(v.label, s.view === v.id, () => this.setState({ view: v.id, menu: null, sub: null, status: v.label + ' view' }), 'Ctrl ' + (i + 1)));
+    if (k === 'sort') return SORTS.map((x) => radio(x[1], s.sortKey === x[0], () => this.setSort(x[0]))).concat([sep,
+      radio('Ascending', s.sortDir === 1, () => this.setState({ sortDir: 1, menu: null, sub: null })),
+      radio('Descending', s.sortDir === -1, () => this.setState({ sortDir: -1, menu: null, sub: null })), sep,
+      { isItem: true, label: 'Folders first', check: s.foldersFirst ? '✓' : '', role: 'menuitemcheckbox', checked: s.foldersFirst ? 'true' : 'false', hint: '', act: () => this.setState({ foldersFirst: !s.foldersFirst, menu: null, sub: null }) }]);
+    if (k === 'group') return [['none', 'None'], ['kind', 'Kind'], ['date', 'Date modified']].map((g) => radio(g[1], s.groupBy === g[0], () => this.setState({ groupBy: g[0], menu: null, sub: null, status: g[0] === 'none' ? 'Not grouped' : 'Grouped by ' + g[1].toLowerCase() })));
+    if (k === 'openwith') return ['Text editor', 'Code', 'Other app…'].map((a) => ({ isItem: true, label: a, check: '', role: 'menuitem', checked: 'false', hint: '', act: () => this.setState({ menu: null, sub: null, status: 'Opened with ' + a.replace('…', '') }) }));
+    if (k === 'collections') { const p = s.sel[0]; const cur = s.colsOf[p] || []; return COLS.map((c) => ({ isItem: true, label: c.name, check: cur.indexOf(c.id) >= 0 ? '✓' : '', role: 'menuitemcheckbox', checked: cur.indexOf(c.id) >= 0 ? 'true' : 'false', hint: '', act: () => { this.toggleCol(p, c.id); this.setState({ menu: null, sub: null }); } })); }
+    return [];
+  }
+  itemVals(f, depthDir) {
+    const s = this.state;
+    const selected = s.sel.indexOf(f.path) >= 0;
+    const sz = s.size;
+    const dots = (s.colsOf[f.path] || []).map((c) => ({ s: 'background:' + COLS.find((x) => x.id === c).color }));
+    const tileFont = Math.max(9, Math.round(sz / 7));
+    return {
+      name: f.name, ext: f.ext, kind: f.kind, isDir: f.dir, notDir: !f.dir, isImage: f.image === true, isDoc: !f.dir && f.image !== true,
+      when: this.when(f.mod), size: f.dir ? f.count + ' item' + (f.count === 1 ? '' : 's') : fmtSize(f.bytes),
+      aria: f.name + ', ' + (f.dir ? 'folder' : f.kind) + ', ' + this.when(f.mod), selected: selected ? 'true' : 'false',
+      renaming: s.renaming === f.path, notRenaming: s.renaming !== f.path, dots: dots,
+      gridStyle: 'position:relative;width:' + (sz + 40) + 'px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border-radius:10px;box-sizing:border-box;' + (selected ? 'background:rgba(102,169,234,.18);box-shadow:inset 0 0 0 1.5px rgba(102,169,234,.7)' : ''),
+      iconBox: 'width:' + sz + 'px;height:' + sz + 'px;display:flex;align-items:center;justify-content:center;pointer-events:none',
+      imgTile: 'width:' + sz + 'px;height:' + Math.round(sz * 0.75) + 'px;background:#2a2346;border-radius:' + Math.round(sz / 10) + 'px',
+      docTile: 'width:' + Math.round(sz * 0.78) + 'px;height:' + sz + 'px;font-size:' + tileFont + 'px;background:' + f.color + ';border-radius:' + Math.round(sz / 9) + 'px',
+      label: 'pointer-events:none;font-size:12px;line-height:15px;text-align:center;max-height:30px;overflow:hidden;word-break:break-word;padding:1px 4px;border-radius:5px;' + (selected ? 'background:#1F6FD1;color:#fff' : ''),
+      rowStyle: 'position:relative;display:grid;grid-template-columns:minmax(0,1fr) 150px 80px 120px;gap:12px;height:30px;align-items:center;padding:0 10px;border-radius:7px;font-size:12.5px;width:100%;box-sizing:border-box;color:#EEF1F8;' + (selected ? 'background:#1F6FD1;color:#fff' : ''),
+      smallTile: 'width:18px;height:18px;font-size:6px;border-radius:5px;background:' + f.color,
+      colStyle: 'height:28px;display:flex;align-items:center;gap:8px;padding:0 8px;border-radius:7px;font-size:12.5px;width:100%;box-sizing:border-box;' + (selected || s.path.indexOf(f.path + '/') === 0 || s.path === f.path ? 'background:' + (selected || s.path === f.path ? '#1F6FD1;color:#fff' : 'rgba(102,169,234,.2)') : ''),
+      tinyTile: 'width:16px;height:16px;font-size:5.5px;border-radius:4px;background:' + f.color,
+      stripStyle: 'display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:10px;' + (selected ? 'background:rgba(102,169,234,.2);box-shadow:inset 0 0 0 1.5px rgba(102,169,234,.7)' : ''),
+      stripIcon: 'width:64px;height:64px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;background:' + (f.dir ? 'rgba(102,169,234,.35)' : (f.image ? '#2a2346' : f.color)),
+      click: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (depthDir !== undefined) this.colClick(f.path, depthDir); else this.clickItem(f.path, e); },
+      open: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.open(f.path); },
+      menu: (e) => this.openMenu('item', e, f.path)
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const list = this.sorted(s.path);
+    const groups = this.groupsOf(list).map((g) => ({ title: g.title, hasTitle: !!g.title, items: g.items.map((f) => this.itemVals(f)) }));
+    const crumbs = [];
+    const segs = s.path.split('/');
+    segs.forEach((seg, i) => { const p = segs.slice(0, i + 1).join('/'); crumbs.push({ name: i === 0 ? 'Home' : this.displayName(p), notFirst: i > 0, current: p === s.path ? 'page' : 'false', style: p === s.path ? 'color:#fff' : '', go: () => this.go(p) }); });
+    const columns = [];
+    if (s.view === 'columns') {
+      const rsegs = s.root.split('/');
+      const psegs = s.path.split('/');
+      for (let i = rsegs.length; i <= psegs.length; i++) {
+        const dir = psegs.slice(0, i).join('/');
+        columns.push({ name: this.displayName(dir) || 'Home', items: this.sorted(dir).map((f) => this.itemVals(f, dir)) });
+      }
+    }
+    const selInfo = s.sel.map((p) => this.info(p));
+    const one = selInfo.length === 1 ? selInfo[0] : null;
+    const focus = one || (s.view === 'gallery' && list[0]) || null;
+    const pvText = one && PREVIEW[one.path] ? PREVIEW[one.path] : null;
+    const totalBytes = selInfo.filter((x) => !x.dir).reduce((a, x) => a + x.bytes, 0);
+    const iconFor = (f, px) => 'width:' + px + 'px;height:' + px + 'px;border-radius:' + Math.round(px / 6) + 'px;display:flex;align-items:center;justify-content:center;font-size:' + Math.round(px / 6) + 'px;font-weight:700;color:#fff;background:' + (f.dir ? 'rgba(102,169,234,.35)' : (f.image ? '#2a2346' : f.color));
+    const menu = s.menu;
+    const items = this.menuItems().map((m) => (m.isSep ? { isSep: true, isItem: false, isHead: false } : Object.assign({ isSep: false, isHead: false, hover: () => { if (!m.hover) this.setState({ sub: null }); } }, m, { hover: m.hover || (() => this.setState({ sub: null })) })));
+    const subs = this.subItems().map((m) => (m.isSep ? { isSep: true, isItem: false } : Object.assign({ isSep: false }, m)));
+    const cols = this.gridCols();
+    const onKey = (e) => {
+      const tag = e.target && e.target.tagName;
+      const k = e.key;
+      if (tag === 'INPUT') return;
+      const flat = this.flat().map((f) => f.path);
+      const idx = s.sel.length ? flat.indexOf(s.sel[s.sel.length - 1]) : -1;
+      const moveTo = (j) => { j = Math.max(0, Math.min(flat.length - 1, j)); if (!flat.length) return; if (e.shiftKey && s.anchor) { const a = flat.indexOf(s.anchor); this.setState({ sel: flat.slice(Math.min(a, j), Math.max(a, j) + 1).concat([]).sort((x, y) => flat.indexOf(x) - flat.indexOf(y)), status: 'Selection extended' }); } else this.setState({ sel: [flat[j]], anchor: flat[j], status: this.displayName(flat[j]) }); };
+      const step = s.view === 'grid' ? cols : 1;
+      let hit = true;
+      if (k === 'Escape') { if (s.menu) this.setState({ menu: null, sub: null }); else this.setState({ sel: [] }); }
+      else if (k === 'ArrowRight' && (s.view === 'grid' || s.view === 'gallery')) moveTo(idx + 1);
+      else if (k === 'ArrowLeft' && (s.view === 'grid' || s.view === 'gallery')) moveTo(idx < 0 ? 0 : idx - 1);
+      else if (k === 'ArrowDown' && !e.altKey) moveTo(idx < 0 ? 0 : idx + (s.view === 'gallery' ? 1 : step));
+      else if (k === 'ArrowUp' && e.altKey) { if (s.path !== '~') this.go(parent(s.path)); }
+      else if (k === 'ArrowUp') moveTo(idx < 0 ? 0 : idx - (s.view === 'gallery' ? 1 : step));
+      else if (k === 'Enter' && s.sel.length === 1) this.open(s.sel[0]);
+      else if (k === 'Backspace' && !e.ctrlKey) { if (s.path !== '~') this.go(parent(s.path)); }
+      else if (k === ' ') this.setState({ preview: !s.preview, status: s.preview ? 'Preview pane off' : 'Preview pane on' });
+      else if ((e.ctrlKey || e.metaKey) && (k === 'a' || k === 'A')) this.setState({ sel: flat.slice(), status: 'All ' + flat.length + ' selected' });
+      else if ((e.ctrlKey || e.metaKey) && ['1', '2', '3', '4'].indexOf(k) >= 0) this.setState({ view: VIEWS[+k - 1].id, status: VIEWS[+k - 1].label + ' view' });
+      else if (k === 'F2' && s.sel.length === 1) this.setState({ renaming: s.sel[0], renameDraft: this.displayName(s.sel[0]) });
+      else if (k === 'Delete') this.trash(s.sel.slice());
+      else if ((e.ctrlKey || e.metaKey) && (k === 'c' || k === 'C') && s.sel.length) this.setState({ clip: s.sel.slice(), status: 'Copied ' + s.sel.length + ' item' + (s.sel.length > 1 ? 's' : '') });
+      else if ((e.ctrlKey || e.metaKey) && (k === 'v' || k === 'V')) this.paste();
+      else hit = false;
+      if (hit && e.preventDefault) e.preventDefault();
+    };
+    const facts = one ? [
+      { k: 'Where', v: (one.dir ? one.path : parent(one.path)).replace(P, 'equantic-os').replace('~', 'Home') },
+      { k: 'Modified', v: this.when(one.mod) },
+      { k: one.dir ? 'Contains' : 'Size', v: one.dir ? one.count + ' item' + (one.count === 1 ? '' : 's') : fmtSize(one.bytes) }
+    ] : [];
+    const colCounts = COLS.map((c) => ({ name: c.name, dot: 'background:' + c.color, count: String(Object.keys(s.colsOf).filter((p) => (s.colsOf[p] || []).indexOf(c.id) >= 0 && !s.trashed[p]).length) }));
+    const placeList = [['Home', '~'], ['Documents', '~/Documents'], ['Downloads', '~/Downloads'], ['Pictures', '~/Pictures'], ['equantic-os', P]];
+    const sortName = SORTS.find((x) => x[0] === s.sortKey)[1];
+    return {
+      onKey: onKey,
+      closeMenu: () => { if (s.menu) this.setState({ menu: null, sub: null }); },
+      stop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
+      stopCtx: (e) => { if (e && e.preventDefault) e.preventDefault(); if (e && e.stopPropagation) e.stopPropagation(); },
+      noBack: s.back.length === 0, noFwd: s.fwd.length === 0,
+      goBack: () => { if (!s.back.length) return; const prev = s.back[s.back.length - 1]; this.setState({ path: prev, root: prev.indexOf(s.root) === 0 ? s.root : prev, back: s.back.slice(0, -1), fwd: s.fwd.concat([s.path]), sel: [], status: this.displayName(prev) || 'Home' }); },
+      goFwd: () => { if (!s.fwd.length) return; const nx = s.fwd[s.fwd.length - 1]; this.setState({ path: nx, back: s.back.concat([s.path]), fwd: s.fwd.slice(0, -1), sel: [], status: this.displayName(nx) }); },
+      crumbs: crumbs,
+      views: VIEWS.map((v, i) => ({ label: v.label + ' · Ctrl ' + (i + 1), icon: v.icon, on: s.view === v.id ? 'true' : 'false', style: s.view === v.id ? 'background:#1F6FD1;color:#fff' : 'background:transparent;color:#c9d0e2', pick: () => this.setState({ view: v.id, status: v.label + ' view' }) })),
+      sortLabel: sortName + (s.sortDir === 1 ? ' ↑' : ' ↓'),
+      openSortMenu: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ menu: { kind: 'bg', x: 1240 - 520, y: 50 }, sub: 'sort', sel: s.sel }); },
+      previewOn: s.preview,
+      previewBtnStyle: s.preview ? 'background:rgba(31,111,209,.55)' : '',
+      togglePreview: () => this.setState({ preview: !s.preview }),
+      places: placeList.map((p) => ({ name: p[0], current: s.root === p[1] ? 'page' : 'false', style: s.root === p[1] ? 'background:rgba(102,169,234,.22)' : '', go: () => this.go(p[1], { root: p[1] }) })),
+      colNav: colCounts,
+      bgMenu: (e) => this.openMenu('bg', e),
+      bgClick: () => { if (s.menu) this.setState({ menu: null, sub: null }); else if (s.sel.length && !s.renaming) this.setState({ sel: [] }); },
+      isEmpty: list.length === 0 && s.view !== 'columns',
+      emptyText: s.path === P + '/out' ? 'Build output lives here. It is ignored by git, and this demo leaves it empty.' : 'This folder is empty. Right-click for a new folder.',
+      isGrid: s.view === 'grid', isList: s.view === 'list', isColumns: s.view === 'columns', isGallery: s.view === 'gallery',
+      gridStyle: 'display:grid;grid-template-columns:repeat(auto-fill,' + (s.size + 40) + 'px);gap:8px;justify-content:start',
+      groups: groups,
+      headers: SORTS.map((x) => [x[0], x[0] === 'date' ? 'Date modified' : x[1]]).sort((a, b) => ['name', 'date', 'size', 'kind'].indexOf(a[0]) - ['name', 'date', 'size', 'kind'].indexOf(b[0])).map((h) => ({ label: h[1], arrow: s.sortKey === h[0] ? (s.sortDir === 1 ? '▲' : '▼') : '', ariaSort: s.sortKey === h[0] ? (s.sortDir === 1 ? 'ascending' : 'descending') : 'none', style: (s.sortKey === h[0] ? 'color:#EEF1F8;' : '') + (h[0] === 'size' ? 'justify-content:flex-end' : ''), sort: () => this.setSort(h[0]) })),
+      columns: columns,
+      galleryName: focus ? focus.name : '', galleryMeta: focus ? (focus.dir ? 'Folder · ' + focus.count + ' items' : focus.kind + ' · ' + fmtSize(focus.bytes)) + ' · ' + this.when(focus.mod) : '',
+      galleryIcon: focus ? iconFor(focus, 140) : '', galleryExt: focus ? (focus.dir ? '' : focus.ext) : '',
+      strip: list.map((f) => this.itemVals(f)),
+      statusLine: list.length + ' item' + (list.length === 1 ? '' : 's') + (s.sel.length ? ' · ' + s.sel.length + ' selected' + (totalBytes ? ' · ' + fmtSize(totalBytes) : '') : '') + ' · 41 GB free',
+      size: s.size,
+      onSize: (e) => this.setState({ size: +e.target.value, status: 'Icon size ' + e.target.value }),
+      pvNone: selInfo.length === 0, pvNoneText: 'Pick a file to see its facts and first lines. Space toggles this pane.',
+      pvOne: !!one, pvMany: selInfo.length > 1,
+      pvIcon: one ? iconFor(one, 96) : '', pvExt: one ? (one.dir ? '' : one.ext) : '',
+      pvName: one ? one.name : '', pvKind: one ? (one.dir ? 'Folder' : one.kind) : '',
+      pvFacts: facts,
+      pvHasText: !!pvText, pvText: pvText ? pvText.map((l) => ({ l: l || ' ' })) : [],
+      pvManyTitle: selInfo.length + ' items', pvManySub: (totalBytes ? fmtSize(totalBytes) + ' in files' : 'Folders only') + (selInfo.some((x) => x.dir) ? ' · ' + selInfo.filter((x) => x.dir).length + ' folder' + (selInfo.filter((x) => x.dir).length > 1 ? 's' : '') : ''),
+      pvManyList: selInfo.slice(0, 8).map((x) => ({ n: x.name })),
+      renameDraft: s.renameDraft,
+      onRename: (e) => this.setState({ renameDraft: e.target.value }),
+      onRenameKey: (e) => { if (e.key === 'Enter') { e.preventDefault(); this.commitRename(); } else if (e.key === 'Escape') { e.preventDefault(); this.setState({ renaming: null }); } },
+      menuOpen: !!menu, menuLabel: menu && menu.kind === 'item' ? 'File actions' : 'Folder actions',
+      menuStyle: menu ? 'left:' + menu.x + 'px;top:' + menu.y + 'px' : '',
+      menuItems: items,
+      subOpen: !!(menu && s.sub), subLabel: s.sub || '',
+      subStyle: menu ? 'left:' + (menu.x + 246) + 'px;top:' + (menu.y + 30) + 'px' : '',
+      subItems: subs,
+      showToast: !!s.lastTrash,
+      toastText: s.lastTrash ? 'Moved ' + (s.lastTrash.length === 1 ? '“' + this.displayName(s.lastTrash[0]) + '”' : s.lastTrash.length + ' items') + ' to Trash' : '',
+      undoTrash: () => this.undoTrash(),
+      status: s.status,
+      announce: s.announce
+    };
+  }
+}
+</script>
+</body>
+</html>

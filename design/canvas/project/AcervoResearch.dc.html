@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Acervo research</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card strong{font-size:15px}.card .says{font-size:13px;line-height:19px;color:#c9d0e2}.card .so{font-size:13px;line-height:19px;color:#66A9EA}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.crit{display:flex;gap:10px;font-size:13px;line-height:19px;color:#c9d0e2}.crit b{color:#ACF27F;font-weight:600;flex:none}
+</style>
+</helmet>
+<div style="width:1440px;height:1480px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em">Acervo · research</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Why this name, what the others do, and the research behind collections, the timeline, undo and versions.</p>
+  </div>
+
+  <div style="display:flex;gap:24px">
+    <section class="panel" aria-label="Naming" style="flex:1">
+      <h2 style="margin:0;font-size:17px;font-weight:600">The name</h2>
+      <div style="display:flex;gap:20px">
+        <div style="width:300px;flex:none;display:flex;flex-direction:column;gap:8px">
+          <span style="font-size:40px;font-weight:700;letter-spacing:-0.02em;line-height:1">Acervo</span>
+          <span style="font-size:13px;line-height:19px;color:#c9d0e2">Portuguese for the holdings of a library or a museum: everything it keeps, catalogued and findable. Said ah-SER-vo.</span>
+          <span style="font-size:13px;line-height:19px;color:#66A9EA">Finder finds, Explorer explores. Acervo keeps, and knows what it keeps.</span>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+          <div class="crit"><b>1</b><span>Says what the app is for, not how it looks.</span></div>
+          <div class="crit"><b>2</b><span>Comes from Portuguese, the language the project is made in.</span></div>
+          <div class="crit"><b>3</b><span>Easy to say in Portugal, Brazil and English.</span></div>
+          <div class="crit"><b>4</b><span>No other file manager or major app already uses it.</span></div>
+          <div class="crit"><b>5</b><span>Works in a sentence: “it’s in your Acervo”, “open it in Acervo”.</span></div>
+        </div>
+      </div>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:14%">Name</th><th scope="col" style="width:30%">Meaning</th><th scope="col" style="width:40%">Check, 13 Dec 2026</th><th scope="col" style="width:16%">Verdict</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" style="font-weight:600">Arca</th><td>Chest, ark</td><td>KDE ships an app called Arca; an Android file manager is called ARCA</td><td style="color:#ffb0aa">Out</td></tr>
+          <tr><th scope="row" style="font-weight:600">Cais</th><td>Quay: files arrive, rest, leave</td><td>No clash found; said “kaish” in Portugal, “kais” in Brazil</td><td style="color:#c9d0e2">Reserve</td></tr>
+          <tr><th scope="row" style="font-weight:600">Trama</th><td>The weave of things linked</td><td>No file manager; a trademark-service app uses it</td><td style="color:#c9d0e2">Reserve</td></tr>
+          <tr><th scope="row" style="font-weight:600;color:#66A9EA">Acervo</th><td>A library’s or museum’s collection</td><td>No clash found in software</td><td style="color:#7ee2a8">Chosen</td></tr>
+        </tbody>
+      </table>
+      <span class="mono">From a web search. Before launch: a trademark search at EUIPO and Portugal’s INPI.</span>
+    </section>
+  </div>
+
+  <section class="panel" aria-label="Sampling">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Sampling</h2>
+    <table class="t">
+      <thead><tr>
+        <th scope="col" style="width:12%">System</th>
+        <th scope="col" style="width:18%">Name and idea</th>
+        <th scope="col" style="width:24%">Beyond folders</th>
+        <th scope="col" style="width:24%">Undo</th>
+        <th scope="col" style="width:22%">Earlier versions</th>
+      </tr></thead>
+      <tbody>
+        <tr><th scope="row" style="font-weight:600">macOS 15</th><td>Finder · it finds</td><td>Coloured tags, Smart Folders</td><td>Recent actions, in order ≈</td><td>Time Machine, to another disk</td></tr>
+        <tr><th scope="row" style="font-weight:600">Windows 11</th><td>File Explorer · it explores</td><td>Quick access, Home with recent files ≈</td><td>Ctrl Z for recent operations</td><td>File History and previous versions ≈</td></tr>
+        <tr><th scope="row" style="font-weight:600">GNOME 47</th><td>Files · a plain label</td><td>Starred and Recent</td><td>Undo and redo of recent operations</td><td>None built in ≈</td></tr>
+        <tr><th scope="row" style="font-weight:600">KDE Plasma 6</th><td>Dolphin · a name, no idea</td><td>Tags through the file indexer, Places</td><td>Undo of recent operations</td><td>None built in ≈</td></tr>
+        <tr><th scope="row" style="font-weight:600;background:#18213a;color:#66A9EA">eQuanticOS</th><td style="background:#18213a">Acervo · it keeps</td><td style="background:#18213a">Collections, hand-picked or by rule; timeline as home</td><td style="background:#18213a">A journal: every action, any order, after a restart</td><td style="background:#18213a">Snapshots per file; restoring undoes too</td></tr>
+      </tbody>
+    </table>
+    <span class="mono">≈ to confirm on a real machine in round 2.</span>
+  </section>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+    <div class="card"><span class="mono">Bergman et al. 2008</span><strong>People still navigate</strong><span class="says">Even with better desktop search, people prefer browsing their folders to find their own files.</span><span class="so">→ Folders stay the truth. Collections and the timeline add ways in, they replace nothing.</span></div>
+    <div class="card"><span class="mono">Freeman and Gelernter 1996</span><strong>Lifestreams</strong><span class="says">A time-ordered stream of documents as an alternative to filing everything in folders.</span><span class="so">→ The timeline is home: by day, with the place most of the day’s work happened.</span></div>
+    <div class="card"><span class="mono">Dumais et al. 2003</span><strong>Stuff I’ve Seen</strong><span class="says">People recall when and in what context they used something better than where they put it.</span><span class="so">→ Each day says where its files came from; search runs over the timeline too.</span></div>
+    <div class="card"><span class="mono">Berlage 1994 · selective undo</span><strong>Undo any step</strong><span class="says">Undoing one earlier command without the ones after it is possible when each command can reverse itself.</span><span class="so">→ The journal undoes entries out of order: restore an old change, keep a later rename.</span></div>
+    <div class="card"><span class="mono">Shneiderman · easy reversal</span><strong>Courage to try</strong><span class="says">When actions are reversible, people explore instead of fearing mistakes.</span><span class="so">→ Replace sends the old file to Trash; nothing in Acervo deletes for good in one step.</span></div>
+    <div class="card"><span class="mono">Copy-on-write snapshots</span><strong>Versions for free</strong><span class="says">Snapshots share unchanged blocks, so keeping many costs little and restoring is instant.</span><span class="so">→ Every file lists its earlier states. Disk images are left out, and the app says so.</span></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1480}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

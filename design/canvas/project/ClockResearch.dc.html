@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clock research</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card strong{font-size:15px}.card .says{font-size:13px;line-height:19px;color:#c9d0e2}.card .so{font-size:13px;line-height:19px;color:#66A9EA}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.node{flex:1;min-width:0;border-radius:12px;background:#0b1020;border:1px solid rgba(255,255,255,.1);padding:12px;display:flex;flex-direction:column;gap:4px}
+.node strong{font-size:13px}.node span{font-size:11.5px;line-height:16px;color:#a4acc0}
+.arr{flex:none;align-self:center;color:#66A9EA;font-size:18px}
+</style>
+</helmet>
+<div style="width:1440px;height:1400px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em">Clock · research</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Three desktop clock apps, the ideas behind each choice, and the one thing that matters most: an alarm that rings.</p>
+  </div>
+
+  <section class="panel" aria-label="Sampling">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Sampling</h2>
+    <table class="t">
+      <thead><tr>
+        <th scope="col" style="width:12%">System</th>
+        <th scope="col" style="width:20%">Sections</th>
+        <th scope="col" style="width:20%">World clock</th>
+        <th scope="col" style="width:24%">Alarm with the app closed or asleep</th>
+        <th scope="col" style="width:24%">Timers</th>
+      </tr></thead>
+      <tbody>
+        <tr><th scope="row" style="font-weight:600">macOS 15</th><td>World, Alarms, Stopwatch, Timers</td><td>Cards with analog faces ≈</td><td>Rings while the Mac is awake ≈</td><td>Several at once ≈</td></tr>
+        <tr><th scope="row" style="font-weight:600">Windows 11</th><td>Focus sessions, Timer, Alarm, Stopwatch, World clock</td><td>Map with daylight band</td><td>Only while the PC is awake; the app says so</td><td>Several at once, focus sessions with breaks</td></tr>
+        <tr><th scope="row" style="font-weight:600">GNOME 47</th><td>World, Alarms, Stopwatch, Timer</td><td>List with day and night</td><td>App keeps running in the background ≈</td><td>Several at once</td></tr>
+        <tr><th scope="row" style="font-weight:600;background:#18213a;color:#66A9EA">eQuanticOS</th><td style="background:#18213a">World, Alarms, Stopwatch, Timer</td><td style="background:#18213a">Home face plus list, Today · ±h labels</td><td style="background:#18213a">System service, wakes the machine from sleep</td><td style="background:#18213a">One now, presets up to 25 min, shown in the top bar</td></tr>
+      </tbody>
+    </table>
+    <span class="mono">≈ to confirm on a real machine in round 2. The gap all three leave: an alarm you can trust with the lid closed.</span>
+  </section>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+    <div class="card"><span class="mono">IANA time zone database</span><strong>Zones change by law</strong><span class="says">Offsets and DST rules move every year somewhere. People think in “later today” more than in UTC.</span><span class="so">→ Zones from the tz database. Cities read “Tomorrow · +9 h”, relative to home.</span></div>
+    <div class="card"><span class="mono">POSIX clocks</span><strong>Monotonic versus wall time</strong><span class="says">A monotonic clock only moves forward. Wall time jumps with NTP, DST and travel.</span><span class="so">→ Stopwatch and timers on the monotonic clock, alarms on wall time, so 07:00 stays 07:00.</span></div>
+    <div class="card"><span class="mono">Linux RTC · systemd.timer</span><strong>Waking from sleep</strong><span class="says">The hardware clock can wake a suspended machine. systemd timers expose it as WakeSystem=.</span><span class="so">→ Alarms live in a system service, not in the window.</span></div>
+    <div class="card"><span class="mono">Sleep inertia · Tassi and Muzet 2000</span><strong>Half-awake hands</strong><span class="says">Right after waking, precision and judgement are measurably worse for several minutes.</span><span class="so">→ Snooze is the big easy target. Stop asks for a short hold, so a fumble can’t cancel the day.</span></div>
+    <div class="card"><span class="mono">OpenType tnum</span><strong>Digits that hold still</strong><span class="says">Proportional digits change width every tick, so a running time wobbles.</span><span class="so">→ Tabular numerals in every running number.</span></div>
+    <div class="card"><span class="mono">Unicode CLDR</span><strong>Locale</strong><span class="says">24 h or 12 h, and whether the week starts on Monday or Sunday, depend on the region.</span><span class="so">→ 24 h and Monday first for Portugal, from the locale, with a setting to override.</span></div>
+    <div class="card"><span class="mono">Colour vision deficiency</span><strong>Words with colours</strong><span class="says">Green and red laps look alike to about 1 in 12 men.</span><span class="so">→ Fastest and slowest laps carry a word, the same rule as the window controls.</span></div>
+    <div class="card"><span class="mono">Cirillo · focus technique</span><strong>The 25-minute block</strong><span class="says">Short timed blocks with breaks are a common way to focus. Windows built a whole section on it.</span><span class="so">→ A 25 min preset, and a running timer stays visible in the top bar popover.</span></div>
+    <div class="card"><span class="mono">Nielsen #5 · WCAG 4.1.3</span><strong>Prevent, then announce</strong><span class="says">Guard actions that are hard to undo. Status changes must reach screen readers.</span><span class="so">→ Hold to stop an alarm. “Time’s up” goes out through a live region and a notification.</span></div>
+  </div>
+
+  <div style="display:flex;gap:24px">
+    <section class="panel" aria-label="Alarm path" style="width:880px;flex:none">
+      <h2 style="margin:0;font-size:17px;font-weight:600">How an alarm reaches you</h2>
+      <div style="display:flex;gap:8px">
+        <div class="node"><strong>Clock window</strong><span>You set 07:00, weekdays. The window can close now.</span></div>
+        <span class="arr" aria-hidden="true">→</span>
+        <div class="node"><strong>Alarm service</strong><span>Stores alarms and owns the schedule for every user session.</span></div>
+        <span class="arr" aria-hidden="true">→</span>
+        <div class="node"><strong>systemd timer</strong><span>OnCalendar for the next ring, WakeSystem= set.</span></div>
+        <span class="arr" aria-hidden="true">→</span>
+        <div class="node"><strong>RTC wake</strong><span>The hardware clock wakes a suspended machine.</span></div>
+        <span class="arr" aria-hidden="true">→</span>
+        <div class="node" style="border-color:rgba(102,169,234,.6)"><strong>Ring</strong><span>Full screen over the lock screen, through Do Not Disturb.</span></div>
+      </div>
+      <span style="font-size:12.5px;line-height:18px;color:#a4acc0">Proof for later: a boot test that sets an alarm, suspends the VM and checks that the ring marker reaches the serial console, the same way eqos tests prove a boot.</span>
+    </section>
+    <section class="panel" aria-label="Later" style="flex:1">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Not in this version</h2>
+      <span style="font-size:13px;line-height:19px;color:#c9d0e2"><strong style="color:#eef1f8">Several timers at once.</strong> All three samples have it.</span>
+      <span style="font-size:13px;line-height:19px;color:#c9d0e2"><strong style="color:#eef1f8">Bedtime schedule.</strong> Wind-down plus wake-up.</span>
+      <span style="font-size:13px;line-height:19px;color:#c9d0e2"><strong style="color:#eef1f8">Map view.</strong> Daylight band for the world clock.</span>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

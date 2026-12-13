@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Maximise behaviour</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;min-width:0}
+.glass{background:rgba(255,255,255,.10);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.32);box-sizing:border-box}
+.win{position:absolute;background:rgba(20,24,38,.94);border:1px solid rgba(255,255,255,.14);overflow:visible;transition:left .32s cubic-bezier(.2,.9,.25,1),top .32s cubic-bezier(.2,.9,.25,1),width .32s cubic-bezier(.2,.9,.25,1),height .32s cubic-bezier(.2,.9,.25,1),border-radius .32s}
+.wc{width:14px;height:14px;border-radius:4px;border:0;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3);cursor:default}
+.wc:focus-visible,.z:focus-visible,.pill:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
+.z{position:absolute;box-sizing:border-box;border:2px solid #1c2236;border-radius:5px;background:rgba(255,255,255,.18);padding:0;cursor:pointer}
+.z:hover{background:#1F6FD1}
+.pill{height:28px;padding:0 12px;border-radius:14px;border:0;font:500 12px Inter,system-ui,sans-serif;cursor:pointer;background:rgba(255,255,255,.10);color:#eef1f8}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:7px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.pt{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1560px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em">Maximise</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">One button, three jobs, kept apart so none surprises. Try it: click, Alt-click, rest the pointer on it, or double-click the titlebar. The full window menu that opens on rest is board 20.</p>
+  </div>
+
+  <div style="display:flex;gap:24px">
+    <div style="width:820px;flex:none;display:flex;flex-direction:column;gap:10px">
+      <div style="position:relative;width:820px;height:500px;border-radius:16px;overflow:hidden;background:#0b1020">
+        <div aria-hidden="true" style="position:absolute;left:-80px;top:60px;width:460px;height:420px;border-radius:50%;background:#1F6FD1;filter:blur(90px);opacity:.55"></div>
+        <div aria-hidden="true" style="position:absolute;left:480px;top:-60px;width:420px;height:360px;border-radius:50%;background:#12b5a5;filter:blur(90px);opacity:.4"></div>
+
+        <sc-if value="{{showChrome}}" hint-placeholder-val="{{ true }}">
+          <div class="glass" style="position:absolute;left:0;top:0;right:0;height:24px;border-width:0 0 1px 0;display:flex;align-items:center;gap:14px;padding:0 10px;font-size:11px">
+            <img src="/_blob/450307cfb3ec6f66202838ea08c10540" alt="" width="20" height="20" style="display:block;margin:0 -4px"><strong style="font-weight:600">Acervo</strong><span>File</span><span>Edit</span><span>View</span><span style="flex:1"></span><span>14:32</span>
+          </div>
+          <div class="glass" style="position:absolute;left:50%;bottom:8px;transform:translateX(-50%);height:48px;border-radius:18px;padding:0 8px;display:flex;align-items:center;gap:8px">
+            <span style="width:32px;height:32px;border-radius:10px;background:#0050A0"></span><span style="width:32px;height:32px;border-radius:10px;background:#1F6FD1"></span><span style="width:32px;height:32px;border-radius:10px;background:#1b2234"></span><span style="width:32px;height:32px;border-radius:10px;background:#12a594"></span>
+          </div>
+        </sc-if>
+
+        <section class="win" aria-label="Demo window" style="{{winStyle}}">
+          <div onDoubleClick="{{toggle}}" style="position:relative;height:40px;border-bottom:1px solid rgba(255,255,255,.06)">
+            <div style="position:absolute;left:12px;top:13px;display:flex;gap:10px;align-items:center">
+              <button class="wc" aria-label="Close window" style="background:#FF5A52" onClick="{{noop}}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="m4.6 4.6 4.8 4.8M9.4 4.6 4.6 9.4" stroke="rgba(77,0,0,.78)" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+              <button class="wc" aria-label="Minimise window" style="background:#F5B83D" onClick="{{noop}}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 7h6" stroke="rgba(90,50,0,.78)" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+              <div style="position:relative" onMouseEnter="{{dwellStart}}" onMouseLeave="{{dwellEnd}}">
+                <button class="wc" aria-label="{{maxLabel}}" aria-haspopup="true" aria-expanded="{{layoutsOpen}}" style="background:#2FBF5B" onClick="{{maxClick}}">
+                  <sc-if value="{{isNormal}}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4.4 7.4V4.4h3M9.6 6.6v3h-3" fill="none" stroke="rgba(0,60,15,.78)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if>
+                  <sc-if value="{{notNormal}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4.4 6.6h2.2V4.4M9.6 7.4H7.4v2.2" fill="none" stroke="rgba(0,60,15,.78)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if>
+                </button>
+                <sc-if value="{{showLayouts}}" hint-placeholder-val="{{ false }}">
+                  <div role="menu" aria-label="Window layouts" style="position:absolute;left:-28px;top:16px;padding-top:8px;z-index:5">
+                    <div style="width:300px;padding:12px;border-radius:16px;background:rgba(28,34,54,.92);-webkit-backdrop-filter:blur(40px) saturate(200%);backdrop-filter:blur(40px) saturate(200%);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 12px 32px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:10px">
+                      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+                        <sc-for list="{{layouts}}" as="lay" hint-placeholder-count="4">
+                          <div style="position:relative;height:44px">
+                            <sc-for list="{{lay.zones}}" as="z" hint-placeholder-count="2">
+                              <button class="z" role="menuitem" aria-label="{{z.label}}" style="{{z.style}}" onClick="{{z.pick}}"></button>
+                            </sc-for>
+                          </div>
+                        </sc-for>
+                      </div>
+                      <div style="display:flex;gap:8px">
+                        <button class="pill" role="menuitem" onClick="{{goFull}}">Full screen</button>
+                        <button class="pill" role="menuitem" onClick="{{goCentre}}">Centre</button>
+                      </div>
+                    </div>
+                  </div>
+                </sc-if>
+              </div>
+            </div>
+            <span style="position:absolute;left:0;right:0;top:12px;text-align:center;font-size:13px;font-weight:600;pointer-events:none">Projects</span>
+          </div>
+          <div style="padding:10px 16px;display:flex;flex-direction:column;gap:8px;font-size:12px;color:#d7dceb;overflow:hidden">
+            <span>equantic-os</span><span>core-data</span><span>window-chrome-notes.md</span>
+          </div>
+        </section>
+
+        <sc-if value="{{isFull}}" hint-placeholder-val="{{ false }}">
+          <button class="pill glass" onClick="{{exitFull}}" style="position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:6">Exit full screen</button>
+        </sc-if>
+      </div>
+      <span class="mono" style="font-size:12px;color:#c9d0e2">{{last}}</span>
+    </div>
+
+    <section class="panel" aria-label="Inputs" style="flex:1">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Every way in, one result each</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:42%">Input</th><th scope="col" style="width:58%">Result</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" style="font-weight:500">Click</th><td>Maximise: fill the work area, bars stay</td></tr>
+          <tr><th scope="row" style="font-weight:500">Click again</th><td>Restore the previous frame</td></tr>
+          <tr><th scope="row" style="font-weight:500">Alt-click</th><td>Full screen: bars hide, top edge reveals</td></tr>
+          <tr><th scope="row" style="font-weight:500">Pointer rests 400 ms</th><td>Window menu: move, arrange, full screen (board 20)</td></tr>
+          <tr><th scope="row" style="font-weight:500">Long press (touch)</th><td>Layouts</td></tr>
+          <tr><th scope="row" style="font-weight:500">Double-click titlebar</th><td>Maximise toggle (setting)</td></tr>
+          <tr><th scope="row" style="font-weight:500">Drag to top edge</th><td>Maximise</td></tr>
+          <tr><th scope="row" style="font-weight:500">Drag to side, corner</th><td>Half, quarter</td></tr>
+          <tr><th scope="row" style="font-weight:500">Drag a maximised window</th><td>Restores under the pointer</td></tr>
+          <tr><th scope="row" class="mono" style="font-weight:500;color:#eef1f8">Super ↑ · Super ↓</th><td>Maximise · restore</td></tr>
+          <tr><th scope="row" class="mono" style="font-weight:500;color:#eef1f8">Super ← · Super →</th><td>Left half · right half</td></tr>
+          <tr><th scope="row" class="mono" style="font-weight:500;color:#eef1f8">Super Z</th><td>Window menu by keyboard (board 20)</td></tr>
+          <tr><th scope="row" class="mono" style="font-weight:500;color:#eef1f8">Super F</th><td>Full screen</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <section class="panel" aria-label="Sampling">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Sampling · what the same button does elsewhere</h2>
+    <table class="t">
+      <thead><tr>
+        <th scope="col" style="width:14%">System</th>
+        <th scope="col" style="width:20%">Click</th>
+        <th scope="col" style="width:18%">Full screen</th>
+        <th scope="col" style="width:28%">Tiling</th>
+        <th scope="col" style="width:20%">Double-click titlebar</th>
+      </tr></thead>
+      <tbody>
+        <tr><th scope="row" style="font-weight:600">macOS 15</th><td>Full screen in its own space</td><td>The default click</td><td>Hover the green button for a tile menu · drag to edges</td><td>Zoom or fill, a setting ≈</td></tr>
+        <tr><th scope="row" style="font-weight:600">Windows 11</th><td>Maximise, taskbar stays</td><td>F11, per app</td><td>Hover maximise for Snap layouts · drag to edges</td><td>Maximise</td></tr>
+        <tr><th scope="row" style="font-weight:600">GNOME 47</th><td>No button by default</td><td>Per app</td><td>Drag to top or sides · Super arrows</td><td>Maximise</td></tr>
+        <tr><th scope="row" style="font-weight:600">KDE Plasma 6</th><td>Maximise</td><td>Window menu, per app</td><td>Drag to edges and corners · tile editor</td><td>Maximise</td></tr>
+        <tr><th scope="row" style="font-weight:600;background:#18213a;color:#66A9EA">eQuanticOS v1</th><td style="background:#18213a">Maximise, bars stay</td><td style="background:#18213a">Alt-click or Super F</td><td style="background:#18213a">Rest 400 ms or long press for layouts · drag to edges</td><td style="background:#18213a">Maximise, a setting</td></tr>
+      </tbody>
+    </table>
+    <span class="mono">≈ to confirm on a real machine in round 2. Three of four systems make the click a maximise; macOS is the outlier.</span>
+  </section>
+
+  <div style="display:flex;gap:24px">
+    <section class="panel" aria-label="Why" style="flex:1">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Why this split</h2>
+      <div class="pt"><strong>Mode errors · Norman 1981</strong><span>Full screen hides the bars and changes the whole desktop. A mode that big is never the plain click.</span></div>
+      <div class="pt"><strong>Easy reversal · Shneiderman</strong><span>Each action undoes with the same gesture: click again, drag out, Super ↓.</span></div>
+      <div class="pt"><strong>Visible status · Nielsen #1</strong><span>The glyph flips from expand to restore, so the button says what it will do next.</span></div>
+      <div class="pt"><strong>Recognition over recall · Nielsen #6</strong><span>Layout thumbnails show the result. Nobody has to remember a shortcut.</span></div>
+      <div class="pt"><strong>Hover intent</strong><span>A 400 ms rest keeps the layouts from flashing when the pointer only passes by on its way to close.</span></div>
+    </section>
+    <section class="panel" aria-label="Edge cases" style="flex:1">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Edge cases</h2>
+      <div class="pt"><strong>Maximised frame</strong><span>Corner radius 0 and no shadow: the window meets the screen. Tiles share edges, and dragging a shared edge resizes both.</span></div>
+      <div class="pt"><strong>Fixed or capped size</strong><span>Fixed: the button greys to an outline. Capped below the screen: it grows to the cap and centres.</span></div>
+      <div class="pt"><strong>Several displays</strong><span>Maximise uses the display that holds the window's centre.</span></div>
+      <div class="pt"><strong>Drag out of maximised</strong><span>The window restores under the pointer and keeps the grab point at the same share of its width.</span></div>
+      <div class="pt"><strong>Tablet posture</strong><span>New windows open maximised. Drag one to a side to split the screen.</span></div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { frame: 'normal', layouts: false, last: 'Click maximise, Alt-click it, or rest the pointer on it' };
+    this.timer = null;
+  }
+  componentWillUnmount() { if (this.timer) clearTimeout(this.timer); }
+  renderVals() {
+    const s = this.state;
+    const W = 820, H = 412, X0 = 0, Y0 = 24;
+    const zones = {
+      L: [0, 0, 50, 100], R: [50, 0, 50, 100],
+      L23: [0, 0, 66.667, 100], R13: [66.667, 0, 33.333, 100],
+      TL: [0, 0, 50, 50], TR: [50, 0, 50, 50], BL: [0, 50, 50, 50], BR: [50, 50, 50, 50],
+      T1: [0, 0, 33.333, 100], T2: [33.333, 0, 33.333, 100], T3: [66.667, 0, 33.333, 100]
+    };
+    const names = { L: 'Left half', R: 'Right half', L23: 'Left two thirds', R13: 'Right third', TL: 'Top left quarter', TR: 'Top right quarter', BL: 'Bottom left quarter', BR: 'Bottom right quarter', T1: 'Left third', T2: 'Centre third', T3: 'Right third' };
+    let rect;
+    if (s.frame === 'normal') rect = 'left:170px;top:80px;width:420px;height:270px;border-radius:14px;box-shadow:0 30px 70px rgba(0,0,0,.55)';
+    else if (s.frame === 'centre') rect = 'left:200px;top:70px;width:420px;height:290px;border-radius:14px;box-shadow:0 30px 70px rgba(0,0,0,.55)';
+    else if (s.frame === 'max') rect = 'left:' + X0 + 'px;top:' + Y0 + 'px;width:' + W + 'px;height:' + H + 'px;border-radius:0;box-shadow:none';
+    else if (s.frame === 'full') rect = 'left:0;top:0;width:820px;height:500px;border-radius:0;box-shadow:none';
+    else {
+      const z = zones[s.frame];
+      rect = 'left:' + Math.round(X0 + W * z[0] / 100) + 'px;top:' + Math.round(Y0 + H * z[1] / 100) + 'px;width:' + Math.round(W * z[2] / 100) + 'px;height:' + Math.round(H * z[3] / 100) + 'px;border-radius:0;box-shadow:none';
+    }
+    const zone = (key) => {
+      const z = zones[key];
+      return {
+        label: names[key],
+        style: 'left:' + z[0] + '%;top:' + z[1] + '%;width:' + z[2] + '%;height:' + z[3] + '%',
+        pick: () => this.setState({ frame: key, layouts: false, last: 'Layout · ' + names[key] + '. Click the restore glyph to go back' })
+      };
+    };
+    const isNormal = s.frame === 'normal' || s.frame === 'centre';
+    return {
+      winStyle: rect,
+      showChrome: s.frame !== 'full',
+      isFull: s.frame === 'full',
+      isNormal: isNormal,
+      notNormal: !isNormal,
+      maxLabel: isNormal ? 'Maximise window' : 'Restore window',
+      layoutsOpen: s.layouts ? 'true' : 'false',
+      showLayouts: s.layouts,
+      layouts: [
+        { zones: [zone('L'), zone('R')] },
+        { zones: [zone('L23'), zone('R13')] },
+        { zones: [zone('TL'), zone('TR'), zone('BL'), zone('BR')] },
+        { zones: [zone('T1'), zone('T2'), zone('T3')] }
+      ],
+      maxClick: (e) => {
+        if (this.timer) clearTimeout(this.timer);
+        if (e && e.altKey && isNormal) { this.setState({ frame: 'full', layouts: false, last: 'Alt-click · full screen. Bars hidden; Exit at the top' }); return; }
+        if (isNormal) this.setState({ frame: 'max', layouts: false, last: 'Click · maximised to the work area. Top bar and dock stay' });
+        else this.setState({ frame: 'normal', layouts: false, last: 'Click · restored to the previous frame' });
+      },
+      toggle: (e) => {
+        if (e && e.target && e.target.closest && e.target.closest('button')) return;
+        if (isNormal) this.setState({ frame: 'max', layouts: false, last: 'Double-click titlebar · maximised' });
+        else this.setState({ frame: 'normal', layouts: false, last: 'Restored' });
+      },
+      dwellStart: () => {
+        if (this.timer) clearTimeout(this.timer);
+        this.timer = setTimeout(() => this.setState({ layouts: true, last: 'Pointer rested 400 ms · layouts open' }), 400);
+      },
+      dwellEnd: () => {
+        if (this.timer) clearTimeout(this.timer);
+        this.setState({ layouts: false });
+      },
+      exitFull: () => this.setState({ frame: 'normal', last: 'Left full screen' }),
+      goFull: () => this.setState({ frame: 'full', layouts: false, last: 'Full screen from the layouts menu' }),
+      goCentre: () => this.setState({ frame: 'centre', layouts: false, last: 'Centred at its current size' }),
+      noop: () => this.setState({ last: 'Close and minimise are covered on board 03' }),
+      last: s.last
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Installer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
+.btn{height:36px;padding:0 18px;border-radius:10px;border:0;font:600 13.5px Inter,system-ui,sans-serif;cursor:pointer}
+.btn:disabled{cursor:not-allowed;opacity:.45}
+.opt{width:100%;border-radius:16px;border:0;text-align:left;cursor:pointer;font-family:Inter,system-ui,sans-serif;color:#eef1f8;display:flex;gap:14px;padding:16px 18px;box-sizing:border-box}
+.chip{height:56px;border-radius:14px;border:0;text-align:left;cursor:pointer;font-family:Inter,system-ui,sans-serif;color:#eef1f8;display:flex;align-items:center;gap:12px;padding:0 14px;box-sizing:border-box}
+.fld{height:38px;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#eef1f8;padding:0 12px;font:400 14px Inter,system-ui,sans-serif;outline:none}
+.fld:focus-visible{box-shadow:0 0 0 2px #66A9EA}
+.sel{height:38px;width:100%;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#1b2234;color:#eef1f8;padding:0 10px;font:400 14px Inter,system-ui,sans-serif}
+.sw{width:40px;height:24px;border-radius:12px;border:0;padding:3px;cursor:pointer;display:flex;flex:none}
+.sw span{width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.a11y{height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#eef1f8;font:500 12px Inter,system-ui,sans-serif;cursor:pointer}
+.lnk{border:0;background:transparent;color:#66A9EA;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer;padding:0 4px;height:28px}
+.btn:focus-visible,.opt:focus-visible,.chip:focus-visible,.sel:focus-visible,.sw:focus-visible,.a11y:focus-visible,.lnk:focus-visible,.stp:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
+.stp{width:100%;height:34px;border:0;border-radius:9px;background:transparent;display:flex;align-items:center;gap:10px;padding:0 10px;font:400 13px Inter,system-ui,sans-serif;text-align:left;box-sizing:border-box}
+.row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05)}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1240px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Installer</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Walk through it twice: once as Everyday, once as Development, and watch the steps change. Nothing touches a disk until the Review screen says so in words.</p>
+  </div>
+
+  <div onKeyDown="{{onKey}}" style="position:relative;width:1328px;height:760px;border-radius:16px;overflow:hidden;background:#0b1020">
+    <div aria-hidden="true" style="position:absolute;left:-120px;top:80px;width:700px;height:600px;border-radius:50%;background:#0050A0;filter:blur(120px);opacity:.55"></div>
+    <div aria-hidden="true" style="position:absolute;left:860px;top:-120px;width:600px;height:520px;border-radius:50%;background:#80B85C;filter:blur(140px);opacity:.22"></div>
+    <div aria-hidden="true" style="position:absolute;left:520px;top:460px;width:520px;height:400px;border-radius:50%;background:#1F6FD1;filter:blur(140px);opacity:.25"></div>
+
+    <section aria-label="eQuanticOS installer" style="position:absolute;left:64px;top:40px;width:1200px;height:680px;border-radius:24px;display:flex;overflow:hidden;background:rgba(20,26,44,.74);-webkit-backdrop-filter:blur(40px) saturate(200%);backdrop-filter:blur(40px) saturate(200%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 40px 100px rgba(0,0,0,.5)">
+      <nav aria-label="Steps" style="width:260px;flex:none;padding:22px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.04);border-right:1px solid rgba(255,255,255,.08)">
+        <div style="display:flex;align-items:center;gap:10px;padding:0 10px 18px"><img src="/_blob/450307cfb3ec6f66202838ea08c10540" alt="" width="30" height="30"><span style="display:flex;flex-direction:column"><strong style="font-size:15px">eQuanticOS</strong><span class="mono" style="color:#a4acc0">installer · live USB</span></span></div>
+        <sc-for list="{{steps}}" as="s" hint-placeholder-count="8">
+          <button class="stp" aria-current="{{s.current}}" disabled="{{s.locked}}" onClick="{{s.go}}" style="{{s.style}}"><span style="{{s.dot}}">{{s.mark}}</span><span style="flex:1">{{s.label}}</span></button>
+        </sc-for>
+        <span style="flex:1"></span>
+        <div style="padding:10px;border-radius:12px;background:rgba(255,255,255,.05);font-size:12px;line-height:17px;color:#c9d0e2">{{profileNote}}</div>
+      </nav>
+
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+        <div style="flex:1;min-height:0;overflow:auto;padding:34px 40px 10px;display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;flex-direction:column;gap:6px"><span class="mono" style="color:#66A9EA">{{kicker}}</span><h2 style="margin:0;font-size:28px;font-weight:700;letter-spacing:-0.01em">{{heading}}</h2><span style="font-size:14px;line-height:21px;color:#c9d0e2;max-width:760px">{{lede}}</span></div>
+
+          <sc-if value="{{isWelcome}}" hint-placeholder-val="{{ true }}">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:760px">
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#a4acc0">Language<select class="sel" value="{{lang}}" onChange="{{setLang}}"><sc-for list="{{langs}}" as="l" hint-placeholder-count="6"><option value="{{l}}">{{l}}</option></sc-for></select></label>
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#a4acc0">Keyboard<select class="sel" value="{{kbd}}" onChange="{{setKbd}}"><sc-for list="{{kbds}}" as="k" hint-placeholder-count="6"><option value="{{k}}">{{k}}</option></sc-for></select></label>
+              <label style="grid-column:span 2;display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#a4acc0">Try your keyboard<input class="fld" placeholder="ç ã é ô € @ ~" value="{{kbdTest}}" onChange="{{setKbdTest}}"></label>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;max-width:760px">
+              <span style="font-size:12.5px;color:#a4acc0">Need help seeing or hearing? Available on every screen, before anything else</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <sc-for list="{{a11y}}" as="a" hint-placeholder-count="3"><button class="a11y" aria-pressed="{{a.pressed}}" onClick="{{a.toggle}}" style="{{a.style}}">{{a.label}}</button></sc-for>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;max-width:760px" class="row"><span style="flex:1;font-size:13px;color:#c9d0e2">Not sure yet? Run eQuanticOS from this USB stick. Nothing is written to the disk.</span><button class="lnk" onClick="{{tryLive}}">Try without installing</button></div>
+          </sc-if>
+
+          <sc-if value="{{isUse}}" hint-placeholder-val="{{ false }}">
+            <div role="radiogroup" aria-label="How you will use this computer" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+              <sc-for list="{{profiles}}" as="p" hint-placeholder-count="2">
+                <button class="opt" role="radio" aria-checked="{{p.checked}}" onClick="{{p.pick}}" style="{{p.style}}">
+                  <span style="{{p.iconStyle}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{p.glyph}}" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  <span style="flex:1;display:flex;flex-direction:column;gap:8px">
+                    <strong style="font-size:18px">{{p.name}}</strong>
+                    <span style="font-size:13.5px;line-height:20px;color:#c9d0e2">{{p.pitch}}</span>
+                    <span style="display:flex;flex-direction:column;gap:5px;margin-top:4px"><sc-for list="{{p.points}}" as="x" hint-placeholder-count="4"><span style="display:flex;gap:8px;font-size:12.5px;line-height:17px;color:#eef1f8"><span style="color:#ACF27F">✓</span>{{x}}</span></sc-for></span>
+                  </span>
+                </button>
+              </sc-for>
+            </div>
+            <div class="row" style="font-size:12.5px;color:#c9d0e2">Both install the same signed system image. Development adds one layer on top, so you can switch later in Settings › Developer: no reinstall, no lost files.</div>
+          </sc-if>
+
+          <sc-if value="{{isDisk}}" hint-placeholder-val="{{ false }}">
+            <div role="radiogroup" aria-label="Where to install" style="display:flex;flex-direction:column;gap:8px;max-width:820px">
+              <sc-for list="{{disks}}" as="d" hint-placeholder-count="3">
+                <button class="opt" role="radio" aria-checked="{{d.checked}}" onClick="{{d.pick}}" style="{{d.style}}"><span style="{{d.radio}}"></span><span style="flex:1;display:flex;flex-direction:column;gap:3px"><strong style="font-size:14.5px">{{d.name}}</strong><span style="{{d.subStyle}}">{{d.sub}}</span></span></button>
+              </sc-for>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;max-width:820px">
+              <div aria-label="{{layoutAria}}" style="display:flex;height:34px;border-radius:9px;overflow:hidden;gap:2px">
+                <sc-for list="{{layout}}" as="b" hint-placeholder-count="4"><span style="{{b.style}}">{{b.label}}</span></sc-for>
+              </div>
+              <span style="font-size:12.5px;line-height:18px;color:#c9d0e2">Two system slots, A and B. An update writes the slot you are not using and switches on the next start. If the new one fails to boot, the old one comes back by itself.</span>
+            </div>
+            <div class="row" style="max-width:796px"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px">Encrypt the disk</span><span style="font-size:12px;color:#a4acc0">{{encHint}}</span></span><button class="sw" role="switch" aria-checked="{{encStr}}" aria-label="Encrypt the disk" onClick="{{toggleEnc}}" style="{{encSw}}"><span></span></button></div>
+          </sc-if>
+
+          <sc-if value="{{isAccount}}" hint-placeholder-val="{{ false }}">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;max-width:760px">
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#a4acc0">Your name<input class="fld" autocomplete="off" value="{{name}}" onChange="{{setName}}"></label>
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#a4acc0">Username<input class="fld" autocomplete="off" value="{{user}}" onChange="{{setUser}}"></label>
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#a4acc0">Password<input class="fld" type="password" autocomplete="off" value="{{pw}}" onChange="{{setPw}}"></label>
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#a4acc0">Type it again<input class="fld" type="password" autocomplete="off" value="{{pw2}}" onChange="{{setPw2}}"></label>
+              <div style="grid-column:span 2;display:flex;align-items:center;gap:10px"><span style="flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden"><span style="{{strengthBar}}"></span></span><span class="mono" style="{{strengthStyle}}">{{strengthText}}</span></div>
+            </div>
+            <span style="font-size:12.5px;color:#c9d0e2">This account can change system settings. A long phrase beats a short password with symbols.</span>
+          </sc-if>
+
+          <sc-if value="{{isStacks}}" hint-placeholder-val="{{ false }}">
+            <div role="group" aria-label="Toolchains" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+              <sc-for list="{{stacks}}" as="k" hint-placeholder-count="7">
+                <button class="chip" role="checkbox" aria-checked="{{k.checked}}" onClick="{{k.toggle}}" style="{{k.style}}"><span style="{{k.box}}">{{k.tick}}</span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><strong style="font-size:13.5px">{{k.name}}</strong><span style="font-size:11.5px;color:#a4acc0">{{k.what}}</span></span><span class="mono" style="color:#a4acc0">{{k.size}}</span></button>
+              </sc-for>
+            </div>
+            <div class="row" style="font-size:12.5px;line-height:18px;color:#c9d0e2"><span style="flex:1">Toolchains live in project boxes, never in the system. This only downloads them now so your first box starts offline. Podman (rootless) comes with Development and runs the boxes.</span><span class="mono" style="color:#eef1f8;white-space:nowrap">{{stackTotal}}</span></div>
+          </sc-if>
+
+          <sc-if value="{{isIdentity}}" hint-placeholder-val="{{ false }}">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;max-width:760px">
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#a4acc0">Name on commits<input class="fld" autocomplete="off" value="{{gitName}}" onChange="{{setGitName}}"></label>
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#a4acc0">Email on commits<input class="fld" autocomplete="off" value="{{gitEmail}}" onChange="{{setGitEmail}}"></label>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;max-width:784px">
+              <sc-for list="{{idOpts}}" as="o" hint-placeholder-count="3">
+                <div class="row"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px">{{o.label}}</span><span style="font-size:12px;color:#a4acc0">{{o.hint}}</span></span><button class="sw" role="switch" aria-checked="{{o.checked}}" aria-label="{{o.label}}" onClick="{{o.toggle}}" style="{{o.sw}}"><span></span></button></div>
+              </sc-for>
+            </div>
+            <span class="mono" style="color:#a4acc0">{{emailHint}}</span>
+          </sc-if>
+
+          <sc-if value="{{isPrivacy}}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:8px;max-width:784px">
+              <sc-for list="{{privacy}}" as="o" hint-placeholder-count="3">
+                <div class="row"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px">{{o.label}}</span><span style="font-size:12px;color:#a4acc0">{{o.hint}}</span></span><button class="sw" role="switch" aria-checked="{{o.checked}}" aria-label="{{o.label}}" onClick="{{o.toggle}}" style="{{o.sw}}"><span></span></button></div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{isReview}}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:6px;max-width:820px">
+              <sc-for list="{{review}}" as="r" hint-placeholder-count="6">
+                <div class="row"><span style="width:150px;flex:none;font-size:12.5px;color:#a4acc0">{{r.k}}</span><span style="flex:1;font-size:13.5px">{{r.v}}</span><button class="lnk" onClick="{{r.change}}">Change</button></div>
+              </sc-for>
+            </div>
+            <sc-if value="{{erases}}" hint-placeholder-val="{{ true }}"><div role="alert" style="display:flex;gap:12px;align-items:flex-start;max-width:796px;padding:12px 14px;border-radius:12px;background:rgba(255,90,82,.12);border:1px solid rgba(255,90,82,.45);font-size:13.5px;line-height:20px"><span style="width:12px;height:12px;border-radius:3px;background:#FF5A52;margin-top:4px;flex:none"></span><span>{{eraseText}}</span></div></sc-if>
+          </sc-if>
+
+          <sc-if value="{{isInstalling}}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:8px;max-width:820px">
+              <sc-for list="{{jobs}}" as="j" hint-placeholder-count="6">
+                <div class="row"><span style="{{j.dot}}">{{j.mark}}</span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13.5px">{{j.label}}</span><span style="font-size:11.5px;color:#a4acc0">{{j.detail}}</span></span><span class="mono" style="color:#a4acc0">{{j.state}}</span></div>
+              </sc-for>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;max-width:820px"><span style="flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden"><span style="{{progressBar}}"></span></span><span class="mono" style="color:#eef1f8">{{progressText}}</span></div>
+          </sc-if>
+
+          <sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:8px;max-width:820px">
+              <sc-for list="{{doneList}}" as="x" hint-placeholder-count="4"><div class="row" style="font-size:13.5px"><span style="color:#ACF27F">✓</span><span style="flex:1">{{x}}</span></div></sc-for>
+            </div>
+            <sc-if value="{{hasRecovery}}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:6px;max-width:796px;padding:12px 14px;border-radius:12px;background:rgba(245,184,61,.10);border:1px solid rgba(245,184,61,.4)"><span style="font-size:13px">Disk recovery key · shown once. Photograph it or write it down; it opens the disk if the chip that unlocks it fails.</span><span class="mono" style="font-size:15px;color:#eef1f8;letter-spacing:.04em">{{recovery}}</span></div></sc-if>
+          </sc-if>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px;padding:16px 40px 22px;border-top:1px solid rgba(255,255,255,.08)">
+          <span class="mono" style="flex:1;color:#a4acc0">{{blocker}}</span>
+          <sc-if value="{{canBack}}" hint-placeholder-val="{{ true }}"><button class="btn" onClick="{{back}}" style="background:rgba(255,255,255,.10);color:#eef1f8">Back</button></sc-if>
+          <button class="btn" disabled="{{nextDisabled}}" onClick="{{next}}" style="{{nextStyle}}">{{nextLabel}}</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div role="status" class="mono" style="color:#a4acc0;height:14px;margin-top:-8px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>Two profiles, one system</strong><span>Everyday and Development install the same signed image. Development adds a signed layer on top and two more steps. Switching later is a setting, not a reinstall.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>Help before anything else</strong><span>Larger text, screen reader and high contrast are on the first screen and stay reachable, so nobody needs help to ask for help.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Safe defaults, said plainly</strong><span>Encryption on, every privacy switch off, toolchains outside the system. Each default carries one line saying what it does.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>One point of no return, in words</strong><span>Nothing is written until Review. Its button names the act (“Erase and install”), the alert names the disk and what is lost, and Enter, which moves through every other screen, does nothing here.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>Honest progress</strong><span>Each job says what it does: encrypting, writing and verifying slot A, copying it to B, the boot loader, the developer layer. No fake percentage.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>A developer arrives ready</strong><span>Commit name and email, an ed25519 key in the keyring and signed commits are set before the first login, so the first clone just works.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+const LANGS = ['English (UK)', 'English (US)', 'Português (Portugal)', 'Português (Brasil)', 'Español', 'Deutsch', 'Français'];
+const KBD_FOR = { 'English (UK)': 'English (UK)', 'English (US)': 'English (US)', 'Português (Portugal)': 'Portuguese', 'Português (Brasil)': 'Portuguese (Brazil, ABNT2)', 'Español': 'Spanish', 'Deutsch': 'German', 'Français': 'French (AZERTY)' };
+const KBDS = ['English (UK)', 'English (US)', 'Portuguese', 'Portuguese (Brazil, ABNT2)', 'Spanish', 'German', 'French (AZERTY)'];
+const STACKS = [
+  ['rust', 'Rust', 'cargo, rustfmt, clippy, rust-analyzer', 1.4],
+  ['dotnet', '.NET', 'SDK, LTS and current', 0.9],
+  ['node', 'Node.js', 'LTS, npm and pnpm', 0.2],
+  ['python', 'Python', 'latest, uv', 0.15],
+  ['go', 'Go', 'toolchain, gopls', 0.3],
+  ['java', 'Java', 'JDK LTS, Gradle', 0.45],
+  ['c', 'C and C++', 'gcc, clang, cmake, gdb', 0.8]
+];
+const PROFILES = [
+  { id: 'everyday', name: 'Everyday', glyph: 'M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z', pitch: 'Web, documents, photos and calls. Calm defaults and nothing to look after.', points: ['Updates install at night, with automatic rollback', 'Apps from Software, sandboxed', 'Fewer switches in Settings'] },
+  { id: 'dev', name: 'Development', glyph: 'm8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14', pitch: 'Everything in Everyday, plus a developer layer built into the system.', points: ['A box per project: toolchains never touch the system', 'Ports, services and local HTTPS (*.test) in one panel', 'Git identity, SSH key and signed commits ready', 'Dev answers in the launcher, Git in Acervo'] }
+];
+const DISKS = [
+  { id: 'erase', name: 'Erase the disk and install', sub: 'Samsung SSD 990 · 1 TB · Windows 11 and its files will be deleted', warn: true },
+  { id: 'beside', name: 'Install next to Windows 11', sub: 'Shrinks Windows to 256 GB · pick the system when the computer starts' },
+  { id: 'manual', name: 'Something else', sub: 'Choose partitions yourself · for people who know what an ESP is' }
+];
+function slug(name) { return name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim().split(/\s+/)[0].replace(/[^a-z0-9]/g, '').slice(0, 16); }
+function strength(pw) {
+  if (!pw) return 0;
+  let s = Math.min(4, Math.floor(pw.length / 4));
+  if (/\s/.test(pw) && pw.length >= 16) s = 4;
+  if (/^(.)\1+$/.test(pw) || /^(password|12345678|qwerty)/i.test(pw)) s = 0;
+  return s;
+}
+const JOBS = [
+  ['part', 'Partitioning the disk', 'EFI 1 GB · system slots A and B · home', 6],
+  ['crypt', 'Encrypting home', 'LUKS2 · unlocks with the TPM · recovery key made', 8],
+  ['usrA', 'Writing the system to slot A', 'base image · signature and sha256 checked', 22],
+  ['usrB', 'Copying slot A to slot B', 'so the first update has a fallback', 14],
+  ['boot', 'Installing the boot loader', 'systemd-boot · both slots in the menu', 5],
+  ['dev', 'Adding the developer layer', 'eqos-dev system extension · signed', 9],
+  ['stacks', 'Downloading toolchains', '', 18],
+  ['user', 'Creating your account', 'and your developer identity', 4]
+];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: 'welcome', visited: { welcome: true }, lang: 'English (UK)', kbd: 'English (UK)', kbdTest: '', a11y: {}, profile: null, disk: 'erase', enc: true, name: '', user: '', userTouched: false, pw: '', pw2: '', stacks: {}, gitName: '', gitEmail: '', gitTouched: false, ssh: true, sign: true, ghKnown: false, privacy: { loc: false, diag: false, crash: false }, done: 0, status: 'Live USB · nothing written yet' };
+  }
+  componentWillUnmount() { this.dead = true; if (this.timer) clearTimeout(this.timer); }
+  order() {
+    const dev = this.state.profile === 'dev';
+    return ['welcome', 'use', 'disk', 'account'].concat(dev ? ['stacks', 'identity'] : []).concat(['privacy', 'review', 'installing', 'done']);
+  }
+  label(id) { return { welcome: 'Welcome', use: 'How you’ll use it', disk: 'Disk', account: 'Your account', stacks: 'Toolchains', identity: 'Developer identity', privacy: 'Privacy', review: 'Review', installing: 'Installing', done: 'Done' }[id]; }
+  blocker() {
+    const st = this.state;
+    if (st.step === 'use' && !st.profile) return 'Pick one to continue';
+    if (st.step === 'account') {
+      if (!st.name.trim()) return 'Type your name';
+      if (!/^[a-z][a-z0-9-]{0,31}$/.test(st.user)) return 'Usernames are lowercase letters, digits and hyphens';
+      if (strength(st.pw) < 2) return 'Use at least 8 characters, or a phrase';
+      if (st.pw !== st.pw2) return 'The two passwords don’t match';
+    }
+    if (st.step === 'identity' && st.gitEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(st.gitEmail)) return 'That email doesn’t look complete';
+    return '';
+  }
+  stackTotal() { return STACKS.filter((k) => this.state.stacks[k[0]]).reduce((a, k) => a + k[3], 0); }
+  jobs() {
+    const st = this.state;
+    const dev = st.profile === 'dev';
+    return JOBS.filter((j) => (j[0] !== 'dev' && j[0] !== 'stacks') || dev).filter((j) => j[0] !== 'crypt' || st.enc).filter((j) => j[0] !== 'stacks' || this.stackTotal() > 0).map((j) => {
+      if (j[0] === 'stacks') return [j[0], j[1], STACKS.filter((k) => st.stacks[k[0]]).map((k) => k[1]).join(', ') + ' · ' + this.stackTotal().toFixed(1) + ' GB', j[3]];
+      if (j[0] === 'part') return [j[0], j[1], st.disk === 'beside' ? 'shrinking Windows to 256 GB · EFI shared · slots A and B · home' : j[2], j[3]];
+      return j;
+    });
+  }
+  go(step) {
+    const visited = Object.assign({}, this.state.visited, { [step]: true });
+    this.setState({ step, visited });
+  }
+  next() {
+    const st = this.state;
+    if (this.blocker()) return;
+    const ord = this.order();
+    const i = ord.indexOf(st.step);
+    if (st.step === 'review') { this.go('installing'); this.setState({ done: 0, status: (st.disk === 'erase' ? 'Erasing and installing' : 'Installing') + ' · the live session keeps working' }); this.run(); return; }
+    if (st.step === 'installing') return;
+    if (st.step === 'done') { this.setState({ status: 'Would restart into eQuanticOS (demo) · take out the USB stick when the screen goes dark' }); return; }
+    const nxt = ord[i + 1];
+    const extra = {};
+    if (nxt === 'identity' && !st.gitTouched) { extra.gitName = st.name; }
+    this.setState(extra);
+    this.go(nxt);
+  }
+  back() {
+    const ord = this.order();
+    const i = ord.indexOf(this.state.step);
+    if (i > 0 && this.state.step !== 'installing' && this.state.step !== 'done') this.go(ord[i - 1]);
+  }
+  run() { this.timer = setTimeout(() => { if (this.dead) return; this.advance(500); if (this.state.step === 'installing') this.run(); }, 120); }
+  advance(units) {
+    const st = this.state;
+    const total = this.jobs().reduce((a, j) => a + j[3], 0) * 100;
+    const done = Math.min(total, st.done + units);
+    if (done >= total) { this.go('done'); this.setState({ done, status: 'Installed · verified both slots' }); return; }
+    this.setState({ done });
+  }
+  renderVals() {
+    const st = this.state;
+    const ord = this.order();
+    const idx = ord.indexOf(st.step);
+    const dev = st.profile === 'dev';
+    const blocker = this.blocker();
+    const locked = st.step === 'installing' || st.step === 'done';
+    const sw = (on) => 'background:' + (on ? '#1F6FD1' : 'rgba(255,255,255,.22)') + ';justify-content:' + (on ? 'flex-end' : 'flex-start');
+    const H = {
+      welcome: ['Step 1', 'Welcome to eQuanticOS', 'Choose your language and keyboard. You can try the system first; nothing is written to your disk until the Review screen.'],
+      use: ['Step 2', 'How will you use this computer?', 'This decides what is set up for you, not what you are allowed to do. Either way you can change it later.'],
+      disk: ['Step 3', 'Where should eQuanticOS go?', 'One disk was found. Nothing happens to it yet.'],
+      account: ['Step 4', 'Your account', 'You log in with this, and it can change system settings.'],
+      stacks: ['Developer · 1 of 2', 'What do you build with?', 'Nothing is picked for you. Choose what to download now; anything else arrives the first time a project needs it.'],
+      identity: ['Developer · 2 of 2', 'Your developer identity', 'Set once, used by Git, SSH and the boxes. The private key never leaves this computer.'],
+      privacy: ['Almost there', 'Privacy', 'Everything here starts off. Turn on only what you want; each switch says what it sends and to whom.'],
+      review: ['Last check', 'Review before installing', 'This is the only screen that writes to the disk. Change anything first.'],
+      installing: ['Installing', 'Installing eQuanticOS', 'About 6 minutes on this disk. You can keep using the live session.'],
+      done: ['Done', 'eQuanticOS is installed', 'Restart, then take out the USB stick when the screen goes dark.']
+    }[st.step];
+    const layout = (() => {
+      if (st.disk === 'beside') return [['Windows 11', 25, '#5D6680'], ['EFI', 4, '#2A3247'], ['A', 8, '#1F6FD1'], ['B', 8, '#0050A0'], ['home ' + (st.enc ? '· encrypted' : ''), 55, '#23864A']];
+      return [['EFI 1 GB', 7, '#2A3247'], ['slot A 8 GB', 13, '#1F6FD1'], ['slot B 8 GB', 13, '#0050A0'], ['home · ' + (st.enc ? 'encrypted · ' : '') + '983 GB', 67, '#23864A']];
+    })();
+    const jobs = this.jobs();
+    const unitsDone = st.done;
+    let acc = 0;
+    const jobRows = jobs.map((j) => {
+      const start = acc * 100; acc += j[3]; const end = acc * 100;
+      const state = unitsDone >= end ? 'done' : (unitsDone > start || (unitsDone === start && start === 0 && st.step === 'installing') ? 'now' : 'next');
+      return { label: j[1], detail: j[2], state: state === 'done' ? 'done' : state === 'now' ? Math.round((unitsDone - start) / (end - start) * 100) + ' %' : '', mark: state === 'done' ? '✓' : '', dot: 'width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none;' + (state === 'done' ? 'background:#23864A;color:#fff' : state === 'now' ? 'background:#1F6FD1;box-shadow:0 0 0 3px rgba(31,111,209,.35)' : 'background:rgba(255,255,255,.10)') };
+    });
+    const totalUnits = acc * 100;
+    const pct = totalUnits ? Math.round(unitsDone / totalUnits * 100) : 0;
+    const remainingMin = Math.max(0, Math.ceil((1 - unitsDone / totalUnits) * 6));
+    const nextLabel = { review: st.disk === 'erase' ? 'Erase and install' : 'Install', installing: 'Installing…', done: 'Restart now' }[st.step] || 'Continue';
+    return {
+      onKey: (e) => { const tag = e.target && e.target.tagName; if (e.key === 'Enter' && tag !== 'BUTTON' && tag !== 'SELECT' && st.step !== 'review') { e.preventDefault && e.preventDefault(); this.next(); } },
+      steps: ord.map((id, i) => {
+        const cur = id === st.step;
+        const doneStep = i < idx;
+        return {
+          label: this.label(id), current: cur ? 'step' : 'false',
+          locked: locked || (!st.visited[id] && !cur),
+          go: () => { if (!locked && st.visited[id]) this.go(id); },
+          style: 'color:' + (cur ? '#fff' : doneStep ? '#eef1f8' : '#a4acc0') + ';background:' + (cur ? 'rgba(31,111,209,.9)' : 'transparent') + ';cursor:' + (st.visited[id] && !locked ? 'pointer' : 'default') + ';opacity:1',
+          dot: 'width:18px;height:18px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;flex:none;' + (cur ? 'background:rgba(255,255,255,.25)' : doneStep ? 'background:#23864A;color:#fff' : 'box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)'),
+          mark: doneStep ? '✓' : ''
+        };
+      }),
+      profileNote: st.profile === 'dev' ? 'Development: two more steps, a signed developer layer, toolchains in boxes.' : st.profile === 'everyday' ? 'Everyday: the shortest path. Development can be added later in Settings.' : 'The steps on the left change with what you pick in step 2.',
+      kicker: H[0], heading: H[1], lede: H[2],
+      isWelcome: st.step === 'welcome', isUse: st.step === 'use', isDisk: st.step === 'disk', isAccount: st.step === 'account', isStacks: st.step === 'stacks', isIdentity: st.step === 'identity', isPrivacy: st.step === 'privacy', isReview: st.step === 'review', isInstalling: st.step === 'installing', isDone: st.step === 'done',
+      lang: st.lang, langs: LANGS, kbd: st.kbd, kbds: KBDS, kbdTest: st.kbdTest,
+      setLang: (e) => this.setState({ lang: e.target.value, kbd: KBD_FOR[e.target.value], status: 'Keyboard follows the language: ' + KBD_FOR[e.target.value] }),
+      setKbd: (e) => this.setState({ kbd: e.target.value }),
+      setKbdTest: (e) => this.setState({ kbdTest: e.target.value }),
+      a11y: [['text', 'Larger text'], ['sr', 'Screen reader · Super Alt S'], ['hc', 'High contrast']].map((a) => ({ label: a[1], pressed: st.a11y[a[0]] ? 'true' : 'false', style: st.a11y[a[0]] ? 'background:#1F6FD1;border-color:#1F6FD1' : '', toggle: () => this.setState({ a11y: Object.assign({}, st.a11y, { [a[0]]: !st.a11y[a[0]] }), status: a[1] + (st.a11y[a[0]] ? ' off' : ' on · kept after installing') }) })),
+      tryLive: () => this.setState({ status: 'Would close the installer and open the live desktop (demo) · the installer icon stays in the dock' }),
+      profiles: PROFILES.map((p) => ({ name: p.name, pitch: p.pitch, points: p.points, glyph: p.glyph, checked: st.profile === p.id ? 'true' : 'false', iconStyle: 'width:48px;height:48px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;background:' + (p.id === 'dev' ? '#1b2234;box-shadow:inset 0 0 0 1px rgba(172,242,127,.5)' : '#0050A0'), style: 'background:' + (st.profile === p.id ? 'rgba(31,111,209,.18)' : 'rgba(255,255,255,.05)') + ';box-shadow:' + (st.profile === p.id ? 'inset 0 0 0 2px #1F6FD1' : 'inset 0 0 0 1px rgba(255,255,255,.10)') + ';min-height:230px;align-items:flex-start', pick: () => this.setState({ profile: p.id, status: p.id === 'dev' ? 'Development · Toolchains and Developer identity added to the steps' : 'Everyday · the shortest path' }) })),
+      disks: DISKS.map((d) => ({ name: d.name, sub: d.sub, checked: st.disk === d.id ? 'true' : 'false', subStyle: 'font-size:12.5px;color:' + (d.warn && st.disk === d.id ? '#FF8A84' : '#a4acc0'), style: 'background:' + (st.disk === d.id ? 'rgba(31,111,209,.16)' : 'rgba(255,255,255,.05)') + ';box-shadow:' + (st.disk === d.id ? 'inset 0 0 0 2px #1F6FD1' : 'none') + ';align-items:center;padding:12px 16px', radio: 'width:16px;height:16px;border-radius:50%;flex:none;box-sizing:border-box;' + (st.disk === d.id ? 'border:5px solid #1F6FD1;background:#fff' : 'border:1.5px solid rgba(255,255,255,.4)'), pick: () => this.setState({ disk: d.id, status: d.id === 'manual' ? 'Would open the partition editor (demo)' : d.name }) })),
+      layout: layout.map((b) => ({ label: b[0], style: 'flex:' + b[1] + ' 1 0;min-width:0;background:' + b[2] + ';display:flex;align-items:center;padding:0 8px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' })),
+      layoutAria: 'Disk layout: ' + layout.map((b) => b[0]).join(', '),
+      encStr: st.enc ? 'true' : 'false', encSw: sw(st.enc),
+      encHint: st.enc ? 'On · unlocks by itself with this computer’s security chip; a recovery key is shown once at the end' : 'Off · anyone with the disk can read your files',
+      toggleEnc: () => this.setState({ enc: !st.enc, status: st.enc ? 'Encryption off · not recommended on a laptop' : 'Encryption on' }),
+      name: st.name, user: st.user, pw: st.pw, pw2: st.pw2,
+      setName: (e) => { const v = e.target.value; this.setState(Object.assign({ name: v }, st.userTouched ? {} : { user: slug(v) })); },
+      setUser: (e) => this.setState({ user: e.target.value, userTouched: true }),
+      setPw: (e) => this.setState({ pw: e.target.value }),
+      setPw2: (e) => this.setState({ pw2: e.target.value }),
+      strengthBar: 'display:block;height:100%;width:' + (strength(st.pw) * 25) + '%;background:' + ['#FF5A52', '#FF5A52', '#F5B83D', '#7ee2a8', '#2FBF5B'][strength(st.pw)],
+      strengthText: ['', 'weak', 'fair', 'good', 'strong'][strength(st.pw)] || (st.pw ? 'too common' : ''),
+      strengthStyle: 'width:80px;color:#a4acc0',
+      stacks: STACKS.map((k) => { const on = !!st.stacks[k[0]]; return { name: k[1], what: k[2], size: '≈ ' + k[3] + ' GB', checked: on ? 'true' : 'false', tick: on ? '✓' : '', box: 'width:20px;height:20px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;' + (on ? 'background:#1F6FD1;color:#fff' : 'box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3)'), style: 'background:' + (on ? 'rgba(31,111,209,.16)' : 'rgba(255,255,255,.05)'), toggle: () => this.setState({ stacks: Object.assign({}, st.stacks, { [k[0]]: !on }) }) }; }),
+      stackTotal: 'download ≈ ' + this.stackTotal().toFixed(1) + ' GB',
+      gitName: st.gitName, gitEmail: st.gitEmail,
+      setGitName: (e) => this.setState({ gitName: e.target.value, gitTouched: true }),
+      setGitEmail: (e) => this.setState({ gitEmail: e.target.value }),
+      idOpts: [['ssh', 'Create an SSH key', 'ed25519 · kept in the keyring, unlocked when you log in · public key shown in Settings › Developer'], ['sign', 'Sign commits with that key', 'Git signs with SSH, so forges show “Verified” without a separate GPG key']].map((o) => ({ label: o[1], hint: o[2], checked: st[o[0]] ? 'true' : 'false', sw: sw(st[o[0]]), toggle: () => this.setState(Object.assign({ [o[0]]: !st[o[0]] }, o[0] === 'ssh' && st.ssh ? { sign: false } : {})) })),
+      emailHint: st.gitEmail ? 'Commits will read: ' + (st.gitName || st.name) + ' <' + st.gitEmail + '>' : 'Leave the email empty to set it per project later',
+      privacy: [['loc', 'Location services', 'Lets apps you allow ask where you are · Wi-Fi based, sent to the location service'], ['diag', 'Share diagnostics', 'Anonymous usage counts to eQuantic, once a week'], ['crash', 'Send crash reports', dev ? 'Crash reports are always kept on this computer for you; this sends a copy to eQuantic' : 'Sends what crashed and where to eQuantic, never your files']].map((o) => ({ label: o[1], hint: o[2], checked: st.privacy[o[0]] ? 'true' : 'false', sw: sw(st.privacy[o[0]]), toggle: () => this.setState({ privacy: Object.assign({}, st.privacy, { [o[0]]: !st.privacy[o[0]] }) }) })),
+      review: [
+        ['Language', st.lang + ' · keyboard ' + st.kbd, 'welcome'],
+        ['Profile', dev ? 'Development · developer layer and boxes' : 'Everyday', 'use'],
+        ['Disk', DISKS.find((d) => d.id === st.disk).name + ' · ' + (st.enc ? 'encrypted' : 'not encrypted'), 'disk'],
+        ['Account', st.name + ' (' + st.user + ') · administrator', 'account']
+      ].concat(dev ? [['Toolchains', (STACKS.filter((k) => st.stacks[k[0]]).map((k) => k[1]).join(', ') || 'none now') + ' · ≈ ' + this.stackTotal().toFixed(1) + ' GB', 'stacks'], ['Identity', (st.gitName || st.name) + (st.gitEmail ? ' <' + st.gitEmail + '>' : '') + (st.ssh ? ' · SSH key' : '') + (st.sign ? ' · signed commits' : ''), 'identity']] : [])
+        .concat([['Privacy', Object.values(st.privacy).some(Boolean) ? ['loc', 'diag', 'crash'].filter((k) => st.privacy[k]).map((k) => ({ loc: 'location', diag: 'diagnostics', crash: 'crash reports' })[k]).join(', ') + ' on' : 'Everything off', 'privacy']])
+        .map((r) => ({ k: r[0], v: r[1], change: () => this.go(r[2]) })),
+      erases: st.disk === 'erase',
+      eraseText: 'Erase Samsung SSD 990 · 1 TB. Windows 11 and every file on it will be deleted. This can’t be undone.',
+      jobs: jobRows,
+      progressBar: 'display:block;height:100%;width:' + pct + '%;background:#1F6FD1;transition:width .2s',
+      progressText: st.step === 'done' ? 'done' : pct + ' % · about ' + remainingMin + ' min left',
+      doneList: ['System in slot A, verified · slot B ready as the fallback', st.enc ? 'Home encrypted · unlocks with this computer' : 'Home not encrypted', dev ? 'Developer layer on · ' + (this.stackTotal() > 0 ? 'toolchains ready offline' : 'toolchains on demand') : 'Updates at night, rollback on failure', 'Account ' + st.user + ' · ' + (dev && st.ssh ? 'SSH key in the keyring' : 'ready')],
+      hasRecovery: st.enc, recovery: 'K7QF-2M9D-XW4R-88TA-PL3N-6VHC',
+      blocker: blocker || (st.step === 'installing' ? 'Don’t remove the USB stick' : ''),
+      canBack: idx > 0 && !locked,
+      back: () => this.back(),
+      nextLabel, nextDisabled: !!blocker || st.step === 'installing',
+      nextStyle: 'color:#fff;background:' + (st.step === 'review' && st.disk === 'erase' ? '#D93B42' : '#1F6FD1'),
+      next: () => this.next(),
+      status: st.status
+    };
+  }
+}
+</script>
+</body>
+</html>

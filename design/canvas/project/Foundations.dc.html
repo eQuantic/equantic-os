@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>eQuantic Glass foundations</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.sw{display:flex;flex-direction:column;gap:6px;min-width:0}
+.chip{height:56px;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;min-width:0}
+</style>
+</helmet>
+<div style="width:1440px;height:1580px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:24px">
+
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:40px">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <span class="lbl">Design system · v0.1 · dark, light in board 08</span>
+      <div style="display:flex;align-items:center;gap:10px"><img src="/_blob/450307cfb3ec6f66202838ea08c10540" alt="eQuantic symbol" width="56" height="56" style="display:block;margin:-8px -6px -8px -10px"><h1 style="margin:0;font-size:34px;line-height:40px;font-weight:700;letter-spacing:-0.02em">eQuantic Glass</h1></div>
+    </div>
+    <p style="margin:0;max-width:560px;font-size:15px;line-height:22px;color:#a4acc0">Content is solid. Controls float on glass. Every token here exists because a window, a bar or a button needs it, and nothing ships without its accessible fallback.</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+    <div class="panel" style="gap:8px;padding:20px"><span class="mono">P1</span><strong style="font-size:15px">Chrome recedes</strong><span style="font-size:13px;line-height:18px;color:#a4acc0">The window frame takes the least attention that still lets you move, size and close it.</span></div>
+    <div class="panel" style="gap:8px;padding:20px"><span class="mono">P2</span><strong style="font-size:15px">Glass is for controls</strong><span style="font-size:13px;line-height:18px;color:#a4acc0">Toolbars, sidebars, menus, dock. Never body text, lists or documents.</span></div>
+    <div class="panel" style="gap:8px;padding:20px"><span class="mono">P3</span><strong style="font-size:15px">Concentric geometry</strong><span style="font-size:13px;line-height:18px;color:#a4acc0">Inner radius + inset = outer radius, so nested shapes share one centre.</span></div>
+    <div class="panel" style="gap:8px;padding:20px"><span class="mono">P4</span><strong style="font-size:15px">Legible on any wallpaper</strong><span style="font-size:13px;line-height:18px;color:#a4acc0">Text 4.5 : 1, controls 3 : 1, measured on the worst background, not the demo one.</span></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+    <section class="panel" aria-label="Colour">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Colour</h2>
+      <span class="lbl">Ink · neutrals</span>
+      <div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px">
+        <div class="sw"><div class="chip" style="background:#0B1020"></div><span style="font-size:12px;font-weight:500">950</span><span class="mono">#0B1020</span></div>
+        <div class="sw"><div class="chip" style="background:#0E1324"></div><span style="font-size:12px;font-weight:500">900</span><span class="mono">#0E1324</span></div>
+        <div class="sw"><div class="chip" style="background:#141A2C"></div><span style="font-size:12px;font-weight:500">850</span><span class="mono">#141A2C</span></div>
+        <div class="sw"><div class="chip" style="background:#1B2234"></div><span style="font-size:12px;font-weight:500">800</span><span class="mono">#1B2234</span></div>
+        <div class="sw"><div class="chip" style="background:#2A3247"></div><span style="font-size:12px;font-weight:500">700</span><span class="mono">#2A3247</span></div>
+        <div class="sw"><div class="chip" style="background:#5D6680"></div><span style="font-size:12px;font-weight:500">500</span><span class="mono">#5D6680</span></div>
+        <div class="sw"><div class="chip" style="background:#A4ACC0"></div><span style="font-size:12px;font-weight:500">300 · 8.1</span><span class="mono">#A4ACC0</span></div>
+        <div class="sw"><div class="chip" style="background:#EEF1F8"></div><span style="font-size:12px;font-weight:500">50 · 16.3</span><span class="mono">#EEF1F8</span></div>
+      </div>
+      <span class="lbl">Accent · derived from brand blue, hue 210° · window controls</span>
+      <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px">
+        <div class="sw"><div class="chip" style="background:#1F6FD1;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff">Aa</div><span style="font-size:12px;font-weight:500">accent-500</span><span class="mono">#1F6FD1 · 4.9</span></div>
+        <div class="sw"><div class="chip" style="background:#66A9EA"></div><span style="font-size:12px;font-weight:500">accent-300</span><span class="mono">#66A9EA · 7.4</span></div>
+        <div class="sw"><div class="chip" style="background:#FF5A52"></div><span style="font-size:12px;font-weight:500">close</span><span class="mono">#FF5A52</span></div>
+        <div class="sw"><div class="chip" style="background:#F5B83D"></div><span style="font-size:12px;font-weight:500">minimize</span><span class="mono">#F5B83D</span></div>
+        <div class="sw"><div class="chip" style="background:#2FBF5B"></div><span style="font-size:12px;font-weight:500">maximize</span><span class="mono">#2FBF5B</span></div>
+        <div class="sw"><div class="chip" style="background:rgba(255,255,255,.36)"></div><span style="font-size:12px;font-weight:500">inactive</span><span class="mono">white 36 % · 3.3</span></div>
+      </div>
+      <span class="lbl">Brand · from the eQuantic symbol</span>
+      <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px">
+        <div class="sw"><div class="chip" style="background:#0B1020;display:flex;align-items:center;justify-content:center"><img src="/_blob/450307cfb3ec6f66202838ea08c10540" alt="eQuantic symbol, white version" width="52" height="52"></div><span style="font-size:12px;font-weight:500">on dark</span><span class="mono">white + lime</span></div>
+        <div class="sw"><div class="chip" style="background:#EEF1F8;display:flex;align-items:center;justify-content:center"><img src="/_blob/e326abf97df0190bcaf944bd73e46804" alt="eQuantic symbol, colour version" width="52" height="52"></div><span style="font-size:12px;font-weight:500">on light</span><span class="mono">blue + green</span></div>
+        <div class="sw"><div class="chip" style="background:#0050A0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff">Aa</div><span style="font-size:12px;font-weight:500">brand-blue</span><span class="mono">#0050A0 · 7.9</span></div>
+        <div class="sw"><div class="chip" style="background:#80B85C"></div><span style="font-size:12px;font-weight:500">brand-green</span><span class="mono">#80B85C</span></div>
+        <div class="sw"><div class="chip" style="background:#ACF27F"></div><span style="font-size:12px;font-weight:500">brand-lime</span><span class="mono">#ACF27F</span></div>
+        <div class="sw"></div>
+      </div>
+      <span style="font-size:12px;line-height:17px;color:#a4acc0">Numbers after a dot are contrast ratios on ink-900 (accent-500: white text on it; it also holds 3.5 : 1 against ink-850, so a selection reads as a state). Text tokens below 4.5 : 1 are not allowed for text under 18 px.</span>
+    </section>
+
+    <section class="panel" aria-label="Typography">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:17px;font-weight:600">Type · Inter, JetBrains Mono</h2><span class="mono">size / line · weight</span></div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:10px"><span style="font-size:34px;line-height:40px;font-weight:700;letter-spacing:-0.02em">Large title</span><span class="mono">34 / 40 · 700 · −2 %</span></div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:10px"><span style="font-size:22px;line-height:28px;font-weight:600">Title 1</span><span class="mono">22 / 28 · 600</span></div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:10px"><span style="font-size:17px;line-height:22px;font-weight:600">Title 2</span><span class="mono">17 / 22 · 600</span></div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:10px"><span style="font-size:13px;line-height:18px;font-weight:600">Headline · window titles</span><span class="mono">13 / 18 · 600</span></div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:10px"><span style="font-size:13px;line-height:18px">Body · lists, menus, content</span><span class="mono">13 / 18 · 400</span></div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:10px"><span style="font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;text-transform:uppercase">Caption · section labels</span><span class="mono">11 / 14 · 600 · +4 %</span></div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px"><span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;line-height:18px">./eqos test base</span><span class="mono">mono 12 / 18 · 400</span></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel" aria-label="Glass materials" style="padding:0;overflow:hidden">
+    <div style="position:relative;height:300px;overflow:hidden;background:#0b1020">
+      <div aria-hidden="true" style="position:absolute;left:-60px;top:-40px;width:520px;height:380px;border-radius:50%;background:#2d4cff;filter:blur(70px);opacity:.7"></div>
+      <div aria-hidden="true" style="position:absolute;left:520px;top:80px;width:420px;height:300px;border-radius:50%;background:#ff7a45;filter:blur(70px);opacity:.55"></div>
+      <div aria-hidden="true" style="position:absolute;left:900px;top:-60px;width:480px;height:340px;border-radius:50%;background:#12b5a5;filter:blur(70px);opacity:.6"></div>
+      <div aria-hidden="true" style="position:absolute;left:0;right:0;top:150px;height:2px;background:rgba(255,255,255,.7)"></div>
+      <div aria-hidden="true" style="position:absolute;left:0;right:0;top:170px;font-size:44px;font-weight:700;color:rgba(255,255,255,.85);white-space:nowrap;letter-spacing:-0.02em;padding-left:24px">Wallpaper text behind glass · Wallpaper text behind glass · Wallpaper</div>
+      <h2 style="position:absolute;left:24px;top:20px;margin:0;font-size:17px;font-weight:600">Glass materials · thickness scale</h2>
+      <div style="position:absolute;left:24px;right:24px;top:64px;bottom:24px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+        <div style="border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)">
+          <strong style="font-size:15px">Thin</strong><span style="font-size:12px;color:#eef1f8">Toolbar capsules, dock</span>
+          <span class="mono" style="color:#eef1f8;margin-top:auto">fill white 8 %<br>blur 20 · sat 160 %<br>rim top 28 %</span>
+        </div>
+        <div style="border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(0,0,0,.18)">
+          <strong style="font-size:15px">Regular</strong><span style="font-size:12px;color:#eef1f8">Sidebar, menu bar, titlebar</span>
+          <span class="mono" style="color:#eef1f8;margin-top:auto">fill white 12 %<br>blur 28 · sat 180 %<br>rim top 32 · bottom ink 18 %</span>
+        </div>
+        <div style="border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px;background:rgba(20,26,44,.55);-webkit-backdrop-filter:blur(40px) saturate(200%);backdrop-filter:blur(40px) saturate(200%);border:1px solid rgba(255,255,255,.20);box-shadow:inset 0 1px 0 rgba(255,255,255,.30),0 12px 32px rgba(0,0,0,.45)">
+          <strong style="font-size:15px">Thick</strong><span style="font-size:12px;color:#eef1f8">Menus, popovers, HUD</span>
+          <span class="mono" style="color:#eef1f8;margin-top:auto">fill ink-850 55 %<br>blur 40 · sat 200 %<br>shadow e3</span>
+        </div>
+        <div style="border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px;background:#232838;border:1px solid rgba(255,255,255,.14)">
+          <strong style="font-size:15px">Solid fallback</strong><span style="font-size:12px;color:#eef1f8">Reduce transparency, low-end GPU</span>
+          <span class="mono" style="color:#eef1f8;margin-top:auto">fill #232838<br>no blur<br>same rim, same radius</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;flex:1;min-height:0">
+    <section class="panel" aria-label="Spacing">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Spacing · 4 px grid</h2>
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <div style="display:flex;align-items:center;gap:12px"><span class="mono" style="width:64px">space-1</span><span style="width:4px;height:12px;background:#66A9EA;border-radius:2px"></span><span class="mono">4</span></div>
+        <div style="display:flex;align-items:center;gap:12px"><span class="mono" style="width:64px">space-2</span><span style="width:8px;height:12px;background:#66A9EA;border-radius:2px"></span><span class="mono">8</span></div>
+        <div style="display:flex;align-items:center;gap:12px"><span class="mono" style="width:64px">space-3</span><span style="width:12px;height:12px;background:#66A9EA;border-radius:2px"></span><span class="mono">12</span></div>
+        <div style="display:flex;align-items:center;gap:12px"><span class="mono" style="width:64px">space-4</span><span style="width:16px;height:12px;background:#66A9EA;border-radius:2px"></span><span class="mono">16</span></div>
+        <div style="display:flex;align-items:center;gap:12px"><span class="mono" style="width:64px">space-5</span><span style="width:24px;height:12px;background:#66A9EA;border-radius:2px"></span><span class="mono">24</span></div>
+        <div style="display:flex;align-items:center;gap:12px"><span class="mono" style="width:64px">space-6</span><span style="width:32px;height:12px;background:#66A9EA;border-radius:2px"></span><span class="mono">32</span></div>
+        <div style="display:flex;align-items:center;gap:12px"><span class="mono" style="width:64px">space-7</span><span style="width:48px;height:12px;background:#66A9EA;border-radius:2px"></span><span class="mono">48</span></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Radii">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Radii · concentric</h2>
+      <div style="display:flex;gap:20px;align-items:center">
+        <div style="width:150px;height:110px;border-radius:18px;background:#1b2234;border:1px solid rgba(255,255,255,.14);padding:8px;box-sizing:border-box;flex:none"><div style="height:100%;border-radius:10px;background:rgba(102,169,234,.16);border:1px dashed rgba(102,169,234,.6);box-sizing:border-box"></div></div>
+        <span style="font-size:12px;line-height:18px;color:#a4acc0">outer 18 = inner 10 + inset 8. Break the rule and the corners look pinched.</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px">
+        <div class="sw"><div style="width:36px;height:36px;border-radius:4px;background:#FF5A52"></div><span class="mono">4 ctrl</span></div>
+        <div class="sw"><div style="height:36px;border-radius:6px;background:#2a3247"></div><span class="mono">6 chip</span></div>
+        <div class="sw"><div style="height:36px;border-radius:10px;background:#2a3247"></div><span class="mono">10 inner</span></div>
+        <div class="sw"><div style="height:36px;border-radius:16px;background:#2a3247"></div><span class="mono">16 pill</span></div>
+        <div class="sw"><div style="height:36px;border-radius:18px;background:#2a3247"></div><span class="mono">18 win</span></div>
+        <div class="sw"><div style="height:36px;border-radius:24px;background:#2a3247"></div><span class="mono">24 dock</span></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Elevation and motion">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Elevation and motion</h2>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:12px">
+        <div style="display:flex;justify-content:space-between;gap:12px"><span>e1 · inactive window</span><span class="mono">0 18 40 / 35 %</span></div>
+        <div style="display:flex;justify-content:space-between;gap:12px"><span>e2 · active window</span><span class="mono">0 40 90 / 55 %</span></div>
+        <div style="display:flex;justify-content:space-between;gap:12px"><span>e3 · menu, popover</span><span class="mono">0 12 32 / 45 %</span></div>
+      </div>
+      <div style="height:1px;background:rgba(255,255,255,.08)"></div>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:12px">
+        <div style="display:flex;justify-content:space-between;gap:12px"><span>hover, glyph reveal</span><span class="mono">120 ms · ease-out</span></div>
+        <div style="display:flex;justify-content:space-between;gap:12px"><span>state change, focus</span><span class="mono">200 ms · ease-in-out</span></div>
+        <div style="display:flex;justify-content:space-between;gap:12px"><span>open, zoom, minimise</span><span class="mono">spring 0.32 s · ζ 0.86</span></div>
+        <div style="display:flex;justify-content:space-between;gap:12px"><span>reduce motion</span><span class="mono">crossfade 160 ms</span></div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1580}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

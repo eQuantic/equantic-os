@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings research</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card strong{font-size:15px}.card .says{font-size:13px;line-height:19px;color:#c9d0e2}.card .so{font-size:13px;line-height:19px;color:#66A9EA}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="width:1440px;height:1560px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em">Settings · research</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Four desktop settings apps, why people get lost in them, and the search vocabulary the prototype already handles.</p>
+  </div>
+
+  <section class="panel" aria-label="Sampling">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Sampling</h2>
+    <table class="t">
+      <thead><tr>
+        <th scope="col" style="width:12%">System</th>
+        <th scope="col" style="width:22%">Structure</th>
+        <th scope="col" style="width:20%">Search</th>
+        <th scope="col" style="width:24%">Homes for a setting</th>
+        <th scope="col" style="width:22%">Applying</th>
+      </tr></thead>
+      <tbody>
+        <tr><th scope="row" style="font-weight:600">macOS 15</th><td>Long sidebar, list-style pages since the 2022 redesign</td><td>Highlights matching sections ≈</td><td>One app, but some options moved deep into pages ≈</td><td>At once</td></tr>
+        <tr><th scope="row" style="font-weight:600">Windows 11</th><td>About ten categories, deep pages</td><td>Search box over everything</td><td>Settings plus the older Control Panel: two homes</td><td>At once, some need a restart</td></tr>
+        <tr><th scope="row" style="font-weight:600">GNOME 47</th><td>Sidebar of panels, few options by design</td><td>Finds panels and many settings ≈</td><td>More lives in a separate Tweaks app</td><td>At once</td></tr>
+        <tr><th scope="row" style="font-weight:600">KDE Plasma 6</th><td>Categories with many modules, very many options</td><td>Highlights modules that match</td><td>One app, many places to look</td><td>Apply button in many modules ≈</td></tr>
+        <tr><th scope="row" style="font-weight:600;background:#18213a;color:#66A9EA">eQuanticOS</th><td style="background:#18213a">15 sections in four groups, one level deep</td><td style="background:#18213a">Synonyms per setting, results jump to the row</td><td style="background:#18213a">One home; quick settings and search link to it</td><td style="background:#18213a">At once, undo by switching back</td></tr>
+      </tbody>
+    </table>
+    <span class="mono">≈ to confirm on a real machine in round 2. The pattern to avoid: the same setting in two apps.</span>
+  </section>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+    <div class="card"><span class="mono">Furnas et al. 1987</span><strong>The vocabulary problem</strong><span class="says">Two people choose the same word for the same thing well under a fifth of the time.</span><span class="so">→ Every setting carries synonyms. “Dark”, “font” and “telemetry” all find their row.</span></div>
+    <div class="card"><span class="mono">Pirolli and Card 1999</span><strong>Information scent</strong><span class="says">People follow the label that smells most like their goal and give up when the scent fades.</span><span class="so">→ Section names say outcomes; hints say what will change, not the name of a mode.</span></div>
+    <div class="card"><span class="mono">Johnson and Goldstein 2003</span><strong>Defaults stick</strong><span class="says">Most people keep whatever was preselected, even for choices that matter to them.</span><span class="so">→ Anything that shares data starts off: diagnostics, location, previews on the lock screen.</span></div>
+    <div class="card"><span class="mono">Shneiderman 1983</span><strong>Direct manipulation</strong><span class="says">Visible objects, fast reversible actions, immediate feedback.</span><span class="so">→ No Save button. Change Appearance and the window turns light at once; switch back to undo.</span></div>
+    <div class="card"><span class="mono">Nielsen #4</span><strong>One home per setting</strong><span class="says">Consistency fails when the same option lives in two places with two behaviours.</span><span class="so">→ Quick settings and app links open the same row. No legacy panel on the side.</span></div>
+    <div class="card"><span class="mono">Progressive disclosure</span><strong>One level deep</strong><span class="says">Show the common choices, let the rare ones wait a step away.</span><span class="so">→ Section, then rows. In a narrow window the list drills in, with the way back in the titlebar.</span></div>
+    <div class="card"><span class="mono">Spencer · card sorting</span><strong>Groups from people, not org charts</strong><span class="says">Open card sorts show how users group things on their own.</span><span class="so">→ Connect, Device, Personal, System are a first guess. Round 2: a card sort with 15 people.</span></div>
+    <div class="card"><span class="mono">Media Queries Level 5</span><strong>Settings apps can read</strong><span class="says">prefers-reduced-motion, prefers-contrast and prefers-reduced-transparency carry these choices to apps.</span><span class="so">→ The Accessibility switches set exactly those, so web and native apps follow without asking.</span></div>
+    <div class="card"><span class="mono">systemd-boot · boot counting</span><strong>Updates you can undo</strong><span class="says">A boot entry can carry a try counter; one that never reaches a good state is skipped next time.</span><span class="so">→ “Keep the previous image” is on by default, and a failed update says so in words.</span></div>
+  </div>
+
+  <div style="display:flex;gap:24px">
+    <section class="panel" aria-label="Search vocabulary" style="width:760px;flex:none">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Search · words the prototype already maps</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:30%">Typed</th><th scope="col" style="width:70%">Lands on</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" class="mono" style="color:#eef1f8;font-weight:500">dark</th><td>Appearance · Appearance</td></tr>
+          <tr><th scope="row" class="mono" style="color:#eef1f8;font-weight:500">font</th><td>Accessibility · Text size</td></tr>
+          <tr><th scope="row" class="mono" style="color:#eef1f8;font-weight:500">wifi</th><td>Wi-Fi &amp; network · Wi-Fi</td></tr>
+          <tr><th scope="row" class="mono" style="color:#eef1f8;font-weight:500">clock</th><td>Date &amp; time · 24-hour time, Time zone, Now</td></tr>
+          <tr><th scope="row" class="mono" style="color:#eef1f8;font-weight:500">telemetry</th><td>Privacy · Share diagnostics</td></tr>
+          <tr><th scope="row" class="mono" style="color:#eef1f8;font-weight:500">rollback</th><td>Updates · Keep the previous image</td></tr>
+        </tbody>
+      </table>
+      <span style="font-size:12.5px;line-height:18px;color:#a4acc0">Every row here is checked by a test. Round 2: log what people type and find nothing, then add those words.</span>
+    </section>
+    <section class="panel" aria-label="Later" style="flex:1">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Not in this version</h2>
+      <span style="font-size:13px;line-height:19px;color:#c9d0e2"><strong style="color:#eef1f8">Per-app pages.</strong> Permissions and notifications for one app in one place.</span>
+      <span style="font-size:13px;line-height:19px;color:#c9d0e2"><strong style="color:#eef1f8">Profiles.</strong> Work and home sets of settings.</span>
+      <span style="font-size:13px;line-height:19px;color:#c9d0e2"><strong style="color:#eef1f8">Admin policies.</strong> The lock and its reason, end to end.</span>
+      <span style="font-size:13px;line-height:19px;color:#c9d0e2"><strong style="color:#eef1f8">Sync.</strong> Carry settings to a second machine.</span>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

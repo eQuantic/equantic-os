@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Terminal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:22px 24px;box-sizing:border-box;min-width:0}
+.glass{background:rgba(255,255,255,.10);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(0,0,0,.18);box-sizing:border-box}
+.tab{height:28px;border:0;border-radius:14px;display:flex;align-items:center;gap:8px;padding:0 6px 0 12px;font:500 12px Inter,system-ui,sans-serif;cursor:pointer}
+.x{width:18px;height:18px;border:0;border-radius:9px;background:transparent;color:#a4acc0;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.x:hover{background:rgba(255,255,255,.14);color:#fff}
+.blk{border-radius:10px;background:#10162a;border:1px solid rgba(255,255,255,.06);padding:10px 14px;display:flex;flex-direction:column;gap:6px;font-family:'JetBrains Mono',ui-monospace,monospace}
+.out{font-size:12.5px;line-height:19px;white-space:pre-wrap;word-break:break-word;margin:0}
+.act{height:22px;padding:0 8px;border:0;border-radius:6px;background:rgba(255,255,255,.06);color:#c9d0e2;font:500 11px Inter,system-ui,sans-serif;cursor:pointer}
+.act:hover{background:rgba(255,255,255,.14)}
+.tab:focus-visible,.x:focus-visible,.act:focus-visible,.cmd:focus-visible{outline:2px solid #66A9EA;outline-offset:1px}
+.cmd{width:100%;height:24px;border:0;background:transparent;color:#EEF1F8;font:400 13px 'JetBrains Mono',ui-monospace,monospace;padding:0;outline:none;position:relative;caret-color:#ACF27F}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1160px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em">Terminal</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Try <span class="mono" style="font-size:13px;color:#eef1f8">ls recipes</span>, <span class="mono" style="font-size:13px;color:#eef1f8">cat recipes/linux/recipe.toml</span>, <span class="mono" style="font-size:13px;color:#eef1f8">./eqos test base</span>, or a typo. Tab takes the grey suggestion.</p>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <div style="position:relative;width:1328px;height:700px;border-radius:16px;overflow:hidden;background:#0b1020">
+      <div aria-hidden="true" style="position:absolute;left:-80px;top:120px;width:600px;height:520px;border-radius:50%;background:#1F6FD1;filter:blur(110px);opacity:.4"></div>
+      <div aria-hidden="true" style="position:absolute;left:860px;top:-80px;width:520px;height:420px;border-radius:50%;background:#80B85C;filter:blur(120px);opacity:.2"></div>
+
+      <section aria-label="Terminal" style="position:absolute;left:114px;top:30px;width:1100px;height:640px;border-radius:18px;background:#0b1020;border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 90px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden">
+        <div style="position:relative;height:52px;flex:none;display:flex;align-items:center;gap:12px;padding:0 12px 0 16px;background:#141A2C">
+          <div style="display:flex;gap:10px" aria-hidden="true"><span style="width:14px;height:14px;border-radius:4px;background:#FF5A52;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)"></span><span style="width:14px;height:14px;border-radius:4px;background:#F5B83D;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)"></span><span style="width:14px;height:14px;border-radius:4px;background:#2FBF5B;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)"></span></div>
+          <div class="glass" role="tablist" aria-label="Sessions" style="height:32px;border-radius:16px;padding:2px;display:flex;gap:2px;align-items:center;margin-left:12px">
+            <sc-for list="{{tabs}}" as="t" hint-placeholder-count="2">
+              <div style="display:flex;align-items:center">
+                <button class="tab" role="tab" aria-selected="{{t.selected}}" onClick="{{t.pick}}" style="{{t.style}}"><span aria-hidden="true" style="{{t.dot}}"></span>{{t.title}}</button>
+                <sc-if value="{{t.closable}}" hint-placeholder-val="{{ true }}"><button class="x" aria-label="{{t.closeLabel}}" onClick="{{t.close}}" style="margin-left:-24px;margin-right:4px">×</button></sc-if>
+              </div>
+            </sc-for>
+            <button class="x" aria-label="New tab" onClick="{{newTab}}" style="width:28px;height:28px;border-radius:14px;font-size:16px;color:#EEF1F8">+</button>
+          </div>
+          <span style="flex:1"></span>
+          <span class="mono" style="color:#a4acc0">{{shellInfo}}</span>
+        </div>
+
+        <div style="flex:1;min-height:0;display:flex;flex-direction:column-reverse;gap:8px;padding:12px;overflow-y:auto">
+          <sc-for list="{{blocks}}" as="b" hint-placeholder-count="2">
+            <div class="blk" aria-label="{{b.aria}}">
+              <div style="display:flex;align-items:center;gap:8px;font-size:12.5px">
+                <span style="color:#66A9EA;font-weight:600">❯</span><span style="color:#7d87a3">{{b.cwd}}</span><span style="color:#EEF1F8">{{b.cmd}}</span>
+              </div>
+              <sc-for list="{{b.lines}}" as="l" hint-placeholder-count="2"><pre class="out" style="{{l.style}}">{{l.text}}</pre></sc-for>
+              <div style="display:flex;align-items:center;gap:8px;font-family:Inter,system-ui,sans-serif">
+                <span style="{{b.statusStyle}}">{{b.status}}</span>
+                <span style="flex:1"></span>
+                <sc-if value="{{b.done}}" hint-placeholder-val="{{ true }}"><button class="act" onClick="{{b.copy}}">Copy output</button><button class="act" onClick="{{b.rerun}}">Run again</button></sc-if>
+                <sc-if value="{{b.running}}" hint-placeholder-val="{{ false }}"><button class="act" onClick="{{b.stop}}">Stop · Ctrl C</button></sc-if>
+              </div>
+            </div>
+          </sc-for>
+          <sc-if value="{{noBlocks}}" hint-placeholder-val="{{ false }}"><span style="font-size:12.5px;color:#7d87a3;font-family:'JetBrains Mono',ui-monospace,monospace">Type help to see what this demo knows.</span></sc-if>
+        </div>
+
+        <div style="flex:none;border-top:1px solid rgba(255,255,255,.08);background:#10162a;padding:10px 14px;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px">
+            <span style="color:#7d87a3">{{cwdLabel}}</span><span style="height:18px;padding:0 6px;border-radius:5px;background:rgba(128,184,92,.18);color:#8fd16a;display:flex;align-items:center;font-size:11px">main</span>
+            <span style="flex:1"></span><span style="color:#7d87a3;font-family:Inter,system-ui,sans-serif;font-size:11.5px">{{hint}}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="color:#66A9EA;font-weight:600;font-family:'JetBrains Mono',ui-monospace,monospace">❯</span>
+            <div style="position:relative;flex:1">
+              <span aria-hidden="true" style="position:absolute;left:0;top:0;height:24px;line-height:24px;font:400 13px 'JetBrains Mono',ui-monospace,monospace;white-space:pre;pointer-events:none"><span style="color:transparent">{{input}}</span><span style="color:#5d6680">{{ghost}}</span></span>
+              <label class="sr" for="term-in">Command</label>
+              <input id="term-in" class="cmd" autocomplete="off" spellcheck="false" value="{{input}}" onChange="{{onInput}}" onKeyDown="{{onKeyDown}}">
+            </div>
+          </div>
+        </div>
+        <span class="sr" aria-live="polite">{{announce}}</span>
+      </section>
+    </div>
+    <span class="mono" style="font-size:12px;color:#c9d0e2">{{status}}</span>
+  </div>
+
+  <section class="panel" aria-label="Anatomy" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:32px;row-gap:16px">
+    <div class="pt"><b>1</b><div><strong>Blocks, not a wall of text</strong><span>Each command keeps its own output, exit status, time, Copy output and Run again. Newest at the bottom.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>Status in words</strong><span>“exit 0”, “exit 127 · not found” with a suggestion, “interrupted”. Colour helps, the words carry it.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Suggestions you choose</strong><span>Grey ghost text from history, commands and paths. Tab or → takes it; nothing runs until Enter.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Tabs per project</strong><span>Each tab keeps its own folder and history, and is named after where it is.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>Real project, simulated run</strong><span>ls, cat and ./eqos list read the real recipe set. ./eqos test streams a simulated boot test; Ctrl C stops it.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>Palette from the tokens</strong><span>16 ANSI colours drawn from eQuantic Glass, each at 4.5 : 1 or better on the terminal background.</span></div></div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1160}}'>
+const C = { text: '#EEF1F8', dim: '#7d87a3', blue: '#66A9EA', green: '#8fd16a', yellow: '#F5C76B', red: '#ff8f87', magenta: '#c9a7ff', cyan: '#6fd6c9' };
+const VERS = { busybox: '1.38.0', 'ca-certificates': '2026-12-03', curl: '8.24.0', filesystem: '0.1', 'gcc-runtime': 'toolbox', glibc: '2.44', gnupg: '2.5.24', libassuan: '3.0.2', libgcrypt: '1.12.5', 'libgpg-error': '1.62', libksba: '1.9.2', 'linux-headers': '7.3.8', linux: '7.3.8', npth: '1.8', openssl: '3.5.10', systemd: '262.2', 'util-linux': '2.42.4', xz: '5.8.5', zlib: '1.4' };
+const IMAGES = { base: ['filesystem', 'glibc', 'gcc-runtime', 'util-linux', 'busybox', 'systemd'], disk: null, minimal: ['filesystem', 'glibc', 'busybox'] };
+const FS = {
+  '~': ['Documents/', 'Downloads/', 'equantic-os/'],
+  '~/Documents': ['IRS 2026.pdf', 'Rent receipts.pdf'],
+  '~/Downloads': ['systemd-262.2.tar.xz', 'Boarding pass OPO.pdf'],
+  '~/equantic-os': ['CLAUDE.md', 'README.md', 'eqos', 'forge/', 'images/', 'out/', 'recipes/', 'toolbox/'],
+  '~/equantic-os/images': ['base/', 'disk/', 'minimal/'],
+  '~/equantic-os/recipes': Object.keys(VERS).map((n) => n + '/'),
+  '~/equantic-os/forge': ['Cargo.toml', 'src/'],
+  '~/equantic-os/toolbox': ['Containerfile'],
+  '~/equantic-os/out': []
+};
+Object.keys(VERS).forEach((n) => { FS['~/equantic-os/recipes/' + n] = ['recipe.toml']; });
+Object.keys(IMAGES).forEach((n) => { FS['~/equantic-os/images/' + n] = ['image.toml']; });
+const COMMANDS = ['help', 'ls', 'cd', 'pwd', 'cat', 'echo', 'clear', 'uname', 'date', 'whoami', 'history', 'exit', './eqos'];
+const SEEDS = ['./eqos test base', './eqos list', 'cat recipes/linux/recipe.toml', 'ls recipes', 'uname -a'];
+function lev(a, b) {
+  const m = [];
+  for (let i = 0; i <= a.length; i++) { m[i] = [i]; }
+  for (let j = 0; j <= b.length; j++) m[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return m[a.length][b.length];
+}
+function resolve(cwd, arg) {
+  if (!arg || arg === '~') return '~';
+  let parts = arg.indexOf('~') === 0 ? arg.replace(/^~\/?/, '').split('/') : cwd.split('/').slice(1).concat(arg.split('/'));
+  const out = [];
+  parts.forEach((p) => { if (!p || p === '.') return; if (p === '..') out.pop(); else out.push(p); });
+  return '~' + (out.length ? '/' + out.join('/') : '');
+}
+function line(text, color) { return { text: text, color: color || C.text }; }
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.seq = 0;
+    this.timers = {};
+    const t1 = this.newSession('~/equantic-os');
+    this.state = { tabs: [t1], active: t1.id, status: 'One session in ~/equantic-os · + opens another in your home folder', announce: '' };
+  }
+  componentWillUnmount() { Object.keys(this.timers).forEach((k) => this.timers[k].forEach((t) => clearTimeout(t))); }
+  newSession(cwd) { this.seq += 1; return { id: 's' + this.seq, cwd: cwd, blocks: [], hist: [], hIdx: -1, input: '' }; }
+  cur() { return this.state.tabs.find((t) => t.id === this.state.active); }
+  update(id, change) { this.setState({ tabs: this.state.tabs.map((t) => (t.id === id ? Object.assign({}, t, typeof change === 'function' ? change(t) : change) : t)) }); }
+  ms(cmd) { return (cmd.length % 9) + 3; }
+  suggestion(sess) {
+    const v = sess.input;
+    if (!v) return '';
+    const pool = sess.hist.slice().reverse().concat(SEEDS);
+    const full = pool.find((h) => h.indexOf(v) === 0 && h !== v);
+    if (full) return full.slice(v.length);
+    const parts = v.split(' ');
+    if (parts.length === 1) { const c = COMMANDS.find((k) => k.indexOf(v) === 0 && k !== v); return c ? c.slice(v.length) : ''; }
+    const last = parts[parts.length - 1];
+    const slash = last.lastIndexOf('/');
+    const dir = resolve(sess.cwd, slash >= 0 ? last.slice(0, slash) || '/' : '.');
+    const stem = slash >= 0 ? last.slice(slash + 1) : last;
+    const hit = (FS[dir] || []).find((e) => e.indexOf(stem) === 0 && e !== stem);
+    return hit ? hit.slice(stem.length) : '';
+  }
+  run(raw, sessId) {
+    const sid = sessId || this.state.active;
+    const sess = this.state.tabs.find((t) => t.id === sid);
+    const cmdline = raw.trim();
+    if (!cmdline) return;
+    const hist = sess.hist.concat([cmdline]);
+    if (cmdline === 'clear') { this.update(sid, { blocks: [], hist: hist, hIdx: -1, input: '' }); return; }
+    this.seq += 1;
+    const bid = 'b' + this.seq;
+    const res = this.exec(cmdline, sess);
+    if (res.exitTab) {
+      if (this.state.tabs.length > 1) { this.closeTab(sid); return; }
+      res.lines = [line('This is the last tab, so it stays open. Close the window to end the session.', C.dim)];
+      res.exit = 0;
+    }
+    const block = { id: bid, cwd: sess.cwd, cmd: cmdline, lines: res.lines || [], exit: res.stream ? null : res.exit, ms: res.stream ? 0 : this.ms(cmdline), running: !!res.stream, started: Date.now() };
+    this.update(sid, (t) => ({ blocks: t.blocks.concat([block]).slice(-40), hist: hist, hIdx: -1, input: '', cwd: res.cwd || t.cwd }));
+    this.setState({ status: cmdline, announce: res.stream ? 'Running ' + cmdline : (res.exit === 0 ? 'Done' : 'Failed with exit ' + res.exit) });
+    if (res.stream) this.stream(sid, bid, res.stream);
+  }
+  stream(sid, bid, steps) {
+    this.timers[bid] = [];
+    let t = 0;
+    steps.forEach((st, i) => {
+      t += st.delay;
+      this.timers[bid].push(setTimeout(() => {
+        this.update(sid, (s) => ({ blocks: s.blocks.map((b) => {
+          if (b.id !== bid || !b.running) return b;
+          const lines = b.lines.concat(st.lines || []);
+          if (i === steps.length - 1) return Object.assign({}, b, { lines: lines, running: false, exit: st.exit, ms: t });
+          return Object.assign({}, b, { lines: lines });
+        }) }));
+        if (i === steps.length - 1) { delete this.timers[bid]; this.setState({ announce: st.exit === 0 ? 'Boot test passed' : 'Failed' }); }
+      }, t));
+    });
+  }
+  stop(sid, bid) {
+    (this.timers[bid] || []).forEach((x) => clearTimeout(x));
+    delete this.timers[bid];
+    this.update(sid, (s) => ({ blocks: s.blocks.map((b) => (b.id === bid && b.running ? Object.assign({}, b, { running: false, exit: 130, ms: Date.now() - b.started, lines: b.lines.concat([line('^C', C.dim)]) }) : b)) }));
+    this.setState({ status: 'Stopped', announce: 'Interrupted' });
+  }
+  exec(cmdline, sess) {
+    const argv = cmdline.split(/\s+/);
+    const cmd = argv[0], args = argv.slice(1);
+    const here = sess.cwd;
+    if (cmd === 'help') return { exit: 0, lines: [line('This demo knows:', C.dim), line('  ls [dir]   cd <dir>   pwd   cat <file>   echo <text>   clear'), line('  uname -a   date   whoami   history   exit'), line('  ./eqos list | build <recipe> | image <image> | test <image>'), line('Tab or → takes the grey suggestion. ↑ ↓ walk the history. Ctrl C stops, Ctrl L clears.', C.dim)] };
+    if (cmd === 'pwd') return { exit: 0, lines: [line(here.replace('~', '/home/you'))] };
+    if (cmd === 'whoami') return { exit: 0, lines: [line('you')] };
+    if (cmd === 'echo') return { exit: 0, lines: [line(args.join(' '))] };
+    if (cmd === 'uname') return { exit: 0, lines: [line(args[0] === '-a' ? 'Linux eqos 7.3.8 x86_64 GNU/Linux' : 'Linux')] };
+    if (cmd === 'date') return { exit: 0, lines: [line(new Intl.DateTimeFormat('en-GB', { dateStyle: 'full', timeStyle: 'medium' }).format(new Date()))] };
+    if (cmd === 'history') return { exit: 0, lines: sess.hist.concat([cmdline]).map((h, i) => line(String(i + 1).padStart(4) + '  ' + h)) };
+    if (cmd === 'exit') return { exitTab: true, exit: 0 };
+    if (cmd === 'cd') {
+      const target = resolve(here, args[0] || '~');
+      if (!FS[target]) return { exit: 1, lines: [line('cd: no such folder: ' + (args[0] || ''), C.red)] };
+      return { exit: 0, lines: [], cwd: target };
+    }
+    if (cmd === 'ls') {
+      const target = resolve(here, args.filter((a) => a.charAt(0) !== '-')[0] || '.');
+      const entries = FS[target];
+      if (!entries) return { exit: 2, lines: [line('ls: cannot access ' + args.join(' ') + ': no such folder', C.red)] };
+      if (!entries.length) return { exit: 0, lines: [line('(empty)', C.dim)] };
+      return { exit: 0, lines: entries.map((e) => line(e, e.slice(-1) === '/' ? C.blue : (e === 'eqos' ? C.green : C.text))) };
+    }
+    if (cmd === 'cat') {
+      if (!args[0]) return { exit: 1, lines: [line('cat: which file?', C.red)] };
+      const p = resolve(here, args[0]);
+      const m = p.match(/^~\/equantic-os\/recipes\/([^/]+)\/recipe\.toml$/);
+      if (m && VERS[m[1]]) return { exit: 0, lines: [line('name = "' + m[1] + '"', C.text), line('version = "' + VERS[m[1]] + '"', C.text), line('# sources, sha256 and build steps follow in the real file', C.dim)] };
+      const im = p.match(/^~\/equantic-os\/images\/([^/]+)\/image\.toml$/);
+      if (im && IMAGES[im[1]]) return { exit: 0, lines: [line('name = "' + im[1] + '"'), line('packages = [' + IMAGES[im[1]].map((x) => '"' + x + '"').join(', ') + ']')] };
+      const dir = p.slice(0, p.lastIndexOf('/')), name = p.slice(p.lastIndexOf('/') + 1);
+      if ((FS[dir] || []).indexOf(name) >= 0) return { exit: 1, lines: [line('cat: ' + args[0] + ': this demo only opens recipe.toml and image.toml', C.yellow)] };
+      return { exit: 1, lines: [line('cat: ' + args[0] + ': no such file', C.red)] };
+    }
+    if (cmd === './eqos' || cmd === 'eqos') {
+      if (here !== '~/equantic-os') return { exit: 127, lines: [line('eqos: run it from ~/equantic-os (cd ~/equantic-os)', C.red)] };
+      const sub = args[0], what = args[1];
+      if (sub === 'list') return { exit: 0, lines: Object.keys(VERS).map((n) => line(n.padEnd(17) + VERS[n], n === 'linux' || n === 'systemd' ? C.cyan : C.text)) };
+      if ((sub === 'test' || sub === 'image' || sub === 'run') && !IMAGES.hasOwnProperty(what)) return { exit: 2, lines: [line('eqos: no image called ' + (what || '(none)') + '. Images: base, disk, minimal', C.red)] };
+      if (sub === 'build' && !VERS[what]) return { exit: 2, lines: [line('eqos: no recipe called ' + (what || '(none)'), C.red)] };
+      if (sub === 'build') return { stream: [
+        { delay: 250, lines: [line('toolbox  equanticos-toolbox ready', C.dim)] },
+        { delay: 400, lines: [line('forge    ' + what + ' ' + VERS[what] + '  fetching, sha256 pinned', C.text)] },
+        { delay: 700, lines: [line('forge    ' + what + ' ' + VERS[what] + '  built', C.green)] },
+        { delay: 200, lines: [line('simulated output · the real build runs in the toolbox container', C.dim)], exit: 0 }
+      ] };
+      if (sub === 'test' || sub === 'image' || sub === 'run') {
+        const pk = IMAGES[what] || ['filesystem', 'glibc', 'busybox'];
+        const steps = [{ delay: 250, lines: [line('toolbox  equanticos-toolbox ready', C.dim)] }];
+        pk.forEach((p) => steps.push({ delay: 180, lines: [line('forge    ' + p.padEnd(12) + (VERS[p] || '').padEnd(10) + 'cached', C.text)] }));
+        steps.push({ delay: 300, lines: [line('image    ' + what + '  assembled', C.text)] });
+        if (sub !== 'image') steps.push({ delay: 600, lines: [line('qemu     booting ' + what + ' on the serial console', C.text)] });
+        if (sub === 'test') steps.push({ delay: 900, lines: [line('PASS     the pass marker reached the serial console', C.green)] });
+        steps.push({ delay: 150, lines: [line('simulated output · the real run happens in the toolbox container', C.dim)], exit: 0 });
+        return { stream: steps };
+      }
+      return { exit: 2, lines: [line('usage: ./eqos list | build <recipe>... | image <image> | run <image> | test <image>', C.yellow)] };
+    }
+    const near = COMMANDS.map((k) => [k, lev(cmd, k)]).sort((a, b) => a[1] - b[1])[0];
+    const lines = [line('command not found: ' + cmd, C.red)];
+    if (near && near[1] <= 2) lines.push(line('did you mean ' + near[0] + '?', C.dim));
+    return { exit: 127, lines: lines };
+  }
+  closeTab(id) {
+    const tabs = this.state.tabs.filter((t) => t.id !== id);
+    const s = this.state.tabs.find((t) => t.id === id);
+    s.blocks.forEach((b) => (this.timers[b.id] || []).forEach((x) => clearTimeout(x)));
+    this.setState({ tabs: tabs, active: this.state.active === id ? tabs[tabs.length - 1].id : this.state.active, status: 'Closed a tab' });
+  }
+  renderVals() {
+    const sess = this.cur();
+    const busy = sess.blocks.some((b) => b.running);
+    const ghost = busy ? '' : this.suggestion(sess);
+    const tabName = (t) => (t.cwd === '~' ? '~' : t.cwd.split('/').pop());
+    const statusOf = (b) => {
+      if (b.running) return { text: 'running · Ctrl C to stop', style: 'font-size:11.5px;color:' + C.yellow };
+      if (b.exit === 0) return { text: '✓ exit 0 · ' + b.ms + ' ms', style: 'font-size:11.5px;color:' + C.green };
+      if (b.exit === 130) return { text: '■ interrupted · exit 130', style: 'font-size:11.5px;color:' + C.yellow };
+      if (b.exit === 127) return { text: '✕ exit 127 · not found', style: 'font-size:11.5px;color:' + C.red };
+      return { text: '✕ exit ' + b.exit + ' · failed', style: 'font-size:11.5px;color:' + C.red };
+    };
+    return {
+      tabs: this.state.tabs.map((t) => ({
+        title: tabName(t), selected: t.id === this.state.active ? 'true' : 'false',
+        style: (t.id === this.state.active ? 'background:#1F6FD1;color:#fff' : 'background:transparent;color:#c9d0e2') + ';padding-right:' + (this.state.tabs.length > 1 ? 28 : 12) + 'px',
+        dot: 'width:6px;height:6px;border-radius:50%;background:' + (t.blocks.some((b) => b.running) ? C.yellow : 'transparent'),
+        closable: this.state.tabs.length > 1, closeLabel: 'Close tab ' + tabName(t),
+        pick: () => this.setState({ active: t.id, status: 'Tab ' + tabName(t) }),
+        close: () => this.closeTab(t.id)
+      })),
+      newTab: () => { const s = this.newSession('~'); this.setState({ tabs: this.state.tabs.concat([s]), active: s.id, status: 'New tab in your home folder' }); },
+      shellInfo: 'bash · ' + this.state.tabs.length + ' tab' + (this.state.tabs.length > 1 ? 's' : ''),
+      blocks: sess.blocks.slice().reverse().map((b) => {
+        const st = statusOf(b);
+        return {
+          cwd: b.cwd, cmd: b.cmd, aria: b.cmd + ', ' + st.text,
+          lines: b.lines.map((l) => ({ text: l.text, style: 'color:' + l.color })),
+          status: st.text, statusStyle: st.style,
+          done: !b.running, running: b.running,
+          copy: () => { const txt = b.lines.map((l) => l.text).join('\n'); try { if (navigator.clipboard) navigator.clipboard.writeText(txt); } catch (e) { } this.setState({ status: 'Copied ' + b.lines.length + ' line' + (b.lines.length === 1 ? '' : 's') }); },
+          rerun: () => this.run(b.cmd),
+          stop: () => this.stop(sess.id, b.id)
+        };
+      }),
+      noBlocks: sess.blocks.length === 0,
+      cwdLabel: sess.cwd,
+      hint: busy ? 'a command is running' : (ghost ? 'Tab or → to take the suggestion' : '↑ for history'),
+      input: sess.input,
+      ghost: ghost,
+      onInput: (e) => this.update(sess.id, { input: e.target.value, hIdx: -1 }),
+      onKeyDown: (e) => {
+        const k = e.key;
+        if (k === 'Enter') { e.preventDefault(); if (busy) this.setState({ status: 'A command is still running · Ctrl C stops it' }); else this.run(sess.input); }
+        else if ((k === 'Tab' || (k === 'ArrowRight' && e.target.selectionStart === sess.input.length)) && ghost) { e.preventDefault(); this.update(sess.id, { input: sess.input + ghost }); }
+        else if (k === 'Tab') { e.preventDefault(); }
+        else if (k === 'ArrowUp' && sess.hist.length) { e.preventDefault(); const i = sess.hIdx < 0 ? sess.hist.length - 1 : Math.max(0, sess.hIdx - 1); this.update(sess.id, { hIdx: i, input: sess.hist[i] }); }
+        else if (k === 'ArrowDown' && sess.hIdx >= 0) { e.preventDefault(); const i = sess.hIdx + 1; this.update(sess.id, i >= sess.hist.length ? { hIdx: -1, input: '' } : { hIdx: i, input: sess.hist[i] }); }
+        else if (e.ctrlKey && (k === 'l' || k === 'L')) { e.preventDefault(); this.update(sess.id, { blocks: [] }); }
+        else if (e.ctrlKey && (k === 'c' || k === 'C')) { e.preventDefault(); const r = sess.blocks.find((b) => b.running); if (r) this.stop(sess.id, r.id); else this.update(sess.id, { input: '' }); }
+      },
+      status: this.state.status,
+      announce: this.state.announce
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notifications: anatomy and the app contract</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:22px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;min-width:0}
+.bn{border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;box-sizing:border-box;background:rgba(20,26,44,.86);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 36px rgba(0,0,0,.4);color:#eef1f8}
+.hd{display:flex;align-items:center;gap:8px;font-size:12px;color:#c9d0e2}
+.ic{width:18px;height:18px;border-radius:5px;flex:none}
+.ac{flex:1;height:28px;border-radius:8px;background:rgba(255,255,255,.12);font:500 12.5px Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center}
+.co{display:flex;gap:10px;font-size:12.5px;line-height:18px;color:#c9d0e2}.co b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none}
+.pin{position:absolute;width:22px;height:22px;border-radius:50%;background:#1F6FD1;color:#fff;font:600 11px Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px #0b1020}
+.ty{display:flex;flex-direction:column;gap:8px}
+.ty>span{font-size:12px;color:#a4acc0}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:7px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="width:1440px;height:1880px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Notifications · anatomy and contract</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Every part of a notification, every kind the system draws, and what an app may send: built on the freedesktop notification spec, with four eQuanticOS hints.</p>
+  </div>
+
+  <section class="panel" aria-label="Anatomy">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Anatomy · drawn at 1.5×</h2>
+    <div style="display:flex;gap:40px;align-items:flex-start">
+      <div style="position:relative;width:600px;flex:none;padding:26px 30px;border-radius:16px;background:#0b1020">
+        <div class="bn" style="width:540px;padding:18px 21px;gap:9px;border-radius:27px">
+          <div class="hd" style="font-size:18px;gap:12px"><span class="ic" style="width:27px;height:27px;border-radius:8px;background:#6B5BD6"></span><span>Claude · core-api paging</span><span style="flex:1"></span><span>11 min</span></div>
+          <div style="display:flex;gap:16px">
+            <div style="flex:1;display:flex;flex-direction:column;gap:6px"><strong style="font-size:21px">Can I push and open a pull request?</strong><span style="font-size:19.5px;line-height:27px;color:#c9d0e2">feature/crud-paging is 3 commits ahead of main. Tests passed in the box.</span></div>
+            <span style="width:72px;height:72px;border-radius:12px;flex:none;background:linear-gradient(135deg,#2A3247,#1b2234);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)"></span>
+          </div>
+          <div style="height:7px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden"><span style="display:block;width:66%;height:100%;background:#1F6FD1"></span></div>
+          <div style="display:flex;gap:12px"><span class="ac" style="height:42px;font-size:18px;border-radius:12px;background:#1F6FD1">Allow</span><span class="ac" style="height:42px;font-size:18px;border-radius:12px">Deny</span><span class="ac" style="height:42px;font-size:18px;border-radius:12px">Open session</span></div>
+        </div>
+        <span class="pin" style="left:22px;top:30px">1</span>
+        <span class="pin" style="left:268px;top:20px">2</span>
+        <span class="pin" style="left:546px;top:20px">3</span>
+        <span class="pin" style="left:22px;top:84px">4</span>
+        <span class="pin" style="left:22px;top:126px">5</span>
+        <span class="pin" style="left:560px;top:96px">6</span>
+        <span class="pin" style="left:22px;top:190px">7</span>
+        <span class="pin" style="left:22px;top:232px">8</span>
+      </div>
+      <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px 24px">
+        <div class="co"><b>1</b><span>App icon and name come from the app’s sandbox identity, never from the message, so nothing can pose as Settings or Software.</span></div>
+        <div class="co"><b>2</b><span>Thread: the session, chat or job this belongs to. Updates with the same thread join one card.</span></div>
+        <div class="co"><b>3</b><span>Time: minutes under an hour, then the clock time, then Yesterday. Tabular numerals.</span></div>
+        <div class="co"><b>4</b><span>Title, one line, 14 / 600. Cut with an ellipsis only after the full width.</span></div>
+        <div class="co"><b>5</b><span>Body, plain text, up to 3 lines, then “more”. Links are text; opening one goes through the app.</span></div>
+        <div class="co"><b>6</b><span>Attachment: one image, 48 × 48, r 8, only from a file the app owns.</span></div>
+        <div class="co"><b>7</b><span>Progress, 5 px, for jobs that replace their own notification until they end.</span></div>
+        <div class="co"><b>8</b><span>Up to three actions, 28 tall, equal width. Blue only when it answers a request; a destructive action is never the blue one.</span></div>
+        <div class="co"><b>×</b><span>Clear and ⋯ appear on hover or focus, top right, 24 × 24 targets; on touch they are swipes and a long press.</span></div>
+        <div class="co"><b>◎</b><span>Urgent adds a 2 px accent ring and never times out. Quiet is never drawn as a banner.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Kinds">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Every kind the system draws</h2>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px">
+      <div class="ty"><div class="bn"><div class="hd"><span class="ic" style="background:#1b2234;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)"></span>Terminal<span style="flex:1"></span>now</div><strong style="font-size:13.5px">./eqos test desktop passed</strong><span style="font-size:12.5px;color:#c9d0e2">Finished in 4 min 12 s</span></div><span>Simple · click opens where it came from</span></div>
+      <div class="ty"><div class="bn"><div class="hd"><span class="ic" style="background:#D93B42"></span>Calendar<span style="flex:1"></span>now</div><strong style="font-size:13.5px">Design review in 10 minutes</strong><div style="display:flex;gap:6px"><span class="ac">Join</span><span class="ac">Snooze 5 min</span></div></div><span>With actions · up to three</span></div>
+      <div class="ty"><div class="bn"><div class="hd"><span class="ic" style="background:#2FBF5B"></span>Messages · Ana<span style="flex:1"></span>now</div><span style="font-size:12.5px;color:#c9d0e2">Are we still on for tomorrow?</span><div style="display:flex;gap:6px"><span style="flex:1;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.2);font-size:12px;color:#a4acc0;display:flex;align-items:center;padding:0 8px">Reply</span><span class="ac" style="flex:none;width:56px;background:#1F6FD1">Send</span></div></div><span>Reply · inline, holds the timer</span></div>
+      <div class="ty"><div class="bn" style="box-shadow:inset 0 0 0 1px rgba(245,184,61,.55)"><div class="hd"><span class="ic" style="background:#6B5BD6"></span>Claude · Roadmap<span style="flex:1"></span>2 min</div><span style="font-size:12.5px;color:#eef1f8">Can I create ~/.gitconfig-equantic?</span><div style="display:flex;gap:6px"><span class="ac" style="background:#1F6FD1">Allow</span><span class="ac">Deny</span></div></div><span>Request · pinned under Needs you until answered</span></div>
+      <div class="ty"><div class="bn"><div class="hd"><span class="ic" style="background:#6B5BD6"></span>Claude · equantic-web release<span style="flex:1"></span>now</div><span style="font-size:12.5px;color:#c9d0e2">Checking hosts · 2 of 3</span><div style="height:5px;border-radius:3px;background:rgba(255,255,255,.12)"><span style="display:block;width:66%;height:100%;background:#1F6FD1;border-radius:3px"></span></div></div><span>Job · replaced in place, never a card per step</span></div>
+      <div class="ty"><div style="display:flex;flex-direction:column"><div class="bn" style="position:relative;z-index:2"><div class="hd"><span class="ic" style="background:#6B5BD6"></span>Claude · shell design<span style="flex:1"></span>2 min</div><span style="font-size:12.5px;color:#c9d0e2">Published the window menu</span><span style="font-size:12px;color:#66A9EA">2 earlier updates</span></div><div style="height:8px;margin:-4px 10px 0;border-radius:0 0 12px 12px;background:rgba(255,255,255,.08)"></div></div><span>Thread stack · newest line wins</span></div>
+      <div class="ty"><div class="bn" style="box-shadow:0 0 0 2px #66A9EA,0 14px 36px rgba(0,0,0,.4)"><div class="hd"><span class="ic" style="background:#2A3247"></span>Clock · urgent<span style="flex:1"></span>now</div><strong style="font-size:13.5px">Alarm · 21:30</strong><div style="display:flex;gap:6px"><span class="ac">Snooze 9 min</span><span class="ac">Stop</span></div></div><span>Urgent · rings through Do Not Disturb, never times out</span></div>
+      <div class="ty"><div class="bn" style="background:rgba(255,90,82,.12);border-color:rgba(255,90,82,.4)"><div class="hd"><span style="width:10px;height:10px;border-radius:3px;background:#FF5A52"></span>Unknown sender 4100<span style="flex:1"></span>20:25</div><span style="font-size:12px;line-height:17px;color:#ffb0aa">Looks like a scam. The link is not clickable here.</span><div style="display:flex;gap:6px"><span class="ac" style="background:rgba(255,90,82,.25)">Report junk</span><span class="ac">Show</span></div></div><span>Likely scam · folded, link never clickable</span></div>
+      <div class="ty"><div class="bn" style="background:linear-gradient(135deg,rgba(31,111,209,.3),rgba(20,26,44,.9))"><div class="hd"><span class="ic" style="background:#0050A0"></span>Summary · 19:00<span style="flex:1"></span></div><span style="font-size:12.5px;line-height:18px;color:#eef1f8">Claude 9 in 5 sessions · Acervo 2 downloads · Browser 3 from chat.example.org</span></div><span>Summary · quiet apps, at the times you pick</span></div>
+      <div class="ty"><div class="bn"><div class="hd"><span class="ic" style="background:#0050A0"></span>While you were away<span style="flex:1"></span>now</div><span style="font-size:12.5px;color:#c9d0e2">3 notifications from Terminal, Messages, Screenshot</span><div style="display:flex;gap:6px"><span class="ac">Show all</span></div></div><span>Return · one banner for everything that waited</span></div>
+      <div class="ty"><div class="bn"><div class="hd"><span class="ic" style="background:#6B5BD6"></span>Claude<span style="flex:1"></span>now</div><span style="font-size:12.5px;color:#c9d0e2">12 updates in the last minute, grouped</span><div style="display:flex;gap:6px"><span class="ac">Show</span><span class="ac">Show quietly</span></div></div><span>Burst · more than 10 a minute folds into one</span></div>
+      <div class="ty"><div style="height:44px;border-radius:22px;align-self:flex-start;display:flex;align-items:center;gap:10px;padding:0 16px;background:rgba(20,26,44,.86);border:1px solid rgba(255,255,255,.16);font-size:13px">Copied the screenshot<span style="color:#66A9EA">Undo</span></div><span>Transient · a confirmation, never kept in the centre</span></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="The app contract">
+    <h2 style="margin:0;font-size:17px;font-weight:600">What an app sends · org.freedesktop.Notifications and the notification portal</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:20%">Field</th><th scope="col" style="width:24%">In the spec</th><th scope="col" style="width:56%">What eQuanticOS does with it</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" style="font-weight:500">App name and icon</th><td class="mono">app_name · app_icon</td><td>Ignored. Taken from the app’s sandbox identity and .desktop file, so a notification can never pose as Settings, Software or another app.</td></tr>
+        <tr><th scope="row" style="font-weight:500">Title and body</th><td class="mono">summary · body</td><td>Plain text only; markup is stripped. Links stay text and open through the app, never from the notification.</td></tr>
+        <tr><th scope="row" style="font-weight:500">Level</th><td class="mono">urgency 0 · 1 · 2</td><td>Low → Quiet, Normal → Normal, Critical → Urgent only if the user allowed urgent for that app; otherwise it arrives as Normal.</td></tr>
+        <tr><th scope="row" style="font-weight:500">Update in place</th><td class="mono">replaces_id</td><td>Same card, new text and progress, no new banner unless the update ends the job or fails.</td></tr>
+        <tr><th scope="row" style="font-weight:500">Timeout</th><td class="mono">expire_timeout</td><td>Ignored. Banner time comes from reading time and the user’s accessibility choice.</td></tr>
+        <tr><th scope="row" style="font-weight:500">Actions</th><td class="mono">actions · default</td><td>Three shown at most; “default” is a click on the body. Labels are the app’s; colour is the system’s.</td></tr>
+        <tr><th scope="row" style="font-weight:500">Image and sound</th><td class="mono">image-path · sound-name</td><td>Image only from a file inside the app’s sandbox. Sound only at Normal and above, and never during Do Not Disturb unless Urgent.</td></tr>
+        <tr><th scope="row" style="font-weight:500">Temporary</th><td class="mono">transient</td><td>Shown, never kept in the centre: confirmations like “Copied”.</td></tr>
+        <tr><th scope="row" style="font-weight:500;color:#ACF27F">Thread</th><td class="mono" style="color:#ACF27F">x-eqos-thread</td><td>Groups notifications into one card per conversation, session or job.</td></tr>
+        <tr><th scope="row" style="font-weight:500;color:#ACF27F">Progress</th><td class="mono" style="color:#ACF27F">x-eqos-progress</td><td>0 to 1, drawn as the 5 px bar; 1 ends the job and may banner once.</td></tr>
+        <tr><th scope="row" style="font-weight:500;color:#ACF27F">Request</th><td class="mono" style="color:#ACF27F">x-eqos-request</td><td>Pins it under Needs you until an action is chosen; Clear all never removes it.</td></tr>
+        <tr><th scope="row" style="font-weight:500;color:#ACF27F">Sender trust</th><td class="mono" style="color:#ACF27F">x-eqos-sender</td><td>known or unknown, for messaging apps. Unknown + short link + money or urgency words folds it as a likely scam.</td></tr>
+        <tr><th scope="row" style="font-weight:500">Rate</th><td class="mono">—</td><td>More than 10 a minute from one app fold into one “12 updates” card; the app is told it is being rate limited.</td></tr>
+      </tbody>
+    </table>
+    <span class="mono">Green rows are eQuanticOS hints. An app that doesn’t send them still works: each notification is its own thread, without progress or pinning.</span>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1880}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

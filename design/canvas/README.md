@@ -1,0 +1,110 @@
+# eQuanticOS design canvas
+
+This folder is a versioned replica of the Claude Design canvas where the
+eQuanticOS desktop UI and its design system, eQuantic Glass, are designed:
+[eQuanticOS — window chrome proposal v1](https://claude.ai/artifact/8F2znNyrB86ju5rByLcHxJ)
+(artifact `3aa59d16-f5bc-4397-9a42-cd0aaca6b26f`).
+
+The canvas is where the design is drawn and tried; this folder is where it is
+kept, reviewed and diffed. The files under `project/` are byte-for-byte the
+canvas's own files at the version named in `MANIFEST.sha256`.
+
+## What is here
+
+| Path | What it holds |
+|---|---|
+| `project/canvas.json` | The canvas index: pages, board positions and sizes, notes |
+| `project/*.dc.html` | One file per board (artboard), 45 in all |
+| `assets/` | The eQuantic symbols the boards use |
+| `tests/` | Headless checks for every interactive board, and `run.js` to run them |
+| `MANIFEST.sha256` | The canvas version this replica was taken from, and a hash per file |
+
+The boards use the symbols through the canvas's asset URLs:
+
+| URL in the boards | File |
+|---|---|
+| `/_blob/450307cfb3ec6f66202838ea08c10540` | `assets/logo-white-symbol.svg` |
+| `/_blob/e326abf97df0190bcaf944bd73e46804` | `assets/logo-symbol.svg` |
+
+Boards are design-canvas artboards (`<x-dc>` markup with a small logic class),
+not standalone pages: their runtime comes from the canvas. Open them in the
+canvas to see and use them.
+
+## Pages and boards
+
+| Page | Board | File | Interactive |
+|---|---|---|---|
+| Design system | 00 · eQuantic Glass foundations | `project/Foundations.dc.html` |  |
+| Design system | 08 · Light mode | `project/LightMode.dc.html` |  |
+| Design system | 06 · Touch density | `project/Touch.dc.html` |  |
+| Windows | 01 · Desktop scene | `project/Main.dc.html` |  |
+| Windows | 02 · Titlebar anatomy | `project/Titlebar.dc.html` |  |
+| Windows | 03 · Window controls | `project/Controls.dc.html` | yes |
+| Windows | 09 · Maximise behaviour | `project/Maximise.dc.html` | yes |
+| Windows | 10 · Window edges and snapping | `project/Snapping.dc.html` | yes |
+| Windows | 20 · Window menu on the maximise control | `project/WindowMenu.dc.html` | yes |
+| Shell | 07 · App bar: top bar, dock, effects | `project/Appbar.dc.html` | yes |
+| Shell | 11 · Launcher and search | `project/ShellLauncher.dc.html` | yes |
+| Shell | 12 · Notifications | `project/ShellNotifications.dc.html` | yes |
+| Shell | 13 · Control centre | `project/ShellControl.dc.html` | yes |
+| Shell | 14 · Shell surfaces · touch, light, keys, sizes | `project/ShellVariants.dc.html` |  |
+| Shell | 15 · Shell research and decisions | `project/ShellResearch.dc.html` |  |
+| Shell | 21 · Notifications · anatomy and the app contract | `project/NotifAnatomy.dc.html` |  |
+| Shell | 22 · Notification centre, complete | `project/NotifCentre.dc.html` | yes |
+| Shell | 23 · Settings › Notifications | `project/NotifSettings.dc.html` | yes |
+| Shell | 24 · Notifications · states and research | `project/NotifStates.dc.html` |  |
+| Native apps | Calculator · working app | `project/Calculator.dc.html` | yes |
+| Native apps | Calculator · variants | `project/CalculatorVariants.dc.html` |  |
+| Native apps | Calculator · research | `project/CalculatorResearch.dc.html` |  |
+| Native apps | Clock · working app | `project/Clock.dc.html` | yes |
+| Native apps | Clock · variants | `project/ClockVariants.dc.html` |  |
+| Native apps | Clock · research | `project/ClockResearch.dc.html` |  |
+| Native apps | Calendar · working app | `project/Calendar.dc.html` | yes |
+| Native apps | Calendar · variants | `project/CalendarVariants.dc.html` |  |
+| Native apps | Calendar · research | `project/CalendarResearch.dc.html` |  |
+| Native apps | Settings · working app | `project/Settings.dc.html` | yes |
+| Native apps | Settings · variants | `project/SettingsVariants.dc.html` |  |
+| Native apps | Settings · research | `project/SettingsResearch.dc.html` |  |
+| Native apps | Acervo · working app | `project/Acervo.dc.html` | yes |
+| Native apps | Acervo · variants | `project/AcervoVariants.dc.html` |  |
+| Native apps | Acervo · research | `project/AcervoResearch.dc.html` |  |
+| Native apps | Acervo · a folder open | `project/AcervoFolder.dc.html` | yes |
+| Native apps | Acervo · views and menus | `project/AcervoViews.dc.html` |  |
+| Native apps | Terminal · working app | `project/Terminal.dc.html` | yes |
+| Native apps | Terminal · variants | `project/TerminalVariants.dc.html` |  |
+| Native apps | Terminal · research | `project/TerminalResearch.dc.html` |  |
+| Install & developer | 16 · Installer · Everyday or Development | `project/Installer.dc.html` | yes |
+| Install & developer | 17 · Developer panel | `project/DevCentre.dc.html` | yes |
+| Install & developer | 18 · What Development adds | `project/DevProfile.dc.html` |  |
+| Install & developer | 19 · Install and developer research | `project/InstallResearch.dc.html` |  |
+| Research | 04 · Sampling: how other systems do it | `project/Sampling.dc.html` |  |
+| Research | 05 · Theory and decisions | `project/Theory.dc.html` |  |
+
+The decision log (D1 to D31) is on `project/Theory.dc.html`; each research
+board carries the sources and the decisions of its area.
+
+## Checking the replica
+
+```bash
+node design/canvas/tests/run.js
+```
+
+It first checks every file against `MANIFEST.sha256`, then runs the checks of
+each interactive board against the logic in `project/`. It fails if a file
+changed without the manifest, if a board file is not listed, or if any test
+file ends without `ALL PASS`.
+
+## Keeping it in sync
+
+Every change published to the canvas is synced here, in the same session,
+before the work is called done:
+
+1. Download every file under `project/` from the canvas's live version.
+2. Replace `project/` with them, unchanged.
+3. Rebuild the manifest from `design/canvas`:
+   `{ echo "# artifact 3aa59d16-f5bc-4397-9a42-cd0aaca6b26f version <live version>"; shasum -a 256 project/* assets/*; } > MANIFEST.sha256`
+4. Run `node design/canvas/tests/run.js`.
+5. Commit with the canvas version in the message.
+
+A design change starts on the canvas. A change made here first is published to
+the canvas, then synced back, so the two never drift.

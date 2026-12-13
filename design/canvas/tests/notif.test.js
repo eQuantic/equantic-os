@@ -1,0 +1,113 @@
+const fs = require('fs');
+const src = fs.readFileSync(require('path').join(__dirname, '..', 'project', 'ShellNotifications.dc.html'), 'utf8').match(/<script type="text\/x-dc"[^>]*>([\s\S]*?)<\/script>/)[1];
+class DCLogic { constructor(p) { this.props = p; } setState(u) { this.state = Object.assign({}, this.state, u); } }
+const Component = new Function('DCLogic', 'setTimeout', 'clearTimeout', src + '\nreturn Component;')(DCLogic, () => 1, () => {});
+const assert = (c, m) => { if (!c) { console.error('FAIL:', m); process.exit(1); } console.log('ok -', m); };
+const E = { stopPropagation() {}, preventDefault() {} };
+const run = (c, ms) => { for (let i = 0; i < ms / 250; i++) c.tick(250); };
+const sim = (c, label) => c.renderVals().sims.find((s) => s.label === label).send(E);
+
+let c = new Component({});
+let v = c.renderVals();
+assert(v.banners.length === 1 && v.banners[0].title === './eqos test desktop passed', 'starts with the Terminal banner');
+assert(v.hasUnseen && v.clockText === 'Sun 13 Dec 20:40', 'the clock shows an unseen dot');
+const d = c.state.banners[0].total;
+assert(d === 2500 + 250 * 18, 'duration is 2.5 s + 250 ms a word (18 words → ' + d + ' ms)');
+run(c, 4000);
+assert(c.renderVals().banners.length === 1, 'still there after 4 s');
+v.banners[0].enter();
+run(c, 6000);
+assert(c.renderVals().banners.length === 1 && c.renderVals().banners[0].timer.includes('#F5B83D'), 'pointer on it holds it (timer turns amber)');
+c.renderVals().banners[0].leave();
+run(c, 3250);
+assert(c.renderVals().banners.length === 0, 'leaving lets it expire');
+assert(c.state.items.some((n) => n.title === './eqos test desktop passed'), 'an expired banner stays in the centre');
+
+sim(c, 'Calendar reminder');
+v = c.renderVals();
+assert(v.banners[0].actions.map((a) => a.label).join('|') === 'Join|Snooze 5 min', 'a reminder carries its actions');
+v.banners[0].actions[1].press(E);
+assert(c.state.status.startsWith('Snoozed') && !c.renderVals().banners.length, 'an action runs and clears it');
+
+sim(c, 'Message, with reply');
+c.renderVals().banners[0].actions[0].press(E);
+assert(c.renderVals().banners[0].replying && !c.renderVals().banners[0].hasActions, 'Reply opens a field in the banner');
+run(c, 20000);
+assert(c.renderVals().banners.length === 1, 'the banner holds while you type a reply');
+c.renderVals().onReply({ target: { value: 'Yes, 10:00 at Martim Moniz' } });
+c.renderVals().onReplyKey(Object.assign({ key: 'Enter' }, E));
+assert(c.state.status === 'Sent to Ana: “Yes, 10:00 at Martim Moniz”' && !c.renderVals().banners.length, 'Enter sends the reply and clears the banner');
+
+sim(c, 'Burst of 5');
+v = c.renderVals();
+assert(v.banners.length === 3 && v.hasMore && v.moreText === '+2 more · open the centre', 'a burst shows 3 banners and “+2 more”');
+v.openCentre(E);
+v = c.renderVals();
+assert(v.centreOpen && v.banners.length === 0, 'the centre opens and banners step aside');
+const br = v.groups.find((g) => g.app === 'Browser');
+assert(br.items.length === 1 && br.canExpand && br.toggleText === '4 · show all', 'four messages stack in one Browser group');
+br.toggle(E);
+assert(c.renderVals().groups.find((g) => g.app === 'Browser').items.length === 4, 'clicking expands the stack');
+assert(c.renderVals().groups[0].app === 'Calendar' || c.renderVals().groups[0].app === 'Browser', 'groups are ordered by their newest item');
+
+const before = c.state.items.length;
+c.renderVals().groups.find((g) => g.app === 'Browser').clear(E);
+assert(c.state.items.length === before - 4 && c.renderVals().hasToast, 'clearing a group shows Undo');
+c.renderVals().undo(E);
+assert(c.state.items.length === before, 'Undo brings the 4 back');
+c.renderVals().groups.find((g) => g.app === 'Terminal').clear(E);
+run(c, 6500);
+assert(!c.renderVals().hasToast, 'Undo goes away after 6 s');
+
+const cal = c.renderVals().groups.find((g) => g.app === 'Calendar');
+cal.items[0].toggleMenu(E);
+v = c.renderVals();
+const menu = v.groups.find((g) => g.app === 'Calendar').items[0].menu.map((m) => m.label);
+assert(menu.join('|') === 'Show quietly|Mute for 1 hour|Turn off for Calendar', 'the ⋯ menu offers quiet, mute and off');
+v.groups.find((g) => g.app === 'Calendar').items[0].menu[0].pick(E);
+assert(c.renderVals().groups.find((g) => g.app === 'Calendar').badge === 'quiet', 'the group is marked quiet');
+c.renderVals().toggleCentre(E);
+sim(c, 'Calendar reminder');
+assert(c.renderVals().banners.length === 0 && c.state.status.includes('centre only'), 'a quiet app gets no banner');
+c.setPref('Calendar', 'off');
+const n0 = c.state.items.length;
+sim(c, 'Calendar reminder');
+assert(c.state.items.length === n0 && c.state.status.includes('off'), 'an app turned off delivers nothing');
+c.setPref('Screenshot', 'muted');
+sim(c, 'Screenshot');
+assert(!c.renderVals().banners.length, 'a muted app gets no banner');
+run(c, 3600000 + 1000);
+sim(c, 'Screenshot');
+assert(c.renderVals().banners.length === 1, 'the mute ends after an hour');
+
+c = new Component({});
+c.renderVals().toggleDnd(E);
+sim(c, 'Update ready');
+assert(c.state.status.startsWith('Do Not Disturb') && c.renderVals().banners.length === 1, 'Do Not Disturb sends the update to the centre (only the first banner shows)');
+sim(c, 'Alarm (urgent)');
+v = c.renderVals();
+assert(v.banners[0].role === 'alert' && v.banners[0].title === 'Alarm · 21:00', 'an alarm still rings in Do Not Disturb');
+run(c, 60000);
+assert(c.renderVals().banners.some((b) => b.title === 'Alarm · 21:00'), 'an urgent banner never times out');
+c.renderVals().banners[0].actions[1].press(E);
+assert(c.state.status === 'Alarm stopped', 'Stop clears it');
+
+c = new Component({});
+run(c, 10000);
+c.renderVals().toggleAway(E);
+sim(c, 'Terminal finished'); sim(c, 'Message, with reply'); sim(c, 'Screenshot');
+assert(c.renderVals().banners.length === 0 && c.renderVals().away, 'while away, nothing slides in');
+c.renderVals().toggleAway(E);
+v = c.renderVals();
+assert(v.banners.length === 1 && v.banners[0].title === 'While you were away' && v.banners[0].body === '3 notifications from Terminal, Browser, Screenshot', 'coming back shows one summary');
+v.banners[0].actions[0].press(E);
+assert(c.renderVals().centreOpen, '“Show all” opens the centre');
+c.renderVals().onKey(Object.assign({ key: 'Escape' }, E));
+assert(!c.renderVals().centreOpen, 'Esc closes the centre');
+
+v = c.renderVals();
+assert(v.days.length === 35 && v.days[0].n === '30' && v.days[13].style.includes('#1F6FD1'), 'December 2026 starts on Tuesday, 13 is today');
+assert(v.days[1].style.includes('#FF8A84') && v.days[8].style.includes('#FF8A84') && v.days[25].style.includes('#FF8A84'), '1, 8 and 25 December are holidays in Portugal');
+c.renderVals().clearAll(E);
+assert(c.renderVals().noItems && c.renderVals().hasToast, 'Clear all empties the centre, with Undo');
+console.log('ALL PASS');

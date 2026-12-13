@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What Development adds</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:22px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;min-width:0}
+.ly{border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:14px}
+.ly strong{font-size:14px}.ly span{font-size:12.5px;color:#c9d0e2}
+.card{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card strong{font-size:14.5px}.card p{margin:0;font-size:12.5px;line-height:18px;color:#c9d0e2}
+.mock{border-radius:12px;background:rgba(20,26,44,.9);border:1px solid rgba(255,255,255,.12);padding:8px;display:flex;flex-direction:column;gap:4px;font-size:12px}
+.mr{display:flex;align-items:center;gap:8px;height:26px;padding:0 8px;border-radius:7px}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:7px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.tag{font:500 10.5px 'JetBrains Mono',ui-monospace,monospace;padding:1px 6px;border-radius:5px}
+</style>
+</helmet>
+<div style="width:1440px;height:1760px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">What Development adds</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">One signed layer on the same system, and what it changes in each part of the OS. Everyday never sees any of it; nothing in Everyday is taken away.</p>
+  </div>
+
+  <section class="panel" aria-label="How it is built">
+    <h2 style="margin:0;font-size:17px;font-weight:600">How it is built</h2>
+    <div style="display:flex;gap:28px">
+      <div style="width:640px;flex:none;display:flex;flex-direction:column;gap:6px">
+        <div class="ly" style="background:rgba(128,184,92,.14);border:1px solid rgba(128,184,92,.4)"><span class="tag" style="background:#80B85C;color:#0e1324">home</span><strong style="flex:1">Your projects and their boxes</strong><span>rootless Podman · one per project</span></div>
+        <div class="ly" style="background:rgba(172,242,127,.08);border:1px dashed rgba(172,242,127,.6)"><span class="tag" style="background:#ACF27F;color:#0e1324">dev</span><strong style="flex:1">eqos-dev · system extension</strong><span>signed · read only · merged over /usr</span></div>
+        <div class="ly" style="background:rgba(31,111,209,.16);border:1px solid rgba(31,111,209,.5)"><span class="tag" style="background:#1F6FD1;color:#fff">/usr</span><strong style="flex:1">Base image in slot A or B</strong><span>signed · read only · same for both profiles</span></div>
+        <div class="ly" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)"><span class="tag" style="background:#2A3247;color:#eef1f8">boot</span><strong style="flex:1">Linux 7.3.8 · systemd 262.2 · systemd-boot</strong><span>built from source with forge</span></div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:10px;font-size:13px;line-height:19px;color:#c9d0e2">
+        <span><strong style="color:#eef1f8">One switch.</strong> Settings › Developer › Development layer merges or unmerges the extension with systemd-sysext. No reinstall and no restart; boxes, keys and projects stay in home when it is off.</span>
+        <span><strong style="color:#eef1f8">Updates stay atomic.</strong> The extension is versioned with the image: an update brings the matching eqos-dev, and a rollback to slot B brings its own.</span>
+        <span><strong style="color:#eef1f8">What is inside, ≈ 180 MB.</strong> Podman, git, OpenSSH, gdb, strace, perf, the *.test resolver and local CA, the developer panel, the language-server host. Toolchains are not: they live in boxes.</span>
+      </div>
+    </div>
+  </section>
+
+  <h2 style="margin:0;font-size:17px;font-weight:600">Across the system</h2>
+  <section aria-label="Features" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+    <div class="card">
+      <strong>Launcher · developer answers</strong>
+      <div class="mock">
+        <div class="mr" style="background:#1F6FD1;color:#fff"><span class="mono" style="color:#fff;flex:1">1797195420</span><span>Sun 13 Dec 2026 20:57 UTC</span></div>
+        <div class="mr"><span class="mono" style="flex:1;color:#c9d0e2">#1F6FD1</span><span style="width:14px;height:14px;border-radius:4px;background:#1F6FD1"></span><span>rgb(31 111 209)</span></div>
+        <div class="mr"><span class="mono" style="flex:1;color:#c9d0e2">ZXF1YW50aWM=</span><span>“equantic”</span></div>
+        <div class="mr"><span class="mono" style="flex:1;color:#c9d0e2">uuid</span><span class="mono" style="color:#c9d0e2">0193c4a2-7e…</span></div>
+        <div class="mr"><span class="mono" style="flex:1;color:#c9d0e2">port 5173</span><span>vite · equantic-web</span></div>
+      </div>
+      <p>Epoch and dates, colours, base64, new UUIDs, a JWT’s header and claims, which process holds a port. All decoded on this computer; tokens are never sent or verified anywhere.</p>
+    </div>
+    <div class="card">
+      <strong>Acervo · Git where the files are</strong>
+      <div class="mock">
+        <div class="mr" style="color:#a4acc0"><span style="flex:1">~/equantic-os</span><span class="tag" style="background:rgba(102,169,234,.16);color:#66A9EA">main · 20 changes</span></div>
+        <div class="mr"><span class="tag" style="background:rgba(245,184,61,.18);color:#F5B83D">M</span><span style="flex:1">README.md</span><span class="mono">20:32</span></div>
+        <div class="mr"><span class="tag" style="background:rgba(126,226,168,.16);color:#7ee2a8">A</span><span style="flex:1">desktop/</span><span class="mono">20:24</span></div>
+        <div class="mr"><span class="tag" style="background:rgba(255,255,255,.08);color:#a4acc0">?</span><span style="flex:1">recipes/libinput/</span><span class="mono">20:09</span></div>
+        <div class="mr" style="opacity:.45"><span class="tag" style="background:rgba(255,255,255,.08);color:#a4acc0">·</span><span style="flex:1">out/ · ignored</span><span class="mono">20:31</span></div>
+      </div>
+      <p>A Git column, the branch in the path bar, ignored files dimmed, Open in box on every folder. A tracked .env is flagged before it is committed.</p>
+    </div>
+    <div class="card">
+      <strong>Terminal · knows its box</strong>
+      <div class="mock" style="font:400 12px/20px 'JetBrains Mono',ui-monospace,monospace;color:#c9d0e2;padding:10px 12px">
+        <span><span style="color:#ACF27F">[equantic-web]</span> ~/Projects/equantic-web $ dotnet build</span>
+        <span>Build succeeded · 0 warnings · 6.2 s</span>
+        <span><span style="color:#66A9EA">[host]</span> ~ $ dotnet</span>
+        <span style="color:#F5B83D">dotnet is not on the system. It lives in box dotnet-node:</span>
+        <span style="color:#F5B83D">  open a tab there?  [Enter] yes  [Esc] no</span>
+      </div>
+      <p>Each tab shows whether it runs in a box or on the host. Running a toolchain on the host offers the box that has it, instead of “command not found”.</p>
+    </div>
+    <div class="card">
+      <strong>Monitor · by project</strong>
+      <div class="mock">
+        <div class="mr" style="background:rgba(255,255,255,.06)"><span style="flex:1;font-weight:600">equantic-os · box forge</span><span class="mono" style="color:#eef1f8">CPU 312 %</span><span class="mono" style="color:#eef1f8">4.1 GB</span></div>
+        <div class="mr"><span style="flex:1;padding-left:14px;color:#c9d0e2">cargo build · forge</span><span class="mono">298 %</span><span class="mono">3.6 GB</span></div>
+        <div class="mr" style="background:rgba(255,255,255,.06)"><span style="flex:1;font-weight:600">equantic-web · box dotnet-node</span><span class="mono" style="color:#eef1f8">CPU 6 %</span><span class="mono" style="color:#eef1f8">1.2 GB</span></div>
+        <div class="mr"><span style="flex:1;padding-left:14px;color:#c9d0e2">Browser</span><span class="mono">4 %</span><span class="mono">2.3 GB</span></div>
+      </div>
+      <p>Processes fold under the project and box that started them, so “what is eating my CPU” has a one-word answer. Stopping a box stops all of it.</p>
+    </div>
+    <div class="card">
+      <strong>Crash reports · kept here</strong>
+      <div class="mock">
+        <div class="mr" style="background:rgba(255,90,82,.12)"><span style="flex:1;font-weight:600">vite (node) · SIGSEGV</span><span class="mono">19:02</span></div>
+        <div class="mr"><span class="mono" style="flex:1;color:#c9d0e2">#0 0x55e1… uv__io_poll</span></div>
+        <div class="mr"><span class="mono" style="flex:1;color:#c9d0e2">#1 0x55e1… uv_run</span></div>
+        <div class="mr"><span style="flex:1;color:#66A9EA">Open in gdb inside the box</span></div>
+      </div>
+      <p>systemd-coredump keeps every crash with its backtrace on this computer. Sending a copy to eQuantic is a separate switch, off.</p>
+    </div>
+    <div class="card">
+      <strong>Settings › Developer</strong>
+      <div class="mock">
+        <div class="mr"><span style="flex:1">Development layer</span><span class="tag" style="background:#1F6FD1;color:#fff">On</span></div>
+        <div class="mr"><span style="flex:1">File watchers</span><span class="mono" style="color:#eef1f8">524 288</span></div>
+        <div class="mr"><span style="flex:1">Open files per process</span><span class="mono" style="color:#eef1f8">65 536</span></div>
+        <div class="mr"><span style="flex:1">Local CA for *.test</span><span style="color:#66A9EA">Export · Renew</span></div>
+        <div class="mr"><span style="flex:1">SSH key · ed25519</span><span style="color:#66A9EA">Copy public key</span></div>
+      </div>
+      <p>Limits that break watchers and test runners are raised, and each one says why. The local CA is trusted by this computer only and can be exported for a phone you test on.</p>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Everyday and Development compared">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Everyday and Development, side by side</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:18%">Part</th><th scope="col" style="width:38%">Everyday</th><th scope="col" style="width:44%">Development adds</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" style="font-weight:500">System</th><td>Signed image, A/B slots, nightly updates</td><td>Same image plus eqos-dev. Updates ask before restarting while a box is running</td></tr>
+        <tr><th scope="row" style="font-weight:500">Top bar</th><td>Status capsule and clock</td><td>Developer item with the number of your listening ports</td></tr>
+        <tr><th scope="row" style="font-weight:500">Launcher</th><td>Maths, units, world time</td><td>Epoch, colours, base64, UUID, JWT, ports</td></tr>
+        <tr><th scope="row" style="font-weight:500">Acervo</th><td>Collections, timeline, versions</td><td>Git column and branch, dotfiles shown, Open in box</td></tr>
+        <tr><th scope="row" style="font-weight:500">Terminal</th><td>Command blocks, paste guard</td><td>Box-aware tabs, “lives in box …” instead of “not found”</td></tr>
+        <tr><th scope="row" style="font-weight:500">Monitor</th><td>By app</td><td>By project and box</td></tr>
+        <tr><th scope="row" style="font-weight:500">Crashes</th><td>Off unless you send them</td><td>Always kept locally with backtraces</td></tr>
+        <tr><th scope="row" style="font-weight:500">Network</th><td>Firewall closed to the outside</td><td>Same; sharing a port is per port, off, tied to its box</td></tr>
+        <tr><th scope="row" style="font-weight:500">Space</th><td>≈ 8 GB per slot</td><td>+ 180 MB layer, + the toolchains you pick, inside home</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1760}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

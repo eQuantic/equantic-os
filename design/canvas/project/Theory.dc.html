@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Theory and decisions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.card{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card strong{font-size:15px}
+.card .says{font-size:13px;line-height:19px;color:#c9d0e2}
+.card .so{font-size:13px;line-height:19px;color:#66A9EA}
+.t{width:1328px;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:14px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="width:1440px;height:1320px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em">Theory and decisions</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Each card: what the research says, then what it makes us do. Blue lines are the consequence.</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+    <div class="card"><span class="mono">Fitts 1954 · MacKenzie 1992</span><strong>Fitts's law</strong><span class="says">Time to hit a target grows with distance and shrinks with size. Screen edges act as targets of infinite depth.</span><span class="so">→ Hit areas larger than the drawing. Menu bar and dock own the screen edges.</span></div>
+    <div class="card"><span class="mono">Hick 1952 · Hyman 1953</span><strong>Hick–Hyman law</strong><span class="says">Decision time rises with the logarithm of the number of choices on offer.</span><span class="so">→ Three controls only. Everything else goes in the window menu (long press, right-click).</span></div>
+    <div class="card"><span class="mono">Wertheimer 1923</span><strong>Gestalt: proximity, common fate</strong><span class="says">Things close together read as one group. Things that change together read as one object.</span><span class="so">→ 10 px inside the cluster, 16 px or more to the next group. Glyphs appear together.</span></div>
+    <div class="card"><span class="mono">Nielsen</span><strong>Jakob's law</strong><span class="says">People spend most of their time in other systems and bring those habits with them.</span><span class="so">→ Familiar left cluster by default, and a setting to move it to the right.</span></div>
+    <div class="card"><span class="mono">Colour vision deficiency</span><strong>Never colour alone</strong><span class="says">About 1 in 12 men and 1 in 200 women have a colour vision deficiency. Red and green are the classic confusion pair.</span><span class="so">→ Every control has a glyph. The inactive state changes lightness, not just hue.</span></div>
+    <div class="card"><span class="mono">W3C · WCAG 2.2</span><strong>Contrast and target size</strong><span class="says">Text 4.5 : 1 (1.4.3), controls 3 : 1 (1.4.11), targets 24 × 24 minimum (2.5.8), 44 × 44 enhanced (2.5.5).</span><span class="so">→ Built into the tokens. Inactive squares at white 36 % to clear 3 : 1.</span></div>
+    <div class="card"><span class="mono">Translucency research · Liquid Glass betas</span><strong>Glass costs legibility</strong><span class="says">Translucent layers lose contrast over busy backgrounds. Early Liquid Glass betas drew exactly that complaint.</span><span class="so">→ Glass on controls only, content solid, contrast measured on the worst wallpaper, solid fallback.</span></div>
+    <div class="card"><span class="mono">Miller 1968 · Card et al. 1983 · Doherty 1982</span><strong>Response time</strong><span class="says">About 100 ms feels instant. Under 400 ms keeps people in flow.</span><span class="so">→ Touch feedback 50 ms, hover 120 ms, window motion 320 ms. Nothing over 400.</span></div>
+    <div class="card"><span class="mono">Parhi et al. 2006 · MIT Touch Lab</span><strong>Finger-sized targets</strong><span class="says">Fingertips are 8 to 10 mm wide. Tap errors level off at about 9.2 mm targets.</span><span class="so">→ Touch density: 44 px hit areas set in millimetres via the panel's real size.</span></div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Decision log</h2>
+    <table class="t">
+      <thead><tr>
+        <th scope="col" style="width:6%">#</th>
+        <th scope="col" style="width:16%">Decision</th>
+        <th scope="col" style="width:34%">Choice</th>
+        <th scope="col" style="width:30%">Based on</th>
+        <th scope="col" style="width:14%">Status</th>
+      </tr></thead>
+      <tbody>
+        <tr><th scope="row" class="mono" style="font-weight:500">D1</th><td style="font-weight:500">Control shape</td><td>14 px rounded square, r 4</td><td style="color:#c9d0e2">Own identity, apart from macOS circles</td><td style="color:#7ee2a8">Decided</td></tr>
+        <tr><th scope="row" class="mono" style="font-weight:500">D2</th><td style="font-weight:500">Placement</td><td>Left: close, minimise, maximise. Right as a setting</td><td style="color:#c9d0e2">Jakob's law, sampling</td><td style="color:#f5c76b">Proposed</td></tr>
+        <tr><th scope="row" class="mono" style="font-weight:500">D3</th><td style="font-weight:500">Size and pitch</td><td>24 px pitch, 24 × 24 hit · Touch 44 × 44, 8 apart</td><td style="color:#c9d0e2">Fitts, WCAG 2.5.8 and 2.5.5</td><td style="color:#f5c76b">Proposed</td></tr>
+        <tr><th scope="row" class="mono" style="font-weight:500">D4</th><td style="font-weight:500">Glyphs</td><td>Revealed on cluster hover or focus · always in Touch</td><td style="color:#c9d0e2">Common fate, no hover on touch</td><td style="color:#f5c76b">Proposed</td></tr>
+        <tr><th scope="row" class="mono" style="font-weight:500">D5</th><td style="font-weight:500">Colour</td><td>Red, amber, green, always paired with a glyph</td><td style="color:#c9d0e2">Convention, CVD redundancy</td><td style="color:#f5c76b">Proposed</td></tr>
+        <tr><th scope="row" class="mono" style="font-weight:500">D6</th><td style="font-weight:500">Glass</td><td>Controls only. Content solid. Solid fallback token</td><td style="color:#c9d0e2">Legibility, WCAG 1.4.3</td><td style="color:#f5c76b">Proposed</td></tr>
+        <tr><th scope="row" class="mono" style="font-weight:500">D7</th><td style="font-weight:500">Bar heights</td><td>52 unified · 32 compact · 60 touch</td><td style="color:#c9d0e2">4 px grid, 32 and 44 px controls</td><td style="color:#f5c76b">Proposed</td></tr>
+        <tr><th scope="row" class="mono" style="font-weight:500">D8</th><td style="font-weight:500">Corners</td><td>18 outer, 10 inner, 8 inset</td><td style="color:#c9d0e2">Concentric geometry</td><td style="color:#f5c76b">Proposed</td></tr>
+        <tr><th scope="row" class="mono" style="font-weight:500">D9</th><td style="font-weight:500">Density switch</td><td>Follows device posture, never a single tap</td><td style="color:#c9d0e2">Avoids layout thrash on convertibles</td><td style="color:#f5c76b">Proposed</td></tr>
+        <tr><th scope="row" class="mono" style="font-weight:500">D10</th><td style="font-weight:500">Maximise</td><td>Click fills the work area · Alt-click full screen · rest 400 ms for layouts</td><td style="color:#c9d0e2">Mode errors, Snap layouts, sampling</td><td style="color:#f5c76b">Proposed</td></tr>
+        <tr><th scope="row" class="mono" style="font-weight:500">D11</th><td style="font-weight:500">Light mode</td><td>Thicker glass, ink ring on controls, brand blue links</td><td style="color:#c9d0e2">Own contrast pass on #F5F7FB</td><td style="color:#f5c76b">Proposed</td></tr>
+        <tr><th scope="row" class="mono" style="font-weight:500">D12</th><td style="font-weight:500">Accent</td><td>Brand blue: #0050A0 brand · #1F6FD1 interactive · #66A9EA text, focus</td><td style="color:#c9d0e2">Brand symbol, WCAG 1.4.3 and 1.4.11</td><td style="color:#7ee2a8">Decided</td></tr>
+        <tr><th scope="row" class="mono" style="font-weight:500">D13</th><td style="font-weight:500">Edges and snapping</td><td>8 px edge bands, 16 px corners, 150 ms preview, 8 px magnet, snap assist</td><td style="color:#c9d0e2">Fitts, feedforward, Gestalt alignment</td><td style="color:#f5c76b">Proposed</td></tr>
+        <tr><th scope="row" class="mono" style="font-weight:500">D14–D19</th><td style="font-weight:500">Shell surfaces</td><td>Launcher and search as one surface, notification timing and levels, Today on the clock, control centre tiles. Details on the Shell page, board 15</td><td style="color:#c9d0e2">Findlater 2004, Damerau 1964, Mark 2008, WCAG 2.2</td><td style="color:#f5c76b">Proposed</td></tr>
+        <tr><th scope="row" class="mono" style="font-weight:500">D20–D25</th><td style="font-weight:500">Install and Development</td><td>One image, two profiles; Development as a signed system extension; safe install defaults; boxes, named ports, developer identity. Details on the Install page</td><td style="color:#c9d0e2">Johnson &amp; Goldstein 2003, Norman, Saltzer &amp; Schroeder</td><td style="color:#f5c76b">Proposed</td></tr>
+        <tr><th scope="row" class="mono" style="font-weight:500">D26</th><td style="font-weight:500">Window menu on maximise</td><td>Rest 400 ms on maximise (or Super Z): Move &amp; resize, Fill &amp; arrange with the windows behind, Full screen › entire, left or right. Previews on the desktop, keys in the menu, Return to previous size. Board 20</td><td style="color:#c9d0e2">Hover intent, feedforward, recognition over recall</td><td style="color:#f5c76b">Proposed</td></tr>
+        <tr><th scope="row" class="mono" style="font-weight:500">D27–D31</th><td style="font-weight:500">Notifications as a system</td><td>Threads and update-in-place in the app contract, requests pinned, identity from the sandbox, scams folded, a weekly noise budget, private lock screen. Boards 21–24</td><td style="color:#c9d0e2">Ancker 2017, Iqbal &amp; Bailey 2008, Dhamija 2006, Pielot 2014</td><td style="color:#f5c76b">Proposed</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1320}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
