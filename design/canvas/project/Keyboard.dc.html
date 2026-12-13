@@ -193,7 +193,7 @@ class Component extends DCLogic {
     const up = st.shift !== 'off' && st.page === 'letters';
     const r1 = base[0].map((c) => K(up ? c.toUpperCase() : c, 'char', 1, { ch: c })).concat([K('⌫', 'back', 1.5)]);
     const r2 = base[1].map((c) => K(up ? c.toUpperCase() : c, 'char', 1, { ch: c })).concat([K(this.returnLabel(), 'enter', 1.7)]);
-    const tail = f.type === 'email' ? [K('@', 'char', 1, { ch: '@' }), K('.', 'char', 1, { ch: '.' })] : (st.page === 'letters' ? [K(',', 'char', 1, { ch: ',' }), K('.', 'char', 1, { ch: '.' })] : []);
+    const tail = st.page !== 'letters' ? [] : f.type === 'email' ? [K('@', 'char', 1, { ch: '@' }), K('.', 'char', 1, { ch: '.' })] : [K(',', 'char', 1, { ch: ',' }), K('.', 'char', 1, { ch: '.' })];
     const r3 = [K('⇧', 'shift', 1.5)].concat(base[2].map((c) => K(up ? c.toUpperCase() : c, 'char', 1, { ch: c }))).concat(tail).concat([K('⇧', 'shift', 1.5)]);
     const r4 = [K(st.page === 'letters' ? '123' : 'ABC', 'page', 1.5), K('🌐', 'layout', 1)].concat(f.type === 'email' ? [K('.pt', 'text', 1.2, { ch: '.pt' })] : []).concat([K(f.type === 'password' ? 'space' : 'Português', 'space', 6), K('hide', 'hide', 1.5)]);
     return [r1, r2, r3, r4].map((r) => ({ keys: r }));
@@ -264,7 +264,10 @@ class Component extends DCLogic {
         })
       })),
       hasPop: open && !!st.pop,
-      pop: (ACCENTS[st.pop] || []).map((ch, i) => ({ ch: st.shift !== 'off' ? ch.toUpperCase() : ch, style: 'background:' + (i === 0 ? '#1F6FD1' : 'rgba(255,255,255,.14)'), pick: () => { this.type(ch); this.setState({ status: 'Typed ' + ch }); } })),
+      pop: (ACCENTS[st.pop] || []).map((ch, i) => {
+        const shown = st.shift !== 'off' ? ch.toUpperCase() : ch;
+        return { ch: shown, style: 'background:' + (i === 0 ? '#1F6FD1' : 'rgba(255,255,255,.14)'), pick: () => { this.type(ch); this.setState({ status: 'Typed ' + shown }); } };
+      }),
       popStyle: 'position:absolute;left:50%;top:4px;transform:translateX(-50%);display:flex;gap:6px;padding:8px;border-radius:14px;background:rgba(20,26,44,.96);border:1px solid rgba(255,255,255,.22);box-shadow:0 12px 30px rgba(0,0,0,.5);z-index:5',
       hasPreview: open && !!st.preview && !pass,
       preview: st.preview || '', previewStyle: 'position:absolute;right:24px;top:-64px;width:56px;height:64px;border-radius:12px;background:#2A3247;display:flex;align-items:center;justify-content:center;font-size:30px;color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.45)',

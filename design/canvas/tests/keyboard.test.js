@@ -77,7 +77,7 @@ const u = new Component({});
 u.renderVals().fields[0].focus();
 u.renderVals().sims.find((s) => s.label === 'Hold “a”').press();
 u.renderVals().pop[0].pick();
-assert(u.state.values.title === 'Á', 'with the start-of-field capital on, the popover’s Á types Á');
+assert(u.state.values.title === 'Á' && u.state.status === 'Typed Á', 'with the start-of-field capital on, the popover’s Á types Á and says so');
 u.renderVals().fields[3].focus();
 u.renderVals().sims.find((s) => s.label === 'Hold “a”').press();
 const pk = [].concat(...u.renderVals().rows.map((r) => r.keys)).find((k) => k.aria === 'e');
@@ -105,6 +105,11 @@ n.renderVals().fields[0].focus(); key(n, 'hide').press();
 n.renderVals().sims.find((s) => s.label === 'Hold “a”').press();
 n.renderVals().fields[0].focus();
 assert(!n.renderVals().hasPop, 'a hold with the keyboard down leaves nothing waiting for the next time');
+const e = new Component({});
+e.renderVals().fields[1].focus();
+key(e, '123').press();
+const ariaE = keys(e).map((k) => k.aria);
+assert(ariaE.filter((x) => x === '@').length === 1 && ariaE.filter((x) => x === '.').length === 1, 'the email field’s symbols page has one @ and one . key');
 // React batches setState inside a handler: run a sequence of handlers under a batched stub.
 class DCLogicBatched { constructor(p) { this.props = p; this._q = null; } setState(u) { if (this._q) this._q.push(u); else this.state = Object.assign({}, this.state, u); } }
 const Batched = new Function('DCLogic', 'setTimeout', 'clearTimeout', src + '\nreturn Component;')(DCLogicBatched, () => 1, () => {});
