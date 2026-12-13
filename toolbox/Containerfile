@@ -9,6 +9,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential \
         gcc-x86-64-linux-gnu g++-x86-64-linux-gnu binutils-x86-64-linux-gnu \
         bc bison flex gawk perl python3 texinfo \
+        meson ninja-build gperf pkgconf python3-jinja2 \
         libelf-dev libssl-dev \
         cpio xz-utils bzip2 zstd gzip file rsync \
         curl ca-certificates git \

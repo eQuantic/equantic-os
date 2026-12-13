@@ -1,0 +1,14 @@
+name = "base"
+kernel = "linux"
+# busybox before systemd: where both ship a tool (init, poweroff, halt...)
+# systemd's must win.
+packages = ["filesystem", "glibc", "gcc-runtime", "util-linux", "busybox", "systemd"]
+cmdline = "console=ttyS0 panic=-1"
+strip_dev = true
+
+[test]
+pass = "EQUANTICOS_BOOT_OK"
+fail = ["EQUANTICOS_BOOT_FAIL", "Kernel panic", "Freezing execution"]
+timeout_secs = 300
+# boot-check powers the machine off after printing the result.
+cmdline = "equanticos.test=1"

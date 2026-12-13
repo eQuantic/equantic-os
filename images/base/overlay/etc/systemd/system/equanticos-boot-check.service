@@ -1,0 +1,15 @@
+[Unit]
+Description=eQuanticOS boot check
+After=multi-user.target
+
+[Service]
+# simple, not oneshot: the boot has to finish without waiting for this
+# service, since the service itself waits for the boot to finish.
+Type=simple
+ExecStart=/usr/lib/equanticos/boot-check
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/console
+
+[Install]
+WantedBy=multi-user.target

@@ -26,6 +26,9 @@ pub struct RecipeFile {
 pub struct Source {
     pub url: String,
     pub sha256: String,
+    /// Name to store the download under, when the URL's last segment is not
+    /// a good one (GitHub tag archives are all called v<version>.tar.gz).
+    pub file: Option<String>,
 }
 
 #[derive(Debug)]

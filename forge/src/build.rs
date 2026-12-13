@@ -92,6 +92,8 @@ fn build_one(repo: &Repo, layout: &Layout, recipe: &Recipe) -> Result<()> {
         unpack(&layout.package(repo, dep.name()), &sysroot)?;
     }
 
+    let (toolchain_env, meson_cross) = write_toolchain(&work, &sysroot)?;
+
     let log_path = layout.logs.join(format!("{name}.log"));
     let log = File::create(&log_path)?;
     let jobs = std::thread::available_parallelism().map_or(1, |n| n.get());
@@ -105,6 +107,8 @@ fn build_one(repo: &Repo, layout: &Layout, recipe: &Recipe) -> Result<()> {
         .env("TARGET", TARGET)
         .env("CROSS_COMPILE", format!("{TARGET}-"))
         .env("JOBS", jobs.to_string())
+        .env("TOOLCHAIN_ENV", &toolchain_env)
+        .env("MESON_CROSS_FILE", &meson_cross)
         .env("PKG_NAME", name)
         .env("PKG_VERSION", version)
         .stdin(Stdio::null())
@@ -122,9 +126,20 @@ fn build_one(repo: &Repo, layout: &Layout, recipe: &Recipe) -> Result<()> {
 
     if name != "filesystem" {
         for reserved in RESERVED {
-            if fs::symlink_metadata(destdir.join(reserved)).is_ok() {
-                bail!("{name} installed /{reserved}, which only the filesystem recipe may create");
+            let path = destdir.join(reserved);
+            let Ok(meta) = fs::symlink_metadata(&path) else { continue };
+            // Build systems often create these empty; that is harmless.
+            if meta.is_dir() && fs::read_dir(&path)?.next().is_none() {
+                fs::remove_dir(&path)?;
+                continue;
             }
+            let contents: Vec<String> = fs::read_dir(&path)
+                .map(|d| d.filter_map(|e| e.ok()).map(|e| e.file_name().to_string_lossy().into_owned()).collect())
+                .unwrap_or_default();
+            bail!(
+                "{name} installed /{reserved} ({}), which only the filesystem recipe may create",
+                contents.join(", ")
+            );
         }
     }
 
@@ -136,14 +151,64 @@ fn build_one(repo: &Repo, layout: &Layout, recipe: &Recipe) -> Result<()> {
     Ok(())
 }
 
+/// Writes the two ways a recipe can point a build system at the target and
+/// its sysroot: a shell file to `source` (autotools, plain make) and a meson
+/// cross file. They are opt-in, so the kernel's host tools keep finding the
+/// toolbox's own libraries.
+fn write_toolchain(work: &Path, sysroot: &Path) -> Result<(PathBuf, PathBuf)> {
+    let sysroot = sysroot.display();
+    let pkg_libdir = format!("{sysroot}/usr/lib/pkgconfig:{sysroot}/usr/share/pkgconfig");
+    let env_path = work.join("toolchain.env");
+    fs::write(
+        &env_path,
+        format!(
+            "export CC='{TARGET}-gcc --sysroot={sysroot}'\n\
+             export CXX='{TARGET}-g++ --sysroot={sysroot}'\n\
+             export AR={TARGET}-ar RANLIB={TARGET}-ranlib STRIP={TARGET}-strip\n\
+             export NM={TARGET}-nm OBJCOPY={TARGET}-objcopy LD={TARGET}-ld\n\
+             export PKG_CONFIG=pkg-config PKG_CONFIG_PATH=\n\
+             export PKG_CONFIG_SYSROOT_DIR='{sysroot}'\n\
+             export PKG_CONFIG_LIBDIR='{pkg_libdir}'\n\
+             export HOST_ARGS='--host={TARGET} --prefix=/usr --libdir=/usr/lib --bindir=/usr/bin --sbindir=/usr/bin --libexecdir=/usr/lib --sysconfdir=/etc --localstatedir=/var'\n"
+        ),
+    )?;
+    let meson_path = work.join("meson-cross.ini");
+    fs::write(
+        &meson_path,
+        format!(
+            "[binaries]\n\
+             c = ['{TARGET}-gcc', '--sysroot={sysroot}']\n\
+             cpp = ['{TARGET}-g++', '--sysroot={sysroot}']\n\
+             ar = '{TARGET}-ar'\n\
+             strip = '{TARGET}-strip'\n\
+             objcopy = '{TARGET}-objcopy'\n\
+             pkg-config = 'pkg-config'\n\
+             \n\
+             [properties]\n\
+             sys_root = '{sysroot}'\n\
+             pkg_config_libdir = ['{sysroot}/usr/lib/pkgconfig', '{sysroot}/usr/share/pkgconfig']\n\
+             \n\
+             [host_machine]\n\
+             system = 'linux'\n\
+             cpu_family = 'x86_64'\n\
+             cpu = 'x86_64'\n\
+             endian = 'little'\n"
+        ),
+    )?;
+    Ok((env_path, meson_path))
+}
+
 /// Downloads a source tarball once and refuses it unless its sha256 matches.
 fn fetch(layout: &Layout, source: &Source) -> Result<PathBuf> {
-    let file_name = source
-        .url
-        .rsplit('/')
-        .next()
-        .filter(|n| !n.is_empty())
-        .with_context(|| format!("no file name in {}", source.url))?;
+    let file_name = match &source.file {
+        Some(name) => name.as_str(),
+        None => source
+            .url
+            .rsplit('/')
+            .next()
+            .filter(|n| !n.is_empty())
+            .with_context(|| format!("no file name in {}", source.url))?,
+    };
     let path = layout.sources.join(file_name);
     if path.exists() {
         verify(&path, &source.sha256)?;

@@ -1,0 +1,15 @@
+name = "gcc-runtime"
+version = "toolbox"
+# libgcc_s, which glibc loads at run time (thread cancellation, unwinding).
+#
+# Stage 0: copied from the toolbox's cross compiler (Debian's GCC), not built
+# here. It goes away when we build our own GCC; until then the toolbox's
+# compiler version is part of the image, so bump forge's FORGE_ABI when the
+# toolbox's GCC changes.
+build = '''
+lib="$(${CROSS_COMPILE}gcc -print-file-name=libgcc_s.so.1)"
+test -f "$lib"
+install -Dm644 "$lib" "$DESTDIR/usr/lib/libgcc_s.so.1"
+${CROSS_COMPILE}gcc --version | head -n 1 > "$SRC/version"
+install -Dm644 "$SRC/version" "$DESTDIR/usr/share/equanticos/gcc-runtime-version"
+'''

@@ -1,0 +1,22 @@
+#!/bin/sh
+# Reports on the console whether the boot reached a clean state: every unit
+# started, none failed. Test boots power off afterwards.
+
+state="$(systemctl is-system-running --wait 2>/dev/null)"
+version="$(systemctl --version | head -n 1)"
+
+if [ "$state" = running ]; then
+    echo "EQUANTICOS_BOOT_OK init=\"$version\" kernel=$(uname -r) state=$state"
+else
+    echo "EQUANTICOS_BOOT_FAIL state=$state; failed units:"
+    systemctl --failed --no-legend --plain --no-pager
+    # Their own words, so the failure can be fixed without a rerun.
+    for unit in $(systemctl --failed --no-legend --plain --no-pager | cut -d' ' -f1); do
+        echo "--- $unit"
+        journalctl -b -u "$unit" --no-pager -o cat | tail -n 15
+    done
+fi
+
+if grep -qw equanticos.test /proc/cmdline; then
+    systemctl poweroff
+fi

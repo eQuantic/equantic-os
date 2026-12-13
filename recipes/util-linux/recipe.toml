@@ -1,0 +1,28 @@
+name = "util-linux"
+version = "2.42.4"
+depends = ["glibc"]
+# Only the libraries for now: systemd needs libmount (and libblkid under it).
+# The programs come later, when they replace busybox.
+build = '''
+. "$TOOLCHAIN_ENV"
+./configure $HOST_ARGS --build="$(gcc -dumpmachine)" \
+    --disable-all-programs \
+    --enable-libblkid --enable-libmount --enable-libuuid \
+    --disable-static --disable-nls --disable-asciidoc --disable-poman \
+    --without-python --without-systemd --without-udev --without-readline \
+    --without-ncurses --without-ncursesw --without-tinfo --without-libmagic \
+    --without-cap-ng --without-econf --without-cryptsetup --without-audit \
+    --without-selinux --without-smack --without-btrfs --without-user
+make -j"$JOBS"
+make install DESTDIR="$DESTDIR"
+# libtool archives point at /usr/lib on the build machine; nothing needs them.
+find "$DESTDIR" -name '*.la' -delete
+
+test -e "$DESTDIR/usr/lib/libmount.so.1"
+test -e "$DESTDIR/usr/lib/pkgconfig/mount.pc"
+'''
+
+# sha256 from kernel.org's signed sha256sums.asc.
+[source]
+url = "https://cdn.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-2.42.4.tar.xz"
+sha256 = "fbd62a100ab7bb8746ba0661255c3c48185b1e9021507c624da01fbc696330ec"
