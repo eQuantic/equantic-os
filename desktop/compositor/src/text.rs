@@ -14,12 +14,15 @@ use smithay::{
 /// Where the system's fonts are.
 const FONTS: &str = "/usr/share/fonts";
 
+/// Room around the text for ink past the advances and the line: an overhanging glyph, a descender.
+pub const PAD: i32 = 2;
+
 /// A string drawn once, and what it was drawn with.
 pub struct Label {
     pub buffer: MemoryRenderBuffer,
     pub width: i32,
     pub height: i32,
-    /// The family the font system chose for the string's first glyph.
+    /// The family the font system chose for the string, or `mixed` when it took more than one.
     pub family: String,
 }
 
@@ -48,8 +51,8 @@ impl Text {
             tracing::warn!("no font under {FONTS}: \"{text}\" is not drawn");
             return Label {
                 buffer: MemoryRenderBuffer::from_slice(&[0; 4], Fourcc::Argb8888, (1, 1), 1, Transform::Normal, None),
-                width: 1,
-                height: line_height as i32,
+                width: 1 + 2 * PAD,
+                height: line_height as i32 + 2 * PAD,
                 family: "none".into(),
             };
         }
@@ -60,19 +63,24 @@ impl Text {
         buffer.shape_until_scroll(&mut self.fonts, false);
 
         let mut width = 0.0f32;
-        let mut chosen = None;
+        let mut families = Vec::new();
         for run in buffer.layout_runs() {
             width = width.max(run.line_w);
-            if chosen.is_none() {
-                chosen = run.glyphs.first().map(|g| g.font_id);
+            for glyph in run.glyphs {
+                let name = self.fonts.db().face(glyph.font_id).and_then(|face| face.families.first().map(|(n, _)| n.clone()));
+                if let Some(name) = name.filter(|n| !families.contains(n)) {
+                    families.push(name);
+                }
             }
         }
-        let family = chosen
-            .and_then(|id| self.fonts.db().face(id))
-            .and_then(|face| face.families.first().map(|(name, _)| name.clone()))
-            .unwrap_or_else(|| "none".into());
+        let family = match families.as_slice() {
+            [] => "none".to_string(),
+            [one] => one.clone(),
+            _ => "mixed".to_string(),
+        };
 
-        let (w, h) = (width.ceil().max(1.0) as i32, line_height as i32);
+        // The text is drawn PAD pixels in from every edge, so ink past the advances is kept.
+        let (w, h) = (width.ceil() as i32 + 2 * PAD, line_height as i32 + 2 * PAD);
         // Premultiplied ARGB8888: B, G, R, A in memory, each colour scaled by the coverage.
         let mut pixels = vec![0u8; (w * h * 4) as usize];
         let colour = Color::rgb(rgb[0], rgb[1], rgb[2]);
@@ -81,12 +89,18 @@ impl Text {
             if a == 0 {
                 return;
             }
-            let premultiply = |v: u8| ((v as u32 * a + 127) / 255) as u8;
-            let px = [premultiply(c.b()), premultiply(c.g()), premultiply(c.r()), c.a()];
+            let premultiply = |v: u8| (v as u32 * a + 127) / 255;
+            let src = [premultiply(c.b()), premultiply(c.g()), premultiply(c.r()), a];
+            let (x, y) = (x + PAD, y + PAD);
             for yy in y.max(0)..(y + ch as i32).min(h) {
                 for xx in x.max(0)..(x + cw as i32).min(w) {
                     let i = ((yy * w + xx) * 4) as usize;
-                    pixels[i..i + 4].copy_from_slice(&px);
+                    // Over what is already there, so where two glyphs' edges meet neither erases the
+                    // other.
+                    for (k, s) in src.iter().enumerate() {
+                        let d = pixels[i + k] as u32;
+                        pixels[i + k] = (s + (d * (255 - a) + 127) / 255).min(255) as u8;
+                    }
                 }
             }
         });

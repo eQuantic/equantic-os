@@ -129,8 +129,13 @@ impl State {
 
         let mut fonts = text::Text::new();
         let label = fonts.label(LABEL, "Inter", cosmic_text::Weight::SEMIBOLD, 20.0, [0xff, 0xff, 0xff]);
-        let label_at: Point<i32, Logical> =
-            (LABEL_MARGIN, screen.mode.size.h - LABEL_MARGIN - label.height).into();
+        // The label's picture has a margin of its own (text::PAD): the text, not the picture, sits
+        // LABEL_MARGIN from the edges.
+        let label_at: Point<i32, Logical> = (
+            LABEL_MARGIN - text::PAD,
+            screen.mode.size.h - LABEL_MARGIN - label.height + text::PAD,
+        )
+            .into();
 
         let mut space = Space::default();
         space.map_output(&screen.output, (0, 0));
@@ -284,13 +289,14 @@ impl State {
                 self.screen.renderer_name
             ));
             marks::mark(&format!(
+                // The box is the text's, inside the picture's own margin.
                 "EQUANTICOS_TEXT label=\"{}\" font={} box={},{},{}x{}",
                 LABEL,
                 self.label.family,
-                self.label_at.x,
-                self.label_at.y,
-                self.label.width,
-                self.label.height
+                self.label_at.x + text::PAD,
+                self.label_at.y + text::PAD,
+                self.label.width - 2 * text::PAD,
+                self.label.height - 2 * text::PAD
             ));
             marks::notify_ready();
         }
