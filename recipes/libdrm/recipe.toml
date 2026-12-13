@@ -1,0 +1,28 @@
+name = "libdrm"
+version = "2.4.134"
+depends = ["glibc"]
+# The core library only: modesetting, dumb buffers, GEM. Each GPU's own
+# library (amdgpu, intel...) is enabled when that GPU is tested.
+build = '''
+meson setup build --cross-file "$MESON_CROSS_FILE" \
+    --prefix=/usr --libdir=lib --buildtype=release \
+    -Dauto_features=disabled \
+    -Dintel=disabled -Dradeon=disabled -Damdgpu=disabled -Dnouveau=disabled \
+    -Dvmwgfx=disabled -Domap=disabled -Dexynos=disabled -Dfreedreno=disabled \
+    -Dtegra=disabled -Dvc4=disabled -Detnaviv=disabled \
+    -Dcairo-tests=disabled -Dman-pages=disabled -Dvalgrind=disabled \
+    -Dinstall-test-programs=false -Dtests=false
+meson compile -C build -j "$JOBS"
+DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+
+test -e "$DESTDIR/usr/lib/libdrm.so.2"
+test -e "$DESTDIR/usr/lib/pkgconfig/libdrm.pc"
+test -e "$DESTDIR/usr/include/xf86drmMode.h"
+'''
+
+# dri.freedesktop.org publishes a detached signature only. It verified as a
+# good signature by Simon Ser (34FF9526CFEF0E97A340E2E40FDE7BE0E88F5E48),
+# libdrm's maintainer; this sha256 was taken from that tarball.
+[source]
+url = "https://dri.freedesktop.org/libdrm/libdrm-2.4.134.tar.xz"
+sha256 = "ac5e74d157830eb8bee44c6a6bf3ad49774ef0dd2a72bdad74a8f20308b52a95"

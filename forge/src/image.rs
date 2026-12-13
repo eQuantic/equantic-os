@@ -91,6 +91,35 @@ pub struct TestSpec {
     /// Added to the kernel command line for test boots.
     #[serde(default)]
     pub cmdline: String,
+    /// Boot with a display device and check what the guest put on it.
+    pub display: Option<DisplaySpec>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DisplaySpec {
+    /// When this text reaches the serial console, the screen is read back
+    /// from the display device and checked.
+    pub after: String,
+    /// Pixels the screen must show.
+    pub pixels: Vec<PixelSpec>,
+    /// How far each colour channel may be from the expected value.
+    #[serde(default = "default_tolerance")]
+    pub tolerance: u8,
+}
+
+fn default_tolerance() -> u8 {
+    8
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PixelSpec {
+    /// Position as a fraction of the screen's width and height, so the check
+    /// holds whatever mode the guest picked.
+    pub at: [f64; 2],
+    /// Expected colour, "#rrggbb".
+    pub rgb: String,
 }
 
 pub struct Image {

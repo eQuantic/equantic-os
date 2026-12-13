@@ -42,6 +42,15 @@ if [ -e /etc/equanticos/expect-network ]; then
     facts="$facts net=${address:-none}"
 fi
 
+if [ -e /etc/equanticos/expect-display ]; then
+    # kms-probe prints its line as soon as the picture is up, and the test
+    # reads the screen then; tee passes it on without waiting for the end.
+    /usr/lib/equanticos/kms-probe 10 | tee /run/equanticos-kms
+    display="$(sed -n 's/^EQUANTICOS_KMS_OK .*connector=\([^ ]*\) mode=\([^ ]*\).*/\1:\2/p' /run/equanticos-kms)"
+    [ -n "$display" ] || problems="$problems no-display"
+    facts="$facts display=${display:-none}"
+fi
+
 if [ "$state" = running ] && [ -z "$problems" ]; then
     echo "EQUANTICOS_BOOT_OK init=\"$version\" kernel=$(uname -r) state=$state$facts"
 else

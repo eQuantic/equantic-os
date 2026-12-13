@@ -1,0 +1,154 @@
+//! Reads the guest's screen back from QEMU's display device and checks it.
+
+use crate::image::DisplaySpec;
+use anyhow::{Context, Result, bail};
+use std::io::{BufRead, BufReader, Write};
+use std::os::unix::net::UnixStream;
+use std::path::{Path, PathBuf};
+use std::time::Duration;
+
+pub struct Screen {
+    socket: PathBuf,
+    dump: PathBuf,
+}
+
+/// A screenshot: width, height and RGB bytes, row by row.
+struct Picture {
+    width: usize,
+    height: usize,
+    rgb: Vec<u8>,
+}
+
+impl Screen {
+    pub fn new(socket: &Path, dump: &Path) -> Self {
+        Screen {
+            socket: socket.to_path_buf(),
+            dump: dump.to_path_buf(),
+        }
+    }
+
+    /// Passes when every pixel in `spec` matches. The guest has just said it
+    /// drew; the host side may lag a frame behind, so a mismatch is retried
+    /// for a few seconds before it fails.
+    pub fn expect(&mut self, spec: &DisplaySpec) -> Result<String> {
+        let mut last = String::new();
+        for _ in 0..10 {
+            let picture = self.capture()?;
+            let wrong = mismatches(&picture, spec)?;
+            if wrong.is_empty() {
+                return Ok(format!(
+                    "{}x{}, {} pixels as expected ({})",
+                    picture.width,
+                    picture.height,
+                    spec.pixels.len(),
+                    self.dump.display()
+                ));
+            }
+            last = wrong.join("; ");
+            std::thread::sleep(Duration::from_millis(500));
+        }
+        bail!("the screen does not show what it should: {last} (screenshot: {})", self.dump.display())
+    }
+
+    fn capture(&mut self) -> Result<Picture> {
+        let _ = std::fs::remove_file(&self.dump);
+        let path = self.dump.to_str().context("screenshot path is not UTF-8")?;
+        if path.contains(['"', '\\']) {
+            bail!("screenshot path {path} cannot go into a QMP command");
+        }
+        let stream = UnixStream::connect(&self.socket)
+            .with_context(|| format!("connect to QMP at {}", self.socket.display()))?;
+        stream.set_read_timeout(Some(Duration::from_secs(20)))?;
+        let mut writer = stream.try_clone()?;
+        let mut reader = BufReader::new(stream);
+        read_reply(&mut reader, "greeting", "\"QMP\"")?;
+        writeln!(writer, r#"{{"execute":"qmp_capabilities"}}"#)?;
+        read_reply(&mut reader, "qmp_capabilities", "\"return\"")?;
+        writeln!(writer, r#"{{"execute":"screendump","arguments":{{"filename":"{path}"}}}}"#)?;
+        read_reply(&mut reader, "screendump", "\"return\"")?;
+        parse_ppm(&std::fs::read(&self.dump).with_context(|| format!("read {path}"))?)
+    }
+}
+
+/// Reads lines until one contains `want`, skipping asynchronous events.
+fn read_reply(reader: &mut impl BufRead, what: &str, want: &str) -> Result<()> {
+    let mut line = String::new();
+    loop {
+        line.clear();
+        if reader.read_line(&mut line).with_context(|| format!("QMP {what}"))? == 0 {
+            bail!("QMP closed during {what}");
+        }
+        if line.contains("\"error\"") {
+            bail!("QMP {what} failed: {}", line.trim());
+        }
+        if line.contains(want) {
+            return Ok(());
+        }
+    }
+}
+
+fn mismatches(picture: &Picture, spec: &DisplaySpec) -> Result<Vec<String>> {
+    let mut wrong = Vec::new();
+    for pixel in &spec.pixels {
+        let want = parse_rgb(&pixel.rgb)?;
+        let [fx, fy] = pixel.at;
+        if !(0.0..1.0).contains(&fx) || !(0.0..1.0).contains(&fy) {
+            bail!("pixel position {:?} must be fractions in [0, 1)", pixel.at);
+        }
+        let x = (fx * picture.width as f64) as usize;
+        let y = (fy * picture.height as f64) as usize;
+        let i = (y * picture.width + x) * 3;
+        let got = [picture.rgb[i], picture.rgb[i + 1], picture.rgb[i + 2]];
+        if got.iter().zip(want).any(|(g, w)| g.abs_diff(w) > spec.tolerance) {
+            wrong.push(format!(
+                "({x},{y}) is #{:02x}{:02x}{:02x}, expected {}",
+                got[0], got[1], got[2], pixel.rgb
+            ));
+        }
+    }
+    Ok(wrong)
+}
+
+fn parse_rgb(text: &str) -> Result<[u8; 3]> {
+    let hex = text.strip_prefix('#').filter(|h| h.len() == 6);
+    let hex = hex.with_context(|| format!("colour '{text}' must be #rrggbb"))?;
+    let byte = |i: usize| u8::from_str_radix(&hex[i..i + 2], 16);
+    Ok([byte(0)?, byte(2)?, byte(4)?])
+}
+
+/// Binary PPM (P6) with 8-bit channels, which is what screendump writes.
+fn parse_ppm(data: &[u8]) -> Result<Picture> {
+    let mut fields = Vec::new();
+    let mut pos = 0;
+    while fields.len() < 4 {
+        while pos < data.len() && data[pos].is_ascii_whitespace() {
+            pos += 1;
+        }
+        if data.get(pos) == Some(&b'#') {
+            while pos < data.len() && data[pos] != b'\n' {
+                pos += 1;
+            }
+            continue;
+        }
+        let start = pos;
+        while pos < data.len() && !data[pos].is_ascii_whitespace() {
+            pos += 1;
+        }
+        if start == pos {
+            bail!("screenshot is not a PPM file");
+        }
+        fields.push(std::str::from_utf8(&data[start..pos])?.to_string());
+    }
+    pos += 1; // the single whitespace byte before the pixels
+    if fields[0] != "P6" || fields[3] != "255" {
+        bail!("screenshot is {} with max {}, expected P6 with 255", fields[0], fields[3]);
+    }
+    let width: usize = fields[1].parse()?;
+    let height: usize = fields[2].parse()?;
+    let rgb = data.get(pos..pos + width * height * 3).context("screenshot is truncated")?;
+    Ok(Picture {
+        width,
+        height,
+        rgb: rgb.to_vec(),
+    })
+}

@@ -1,4 +1,5 @@
-use crate::image::{Assembled, Scenario, TestSpec};
+use crate::display::Screen;
+use crate::image::{Assembled, DisplaySpec, Scenario, TestSpec};
 use crate::keys::Tls;
 use anyhow::{Context, Result, bail};
 use std::fs::File;
@@ -23,6 +24,8 @@ struct Boot<'a> {
     reboot: bool,
     /// systemd credentials for the guest: name and base64 value.
     credentials: Vec<(String, String)>,
+    /// A virtio-gpu display, and a QMP socket to read it back through.
+    qmp: Option<&'a Path>,
 }
 
 fn qemu(image: &Assembled, boot: &Boot) -> Result<Command> {
@@ -31,6 +34,14 @@ fn qemu(image: &Assembled, boot: &Boot) -> Result<Command> {
         .arg("-nographic");
     if !boot.reboot {
         cmd.arg("-no-reboot");
+    }
+    if let Some(socket) = boot.qmp {
+        // -nographic shows no window, but the device still has a screen
+        // that QMP's screendump reads. q35's default VGA would be the first
+        // screen, and the one screendump reads: virtio-gpu is the only one.
+        cmd.args(["-vga", "none", "-device", "virtio-gpu-pci"])
+            .arg("-qmp")
+            .arg(format!("unix:{},server=on,wait=off", socket.display()));
     }
     match image {
         Assembled::Kernel {
@@ -87,6 +98,7 @@ pub fn run(image: &Assembled) -> Result<()> {
         scratch: false,
         reboot: true,
         credentials: Vec::new(),
+        qmp: None,
     };
     let status = qemu(image, &boot)?.status().context("failed to start qemu")?;
     if !status.success() {
@@ -99,18 +111,26 @@ pub fn run(image: &Assembled) -> Result<()> {
 /// console and the machine then powers off.
 pub fn test(image: &Assembled, spec: &TestSpec) -> Result<()> {
     println!("  test    {}", spec.cmdline);
+    let socket = image.dir().join("qmp.sock");
+    let _ = std::fs::remove_file(&socket);
     let boot = Boot {
         extra: &spec.cmdline,
         scratch: true,
         reboot: false,
         credentials: Vec::new(),
+        qmp: spec.display.as_ref().map(|_| socket.as_path()),
     };
+    let display = spec.display.as_ref().map(|d| DisplayCheck {
+        spec: d,
+        screen: Screen::new(&socket, &image.dir().join("screen.ppm")),
+    });
     watch(
         qemu(image, &boot)?,
         &image.dir().join("boot.log"),
         std::slice::from_ref(&spec.pass),
         &spec.fail,
         spec.timeout_secs,
+        display,
     )
 }
 
@@ -128,6 +148,7 @@ pub fn scenario(image: &Assembled, scenario: &Scenario, updates: &Path, tls: &Tl
             ("equanticos.update-url".into(), base64(format!("https://10.0.2.2:{PORT}/").as_bytes())),
             ("equanticos.test-ca".into(), base64(&std::fs::read(&tls.ca)?)),
         ],
+        qmp: None,
     };
     let result = watch(
         qemu(image, &boot)?,
@@ -135,6 +156,7 @@ pub fn scenario(image: &Assembled, scenario: &Scenario, updates: &Path, tls: &Tl
         &scenario.steps,
         &scenario.fail,
         scenario.timeout_secs,
+        None,
     );
     server.stop();
     result
@@ -201,15 +223,25 @@ fn base64(bytes: &[u8]) -> String {
     out
 }
 
+/// What the screen must show once the guest says it has drawn it.
+struct DisplayCheck<'a> {
+    spec: &'a DisplaySpec,
+    screen: Screen,
+}
+
 /// Runs QEMU and passes when every step reached the serial console in order
 /// and QEMU then exited cleanly. Every line is also written to `log_path`.
+/// With a display check, the screen is read back when its marker appears, and
+/// the run fails unless it matched.
 fn watch(
     mut cmd: Command,
     log_path: &Path,
     steps: &[String],
     fail: &[String],
     timeout_secs: u64,
+    mut display: Option<DisplayCheck>,
 ) -> Result<()> {
+    let mut screen_checked = false;
     let mut log = File::create(log_path)?;
     let mut child = cmd
         .stdin(Stdio::null())
@@ -250,6 +282,20 @@ fn watch(
                     kill(&mut child);
                     bail!("boot failed: saw '{bad}' (log: {})", log_path.display());
                 }
+                if let Some(check) = display.as_mut() {
+                    if !screen_checked && line.contains(&check.spec.after) {
+                        match check.screen.expect(check.spec) {
+                            Ok(summary) => {
+                                println!("  screen  {summary}");
+                                screen_checked = true;
+                            }
+                            Err(e) => {
+                                kill(&mut child);
+                                return Err(e.context(format!("screen check failed (log: {})", log_path.display())));
+                            }
+                        }
+                    }
+                }
                 while next < steps.len() && line.contains(&steps[next]) {
                     println!("  step {}/{}  {line}", next + 1, steps.len());
                     next += 1;
@@ -278,6 +324,11 @@ fn watch(
     }
     if !status.success() {
         bail!("every step passed but qemu exited with {status}");
+    }
+    if let Some(check) = &display {
+        if !screen_checked {
+            bail!("the screen was never checked: '{}' did not reach the console", check.spec.after);
+        }
     }
     println!("  PASS");
     Ok(())

@@ -62,6 +62,7 @@ refuses a package that ships any of them as a real directory.
 | `minimal` | a busybox shell script | `/init` runs glibc itself |
 | `base` | systemd | `systemctl is-system-running --wait` says `running`: no unit failed |
 | `disk` | systemd, from a GPT disk via UEFI | as `base`, plus `/usr` is erofs from a usr slot, root is ext4, systemd-boot booted it and DHCP gave an address; then its update scenarios |
+| `desktop` | systemd | as `base`, plus `kms-probe` sets a mode through KMS and the screen QEMU shows has its four colours |
 
 `base` masks two things for now: `getty.target` (there is no `agetty` yet; a
 root shell on the serial console stands in, outside test boots) and
@@ -137,6 +138,16 @@ enable everything, automatic update and reboot timers included.
 - `untrusted.secret.pgp`: the key no image trusts, for `untrusted-signature`.
 - `tls/`: the test CA and the update server's certificate.
 
+## Graphics
+
+The kernel drives displays itself (KMS); `libdrm` is the only library between
+a program and it. `kms-probe` (`recipes/eqos-kms-probe`) is the proof: it sets
+the preferred mode of the first connected display and paints four quadrants
+in fixed colours. The `desktop` test boots with QEMU's virtio-gpu, and when the
+probe reports, forge reads the screen back through QMP's `screendump` and
+fails unless each quadrant shows its colour (`[test.display]` in
+`images/desktop/image.toml`). The screenshot stays in `out/images/desktop/`.
+
 ## Network and trust
 
 networkd brings wired networks up with DHCP (`89-equanticos-ethernet.network`)
@@ -170,4 +181,7 @@ of them ships in the image.
 - Milestone 4: updates come over HTTPS with signed manifests; a bad
   signature or a changed file is refused and the machine stays as it was.
 
-Next: the graphics stack and the desktop.
+- Milestone 5a: pixels reach the screen through kernel modesetting, checked
+  in a screenshot of the display device.
+
+Next: the compositor, input and fonts, then the desktop.

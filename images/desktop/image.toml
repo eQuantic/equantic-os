@@ -1,0 +1,28 @@
+name = "desktop"
+kernel = "linux"
+# Grows into the desktop. For now: the base system plus the proof that pixels
+# reach the screen through kernel modesetting.
+packages = [
+    "filesystem", "glibc", "gcc-runtime", "util-linux", "busybox", "systemd",
+    "libdrm", "eqos-kms-probe",
+]
+overlays = ["base/overlay", "desktop/overlay"]
+cmdline = "console=ttyS0 panic=-1"
+strip_dev = true
+
+[test]
+pass = "EQUANTICOS_BOOT_OK"
+fail = ["EQUANTICOS_BOOT_FAIL", "EQUANTICOS_KMS_FAIL", "Kernel panic", "Freezing execution"]
+timeout_secs = 300
+cmdline = "equanticos.test=1"
+
+# kms-probe paints the four quadrants of the screen in these colours; QEMU's
+# virtio-gpu must show them.
+[test.display]
+after = "EQUANTICOS_KMS_OK"
+pixels = [
+    { at = [0.25, 0.25], rgb = "#e0352b" },
+    { at = [0.75, 0.25], rgb = "#2bb24c" },
+    { at = [0.25, 0.75], rgb = "#1e5eff" },
+    { at = [0.75, 0.75], rgb = "#f5f5f7" },
+]
