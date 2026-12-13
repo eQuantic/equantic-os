@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lock screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
+.pw{width:100%;height:40px;box-sizing:border-box;border-radius:20px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;padding:0 76px 0 16px;font:400 15px Inter,system-ui,sans-serif;outline:none;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.pw:focus-visible{box-shadow:0 0 0 2px #66A9EA}
+.ib{width:32px;height:32px;border-radius:16px;border:0;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff}
+.cb{height:32px;padding:0 12px;border-radius:16px;border:0;background:rgba(255,255,255,.14);color:#fff;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.mi{width:100%;height:30px;border:0;border-radius:8px;background:transparent;color:#eef1f8;text-align:left;padding:0 10px;font:400 13px Inter,system-ui,sans-serif;cursor:pointer}
+.mi:hover,.mi:focus-visible{background:#1F6FD1;color:#fff;outline:none}
+.sim{height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(255,255,255,.14);background:#141a2c;color:#eef1f8;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.ib:focus-visible,.cb:focus-visible,.sim:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
+@keyframes shakeA{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@keyframes shakeB{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1260px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Lock screen</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Click the screen or press a key, then type the demo password “tram28”. Try a wrong one three times, Caps Lock, the fingerprint, an alarm while locked, and the power menu.</p>
+  </div>
+
+  <div tabindex="0" aria-label="{{sceneLabel}}" onKeyDown="{{onKey}}" onClick="{{wake}}" style="position:relative;width:1328px;height:720px;border-radius:16px;overflow:hidden;background:#0b1020;outline:none">
+    <div aria-hidden="true" style="{{wallStyle}}">
+      <div style="position:absolute;left:-120px;top:160px;width:760px;height:600px;border-radius:50%;background:#1F6FD1;filter:blur(120px);opacity:.6"></div>
+      <div style="position:absolute;left:760px;top:-140px;width:700px;height:520px;border-radius:50%;background:#a23bff;filter:blur(130px);opacity:.38"></div>
+      <div style="position:absolute;left:480px;top:460px;width:560px;height:400px;border-radius:50%;background:#12a594;filter:blur(140px);opacity:.3"></div>
+    </div>
+
+    <sc-if value="{{isLocked}}" hint-placeholder-val="{{ true }}">
+      <div style="{{dimStyle}}"></div>
+      <div style="position:absolute;right:18px;top:12px;display:flex;align-items:center;gap:14px;font-size:13px;color:#fff;z-index:3">
+        <sc-if value="{{micOn}}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="Microphone in use" style="width:8px;height:8px;border-radius:2.5px;background:#F5B83D"></span></sc-if>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-label="Wi-Fi connected"><path d="M2 6.5a9 9 0 0 1 12 0M4.3 9a5.5 5.5 0 0 1 7.4 0M6.6 11.4a2 2 0 0 1 2.8 0" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span style="font-variant-numeric:tabular-nums">78 %</span>
+      </div>
+      <div style="{{clockWrap}}">
+        <span style="font-size:15px;font-weight:500;letter-spacing:.02em">Sunday 13 December</span>
+        <span style="font-size:108px;font-weight:300;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums">22:40</span>
+      </div>
+
+      <div aria-label="Notifications" style="position:absolute;left:50%;top:240px;transform:translateX(-50%);width:340px;display:flex;flex-direction:column;gap:8px;z-index:3">
+        <sc-if value="{{hasAlarm}}" hint-placeholder-val="{{ false }}">
+          <div role="alert" style="border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:rgba(20,26,44,.62);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);box-shadow:0 0 0 2px #66A9EA;color:#fff">
+            <span style="font-size:12px;opacity:.8">Clock · alarm</span>
+            <strong style="font-size:17px">22:40 · Take the bread out</strong>
+            <div style="display:flex;gap:8px"><button class="cb" onClick="{{snooze}}" style="flex:1">Snooze 9 min</button><button class="cb" onClick="{{stopAlarm}}" style="flex:1;background:#1F6FD1">Stop</button></div>
+            <span style="font-size:11.5px;opacity:.75">Works without unlocking</span>
+          </div>
+        </sc-if>
+        <sc-for list="{{counts}}" as="c" hint-placeholder-count="2">
+          <div style="{{c.style}}"><span style="{{c.icon}}"></span><span style="flex:1">{{c.text}}</span><span class="mono" style="color:rgba(255,255,255,.75)">{{c.when}}</span></div>
+        </sc-for>
+      </div>
+
+      <div style="position:absolute;left:50%;bottom:92px;transform:translateX(-50%);width:300px;display:flex;flex-direction:column;align-items:center;gap:10px;z-index:4">
+        <span aria-hidden="true" style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#1F6FD1,#0050A0);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.4)">AL</span>
+        <strong style="font-size:16px;color:#fff">Ana Lima</strong>
+        <sc-if value="{{showField}}" hint-placeholder-val="{{ false }}">
+          <div style="{{fieldWrap}}">
+            <label for="lock-pw" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Password for Ana Lima</label>
+            <input id="lock-pw" class="pw" type="{{pwType}}" autocomplete="current-password" placeholder="{{placeholder}}" disabled="{{waiting}}" value="{{pw}}" onChange="{{setPw}}" onKeyDown="{{fieldKey}}" onClick="{{stop}}">
+            <button class="ib" aria-label="{{eyeLabel}}" aria-pressed="{{showStr}}" onClick="{{toggleShow}}" style="position:absolute;right:40px;top:4px;background:transparent"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="{{eyePath}}" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="ib" aria-label="Unlock" onClick="{{submit}}" disabled="{{waiting}}" style="position:absolute;right:4px;top:4px;background:rgba(255,255,255,.22)"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </sc-if>
+        <span role="status" style="{{msgStyle}}">{{message}}</span>
+      </div>
+
+      <div style="position:absolute;left:18px;bottom:18px;display:flex;align-items:center;gap:8px;z-index:4">
+        <button class="cb" onClick="{{switchUser}}">Switch user</button>
+      </div>
+      <div style="position:absolute;right:18px;bottom:18px;display:flex;align-items:center;gap:8px;z-index:4">
+        <button class="cb" aria-label="Keyboard layout, {{layoutName}}" onClick="{{cycleLayout}}">{{layout}}</button>
+        <button class="ib" aria-label="Accessibility" aria-expanded="{{a11yStr}}" onClick="{{toggleA11y}}"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="1.8" fill="#fff"/><path d="M5 8.5l7 1.5 7-1.5M12 10v5l-3 6M12 15l3 6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="ib" aria-label="Power" aria-expanded="{{powerStr}}" onClick="{{togglePower}}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v8M7.5 6.8a7 7 0 1 0 9 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+        <div role="menu" aria-label="{{menuLabel}}" onClick="{{stop}}" style="{{menuStyle}}">
+          <sc-for list="{{menu}}" as="m" hint-placeholder-count="3"><button class="mi" role="menuitem" onClick="{{m.pick}}" style="{{m.style}}">{{m.label}}</button></sc-for>
+          <sc-if value="{{hasConfirm}}" hint-placeholder-val="{{ false }}"><div style="padding:8px 10px;font-size:12px;line-height:17px;color:#F5B83D">{{confirmText}}</div></sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{showHint}}" hint-placeholder-val="{{ true }}"><span class="mono" style="position:absolute;left:0;right:0;bottom:56px;text-align:center;color:rgba(255,255,255,.7);z-index:3">Press any key or click to unlock</span></sc-if>
+    </sc-if>
+
+    <sc-if value="{{isUnlocked}}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;left:0;right:0;top:0;height:28px;display:flex;align-items:center;gap:18px;padding:0 14px;font-size:13px;background:rgba(255,255,255,.10);-webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px)"><img src="/_blob/450307cfb3ec6f66202838ea08c10540" alt="System menu" width="22" height="22" style="display:block;margin:0 -2px"><strong>Acervo</strong><span>File</span><span>Edit</span><span style="flex:1"></span><span>22:40</span></div>
+      <div style="position:absolute;left:180px;top:120px;width:620px;height:380px;border-radius:18px;background:#141A2C;border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 70px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;color:#c9d0e2;font-size:14px">Everything as you left it</div>
+    </sc-if>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <span class="mono" style="color:#a4acc0;margin-right:4px">Simulate</span>
+    <sc-for list="{{sims}}" as="s" hint-placeholder-count="7"><button class="sim" onClick="{{s.press}}" style="{{s.style}}">{{s.label}}</button></sc-for>
+  </div>
+  <div role="status" class="mono" style="color:#a4acc0;height:14px;margin-top:-8px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>Nothing to read over a shoulder</strong><span>Notifications show as counts per app, never a title or a sender. The time, the date and what is recording (the amber square) are all a passer-by learns.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>The field comes to you</strong><span>The first key or click wakes the field with that key already typed, so nobody types into nothing. After 20 s untouched it goes away and the screen dims again.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Wrong, said kindly, then slower</strong><span>A wrong password shakes the field and says so. After three, a wait of 30 s that doubles each time, counting down in words. It never locks the person out for good.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>The traps, named</strong><span>Caps Lock on says so under the field. The eye shows the password on demand. The keyboard layout stays in the corner, since a password typed on the wrong layout fails silently.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>What can’t wait, works locked</strong><span>An alarm rings over the lock screen with Stop and Snooze, no unlock needed. Restart and Shut down from here warn first that open work will be closed.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>Locks when you leave</strong><span>Super L, closing the lid, or 5 minutes idle (dims at 4:30, a touch brings it back without a password). The fingerprint unlocks after a lock; after a restart, the password is needed once.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1260}}'>
+const PASSWORD = 'tram28';
+const LAYOUTS = [['PT', 'Portuguese'], ['US', 'English (US)']];
+function waitFor(fails) { return fails < 3 ? 0 : 30 * Math.pow(2, fails - 3); }
+// Two identical keyframes, swapped on each failure, so every wrong try restarts the shake.
+function shakeCss(n) { return n ? 'animation:' + (n % 2 ? 'shakeA' : 'shakeB') + ' .4s' : 'animation:none'; }
+function words(s) { if (s < 60) return s + ' s'; const m = Math.floor(s / 60), r = s % 60; return m + ' min' + (r ? ' ' + r + ' s' : ''); }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { locked: true, field: false, pw: '', show: false, caps: false, fails: 0, waitLeft: 0, idle: 0, shake: 0, msg: '', layout: 0, menu: null, confirm: null, counts: { Claude: 9, Messages: 1 }, alarm: false, mic: false, dimmed: false, finger: 0, status: 'Locked at 22:31 · Super L' };
+  }
+  componentDidMount() { this.loop(); }
+  componentWillUnmount() { this.dead = true; clearTimeout(this.t); }
+  loop() { this.t = setTimeout(() => { if (this.dead) return; this.tick(1); this.loop(); }, 1000); }
+  tick(sec) {
+    const st = this.state;
+    if (!st.locked) return;
+    if (st.waitLeft > 0) { const w = Math.max(0, st.waitLeft - sec); this.setState({ waitLeft: w, msg: w ? 'Try again in ' + words(w) : 'You can try again', status: w ? st.status : 'The wait is over' }); return; }
+    if (st.field && !st.pw && !st.menu) { const idle = st.idle + sec; if (idle >= 20) this.setState({ field: false, idle: 0, show: false, shake: 0, msg: '', status: 'Untouched for 20 s · the field went away' }); else this.setState({ idle }); }
+  }
+  wake(first) {
+    const st = this.state;
+    if (!st.locked) return;
+    const upd = { field: true, idle: 0, dimmed: false };
+    if (first && !st.field && st.waitLeft === 0) upd.pw = first;
+    this.setState(upd);
+    if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById('lock-pw'); if (el) el.focus(); }, 30);
+  }
+  submit(typed) {
+    const st = this.state;
+    const pw = typed != null ? typed : st.pw;
+    if (!st.locked || st.waitLeft > 0 || !pw) return;
+    if (pw === PASSWORD) { this.setState({ locked: false, field: false, pw: '', fails: 0, finger: 0, msg: '', show: false, shake: 0, status: 'Unlocked · everything as you left it' }); return; }
+    const fails = st.fails + 1;
+    const w = waitFor(fails);
+    this.setState({ fails, pw: '', shake: st.shake + 1, waitLeft: w, msg: w ? 'Wrong password · try again in ' + words(w) : 'That’s not the password' + (fails === 2 ? ' · one more try before a short wait' : ''), status: 'Wrong password, try ' + fails + (w ? ' · wait ' + words(w) : '') });
+  }
+  lock(how) { this.setState({ locked: true, field: false, pw: '', show: false, shake: 0, menu: null, confirm: null, dimmed: false, msg: '', status: 'Locked · ' + how }); }
+  renderVals() {
+    const st = this.state;
+    const stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
+    const capsMsg = st.caps && st.field && !st.waitLeft ? 'Caps Lock is on' : '';
+    const message = st.msg || capsMsg || (st.field && st.finger < 3 ? 'Or touch the fingerprint sensor' : '');
+    const counts = Object.keys(st.counts).filter((k) => st.counts[k] > 0).map((k) => ({
+      text: st.counts[k] + ' from ' + k, when: k === 'Claude' ? '22:38' : '20:25',
+      icon: 'width:18px;height:18px;border-radius:5px;flex:none;background:' + (k === 'Claude' ? '#6B5BD6' : k === 'Messages' ? '#2FBF5B' : '#D93B42'),
+      style: 'display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;border-radius:14px;font-size:13.5px;color:#fff;background:rgba(20,26,44,.5);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px)'
+    }));
+    const menus = {
+      power: [['sleep', 'Sleep'], ['restart', 'Restart…'], ['shutdown', 'Shut down…']],
+      a11y: [['text', 'Larger text'], ['reader', 'Screen reader'], ['osk', 'On-screen keyboard']],
+      user: [['other', 'Other user…'], ['guest', 'Log in as Rui']]
+    };
+    return {
+      sceneLabel: st.locked ? 'Locked screen' : 'Desktop',
+      wallStyle: 'position:absolute;inset:0;transition:filter .4s,transform .4s;' + (st.locked ? 'filter:blur(' + (st.field ? 28 : 10) + 'px) brightness(' + (st.field ? 0.7 : 0.85) + ');transform:scale(1.08)' : ''),
+      dimStyle: 'position:absolute;inset:0;background:#000;pointer-events:none;transition:opacity .6s;opacity:' + (st.dimmed ? 0.55 : 0),
+      isLocked: st.locked, isUnlocked: !st.locked,
+      micOn: st.mic,
+      clockWrap: 'position:absolute;left:0;right:0;top:' + (st.field ? 56 : 84) + 'px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;transition:top .3s;z-index:3;text-shadow:0 2px 20px rgba(0,0,0,.25)',
+      hasAlarm: st.alarm, counts,
+      showField: st.field,
+      fieldWrap: 'position:relative;width:100%;' + shakeCss(st.shake),
+      pwType: st.show ? 'text' : 'password', pw: st.pw, showStr: st.show ? 'true' : 'false',
+      placeholder: st.waitLeft ? 'Wait ' + words(st.waitLeft) : 'Password',
+      waiting: st.waitLeft > 0,
+      eyeLabel: st.show ? 'Hide password' : 'Show password',
+      eyePath: st.show ? 'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM12 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z' : 'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM4 4l16 16',
+      message,
+      msgStyle: 'min-height:18px;font-size:12.5px;text-align:center;color:' + (st.msg && st.msg !== 'You can try again' ? '#FFD2CF' : capsMsg ? '#F5B83D' : 'rgba(255,255,255,.75)'),
+      setPw: (e) => this.setState({ pw: e.target.value, idle: 0, msg: st.waitLeft ? st.msg : '' }),
+      fieldKey: (e) => { if (e.getModifierState) this.setState({ caps: e.getModifierState('CapsLock') }); if (e.key === 'Enter') { e.preventDefault && e.preventDefault(); this.submit(); } if (e.key === 'Escape') this.setState({ field: false, pw: '', show: false, shake: 0, msg: '' }); },
+      toggleShow: (e) => { stop(e); this.setState({ show: !st.show }); },
+      submit: (e) => { stop(e); this.submit(); },
+      onKey: (e) => {
+        if (!this.state.locked) { if ((e.metaKey || e.ctrlKey) && (e.key === 'l' || e.key === 'L')) { e.preventDefault && e.preventDefault(); this.lock('Super L'); } return; }
+        // Keys meant for a button or for moving focus never wake the field.
+        const t = e.target;
+        if (t && e.currentTarget && t !== e.currentTarget) return;
+        if (e.key === 'Tab' || e.key === 'Escape' || e.key === 'Shift') return;
+        if (!this.state.field && e.key && e.key.length === 1 && !e.metaKey && !e.ctrlKey) { e.preventDefault && e.preventDefault(); this.wake(e.key); }
+        else if (!this.state.field) this.wake();
+      },
+      wake: () => this.wake(),
+      stop,
+      showHint: st.locked && !st.field && !st.alarm,
+      layout: LAYOUTS[st.layout][0], layoutName: LAYOUTS[st.layout][1],
+      cycleLayout: (e) => { stop(e); const l = (st.layout + 1) % LAYOUTS.length; this.setState({ layout: l, status: 'Keyboard layout · ' + LAYOUTS[l][1] }); },
+      switchUser: (e) => { stop(e); this.setState({ menu: st.menu === 'user' ? null : 'user', confirm: null }); },
+      a11yStr: st.menu === 'a11y' ? 'true' : 'false', powerStr: st.menu === 'power' ? 'true' : 'false',
+      toggleA11y: (e) => { stop(e); this.setState({ menu: st.menu === 'a11y' ? null : 'a11y', confirm: null }); },
+      togglePower: (e) => { stop(e); this.setState({ menu: st.menu === 'power' ? null : 'power', confirm: null }); },
+      menuStyle: 'position:absolute;' + (st.menu === 'user' ? 'left:18px' : 'right:18px') + ';bottom:60px;width:260px;z-index:6;border-radius:14px;padding:6px;background:rgba(20,26,44,.82);-webkit-backdrop-filter:blur(40px);backdrop-filter:blur(40px);border:1px solid rgba(255,255,255,.2);box-sizing:border-box',
+      menuOpen: !!st.menu, menuLabel: st.menu === 'power' ? 'Power' : st.menu === 'a11y' ? 'Accessibility' : 'Switch user',
+      menu: (st.menu ? menus[st.menu] : []).map((m) => ({
+        label: st.confirm === m[0] ? (m[0] === 'restart' ? 'Restart anyway' : 'Shut down anyway') : m[1],
+        style: st.confirm === m[0] ? 'color:#FF8A84' : '',
+        pick: (e) => {
+          stop(e);
+          if (m[0] === 'restart' || m[0] === 'shutdown') {
+            if (st.confirm !== m[0]) { this.setState({ confirm: m[0], status: 'Asks first: Ana has 3 apps open' }); return; }
+            this.setState({ menu: null, confirm: null, status: 'Would ' + (m[0] === 'restart' ? 'restart' : 'shut down') + ' (demo) · apps are asked to save first' }); return;
+          }
+          if (m[0] === 'sleep') { this.setState({ menu: null, dimmed: true, field: false, status: 'Sleeping (demo) · a key wakes it, still locked' }); return; }
+          if (m[0] === 'other' || m[0] === 'guest') { this.setState({ menu: null, status: 'Would open the login screen (board 29) · Ana stays logged in' }); return; }
+          this.setState({ menu: null, status: m[1] + ' on, here and after unlocking' });
+        }
+      })),
+      hasConfirm: !!st.confirm, confirmText: 'Ana has 3 apps open. They will be asked to save, and anything unsaved may be lost.',
+      sims: [
+        ['wrong', 'Type a wrong password'], ['caps', st.caps ? 'Caps Lock off' : 'Caps Lock on'], ['finger', 'Touch the sensor'], ['badfinger', 'Wrong finger'], ['alarm', 'Alarm rings'], ['notif', 'A message arrives'], ['idle', 'Idle 5 min'], ['lock', 'Super L'], ['wait', 'Skip the wait']
+      ].map((s) => ({
+        label: s[1], style: s[0] === 'caps' && st.caps ? 'background:#1F6FD1;border-color:#1F6FD1' : '',
+        press: () => {
+          if (s[0] === 'wrong') { if (!st.locked) return; this.setState({ field: true }); this.submit('tram 28'); }
+          if (s[0] === 'caps') this.setState({ caps: !st.caps, field: st.locked ? true : st.field });
+          if (s[0] === 'finger') { if (!st.locked) return; if (st.finger >= 3) { this.setState({ status: 'The fingerprint is off until the password is typed' }); return; } if (st.waitLeft > 0) { this.setState({ status: 'The fingerprint waits too, like the password' }); return; } this.setState({ locked: false, field: false, pw: '', fails: 0, finger: 0, msg: '', status: 'Unlocked with the fingerprint' }); }
+          if (s[0] === 'badfinger') { if (!st.locked) return; const finger = st.finger + 1; this.setState({ finger, field: true, shake: st.shake + 1, msg: finger >= 3 ? 'Fingerprint not recognised three times · use your password' : 'Fingerprint not recognised · try again', status: finger >= 3 ? 'The fingerprint is off until the password is typed' : 'Fingerprint not recognised, try ' + finger }); }
+          if (s[0] === 'alarm') this.setState({ alarm: true, status: 'The alarm rings over the lock screen' });
+          if (s[0] === 'notif') this.setState({ counts: Object.assign({}, st.counts, { Messages: (st.counts.Messages || 0) + 1 }), status: 'One more from Messages · counted, not shown' });
+          if (s[0] === 'idle') { if (!st.locked) this.lock('5 minutes idle'); else this.setState({ dimmed: true, field: false, pw: '', status: 'Idle · dimmed' }); }
+          if (s[0] === 'lock') this.lock('Super L');
+          if (s[0] === 'wait') { if (st.waitLeft) this.tick(st.waitLeft); }
+        }
+      })),
+      snooze: (e) => { stop(e); this.setState({ alarm: false, status: 'Snoozed · rings again at 22:49' }); },
+      stopAlarm: (e) => { stop(e); this.setState({ alarm: false, status: 'Alarm stopped, still locked' }); },
+      status: st.status
+    };
+  }
+}
+</script>
+</body>
+</html>
