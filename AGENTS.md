@@ -150,7 +150,7 @@ unit that must be substantial.
 
 `.github/workflows/ci.yml` runs on GitHub Actions, free for this public repository. Its jobs are the
 light checks every pull request must pass: the commit messages, this section's two copies, OpenSpec,
-forge's build, the board scripts' tests, and the syntax of every shell script. A full `./eqos test`
+forge's build and unit tests, the board scripts' tests, and the syntax of every shell script. A full `./eqos test`
 of every image does not run there yet (#24): until it does, the boots are the author's to run before
 the pull request opens, and the pull request names the images it booted and what they printed.
 

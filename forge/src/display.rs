@@ -262,6 +262,10 @@ fn parse_ppm(data: &[u8]) -> Result<Picture> {
 
 /// The region of a picture at (x, y), w by h pixels.
 fn crop(picture: &Picture, x: usize, y: usize, w: usize, h: usize) -> Result<Picture> {
+    // An empty region holds no pixel, so comparing it would pass whatever the screen shows.
+    if w == 0 || h == 0 {
+        bail!("the region {w}x{h} at {x},{y} is empty");
+    }
     if x + w > picture.width || y + h > picture.height {
         bail!("the region {w}x{h} at {x},{y} is off the {}x{} screen", picture.width, picture.height);
     }
@@ -278,4 +282,44 @@ fn write_ppm(picture: &Picture) -> Vec<u8> {
     let mut out = format!("P6\n{} {}\n255\n", picture.width, picture.height).into_bytes();
     out.extend_from_slice(&picture.rgb);
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A 4x3 picture whose every pixel holds its own index, so a crop shows where it came from.
+    fn numbered() -> Picture {
+        let rgb = (0..12u8).flat_map(|i| [i, i, i]).collect();
+        Picture { width: 4, height: 3, rgb }
+    }
+
+    #[test]
+    fn crop_takes_the_region_row_by_row() {
+        let region = crop(&numbered(), 1, 1, 2, 2).unwrap();
+        assert_eq!((region.width, region.height), (2, 2));
+        let firsts: Vec<u8> = region.rgb.chunks(3).map(|px| px[0]).collect();
+        assert_eq!(firsts, [5, 6, 9, 10]);
+    }
+
+    #[test]
+    fn crop_refuses_an_empty_region() {
+        for (w, h) in [(0, 2), (2, 0), (0, 0)] {
+            let error = crop(&numbered(), 1, 1, w, h).err().map(|e| e.to_string());
+            assert!(error.as_deref().is_some_and(|e| e.contains("is empty")), "{w}x{h}: {error:?}");
+        }
+    }
+
+    #[test]
+    fn crop_refuses_a_region_off_the_screen() {
+        assert!(crop(&numbered(), 3, 0, 2, 1).is_err());
+        assert!(crop(&numbered(), 0, 2, 1, 2).is_err());
+    }
+
+    #[test]
+    fn a_written_reference_reads_back_the_same() {
+        let picture = numbered();
+        let read = parse_ppm(&write_ppm(&picture)).unwrap();
+        assert_eq!((read.width, read.height, read.rgb), (picture.width, picture.height, picture.rgb));
+    }
 }
