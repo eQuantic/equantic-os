@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Switching: variants and research</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:22px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;min-width:0}
+.scr{position:relative;height:250px;border-radius:14px;overflow:hidden;background:#0b1020}
+.cap{font-size:12.5px;line-height:18px;color:#c9d0e2}
+.ges{position:absolute;font:600 10.5px Inter,system-ui,sans-serif;color:#0e1324;background:#ACF27F;border-radius:9px;padding:2px 8px;white-space:nowrap}
+.card{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card strong{font-size:14px}.card .src{font-size:11.5px;color:#a4acc0}.card .says{font-size:12.5px;line-height:18px;color:#c9d0e2}.card .so{font-size:12.5px;line-height:18px;color:#66A9EA}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:7px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.k{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);white-space:nowrap}
+.ic{width:46px;height:46px;border-radius:13px}
+</style>
+</helmet>
+<div style="width:1440px;height:1860px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Switching · variants and research</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">The switcher and the overview on touch and in light mode, every key, the sizes, what others do, and decisions D32 to D35.</p>
+  </div>
+
+  <section class="panel" aria-label="Touch and trackpad">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Touch and trackpad</h2>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr">
+          <div style="position:absolute;left:24px;right:24px;top:40px;display:flex;gap:14px;justify-content:center">
+            <div style="width:110px;height:150px;border-radius:14px;background:#141A2C;box-shadow:inset 0 10px 0 #1F6FD1,0 0 0 1px rgba(255,255,255,.16)"></div>
+            <div style="width:110px;height:150px;border-radius:14px;background:#141A2C;box-shadow:inset 0 10px 0 #12a594,0 0 0 3px #66A9EA"></div>
+            <div style="width:110px;height:150px;border-radius:14px;background:#141A2C;box-shadow:inset 0 10px 0 #D93B42,0 0 0 1px rgba(255,255,255,.16)"></div>
+          </div>
+          <div style="position:absolute;left:50%;bottom:10px;width:120px;height:5px;margin-left:-60px;border-radius:3px;background:rgba(238,241,248,.7)"></div>
+          <span class="ges" style="left:16px;top:12px">swipe up from the bottom edge and hold</span>
+          <span class="ges" style="left:16px;bottom:24px">flick a card up: close it</span>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">Tablet.</strong> The switcher is cards, in the same stable order. Swipe up and hold to see them, slide sideways along the bottom edge to step through without lifting.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr">
+          <div style="position:absolute;left:0;right:0;top:20px;display:flex;justify-content:center;gap:8px"><span style="width:74px;height:44px;border-radius:7px;background:#1b2234;box-shadow:inset 0 0 0 2px #66A9EA"></span><span style="width:74px;height:44px;border-radius:7px;background:#1b2234;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)"></span><span style="width:74px;height:44px;border-radius:7px;background:#1b2234;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)"></span></div>
+          <div style="position:absolute;left:40px;top:96px;width:170px;height:110px;border-radius:9px;background:#141A2C;box-shadow:inset 0 10px 0 #1b2234,0 0 0 1px rgba(255,255,255,.16)"></div>
+          <div style="position:absolute;left:220px;top:96px;width:170px;height:110px;border-radius:9px;background:#141A2C;box-shadow:inset 0 10px 0 #12a594,0 0 0 1px rgba(255,255,255,.16)"></div>
+          <span class="ges" style="right:12px;top:80px">3 fingers ↑ overview</span>
+          <span class="ges" style="right:12px;top:110px">3 fingers ← → workspace</span>
+          <span class="ges" style="right:12px;top:140px">3 fingers ↓ this app’s windows</span>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">Trackpad.</strong> The overview follows the fingers: half a swipe shows half the overview, and lifting early cancels it. Sideways moves between workspaces with the content attached.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr" style="background:#e9eef7">
+          <div aria-hidden="true" style="position:absolute;left:-40px;top:20px;width:300px;height:220px;border-radius:50%;background:#b9d2ff;filter:blur(50px)"></div>
+          <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px;border-radius:30px;display:flex;gap:6px;background:rgba(255,255,255,.76);border:1px solid rgba(14,19,36,.10);box-shadow:0 20px 50px rgba(14,19,36,.2)">
+            <div style="width:80px;height:92px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:11px;color:#0E1324"><span class="ic" style="background:#1F6FD1"></span>Acervo</div>
+            <div style="width:80px;height:92px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:11px;color:#0E1324;background:rgba(14,19,36,.06);box-shadow:inset 0 0 0 2px #1F6FD1"><span class="ic" style="background:#12a594"></span>Browser</div>
+            <div style="width:80px;height:92px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:11px;color:#0E1324"><span class="ic" style="background:#D93B42"></span>Calendar</div>
+          </div>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">Light mode.</strong> Glass at white 76 %, the selection ring in #1F6FD1 instead of the light #66A9EA, which would fall under 3 : 1 on white.</span>
+      </div>
+    </div>
+  </section>
+
+  <div style="display:flex;gap:24px">
+    <section class="panel" aria-label="Keys" style="width:520px;flex:none">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Keys</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:44%">Keys</th><th scope="col">Does</th></tr></thead>
+        <tbody>
+          <tr><td><span class="k">Alt Tab</span> · <span class="k">Super Tab</span></td><td>App switcher, held; release to switch</td></tr>
+          <tr><td><span class="k">Alt `</span></td><td>Windows of the current app</td></tr>
+          <tr><td>held: <span class="k">1–9</span> · letter</td><td>Jump to a place · to the next app with that letter</td></tr>
+          <tr><td>held: <span class="k">Q</span> · <span class="k">W</span></td><td>Quit the app · close the window</td></tr>
+          <tr><td><span class="k">F3</span> · <span class="k">Super W</span></td><td>Overview</td></tr>
+          <tr><td><span class="k">Super Ctrl ← →</span></td><td>Previous or next workspace</td></tr>
+          <tr><td>overview: <span class="k">Shift 1–9</span></td><td>Send the selected window to a workspace</td></tr>
+          <tr><td>overview: type</td><td>Find a window by title or app</td></tr>
+        </tbody>
+      </table>
+      <span class="mono">Super Tab switches apps because on Mac keyboards Super sits where Command does. Windows’ Win Tab opens Task View; here that is F3 or Super W.</span>
+    </section>
+    <section class="panel" aria-label="Measurements" style="flex:1">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Measurements</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:24%">Part</th><th scope="col" style="width:46%">Pointer</th><th scope="col">Touch</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" style="font-weight:500">Switcher panel</th><td>Centred, r 34 = tile 18 + padding 16, thick glass</td><td>Full-width cards</td></tr>
+          <tr><th scope="row" style="font-weight:500">App tile</th><td>104 × 118, icon 64 r 18, place number top right</td><td>Card 160 × 220</td></tr>
+          <tr><th scope="row" style="font-weight:500">Window preview</th><td>200 wide, live, r 14</td><td>Card with the live window</td></tr>
+          <tr><th scope="row" style="font-weight:500">Timing</th><td>Panel after 120 ms held · release commits at once</td><td>Hold 300 ms on the bottom edge</td></tr>
+          <tr><th scope="row" style="font-weight:500">Overview</th><td>Windows ≤ 60 % scale, 40 px apart, titles under</td><td>Same, gestures follow the finger</td></tr>
+          <tr><th scope="row" style="font-weight:500">Workspaces</th><td>Miniatures 196 × 106, r 12, at the top</td><td>Swipe the strip</td></tr>
+          <tr><th scope="row" style="font-weight:500">Motion</th><td>Windows fly to their places 250 ms, ζ 0.9</td><td>Reduce motion: crossfade 160 ms</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <section class="panel" aria-label="Sampling">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Sampling</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:14%">System</th><th scope="col" style="width:30%">Switcher</th><th scope="col" style="width:32%">Overview</th><th scope="col" style="width:24%">We take</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" style="font-weight:600">macOS</th><td>⌘ Tab: apps by recent use; ⌘ ` for windows of one app</td><td>Mission Control (F3): windows spread, Spaces along the top; App Exposé</td><td>Apps first, a key for windows, the Spaces strip</td></tr>
+        <tr><th scope="row" style="font-weight:600">Windows 11</th><td>Alt Tab: windows by recent use, large thumbnails, snap groups shown together</td><td>Task View (Win Tab) with desktops along the bottom</td><td>Snapped groups stay together</td></tr>
+        <tr><th scope="row" style="font-weight:600">GNOME 48</th><td>Alt Tab for apps, Super Tab for windows, Alt ` for one app’s windows</td><td>Super opens the overview with workspaces and search in one place</td><td>Alt `, workspace miniatures</td></tr>
+        <tr><th scope="row" style="font-weight:600">KDE Plasma 6</th><td>Many switcher styles to choose from</td><td>Overview (Meta W) and a desktop grid, with window search</td><td>Type to find a window</td></tr>
+        <tr><th scope="row" style="font-weight:600">SCOTZ (research)</th><td>Windows in spatially consistent zones, recent ones larger</td><td>—</td><td>Places that never move</td></tr>
+      </tbody>
+    </table>
+    <span class="mono">GNOME bindings from its help pages (48.2, 49.1); the others from documented behaviour, to be checked on devices in round 2.</span>
+  </section>
+
+  <section aria-label="Theory" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+    <div class="card"><strong>Stable places beat recency</strong><span class="src">Tak, Cockburn et al., INTERACT 2009 and 2011</span><span class="says">Spatially stable switcher layouts were significantly faster than recency order, and gradual changes for new windows didn’t cost speed.</span><span class="so">So apps keep their places; only the starting selection uses recency.</span></div>
+    <div class="card"><strong>Holding a key is a mode you can feel</strong><span class="src">Raskin, The Humane Interface, 2000</span><span class="says">A quasimode lasts only while the user holds it, so it cannot be forgotten on, unlike a mode that toggles.</span><span class="so">So Alt held is the switcher: release commits, Esc cancels, nothing stays open by accident.</span></div>
+    <div class="card"><strong>Spatial memory for windows</strong><span class="src">Robertson et al., UIST 1998 (Data Mountain)</span><span class="says">People find items faster by where they put them than by lists.</span><span class="so">So the overview keeps the desktop’s arrangement instead of a sorted grid.</span></div>
+    <div class="card"><strong>Tasks are groups of windows</strong><span class="src">Smith et al., GroupBar, 2003</span><span class="says">People work with sets of windows per task and benefit when the system keeps them together.</span><span class="so">So snapped pairs travel together, and workspaces hold tasks.</span></div>
+  </section>
+
+  <section class="panel" aria-label="Decisions">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Decisions · continue the log on board 05</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:6%">#</th><th scope="col" style="width:44%">Decision</th><th scope="col" style="width:34%">Because</th><th scope="col" style="width:16%">Status</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">D32</th><td>The switcher lists apps in the order they were opened; the first Tab lands on the previous app; a quick swap draws nothing; ` opens windows; digits and letters jump</td><td>Tak 2009, 2011; most switches go to the previous window</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D33</th><td>Alt Tab and Super Tab both switch apps; the overview is F3, Super W or three fingers up</td><td>Both habits keep working; no key does two things</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D34</th><td>The overview keeps the desktop’s order without overlap, keeps snapped groups together, shows minimised windows in a row, and finds windows by typing</td><td>Spatial memory (Robertson 1998); task groups (Smith 2003)</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D35</th><td>Workspaces: live miniatures at the top, drag or Shift 1–9 to move a window, names you choose, Super Ctrl ← → to step</td><td>macOS Spaces and Windows desktops, made visible</td><td style="color:#F5B83D">Proposed</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1860}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

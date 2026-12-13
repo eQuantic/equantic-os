@@ -380,6 +380,32 @@
       "x": 4560,
       "y": 2100,
       "page": "shell"
+    },
+    "Switcher.dc.html": {
+      "h": 1240,
+      "title": "25 · App switcher",
+      "w": 1440,
+      "x": 0,
+      "y": 4500,
+      "page": "shell",
+      "is_interactive": true
+    },
+    "Overview.dc.html": {
+      "h": 1260,
+      "title": "26 · Overview and workspaces",
+      "w": 1440,
+      "x": 1520,
+      "y": 4500,
+      "page": "shell",
+      "is_interactive": true
+    },
+    "SwitchResearch.dc.html": {
+      "h": 1860,
+      "title": "27 · Switching · variants and research",
+      "w": 1440,
+      "x": 3040,
+      "y": 4500,
+      "page": "shell"
     }
   },
   "createdOnFiles": {
@@ -405,7 +431,7 @@
       "fill": "blue",
       "page": "shell",
       "size": "m",
-      "text": "Shell\n\nRow 1, done first pass: top bar and dock (07), launcher and search (11), notifications and Today (12), control centre (13), touch and light variants (14), research D14–D19 (15).\n\nRow 2, notifications as a whole system: anatomy and app contract (21), the complete centre (22), Settings › Notifications (23), states and research D27–D31 (24).\n\nStill to draw: app switcher and overview, lock and login, on-screen keyboard, volume and brightness OSD.",
+      "text": "Shell\n\nRow 1, done first pass: top bar and dock (07), launcher and search (11), notifications and Today (12), control centre (13), touch and light variants (14), research D14–D19 (15).\n\nRow 2, notifications as a whole system: anatomy and app contract (21), the complete centre (22), Settings › Notifications (23), states and research D27–D31 (24).\n\nRow 3, switching: app switcher (25), overview and workspaces (26), variants and research D32–D35 (27).\n\nStill to draw: lock and login, on-screen keyboard, volume and brightness OSD.",
       "w": 420,
       "x": -500,
       "y": 0
@@ -515,6 +541,14 @@
       "x": 0,
       "y": 1800,
       "page": "shell"
+    },
+    "t13": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Switching · apps, windows, workspaces",
+      "x": 0,
+      "y": 4200,
+      "page": "shell"
     }
   },
   "order": [
@@ -562,7 +596,10 @@
     "NotifAnatomy.dc.html",
     "NotifCentre.dc.html",
     "NotifSettings.dc.html",
-    "NotifStates.dc.html"
+    "NotifStates.dc.html",
+    "Switcher.dc.html",
+    "Overview.dc.html",
+    "SwitchResearch.dc.html"
   ],
   "pages": [
     {

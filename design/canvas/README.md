@@ -14,7 +14,7 @@ canvas's own files at the version named in `MANIFEST.sha256`.
 | Path | What it holds |
 |---|---|
 | `project/canvas.json` | The canvas index: pages, board positions and sizes, notes |
-| `project/*.dc.html` | One file per board (artboard), 45 in all |
+| `project/*.dc.html` | One file per board (artboard), 48 in all |
 | `assets/` | The eQuantic symbols the boards use |
 | `tests/` | Headless checks for every interactive board, and `run.js` to run them |
 | `MANIFEST.sha256` | The canvas version this replica was taken from, and a hash per file |
@@ -53,6 +53,9 @@ canvas to see and use them.
 | Shell | 22 · Notification centre, complete | `project/NotifCentre.dc.html` | yes |
 | Shell | 23 · Settings › Notifications | `project/NotifSettings.dc.html` | yes |
 | Shell | 24 · Notifications · states and research | `project/NotifStates.dc.html` |  |
+| Shell | 25 · App switcher | `project/Switcher.dc.html` | yes |
+| Shell | 26 · Overview and workspaces | `project/Overview.dc.html` | yes |
+| Shell | 27 · Switching · variants and research | `project/SwitchResearch.dc.html` |  |
 | Native apps | Calculator · working app | `project/Calculator.dc.html` | yes |
 | Native apps | Calculator · variants | `project/CalculatorVariants.dc.html` |  |
 | Native apps | Calculator · research | `project/CalculatorResearch.dc.html` |  |
@@ -80,7 +83,7 @@ canvas to see and use them.
 | Research | 04 · Sampling: how other systems do it | `project/Sampling.dc.html` |  |
 | Research | 05 · Theory and decisions | `project/Theory.dc.html` |  |
 
-The decision log (D1 to D31) is on `project/Theory.dc.html`; each research
+The decision log (D1 to D35) is on `project/Theory.dc.html`; each research
 board carries the sources and the decisions of its area.
 
 ## Checking the replica
