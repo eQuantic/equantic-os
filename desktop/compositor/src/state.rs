@@ -1,7 +1,7 @@
 //! The compositor's state: Wayland globals, windows, the seat and the screen,
 //! and the frame loop that ties them together.
 
-use crate::{cursor, marks, screen::Screen};
+use crate::{cursor, marks, screen::Screen, text};
 use smithay::{
     backend::renderer::{
         element::{
@@ -45,11 +45,17 @@ use std::{
 };
 
 render_elements! {
-    /// What a frame is made of, front to back: the pointer, then the windows.
+    /// What a frame is made of, front to back: the pointer, the windows, then what is drawn on the
+    /// desktop itself (the label). Pictures the compositor draws (the pointer, text) are Memory.
     pub FrameElement<=GlesRenderer>;
-    Pointer=MemoryRenderBufferRenderElement<GlesRenderer>,
+    Memory=MemoryRenderBufferRenderElement<GlesRenderer>,
     Space=SpaceRenderElements<GlesRenderer, WaylandSurfaceRenderElement<GlesRenderer>>,
 }
+
+/// The label on the desktop: the system's name, in the interface's typeface.
+const LABEL: &str = "eQuanticOS";
+/// Its distance from the left and bottom edges.
+const LABEL_MARGIN: i32 = 24;
 
 /// The desktop behind every window: brand blue, deepened.
 pub const DESKTOP: [f32; 4] = [15.0 / 255.0, 37.0 / 255.0, 64.0 / 255.0, 1.0];
@@ -61,6 +67,9 @@ pub struct State {
     pub popups: PopupManager,
     pub screen: Screen,
     pointer_image: MemoryRenderBuffer,
+    /// The label on the desktop, and where it is.
+    label: text::Label,
+    label_at: Point<i32, Logical>,
 
     pub compositor_state: CompositorState,
     pub xdg_shell_state: XdgShellState,
@@ -118,6 +127,16 @@ impl State {
             .map_err(|e| format!("keyboard: no keymap ({e:?}); is xkeyboard-config installed?"))?;
         seat.add_pointer();
 
+        let mut fonts = text::Text::new();
+        let label = fonts.label(LABEL, "Inter", cosmic_text::Weight::SEMIBOLD, 20.0, [0xff, 0xff, 0xff]);
+        // The label's picture has a margin of its own (text::PAD): the text, not the picture, sits
+        // LABEL_MARGIN from the edges.
+        let label_at: Point<i32, Logical> = (
+            LABEL_MARGIN - text::PAD,
+            screen.mode.size.h - LABEL_MARGIN - label.height + text::PAD,
+        )
+            .into();
+
         let mut space = Space::default();
         space.map_output(&screen.output, (0, 0));
 
@@ -144,6 +163,8 @@ impl State {
             popups: PopupManager::default(),
             screen,
             pointer_image: cursor::arrow(),
+            label_at,
+            label,
             compositor_state,
             xdg_shell_state,
             shm_state,
@@ -194,12 +215,23 @@ impl State {
             Kind::Cursor,
         )?;
 
-        let mut elements = vec![FrameElement::Pointer(cursor)];
+        let label = MemoryRenderBufferRenderElement::from_buffer(
+            &mut self.screen.renderer,
+            self.label_at.to_f64().to_physical(1.0),
+            &self.label.buffer,
+            None,
+            None,
+            None,
+            Kind::Unspecified,
+        )?;
+
+        let mut elements = vec![FrameElement::Memory(cursor)];
         elements.extend(
             space_render_elements(&mut self.screen.renderer, [&self.space], &self.screen.output, 1.0)?
                 .into_iter()
                 .map(FrameElement::Space),
         );
+        elements.push(FrameElement::Memory(label));
         if !self.screen.draw(&elements, DESKTOP)? {
             // Nothing changed on the screen, so no vblank will come: clients
             // waiting for a frame callback get it now.
@@ -255,6 +287,16 @@ impl State {
                 (mode.refresh + 500) / 1000,
                 crate::SOCKET_NAME,
                 self.screen.renderer_name
+            ));
+            marks::mark(&format!(
+                // The box is the text's, inside the picture's own margin.
+                "EQUANTICOS_TEXT label=\"{}\" font={} box={},{},{}x{}",
+                LABEL,
+                self.label.family,
+                self.label_at.x + text::PAD,
+                self.label_at.y + text::PAD,
+                self.label.width - 2 * text::PAD,
+                self.label.height - 2 * text::PAD
             ));
             marks::notify_ready();
         }

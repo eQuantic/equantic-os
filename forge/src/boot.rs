@@ -313,8 +313,15 @@ fn watch(
             Ok(None) => open_streams -= 1,
             Err(_) => {
                 kill(&mut child);
+                // A screen step that never came is usually why the boot never finished (the test
+                // clicks only once the screen is right), so name it first.
+                let screen = display
+                    .as_ref()
+                    .and_then(|check| check.steps.get(display_next).map(|s| (display_next + 1, s)))
+                    .map(|(n, s)| format!("screen step {n} ('{}'), then ", s.wait))
+                    .unwrap_or_default();
                 bail!(
-                    "timed out after {timeout_secs}s waiting for '{}' (log: {})",
+                    "timed out after {timeout_secs}s waiting for {screen}'{}' (log: {})",
                     steps.get(next).map_or("exit", String::as_str),
                     log_path.display()
                 );

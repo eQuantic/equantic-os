@@ -1,0 +1,23 @@
+name = "font-inter"
+version = "4.1"
+# Inter, the typeface the design system names for the interface: its static TrueType weights. The
+# variable font stays out, so that a weight is a file and drawing it does not depend on how a
+# variable instance is interpolated.
+build = '''
+python3 -m zipfile -e "$SRC/Inter-4.1.zip" inter
+dest="$DESTDIR/usr/share/fonts/inter"
+for weight in Regular Medium SemiBold Bold; do
+    install -Dm644 "inter/extras/ttf/Inter-$weight.ttf" "$dest/Inter-$weight.ttf"
+    # Fail loudly: a font the compositor cannot read draws nothing, and the test would only say the
+    # label is missing.
+    file "$dest/Inter-$weight.ttf" | grep -q 'TrueType Font data'
+done
+install -Dm644 inter/LICENSE.txt "$DESTDIR/usr/share/licenses/font-inter/LICENSE.txt"
+'''
+
+# The release publishes no checksum. This sha256 is the one two distributions record for the same
+# URL, Homebrew's font-inter cask and Arch Linux's inter-font package, and the download matched it.
+[source]
+url = "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip"
+sha256 = "9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e"
+unpack = false

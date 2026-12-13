@@ -72,6 +72,8 @@ jobs:
           rustup default 1.85
       - name: Build forge
         run: cargo build --locked --release --manifest-path forge/Cargo.toml
+      - name: Test forge
+        run: cargo test --locked --release --manifest-path forge/Cargo.toml
 
   # The board scripts' arithmetic (scripts/roadmap_model.py): it needs no board and no network.
   roadmap:
