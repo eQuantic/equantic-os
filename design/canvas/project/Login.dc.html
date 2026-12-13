@@ -75,7 +75,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
       <sc-if value="{{choosing}}" hint-placeholder-val="{{ true }}">
         <div role="listbox" aria-label="Who is logging in" style="position:absolute;left:0;right:0;top:300px;display:flex;justify-content:center;gap:18px">
           <sc-for list="{{users}}" as="u" hint-placeholder-count="2">
-            <button class="user" role="option" aria-selected="{{u.selected}}" onClick="{{u.pick}}" style="{{u.style}}"><span style="{{u.avatar}}">{{u.initials}}</span>{{u.name}}<span style="font-size:11.5px;opacity:.7">{{u.note}}</span></button>
+            <button class="user" role="option" aria-selected="{{u.selected}}" onFocus="{{u.focus}}" onClick="{{u.pick}}" style="{{u.style}}"><span style="{{u.avatar}}">{{u.initials}}</span>{{u.name}}<span style="font-size:11.5px;opacity:.7">{{u.note}}</span></button>
           </sc-for>
         </div>
         <button class="lnk" onClick="{{other}}" style="position:absolute;left:50%;top:484px;transform:translateX(-50%)">Another account…</button>
@@ -216,6 +216,7 @@ class Component extends DCLogic {
         name: x.name, initials: x.initials, note: x.note, selected: st.focus === i ? 'true' : 'false',
         avatar: 'width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:600;color:#fff;background:' + x.color + ';box-shadow:0 0 0 ' + (st.focus === i ? '3px #66A9EA' : '2px rgba(255,255,255,.35)'),
         style: st.focus === i ? 'background:rgba(255,255,255,.08)' : '',
+        focus: () => { if (this.state.focus !== i) this.setState({ focus: i }); },
         pick: () => this.pick(x.id)
       })),
       other: () => this.setState({ status: 'Another account… asks for a name, then its password' }),
@@ -244,8 +245,9 @@ class Component extends DCLogic {
       welcome: st.who ? 'Welcome back, ' + st.who.name.split(' ')[0] : '', welcomeSub: 'Opening the apps from last time',
       onKey: (e) => {
         if (st.phase !== 'greeter' || st.sel) return;
+        // Only keys aimed at the greeter itself: a focused tile or button acts on its own click.
         const t = e.target;
-        if (t && t !== e.currentTarget && !(t.classList && t.classList.contains('user'))) return;
+        if (t && e.currentTarget && t !== e.currentTarget) return;
         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault && e.preventDefault(); this.setState({ focus: Math.max(0, Math.min(USERS.length - 1, st.focus + (e.key === 'ArrowRight' ? 1 : -1))) }); }
         if (e.key === 'Enter') { e.preventDefault && e.preventDefault(); this.pick(USERS[st.focus].id); }
       },

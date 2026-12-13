@@ -76,4 +76,11 @@ e3.renderVals().pwKey({ key: 'a', getModifierState: () => true, preventDefault()
 assert(e3.renderVals().msg === 'Caps Lock is on', 'and names Caps Lock');
 e3.renderVals().backToUsers(); e3.renderVals().users[1].pick();
 assert(e3.renderVals().pwType === 'password', 'picking someone else hides the password again');
+const f4 = new Component({});
+f4.renderVals().users[1].focus();
+assert(f4.renderVals().users[1].selected === 'true', 'Tab onto Rui’s tile highlights Rui');
+f4.renderVals().onKey({ key: 'Enter', target: { classList: { contains: (c) => c === 'user' } }, currentTarget: {}, preventDefault() {} });
+assert(f4.renderVals().choosing, 'Enter on a tile is left to the tile’s own click');
+f4.renderVals().onKey({ key: 'Enter', preventDefault() {} });
+assert(f4.renderVals().selName === 'Rui Lima', 'Enter on the greeter picks the highlighted person: Rui');
 console.log('ALL PASS');

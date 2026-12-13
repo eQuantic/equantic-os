@@ -88,7 +88,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
         <button class="ib" aria-label="Power" aria-expanded="{{powerStr}}" onClick="{{togglePower}}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v8M7.5 6.8a7 7 0 1 0 9 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></button>
       </div>
       <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
-        <div role="menu" aria-label="{{menuLabel}}" onClick="{{stop}}" style="position:absolute;right:18px;bottom:60px;width:260px;z-index:6;border-radius:14px;padding:6px;background:rgba(20,26,44,.82);-webkit-backdrop-filter:blur(40px);backdrop-filter:blur(40px);border:1px solid rgba(255,255,255,.2);box-sizing:border-box">
+        <div role="menu" aria-label="{{menuLabel}}" onClick="{{stop}}" style="{{menuStyle}}">
           <sc-for list="{{menu}}" as="m" hint-placeholder-count="3"><button class="mi" role="menuitem" onClick="{{m.pick}}" style="{{m.style}}">{{m.label}}</button></sc-for>
           <sc-if value="{{hasConfirm}}" hint-placeholder-val="{{ false }}"><div style="padding:8px 10px;font-size:12px;line-height:17px;color:#F5B83D">{{confirmText}}</div></sc-if>
         </div>
@@ -212,6 +212,7 @@ class Component extends DCLogic {
       a11yStr: st.menu === 'a11y' ? 'true' : 'false', powerStr: st.menu === 'power' ? 'true' : 'false',
       toggleA11y: (e) => { stop(e); this.setState({ menu: st.menu === 'a11y' ? null : 'a11y', confirm: null }); },
       togglePower: (e) => { stop(e); this.setState({ menu: st.menu === 'power' ? null : 'power', confirm: null }); },
+      menuStyle: 'position:absolute;' + (st.menu === 'user' ? 'left:18px' : 'right:18px') + ';bottom:60px;width:260px;z-index:6;border-radius:14px;padding:6px;background:rgba(20,26,44,.82);-webkit-backdrop-filter:blur(40px);backdrop-filter:blur(40px);border:1px solid rgba(255,255,255,.2);box-sizing:border-box',
       menuOpen: !!st.menu, menuLabel: st.menu === 'power' ? 'Power' : st.menu === 'a11y' ? 'Accessibility' : 'Switch user',
       menu: (st.menu ? menus[st.menu] : []).map((m) => ({
         label: st.confirm === m[0] ? (m[0] === 'restart' ? 'Restart anyway' : 'Shut down anyway') : m[1],
