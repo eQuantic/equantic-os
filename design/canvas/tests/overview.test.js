@@ -72,4 +72,11 @@ assert(o.state.mru[0] === 'w7', 'Enter opens the match even when a dimmed window
 const g = new Component({});
 g.renderVals().tiles.find((x) => x.title === 'Wayland book').close({ stopPropagation() {} });
 assert(!g.state.wins.find((w) => w.id === 'w1').group && g.renderVals().groups.length === 0, 'closing one of a snapped pair leaves its partner on its own');
+const h = new Component({});
+h.setState({ sel: 3 });
+h.key({ key: '', code: 'Digit2', shiftKey: true, preventDefault() {} });
+assert(h.state.sel === -1, 'moving the selected window clears the selection');
+h.renderVals().addSpace();
+h.key({ key: 'ArrowLeft', preventDefault() {} });
+assert(h.state.sel === -1, 'arrows on an empty workspace select nothing');
 console.log('ALL PASS');

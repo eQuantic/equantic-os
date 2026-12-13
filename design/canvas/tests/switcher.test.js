@@ -84,4 +84,8 @@ key(e2, 'Tab', { altKey: true }); flush(); key(e2, '5'); key(e2, 'q');
 assert(e2.renderVals().hasAsk, 'Text Editor’s unsaved-work answer shows');
 key(e2, '4');
 assert(!e2.renderVals().hasAsk, 'moving to another app clears it');
+const q = new Component({});
+const qk = (label) => q.renderVals().keys.find((x) => x.label === label).press();
+qk('Hold Alt'); qk('Tab'); qk('Quick Alt Tab');
+assert(q.renderVals().activeApp === 'Browser' && q.state.status.startsWith('Quick Alt Tab'), 'Quick Alt Tab while Alt is held still swaps to the previous app');
 console.log('ALL PASS');

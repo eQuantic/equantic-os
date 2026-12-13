@@ -245,7 +245,7 @@ class Component extends DCLogic {
         label: k[1], pressed: k[0] === 'alt' && st.held ? 'true' : 'false', style: keyStyle(k[0] === 'alt' && st.held),
         press: () => {
           if (k[0] === 'alt') { if (st.held) this.release(); else this.setState({ held: true, shown: false, sel: Math.max(0, apps.indexOf(this.previousApp())), mode: 'apps', ask: null, status: 'Alt held · press Tab' }); return; }
-          if (k[0] === 'quick') { this.press(); this.release(); return; }
+          if (k[0] === 'quick') { if (this.state.held) this.cancel(); this.press(); this.release(); return; }
           if (!this.state.held) { this.setState({ status: 'Hold Alt first' }); return; }
           if (k[0] === 'tab') { if (!this.state.shown) { this.setState({ shown: true }); return; } this.press(); }
           if (k[0] === 'stab') this.back();

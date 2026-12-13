@@ -168,14 +168,14 @@ class Component extends DCLogic {
     const w = st.wins.find((x) => x.id === id);
     if (!w || ws === w.ws) return;
     const wins = st.wins.map((x) => (x.id === id ? Object.assign({}, x, { ws, group: undefined }) : (x.group && x.group === w.group ? Object.assign({}, x, { group: undefined }) : x)));
-    this.setState({ wins, drag: null, over: null, status: 'Moved ' + w.title + ' to ' + st.spaces[ws] + (w.group ? ' · its snapped pair came apart' : '') });
+    this.setState({ wins, sel: -1, drag: null, over: null, status: 'Moved ' + w.title + ' to ' + st.spaces[ws] + (w.group ? ' · its snapped pair came apart' : '') });
   }
   close(id) {
     const st = this.state;
     const w = st.wins.find((x) => x.id === id);
     if (w.app === 'Text Editor') { this.setState({ ask: 'Text Editor asks: save the changes to README.md before closing? Answer in its window.' }); return; }
     const wins = st.wins.filter((x) => x.id !== id).map((x) => (w.group && x.group === w.group ? Object.assign({}, x, { group: undefined }) : x));
-    this.setState({ wins, mru: st.mru.filter((x) => x !== id), status: 'Closed ' + w.title + (w.group ? ' · its partner is on its own now' : '') });
+    this.setState({ wins, sel: -1, mru: st.mru.filter((x) => x !== id), status: 'Closed ' + w.title + (w.group ? ' · its partner is on its own now' : '') });
   }
   toggle(how) { const st = this.state; this.setState({ open: !st.open, sel: -1, filter: '', ask: null, status: (st.open ? 'Back to the desktop' : 'Overview of ' + st.spaces[st.cur]) + ' · ' + how }); }
   renderVals() {
@@ -248,8 +248,8 @@ class Component extends DCLogic {
     const order = this.order();
     if (e.shiftKey && /^Digit[1-9]$/.test(e.code || '')) { const ws = Number(e.code.slice(5)) - 1; if (st.sel < 0) { this.setState({ status: 'Select a window first: arrows or the pointer' }); return; } const id = order[st.sel]; if (id && ws < st.spaces.length) this.moveTo(id, ws); return; }
     if (k === 'Escape') { if (st.filter) this.setState({ filter: '', status: 'Filter cleared' }); else this.toggle('Esc'); return; }
-    if (k === 'ArrowRight' || k === 'ArrowDown') { this.setState({ sel: Math.min(order.length - 1, st.sel + 1) }); return; }
-    if (k === 'ArrowLeft' || k === 'ArrowUp') { this.setState({ sel: Math.max(0, st.sel - 1) }); return; }
+    if (k === 'ArrowRight' || k === 'ArrowDown') { this.setState({ sel: order.length ? Math.min(order.length - 1, st.sel + 1) : -1 }); return; }
+    if (k === 'ArrowLeft' || k === 'ArrowUp') { this.setState({ sel: order.length ? Math.max(0, st.sel - 1) : -1 }); return; }
     if (k === 'Enter') { const lay = this.layout(); const chosen = st.sel >= 0 ? lay.find((p) => p.w.id === order[st.sel]) : null; const pick = chosen && this.matches(chosen.w) ? chosen.w.id : (lay.find((p) => this.matches(p.w)) || {}).w; const id = typeof pick === 'string' ? pick : pick && pick.id; if (id) this.focus(id); return; }
     if (k === 'Backspace') { this.setState({ filter: st.filter.slice(0, -1) }); return; }
     if (k && k.length === 1 && !e.ctrlKey && !e.metaKey) this.setState({ filter: st.filter + k, sel: -1 });
