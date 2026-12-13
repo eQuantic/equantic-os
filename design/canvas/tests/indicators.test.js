@@ -51,4 +51,5 @@ k(c, 'Volume +');
 assert(!c.state.status.includes('tick'), 'while a video plays, no tick sound');
 k(c, 'Pause the video'); k(c, 'Volume +');
 assert(c.state.status.endsWith('tick'), 'paused, each step ticks so the level can be heard');
+assert(/z-index:9;/.test(c.renderVals().dimVeil), 'the dimming covers the whole screen, top bar and indicator included');
 console.log('ALL PASS');

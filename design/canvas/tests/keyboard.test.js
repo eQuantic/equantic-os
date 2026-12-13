@@ -73,6 +73,20 @@ const sug = c.renderVals().suggestions.map((s) => s.word);
 assert(sug[0] === '“Pas”' && sug.includes('passeio'), 'suggestions: what was typed, then words: ' + sug.join(' | '));
 c.renderVals().suggestions.find((s) => s.word === 'passeio').pick();
 assert(c.state.values.title === 'passeio ', 'picking a suggestion replaces the word and adds a space');
+const u = new Component({});
+u.renderVals().fields[0].focus();
+u.renderVals().sims.find((s) => s.label === 'Hold “a”').press();
+u.renderVals().pop[0].pick();
+assert(u.state.values.title === 'Á', 'with the start-of-field capital on, the popover’s Á types Á');
+u.renderVals().fields[3].focus();
+u.renderVals().sims.find((s) => s.label === 'Hold “a”').press();
+const pk = [].concat(...u.renderVals().rows.map((r) => r.keys)).find((k) => k.aria === 'e');
+pk.down(); flush();
+assert(!u.renderVals().hasPop, 'no accent popover in a password field');
+u.renderVals().fields[0].focus();
+const hk = [].concat(...u.renderVals().rows.map((r) => r.keys)).find((k) => k.aria === 'a');
+hk.down(); u.renderVals().fields[1].focus(); flush();
+assert(!u.renderVals().hasPop, 'a hold cut short by a field change opens nothing');
 // React batches setState inside a handler: run a sequence of handlers under a batched stub.
 class DCLogicBatched { constructor(p) { this.props = p; this._q = null; } setState(u) { if (this._q) this._q.push(u); else this.state = Object.assign({}, this.state, u); } }
 const Batched = new Function('DCLogic', 'setTimeout', 'clearTimeout', src + '\nreturn Component;')(DCLogicBatched, () => 1, () => {});

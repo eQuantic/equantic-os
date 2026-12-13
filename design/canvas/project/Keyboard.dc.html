@@ -119,6 +119,7 @@ class Component extends DCLogic {
   componentWillUnmount() { clearTimeout(this.holdT); }
   field() { return FIELDS.find((f) => f.id === this.state.focus); }
   focus(id) {
+    clearTimeout(this.holdT);
     const f = FIELDS.find((x) => x.id === id);
     const st = this.state;
     const v = st.values[id];
@@ -133,7 +134,7 @@ class Component extends DCLogic {
     let v = st.values[f.id];
     let shift = st.shift;
     let out = ch;
-    if (/^[a-zç]$/.test(ch) && shift !== 'off') out = ch.toUpperCase();
+    if (/^\p{Ll}$/u.test(ch) && shift !== 'off') out = ch.toUpperCase();
     if (shift === 'once') shift = 'off';
     let undo = null;
     let status = st.status;
@@ -246,7 +247,7 @@ class Component extends DCLogic {
             label: k.kind === 'shift' && st.shift === 'lock' ? '⇪' : k.label, aria: k.kind === 'char' || k.kind === 'digit' ? k.ch : k.kind === 'space' ? 'space' : k.label,
             pressed,
             style: 'flex:' + k.w + ' 1 0;max-width:' + Math.round(k.w * (r.num ? 220 : 112)) + 'px;background:' + (k.kind === 'shift' && st.shift !== 'off' ? '#EEF1F8;color:#0E1324' : k.kind === 'enter' ? '#1F6FD1' : keyBg(k.kind)) + ';font-size:' + (k.kind === 'char' ? 21 : 15) + 'px' + (k.kind === 'shift' && st.shift === 'lock' ? ';box-shadow:inset 0 -3px 0 #1F6FD1' : ''),
-            down: () => { if (k.kind !== 'char' || !ACCENTS[k.ch]) return; clearTimeout(this.holdT); this.holdT = setTimeout(() => this.setState({ pop: k.ch, status: 'Accents for ' + k.ch }), 450); },
+            down: () => { if (k.kind !== 'char' || !ACCENTS[k.ch] || pass) return; clearTimeout(this.holdT); this.holdT = setTimeout(() => this.setState({ pop: k.ch, status: 'Accents for ' + k.ch }), 450); },
             up: () => clearTimeout(this.holdT),
             press: () => {
               if (this.state.pop && this.state.pop === k.ch) return;
@@ -257,7 +258,7 @@ class Component extends DCLogic {
               else if (k.kind === 'shift') this.shiftKey();
               else if (k.kind === 'page') this.setState({ page: st.page === 'letters' ? 'symbols' : 'letters' });
               else if (k.kind === 'layout') this.setState({ status: 'Layouts: Português, English (US) · hold 🌐 for the list' });
-              else if (k.kind === 'hide') this.setState({ open: false, status: 'Keyboard down · tap the field to bring it back' });
+              else if (k.kind === 'hide') { clearTimeout(this.holdT); this.setState({ open: false, status: 'Keyboard down · tap the field to bring it back' }); }
             }
           };
         })
@@ -271,7 +272,7 @@ class Component extends DCLogic {
         label: s[1], pressed: s[0] === 'hardware' && st.hardware ? 'true' : 'false', style: s[0] === 'hardware' && st.hardware ? 'background:#1F6FD1;border-color:#1F6FD1' : '',
         press: () => {
           if (s[0] === 'hardware') this.setState({ hardware: !st.hardware, open: st.hardware ? st.open : false, status: st.hardware ? 'Keyboard detached · the on-screen one opens on the next field' : 'Keyboard attached · the on-screen one stays down' });
-          if (s[0] === 'hold') { if (!this.state.focus) { this.setState({ status: 'Tap a field first' }); return; } this.setState({ pop: 'a', status: 'Accents for a' }); }
+          if (s[0] === 'hold') { if (!this.state.focus) { this.setState({ status: 'Tap a field first' }); return; } if (pass) { this.setState({ status: 'No accent popover in a password field: it would show the letter' }); return; } this.setState({ pop: 'a', status: 'Accents for a' }); }
           if (s[0] === 'double') { const t = Date.now(); this.setState({ shift: 'lock', lastShift: t, status: 'Capitals locked · ⇧ again to unlock' }); }
         }
       })),
