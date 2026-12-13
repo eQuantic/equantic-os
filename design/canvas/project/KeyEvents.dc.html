@@ -108,7 +108,8 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
 // The rule engine. The same text is in KeyRemap and KeyEvents, and a check keeps the copies equal.
-// In: key events in time order, [key, down (1 or 0), ms]. Out: { sent, quiet }. sent is what the
+// In: key events in time order, [key, down (1 or 0), ms, settings], where settings, when given, is
+// { on, app, device, fkeys } for that event and replaces on and ctx. Out: { sent, quiet }. sent is what the
 // focused app receives, [{ at, key, rules }]: at is the index of the event that sent it, rules the ids
 // that changed it. quiet is every event a rule kept back, [{ at, rule, note }], so nothing vanishes unexplained.
 const TAP_MS = 200, CHORD_MS = 50;
@@ -132,17 +133,24 @@ function remap(seq, on, ctx) {
     out.push({ at, key: mods.concat([k]).join(' '), rules });
   };
   for (let i = 0; i < seq.length; i++) {
-    const [raw, down, t] = seq[i];
+    const [raw, down, t, own] = seq[i];
+    const rules = own ? own.on : on, cx = own || ctx;
     let k = raw, swapped = null;
-    if (on.keychron && ctx.device === 'Keychron K2' && (k === 'Alt' || k === 'Super')) { k = k === 'Alt' ? 'Super' : 'Alt'; swapped = 'keychron'; }
+    if (rules.keychron && cx.device === 'Keychron K2' && (k === 'Alt' || k === 'Super')) { k = k === 'Alt' ? 'Super' : 'Alt'; swapped = 'keychron'; }
     if (down) {
       if (skipDown.has(i)) { hold(i, 'jk', 'Part of J + K'); continue; }
       // Another key while Space waits: Space was typed, not held, so fast typing keeps its order.
-      if (space && !space.used && !ARROWS[k] && !MODS.includes(k)) { const s = space; space = null; send(s.at, 'Space', 'space'); }
-      if (k === 'CapsLock' && on.caps) { caps = { t, used: false }; hold(i, 'caps', 'Waits: Escape if let go within ' + TAP_MS + ' ms, Control with another key'); continue; }
-      if (k === 'Escape' && on.esc) { send(i, 'CapsLock', 'esc'); continue; }
-      if (k === 'AltRight' && on.hyper) { hyper = true; hold(i, 'hyper', 'Hyper, sent with the next key'); continue; }
-      if (k === 'Space' && on.space) { space = { at: i, t, used: false }; hold(i, 'space', 'Waits: Space if let go within ' + TAP_MS + ' ms, arrows with H J K L'); continue; }
+      if (space && !space.used && !ARROWS[k] && !MODS.includes(k)) { space = null; send(i, 'Space', 'space'); }
+      // A layer key pressed soon after Space and let go after it was typing too: “ hello” stays a space and an h.
+      if (space && !space.used && ARROWS[k] && rules.space && t - space.t < TAP_MS) {
+        const upK = seq.findIndex((e, j) => j > i && e[0] === raw && !e[1]);
+        const upS = seq.findIndex((e, j) => j > i && e[0] === 'Space' && !e[1]);
+        if (upS >= 0 && (upK < 0 || upS < upK)) { space = null; send(i, 'Space', 'space'); }
+      }
+      if (k === 'CapsLock' && rules.caps) { caps = { t, used: false }; hold(i, 'caps', 'Waits: Escape if let go within ' + TAP_MS + ' ms, Control with another key'); continue; }
+      if (k === 'Escape' && rules.esc) { send(i, 'CapsLock', 'esc'); continue; }
+      if (k === 'AltRight' && rules.hyper) { hyper = true; hold(i, 'hyper', 'Hyper, sent with the next key'); continue; }
+      if (k === 'Space' && rules.space) { space = { at: i, t, used: false }; hold(i, 'space', 'Waits: Space if let go within ' + TAP_MS + ' ms, arrows with H J K L'); continue; }
       if (k === 'AltRight') k = 'Alt';
       if (MODS.includes(k)) {
         // Counted, so letting go of one Shift while the other is down keeps Shift held.
@@ -151,14 +159,14 @@ function remap(seq, on, ctx) {
         hold(i, swapped, (swapped ? raw + ' is ' + k : k) + ', sent with the next key');
         continue;
       }
-      if (/^Top([1-9]|1[0-2])$/.test(k)) { const n = Number(k.slice(3)); send(i, ctx.fkeys ? 'F' + n : TOP_ROW[n - 1], ctx.fkeys ? 'fkeys' : null); continue; }
-      if ((k === 'J' || k === 'K') && on.jk) {
+      if (/^Top([1-9]|1[0-2])$/.test(k)) { const n = Number(k.slice(3)); send(i, cx.fkeys ? 'F' + n : TOP_ROW[n - 1], cx.fkeys ? 'fkeys' : null); continue; }
+      if ((k === 'J' || k === 'K') && rules.jk) {
         const other = k === 'J' ? 'K' : 'J';
         const n = seq[i + 1];
         if (n && n[1] && n[0] === other && n[2] - t <= CHORD_MS) { send(i, 'Escape', 'jk'); skipDown.add(i + 1); skipUp.push(k, other); continue; }
       }
       if (space && ARROWS[k]) { space.used = true; send(i, ARROWS[k], 'space'); continue; }
-      if (on.term && ctx.app === 'Terminal' && held.has('Super') && !hyper && (k === 'C' || k === 'V')) {
+      if (rules.term && cx.app === 'Terminal' && held.has('Super') && !hyper && (k === 'C' || k === 'V')) {
         out.push({ at: i, key: 'Ctrl Shift ' + k, rules: ['term'].concat(held.get('Super').rule ? [held.get('Super').rule] : []) });
         continue;
       }
@@ -166,19 +174,19 @@ function remap(seq, on, ctx) {
     } else {
       const s = skipUp.indexOf(k);
       if (s >= 0) { skipUp.splice(s, 1); hold(i, 'jk', 'Part of J + K'); continue; }
-      if (k === 'CapsLock' && on.caps) {
+      if (k === 'CapsLock' && rules.caps) {
         const c = caps; caps = null;
         if (c && !c.used && t - c.t < TAP_MS) send(i, 'Escape', 'caps');
         else if (c && !c.used) hold(i, 'caps', 'Caps Lock held alone past ' + TAP_MS + ' ms: a Control with no key sends nothing');
         continue;
       }
-      if (k === 'Space' && on.space) {
+      if (k === 'Space' && rules.space) {
         const sp = space; space = null;
         if (sp && !sp.used && t - sp.t < TAP_MS) send(i, 'Space', 'space');
         else if (sp && !sp.used) hold(i, 'space', 'Space held alone past ' + TAP_MS + ' ms: the layer opened and nothing was pressed on it');
         continue;
       }
-      if (k === 'AltRight' && on.hyper) { hyper = false; continue; }
+      if (k === 'AltRight' && rules.hyper) { hyper = false; continue; }
       const m = k === 'AltRight' ? 'Alt' : k;
       const h = held.get(m);
       if (h && h.n > 1) held.set(m, { n: h.n - 1, rule: h.rule }); else held.delete(m);
@@ -236,29 +244,32 @@ class Component extends DCLogic {
     return hatch;
   }
   analyse() {
-    const rows = [];
-    const ctx = (e) => [e.profile, e.app, e.dev].join('|');
-    let start = 0;
-    for (let i = 1; i <= this.log.length; i++) {
-      if (i < this.log.length && ctx(this.log[i]) === ctx(this.log[start])) continue;
-      const seg = this.log.slice(start, i);
-      const e0 = seg[0];
-      const on = e0.profile ? PROFILES[e0.profile] : {};
-      const res = remap(seg.map((e) => [e.key, e.down, e.t]), on, { app: e0.app, device: e0.dev, fkeys: false });
-      seg.forEach((e, j) => {
-        if (e.hatch) rows.push({ e, sent: [], quiet: [{ rule: null, note: 'Escape hatch: kept from the app, every rule paused' }] });
-        else rows.push({ e, sent: res.sent.filter((o) => o.at === j), quiet: res.quiet.filter((q) => q.at === j) });
-      });
-      start = i;
-    }
-    return rows;
+    // One pass over the whole log, each event with the settings it was pressed under, so a key held
+    // across a change of settings still counts.
+    const res = remap(this.log.map((e) => [e.key, e.down, e.t, { on: e.profile ? PROFILES[e.profile] : {}, app: e.app, device: e.dev, fkeys: false }]), {}, {});
+    return this.log.map((e, j) => e.hatch
+      ? { e, sent: [], quiet: [{ rule: null, note: 'Escape hatch: kept from the app, every rule paused' }] }
+      : { e, sent: res.sent.filter((o) => o.at === j), quiet: res.quiet.filter((q) => q.at === j) });
   }
   onKey(e, down) {
     const st = this.state;
+    // Paused, keys go on as usual: Tab leaves, nothing is kept.
+    if (!st.capturing) { this.setState({ status: 'Capture paused: press Resume to see keys' }); return; }
     if (e.preventDefault) e.preventDefault();
     if (e.stopPropagation) e.stopPropagation();
     if (down && e.repeat) return;
-    if (!st.capturing) { this.setState({ status: 'Capture paused: press Resume to see keys' }); return; }
+    // Escape three times within a second leaves the capture area, so a keyboard alone is never trapped.
+    if (down && e.code === 'Escape') {
+      this.escapes = (this.escapes || []).filter((x) => e.timeStamp - x < 1000).concat([e.timeStamp]);
+      if (this.escapes.length >= 3) {
+        this.escapes = [];
+        this.ingest(e.code, 1, Math.round(e.timeStamp), st);
+        this.down = new Set();
+        if (e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
+        this.setState({ rev: st.rev + 1, focused: false, status: 'Escape three times: left the capture area, Tab goes on from here' });
+        return;
+      }
+    }
     const hatch = this.ingest(e.code, down ? 1 : 0, Math.round(e.timeStamp), st);
     this.setState(hatch ? { rev: st.rev + 1, paused: true, status: 'Both Shift keys + Escape · rules paused until the next login' } : { rev: st.rev + 1, status: (down ? '↓ ' : '↑ ') + nameOf(e.code) });
   }
@@ -306,7 +317,7 @@ class Component extends DCLogic {
       onBlur: () => { this.down = new Set(); this.setState({ focused: false }); },
       capStyle: 'display:flex;align-items:center;gap:14px;padding:0 16px;height:56px;border-radius:12px;cursor:text;outline:none;background:' + (st.focused && st.capturing ? 'rgba(31,111,209,.14)' : 'rgba(255,255,255,.04)') + ';border:1px ' + (st.focused ? 'solid #1F6FD1' : 'dashed rgba(255,255,255,.22)'),
       capTitle: !st.capturing ? 'Capture paused' : st.focused ? 'Listening' : 'Click here, then press keys',
-      capNote: st.focused ? 'Keys stay in this window: Tab, Space and Escape too. Click outside to stop.' : 'This window sees keys only while it is in front',
+      capNote: st.focused ? 'Keys stay here, Tab and Escape too. Escape three times, or click outside, to leave.' : 'This window sees keys only while it is in front',
       downNow: Array.from(this.down).map((c) => ({ label: nameOf(c) })),
       noneDown: this.down.size === 0,
       paused: st.paused,

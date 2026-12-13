@@ -18,6 +18,7 @@ assert(run('Hold Caps Lock alone') === '' && v().nothingOut && v().because.start
 assert(run('Space + H J K L') === '←, ↓, ↑, →', 'holding Space turns H J K L into arrows');
 assert(run('Tap Space') === 'Space', 'a tapped Space is still a space');
 assert(run('Fast typing: Space, B') === 'Space, B', 'fast typing keeps its order: the space comes before the B');
+assert(run('Fast typing: Space, H') === 'Space, H', 'typing “ h” fast stays a space and an h, not an arrow');
 assert(run('J + K together') === 'J, K', 'with J + K off, both letters pass');
 assert(run('Right Alt + T') === 'Ctrl Alt Shift Super T', 'Right Alt is Hyper');
 assert(run('Super + C') === 'Ctrl Shift C' && v().because.includes('Super C and Super V'), 'in Terminal, Super C copies with Ctrl Shift C');

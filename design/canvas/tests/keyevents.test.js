@@ -90,10 +90,38 @@ v().clear();
 [['ShiftLeft', 1], ['ShiftRight', 1], ['ShiftRight', 0], ['KeyA', 1], ['KeyA', 0], ['ShiftLeft', 0]].forEach(([code, d], i) => (d ? v().onKeyDown : v().onKeyUp)(ev(code, 5000 + i * 30)));
 assert(v().rows.find((x) => x.pressed === '↓ A').sent[0].key === 'Shift A', 'with Left Shift still down, A arrives as Shift A');
 
+// The Space typed before a fast letter leaves with that letter, and a quick hold still opens the layer.
+v().clear();
+[['Space', 1], ['KeyB', 1], ['Space', 0], ['KeyB', 0]].forEach(([code, d], i) => (d ? v().onKeyDown : v().onKeyUp)(ev(code, 6000 + i * 30)));
+assert(v().rows.find((x) => x.pressed === '↓ B').sent.map((o) => o.key).join() === 'Space,B' && v().rows.find((x) => x.pressed === '↓ Space').sent.length === 0, 'a typed Space shows on the row of the key that let it go');
+v().clear();
+[['Space', 1, 0], ['KeyH', 1, 100], ['KeyH', 0, 150], ['Space', 0, 300]].forEach(([code, d, dt]) => (d ? v().onKeyDown : v().onKeyUp)(ev(code, 7000 + dt)));
+assert(v().rows.find((x) => x.pressed === '↓ H').sent.map((o) => o.key).join() === '←', 'H let go while Space is held is an arrow, even within 200 ms');
+
+// A key held across a change of settings still counts.
+v().clear();
+v().onKeyDown(ev('CapsLock', 8000));
+v().setApp({ target: { value: 'Firefox' } });
+v().onKeyDown(ev('KeyC', 8100)); v().onKeyUp(ev('KeyC', 8150)); v().onKeyUp(ev('CapsLock', 8300));
+assert(v().rows.find((x) => x.pressed === '↓ C').sent[0].key === 'Ctrl C', 'Caps Lock held while the settings change still makes Ctrl C');
+v().setApp({ target: { value: 'Terminal' } });
+
+// Escape three times leaves the capture area; nothing traps a keyboard.
+v().clear(); v().onFocus();
+let blurred = 0;
+const tgt = { blur: () => { blurred++; } };
+[0, 200, 400].forEach((dt) => { v().onKeyDown(ev('Escape', 9000 + dt, { currentTarget: tgt })); v().onKeyUp(ev('Escape', 9050 + dt, { currentTarget: tgt })); });
+assert(blurred === 1 && !c.state.focused && v().capTitle === 'Click here, then press keys', 'Escape three times within a second leaves the capture area');
+v().toggleCapture();
+prevented = 0; v().onKeyDown(ev('Tab', 9800));
+assert(prevented === 0, 'while capture is paused, Tab moves on as usual');
+v().toggleCapture();
+
 // Pausing capture, leaving the window.
+const LOGN = c.log.length + 0;
 v().toggleCapture();
 sim('Tap Caps Lock'); v().onKeyDown(ev('KeyZ', 9000));
-assert(c.log.length === 6 && v().captureLabel === 'Resume' && v().capTitle === 'Capture paused', 'paused capture logs nothing');
+assert(c.log.length === LOGN && v().captureLabel === 'Resume' && v().capTitle === 'Capture paused', 'paused capture logs nothing');
 v().toggleCapture();
 v().onKeyDown(ev('KeyZ', 9100));
 v().onBlur();

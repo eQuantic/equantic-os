@@ -71,7 +71,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
                 <label class="mono" style="color:#a4acc0">App <select value="{{app}}" onChange="{{setApp}}" style="background:#1b2234;color:#eef1f8;border:1px solid rgba(255,255,255,.16);border-radius:6px;height:24px"><option value="Terminal">Terminal</option><option value="Firefox">Firefox</option></select></label>
                 <label class="mono" style="color:#a4acc0">Keyboard <select value="{{device}}" onChange="{{setDevice}}" style="background:#1b2234;color:#eef1f8;border:1px solid rgba(255,255,255,.16);border-radius:6px;height:24px"><option value="Built-in keyboard">Built-in</option><option value="Keychron K2">Keychron K2</option></select></label>
               </div>
-              <div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{scenarios}}" as="s" hint-placeholder-count="12"><button class="try" aria-pressed="{{s.pressed}}" onClick="{{s.run}}" style="{{s.style}}">{{s.label}}</button></sc-for></div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{scenarios}}" as="s" hint-placeholder-count="13"><button class="try" aria-pressed="{{s.pressed}}" onClick="{{s.run}}" style="{{s.style}}">{{s.label}}</button></sc-for></div>
               <div style="display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:10px;background:rgba(0,0,0,.25)">
                 <span class="mono" style="color:#a4acc0">Pressed</span>
                 <div style="display:flex;flex-wrap:wrap;gap:5px;min-height:24px"><sc-for list="{{inKeys}}" as="k" hint-placeholder-count="4"><span class="kc" style="{{k.style}}">{{k.label}}</span></sc-for></div>
@@ -108,7 +108,8 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
 // The rule engine. The same text is in KeyRemap and KeyEvents, and a check keeps the copies equal.
-// In: key events in time order, [key, down (1 or 0), ms]. Out: { sent, quiet }. sent is what the
+// In: key events in time order, [key, down (1 or 0), ms, settings], where settings, when given, is
+// { on, app, device, fkeys } for that event and replaces on and ctx. Out: { sent, quiet }. sent is what the
 // focused app receives, [{ at, key, rules }]: at is the index of the event that sent it, rules the ids
 // that changed it. quiet is every event a rule kept back, [{ at, rule, note }], so nothing vanishes unexplained.
 const TAP_MS = 200, CHORD_MS = 50;
@@ -132,17 +133,24 @@ function remap(seq, on, ctx) {
     out.push({ at, key: mods.concat([k]).join(' '), rules });
   };
   for (let i = 0; i < seq.length; i++) {
-    const [raw, down, t] = seq[i];
+    const [raw, down, t, own] = seq[i];
+    const rules = own ? own.on : on, cx = own || ctx;
     let k = raw, swapped = null;
-    if (on.keychron && ctx.device === 'Keychron K2' && (k === 'Alt' || k === 'Super')) { k = k === 'Alt' ? 'Super' : 'Alt'; swapped = 'keychron'; }
+    if (rules.keychron && cx.device === 'Keychron K2' && (k === 'Alt' || k === 'Super')) { k = k === 'Alt' ? 'Super' : 'Alt'; swapped = 'keychron'; }
     if (down) {
       if (skipDown.has(i)) { hold(i, 'jk', 'Part of J + K'); continue; }
       // Another key while Space waits: Space was typed, not held, so fast typing keeps its order.
-      if (space && !space.used && !ARROWS[k] && !MODS.includes(k)) { const s = space; space = null; send(s.at, 'Space', 'space'); }
-      if (k === 'CapsLock' && on.caps) { caps = { t, used: false }; hold(i, 'caps', 'Waits: Escape if let go within ' + TAP_MS + ' ms, Control with another key'); continue; }
-      if (k === 'Escape' && on.esc) { send(i, 'CapsLock', 'esc'); continue; }
-      if (k === 'AltRight' && on.hyper) { hyper = true; hold(i, 'hyper', 'Hyper, sent with the next key'); continue; }
-      if (k === 'Space' && on.space) { space = { at: i, t, used: false }; hold(i, 'space', 'Waits: Space if let go within ' + TAP_MS + ' ms, arrows with H J K L'); continue; }
+      if (space && !space.used && !ARROWS[k] && !MODS.includes(k)) { space = null; send(i, 'Space', 'space'); }
+      // A layer key pressed soon after Space and let go after it was typing too: “ hello” stays a space and an h.
+      if (space && !space.used && ARROWS[k] && rules.space && t - space.t < TAP_MS) {
+        const upK = seq.findIndex((e, j) => j > i && e[0] === raw && !e[1]);
+        const upS = seq.findIndex((e, j) => j > i && e[0] === 'Space' && !e[1]);
+        if (upS >= 0 && (upK < 0 || upS < upK)) { space = null; send(i, 'Space', 'space'); }
+      }
+      if (k === 'CapsLock' && rules.caps) { caps = { t, used: false }; hold(i, 'caps', 'Waits: Escape if let go within ' + TAP_MS + ' ms, Control with another key'); continue; }
+      if (k === 'Escape' && rules.esc) { send(i, 'CapsLock', 'esc'); continue; }
+      if (k === 'AltRight' && rules.hyper) { hyper = true; hold(i, 'hyper', 'Hyper, sent with the next key'); continue; }
+      if (k === 'Space' && rules.space) { space = { at: i, t, used: false }; hold(i, 'space', 'Waits: Space if let go within ' + TAP_MS + ' ms, arrows with H J K L'); continue; }
       if (k === 'AltRight') k = 'Alt';
       if (MODS.includes(k)) {
         // Counted, so letting go of one Shift while the other is down keeps Shift held.
@@ -151,14 +159,14 @@ function remap(seq, on, ctx) {
         hold(i, swapped, (swapped ? raw + ' is ' + k : k) + ', sent with the next key');
         continue;
       }
-      if (/^Top([1-9]|1[0-2])$/.test(k)) { const n = Number(k.slice(3)); send(i, ctx.fkeys ? 'F' + n : TOP_ROW[n - 1], ctx.fkeys ? 'fkeys' : null); continue; }
-      if ((k === 'J' || k === 'K') && on.jk) {
+      if (/^Top([1-9]|1[0-2])$/.test(k)) { const n = Number(k.slice(3)); send(i, cx.fkeys ? 'F' + n : TOP_ROW[n - 1], cx.fkeys ? 'fkeys' : null); continue; }
+      if ((k === 'J' || k === 'K') && rules.jk) {
         const other = k === 'J' ? 'K' : 'J';
         const n = seq[i + 1];
         if (n && n[1] && n[0] === other && n[2] - t <= CHORD_MS) { send(i, 'Escape', 'jk'); skipDown.add(i + 1); skipUp.push(k, other); continue; }
       }
       if (space && ARROWS[k]) { space.used = true; send(i, ARROWS[k], 'space'); continue; }
-      if (on.term && ctx.app === 'Terminal' && held.has('Super') && !hyper && (k === 'C' || k === 'V')) {
+      if (rules.term && cx.app === 'Terminal' && held.has('Super') && !hyper && (k === 'C' || k === 'V')) {
         out.push({ at: i, key: 'Ctrl Shift ' + k, rules: ['term'].concat(held.get('Super').rule ? [held.get('Super').rule] : []) });
         continue;
       }
@@ -166,19 +174,19 @@ function remap(seq, on, ctx) {
     } else {
       const s = skipUp.indexOf(k);
       if (s >= 0) { skipUp.splice(s, 1); hold(i, 'jk', 'Part of J + K'); continue; }
-      if (k === 'CapsLock' && on.caps) {
+      if (k === 'CapsLock' && rules.caps) {
         const c = caps; caps = null;
         if (c && !c.used && t - c.t < TAP_MS) send(i, 'Escape', 'caps');
         else if (c && !c.used) hold(i, 'caps', 'Caps Lock held alone past ' + TAP_MS + ' ms: a Control with no key sends nothing');
         continue;
       }
-      if (k === 'Space' && on.space) {
+      if (k === 'Space' && rules.space) {
         const sp = space; space = null;
         if (sp && !sp.used && t - sp.t < TAP_MS) send(i, 'Space', 'space');
         else if (sp && !sp.used) hold(i, 'space', 'Space held alone past ' + TAP_MS + ' ms: the layer opened and nothing was pressed on it');
         continue;
       }
-      if (k === 'AltRight' && on.hyper) { hyper = false; continue; }
+      if (k === 'AltRight' && rules.hyper) { hyper = false; continue; }
       const m = k === 'AltRight' ? 'Alt' : k;
       const h = held.get(m);
       if (h && h.n > 1) held.set(m, { n: h.n - 1, rule: h.rule }); else held.delete(m);
@@ -214,6 +222,7 @@ const SCENARIOS = [
   ['Space + H J K L', [['Space', 1, 0], ['H', 1, 220], ['H', 0, 260], ['J', 1, 300], ['J', 0, 340], ['K', 1, 380], ['K', 0, 420], ['L', 1, 460], ['L', 0, 500], ['Space', 0, 560]]],
   ['Tap Space', [['Space', 1, 0], ['Space', 0, 90]]],
   ['Fast typing: Space, B', [['Space', 1, 0], ['B', 1, 40], ['Space', 0, 70], ['B', 0, 110]]],
+  ['Fast typing: Space, H', [['Space', 1, 0], ['H', 1, 40], ['Space', 0, 70], ['H', 0, 110]]],
   ['J + K together', [['J', 1, 0], ['K', 1, 20], ['J', 0, 80], ['K', 0, 90]]],
   ['J, then K', [['J', 1, 0], ['J', 0, 60], ['K', 1, 200], ['K', 0, 260]]],
   ['Right Alt + T', [['AltRight', 1, 0], ['T', 1, 100], ['T', 0, 150], ['AltRight', 0, 200]]],
