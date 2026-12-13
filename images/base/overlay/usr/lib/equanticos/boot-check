@@ -1,14 +1,40 @@
 #!/bin/sh
 # Reports on the console whether the boot reached a clean state: every unit
-# started, none failed. Test boots power off afterwards.
+# started, none failed. Disk images (/etc/equanticos/expect-disk) must also
+# have booted the intended way. Test boots power off afterwards.
 
 state="$(systemctl is-system-running --wait 2>/dev/null)"
 version="$(systemctl --version | head -n 1)"
+problems=""
+facts=""
 
-if [ "$state" = running ]; then
-    echo "EQUANTICOS_BOOT_OK init=\"$version\" kernel=$(uname -r) state=$state"
+mount_field() { awk -v m="$1" -v f="$2" '$2 == m { v = $f } END { print v }' /proc/self/mounts; }
+
+if [ -e /etc/equanticos/expect-disk ]; then
+    usr_fs="$(mount_field /usr 3)"
+    root_fs="$(mount_field / 3)"
+    usr_dev="$(readlink -f "$(mount_field /usr 1)")"
+    usr_slot="?"
+    for link in /dev/disk/by-partlabel/*; do
+        [ "$(readlink -f "$link")" = "$usr_dev" ] && usr_slot="${link##*/}"
+    done
+    [ "$usr_fs" = erofs ] || problems="$problems /usr-is-${usr_fs:-unmounted}"
+    [ "$root_fs" = ext4 ] || problems="$problems root-is-${root_fs:-unknown}"
+    # systemd-boot leaves its name in an EFI variable.
+    if ls /sys/firmware/efi/efivars/LoaderInfo-* >/dev/null 2>&1; then
+        loader=systemd-boot
+    else
+        loader=none
+        problems="$problems not-booted-by-systemd-boot"
+    fi
+    facts=" usr=$usr_fs:$usr_slot root=$root_fs loader=$loader"
+fi
+
+if [ "$state" = running ] && [ -z "$problems" ]; then
+    echo "EQUANTICOS_BOOT_OK init=\"$version\" kernel=$(uname -r) state=$state$facts"
 else
-    echo "EQUANTICOS_BOOT_FAIL state=$state; failed units:"
+    echo "EQUANTICOS_BOOT_FAIL state=$state problems:${problems:- none}$facts"
+    echo "failed units:"
     systemctl --failed --no-legend --plain --no-pager
     # Their own words, so the failure can be fixed without a rerun.
     for unit in $(systemctl --failed --no-legend --plain --no-pager | cut -d' ' -f1); do

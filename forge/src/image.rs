@@ -1,8 +1,9 @@
 use crate::build::{self, Layout};
 use crate::recipe::Repo;
-use crate::util::{fresh_dir, run, unpack};
+use crate::util::{fresh_dir, remove_path, run, unpack};
 use anyhow::{Context, Result, bail};
 use serde::Deserialize;
+use sha2::{Digest, Sha256};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -15,11 +16,26 @@ pub struct ImageFile {
     pub kernel: String,
     /// Recipes unpacked into the root filesystem, in this order.
     pub packages: Vec<String>,
+    /// Kernel command line. In a disk image `@VERSION@` becomes its version.
     pub cmdline: String,
+    /// Folders copied over the root filesystem, in this order, relative to
+    /// images/. Defaults to the image's own overlay/.
+    pub overlays: Option<Vec<String>>,
     /// Drop headers, static libraries and documentation from the image.
     #[serde(default)]
     pub strip_dev: bool,
+    /// Present for a bootable GPT disk; absent for a kernel plus initramfs.
+    pub disk: Option<DiskSpec>,
     pub test: Option<TestSpec>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DiskSpec {
+    /// The OS version this image ships. It names the /usr slot and the UKI.
+    pub version: String,
+    /// Recipes in the initrd, which finds and mounts / and /usr.
+    pub initrd_packages: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -31,7 +47,7 @@ pub struct TestSpec {
     #[serde(default)]
     pub fail: Vec<String>,
     pub timeout_secs: u64,
-    /// Appended to the kernel command line for test boots.
+    /// Added to the kernel command line for test boots.
     #[serde(default)]
     pub cmdline: String,
 }
@@ -39,17 +55,33 @@ pub struct TestSpec {
 pub struct Image {
     pub file: ImageFile,
     pub dir: PathBuf,
+    images_dir: PathBuf,
 }
 
-pub struct Assembled {
-    pub dir: PathBuf,
-    pub kernel: PathBuf,
-    pub initramfs: PathBuf,
+pub enum Assembled {
+    /// Booted by QEMU directly: `-kernel` and `-initrd`.
+    Kernel {
+        dir: PathBuf,
+        kernel: PathBuf,
+        initramfs: PathBuf,
+        cmdline: String,
+    },
+    /// A GPT disk booted by UEFI firmware.
+    Disk { dir: PathBuf, disk: PathBuf },
+}
+
+impl Assembled {
+    pub fn dir(&self) -> &Path {
+        match self {
+            Assembled::Kernel { dir, .. } | Assembled::Disk { dir, .. } => dir,
+        }
+    }
 }
 
 impl Image {
     pub fn load(root: &Path, name: &str) -> Result<Self> {
-        let dir = root.join("images").join(name);
+        let images_dir = root.join("images");
+        let dir = images_dir.join(name);
         let manifest = dir.join("image.toml");
         let text = fs::read_to_string(&manifest)
             .with_context(|| format!("read {}", manifest.display()))?;
@@ -58,91 +90,276 @@ impl Image {
         if file.name != name {
             bail!("{}: name '{}' must be '{name}'", manifest.display(), file.name);
         }
-        Ok(Image { file, dir })
+        Ok(Image {
+            file,
+            dir,
+            images_dir,
+        })
     }
 
-    /// Builds what the image needs and packs it as a kernel plus initramfs.
     pub fn assemble(&self, repo: &Repo, layout: &Layout) -> Result<Assembled> {
         let mut wanted = self.file.packages.clone();
         wanted.push(self.file.kernel.clone());
+        if let Some(disk) = &self.file.disk {
+            wanted.extend(disk.initrd_packages.iter().cloned());
+        }
         build::build(repo, layout, &wanted)?;
 
         let name = &self.file.name;
         println!("  image   {name}");
-        let rootfs = layout.work.join(format!("image-{name}"));
-        fresh_dir(&rootfs)?;
-        for package in &self.file.packages {
-            unpack(&layout.package(repo, package), &rootfs)?;
-        }
-        if self.file.strip_dev {
-            strip_dev(&rootfs)?;
-        }
-        let overlay = self.dir.join("overlay");
-        if overlay.is_dir() {
-            run(Command::new("cp").arg("-a").arg(overlay.join(".")).arg(&rootfs))?;
-        }
-        // The kernel opens /dev/console before it runs /init; without it
-        // init starts with no stdout and the boot looks silent.
-        let dev = rootfs.join("dev");
-        fs::create_dir_all(&dev)?;
-        for (node, major, minor) in [("console", "5", "1"), ("null", "1", "3")] {
-            let path = dev.join(node);
-            if !path.exists() {
-                run(Command::new("mknod")
-                    .args(["-m", "600"])
-                    .arg(&path)
-                    .args(["c", major, minor]))?;
-            }
-        }
-        if !rootfs.join("init").is_file() {
-            bail!("image {name} has no /init");
-        }
+        let out = layout.out.join("images").join(name);
+        fs::create_dir_all(&out)?;
+        let kernel = self.kernel(repo, layout, &out)?;
 
-        let dir = layout.out.join("images").join(name);
-        fs::create_dir_all(&dir)?;
-        let kernel_src = layout.work.join(format!("kernel-{name}"));
-        fresh_dir(&kernel_src)?;
-        unpack(&layout.package(repo, &self.file.kernel), &kernel_src)?;
-        let vmlinuz = kernel_src.join("boot/vmlinuz");
+        let overlays: Vec<PathBuf> = match &self.file.overlays {
+            Some(list) => list.iter().map(|o| self.images_dir.join(o)).collect(),
+            None => vec![self.dir.join("overlay")],
+        };
+        let rootfs = layout.work.join(format!("image-{name}"));
+        self.populate(repo, layout, &rootfs, &self.file.packages, &overlays)?;
+
+        match &self.file.disk {
+            None => {
+                add_console_nodes(&rootfs)?;
+                if !rootfs.join("init").is_file() {
+                    bail!("image {name} has no /init");
+                }
+                let initramfs = out.join("initramfs.cpio.gz");
+                pack_cpio(&rootfs, &initramfs)?;
+                fs::remove_dir_all(&rootfs)?;
+                report(&[("kernel", &kernel), ("initramfs", &initramfs)]);
+                Ok(Assembled::Kernel {
+                    dir: out,
+                    kernel,
+                    initramfs,
+                    cmdline: self.file.cmdline.clone(),
+                })
+            }
+            Some(spec) => self.disk(repo, layout, spec, &rootfs, &kernel, &out),
+        }
+    }
+
+    fn kernel(&self, repo: &Repo, layout: &Layout, out: &Path) -> Result<PathBuf> {
+        let unpacked = layout.work.join(format!("kernel-{}", self.file.name));
+        fresh_dir(&unpacked)?;
+        unpack(&layout.package(repo, &self.file.kernel), &unpacked)?;
+        let vmlinuz = unpacked.join("boot/vmlinuz");
         if !vmlinuz.is_file() {
             bail!("recipe {} did not install /boot/vmlinuz", self.file.kernel);
         }
-        let kernel = dir.join("vmlinuz");
+        let kernel = out.join("vmlinuz");
         fs::copy(&vmlinuz, &kernel)?;
-        fs::remove_dir_all(&kernel_src)?;
+        fs::remove_dir_all(&unpacked)?;
+        Ok(kernel)
+    }
 
-        let initramfs = dir.join("initramfs.cpio.gz");
-        // Paths go in as arguments, never into the script text.
-        run(Command::new("bash")
-            .args([
-                "-e",
-                "-o",
-                "pipefail",
-                "-c",
-                r#"cd "$1" && find . -print0 | LC_ALL=C sort -z \
-                   | cpio --null --create --format=newc --owner=0:0 --quiet \
-                   | gzip -9n > "$2""#,
-                "pack-initramfs",
-            ])
-            .arg(&rootfs)
-            .arg(&initramfs))?;
-        fs::write(dir.join("cmdline"), &self.file.cmdline)?;
-        fs::remove_dir_all(&rootfs)?;
+    /// Unpacks packages into a fresh tree and copies the overlays over it.
+    fn populate(
+        &self,
+        repo: &Repo,
+        layout: &Layout,
+        tree: &Path,
+        packages: &[String],
+        overlays: &[PathBuf],
+    ) -> Result<()> {
+        fresh_dir(tree)?;
+        for package in packages {
+            unpack(&layout.package(repo, package), tree)?;
+        }
+        if self.file.strip_dev {
+            strip_dev(tree)?;
+        }
+        for overlay in overlays {
+            if !overlay.is_dir() {
+                bail!("overlay {} does not exist", overlay.display());
+            }
+            run(Command::new("cp").arg("-a").arg(overlay.join(".")).arg(tree))?;
+        }
+        Ok(())
+    }
 
-        let size = |p: &Path| fs::metadata(p).map(|m| m.len() / 1024).unwrap_or(0);
-        println!("          kernel    {} KiB", size(&kernel));
-        println!("          initramfs {} KiB", size(&initramfs));
-        Ok(Assembled {
-            dir,
-            kernel,
-            initramfs,
+    /// GPT disk: ESP (systemd-boot + UKI), /usr slots A and B (erofs) and a
+    /// writable root (ext4). The UKI's command line names its /usr slot, so
+    /// switching versions is booting a different UKI.
+    fn disk(
+        &self,
+        repo: &Repo,
+        layout: &Layout,
+        spec: &DiskSpec,
+        rootfs: &Path,
+        kernel: &Path,
+        out: &Path,
+    ) -> Result<Assembled> {
+        let name = &self.file.name;
+        let version = &spec.version;
+        let staging = layout.work.join(format!("disk-{name}"));
+        fresh_dir(&staging)?;
+
+        // /usr gets its own partition; root keeps an empty mount point.
+        let usr = staging.join("usr");
+        fs::rename(rootfs.join("usr"), &usr)?;
+        fs::create_dir(rootfs.join("usr"))?;
+        fs::create_dir_all(rootfs.join("efi"))?;
+        let root_tree = staging.join("rootfs");
+        fs::rename(rootfs, &root_tree)?;
+
+        // The initrd: systemd finds root and /usr, mounts them, switches root.
+        let initrd_tree = layout.work.join(format!("initrd-{name}"));
+        self.populate(
+            repo,
+            layout,
+            &initrd_tree,
+            &spec.initrd_packages,
+            &[self.dir.join("initrd-overlay")],
+        )?;
+        add_console_nodes(&initrd_tree)?;
+        // Nothing creates users in the initrd, yet its units name groups
+        // (systemd-journal...). The toolbox's sysusers only reads the tree's
+        // sysusers.d and writes /etc/passwd and /etc/group: no target code runs.
+        run(Command::new("systemd-sysusers").arg(format!("--root={}", initrd_tree.display())))?;
+        if !initrd_tree.join("init").is_file() || !initrd_tree.join("etc/initrd-release").is_file() {
+            bail!("the initrd of {name} needs /init and /etc/initrd-release");
+        }
+        let initrd = out.join("initrd.cpio.gz");
+        pack_cpio(&initrd_tree, &initrd)?;
+        fs::remove_dir_all(&initrd_tree)?;
+
+        // ESP: the image's esp/ files, systemd-boot, and the UKI.
+        let esp = staging.join("esp");
+        fs::create_dir_all(esp.join("EFI/BOOT"))?;
+        fs::create_dir_all(esp.join("EFI/systemd"))?;
+        fs::create_dir_all(esp.join("EFI/Linux"))?;
+        let esp_files = self.dir.join("esp");
+        if esp_files.is_dir() {
+            run(Command::new("cp").arg("-a").arg(esp_files.join(".")).arg(&esp))?;
+        }
+        let efi_dir = usr.join("lib/systemd/boot/efi");
+        let boot_loader = efi_dir.join("systemd-bootx64.efi");
+        fs::copy(&boot_loader, esp.join("EFI/BOOT/BOOTX64.EFI"))
+            .with_context(|| format!("copy {}", boot_loader.display()))?;
+        fs::copy(&boot_loader, esp.join("EFI/systemd/systemd-bootx64.efi"))?;
+
+        let cmdline = self.file.cmdline.replace("@VERSION@", version);
+        let uki = esp.join(format!("EFI/Linux/equanticos_{version}.efi"));
+        // ukify comes from our own systemd build, run by the toolbox's python.
+        run(Command::new("python3")
+            .arg(usr.join("bin/ukify"))
+            .arg("build")
+            .arg("--linux")
+            .arg(kernel)
+            .arg("--initrd")
+            .arg(&initrd)
+            .arg("--cmdline")
+            .arg(&cmdline)
+            .arg(format!("--os-release=@{}", usr.join("lib/os-release").display()))
+            .arg("--stub")
+            .arg(efi_dir.join("linuxx64.efi.stub"))
+            .arg("--output")
+            .arg(&uki))?;
+        fs::copy(&uki, out.join(uki.file_name().unwrap()))?;
+
+        // Partition definitions, with the version filled in.
+        let definitions = staging.join("repart.d");
+        fs::create_dir(&definitions)?;
+        let source = self.dir.join("repart.d");
+        for entry in fs::read_dir(&source).with_context(|| format!("read {}", source.display()))? {
+            let path = entry?.path();
+            if path.extension().is_some_and(|e| e == "conf") {
+                let text = fs::read_to_string(&path)?.replace("@VERSION@", version);
+                // Bare root/usr types mean "the architecture repart runs on",
+                // which is the build machine, not the target.
+                for line in text.lines() {
+                    let value = line.trim().strip_prefix("Type=").unwrap_or("");
+                    if ["root", "usr", "root-verity", "usr-verity"].contains(&value) {
+                        bail!(
+                            "{}: Type={value} depends on the build machine; name the architecture (e.g. {value}-x86-64)",
+                            path.display()
+                        );
+                    }
+                }
+                fs::write(definitions.join(path.file_name().unwrap()), text)?;
+            }
+        }
+
+        let disk = out.join("disk.raw");
+        remove_path(&disk)?;
+        // TMPDIR: repart stages each filesystem in a temp file, which belongs
+        // in the work tmpfs, not in the container's layer on the host disk.
+        run(Command::new("systemd-repart")
+            .env("TMPDIR", &layout.work)
+            .args(["--empty=create", "--size=auto", "--offline=yes", "--dry-run=no"])
+            .args(["--no-pager", "--json=off"])
+            .arg(format!("--seed={}", seed(name, version)))
+            .arg(format!("--definitions={}", definitions.display()))
+            .arg(format!("--copy-source={}", staging.display()))
+            .arg(&disk))?;
+        fs::remove_dir_all(&staging)?;
+
+        report(&[("initrd", &initrd), ("uki", &uki_out(out, version)), ("disk", &disk)]);
+        Ok(Assembled::Disk {
+            dir: out.to_path_buf(),
+            disk,
         })
+    }
+}
+
+fn uki_out(out: &Path, version: &str) -> PathBuf {
+    out.join(format!("equanticos_{version}.efi"))
+}
+
+/// Partition and filesystem UUIDs derive from this, so the same inputs give
+/// the same disk layout.
+fn seed(name: &str, version: &str) -> String {
+    let hash = Sha256::digest(format!("equanticos/{name}/{version}"));
+    let h = crate::util::hex(&hash[..16]);
+    format!("{}-{}-{}-{}-{}", &h[0..8], &h[8..12], &h[12..16], &h[16..20], &h[20..32])
+}
+
+/// The kernel opens /dev/console before it runs /init; without it init starts
+/// with no stdout and the boot looks silent.
+fn add_console_nodes(tree: &Path) -> Result<()> {
+    let dev = tree.join("dev");
+    fs::create_dir_all(&dev)?;
+    for (node, major, minor) in [("console", "5", "1"), ("null", "1", "3")] {
+        let path = dev.join(node);
+        if !path.exists() {
+            run(Command::new("mknod")
+                .args(["-m", "600"])
+                .arg(&path)
+                .args(["c", major, minor]))?;
+        }
+    }
+    Ok(())
+}
+
+fn pack_cpio(tree: &Path, output: &Path) -> Result<()> {
+    // Paths go in as arguments, never into the script text.
+    run(Command::new("bash")
+        .args([
+            "-e",
+            "-o",
+            "pipefail",
+            "-c",
+            r#"cd "$1" && find . -print0 | LC_ALL=C sort -z \
+               | cpio --null --create --format=newc --owner=0:0 --quiet \
+               | gzip -9n > "$2""#,
+            "pack-cpio",
+        ])
+        .arg(tree)
+        .arg(output))
+}
+
+fn report(files: &[(&str, &Path)]) {
+    for (what, path) in files {
+        // Apparent size; the disk image is sparse and takes less.
+        let size = fs::metadata(path).map(|m| m.len() / 1024).unwrap_or(0);
+        println!("          {what:<9} {size} KiB  {}", path.display());
     }
 }
 
 fn strip_dev(rootfs: &Path) -> Result<()> {
     for dir in ["usr/include", "usr/share/man", "usr/share/info", "usr/share/doc"] {
-        crate::util::remove_path(&rootfs.join(dir))?;
+        remove_path(&rootfs.join(dir))?;
     }
     fn walk(dir: &Path) -> Result<()> {
         for entry in fs::read_dir(dir)? {

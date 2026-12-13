@@ -1,0 +1,17 @@
+name = "disk"
+kernel = "linux"
+packages = ["filesystem", "glibc", "gcc-runtime", "util-linux", "busybox", "systemd"]
+overlays = ["base/overlay", "disk/overlay"]
+# Each UKI mounts its own /usr slot: booting another UKI is switching version.
+cmdline = "root=PARTLABEL=equanticos-root rootfstype=ext4 rw mount.usr=PARTLABEL=equanticos_@VERSION@ mount.usrfstype=erofs mount.usrflags=ro console=ttyS0 panic=-1"
+strip_dev = true
+
+[disk]
+version = "0.1"
+initrd_packages = ["filesystem", "glibc", "gcc-runtime", "util-linux", "busybox", "systemd"]
+
+[test]
+pass = "EQUANTICOS_BOOT_OK"
+fail = ["EQUANTICOS_BOOT_FAIL", "Kernel panic", "Freezing execution", "emergency mode", "UEFI Interactive Shell"]
+timeout_secs = 400
+cmdline = "equanticos.test=1"

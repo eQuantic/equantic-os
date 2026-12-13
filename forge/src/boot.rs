@@ -6,22 +6,61 @@ use std::process::{Child, Command, Stdio};
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
-fn qemu(image: &Assembled, cmdline: &str) -> Command {
+const OVMF_CODE: &str = "/usr/share/OVMF/OVMF_CODE_4M.fd";
+const OVMF_VARS: &str = "/usr/share/OVMF/OVMF_VARS_4M.fd";
+
+/// `extra` is added to the kernel command line. A disk image carries its
+/// command line inside the UKI, so there it goes through SMBIOS, which
+/// systemd-stub appends when Secure Boot is off.
+/// `scratch` boots a disk without writing to it (test boots).
+fn qemu(image: &Assembled, extra: &str, scratch: bool) -> Result<Command> {
     let mut cmd = Command::new("qemu-system-x86_64");
     cmd.args(["-machine", "q35", "-cpu", "max", "-m", "1024", "-smp", "2"])
-        .args(["-nographic", "-no-reboot"])
-        .arg("-kernel")
-        .arg(&image.kernel)
-        .arg("-initrd")
-        .arg(&image.initramfs)
-        .args(["-append", cmdline]);
-    cmd
+        .args(["-nographic", "-no-reboot"]);
+    match image {
+        Assembled::Kernel {
+            kernel,
+            initramfs,
+            cmdline,
+            ..
+        } => {
+            let cmdline = format!("{cmdline} {extra}");
+            cmd.arg("-kernel")
+                .arg(kernel)
+                .arg("-initrd")
+                .arg(initramfs)
+                .args(["-append", cmdline.trim()]);
+        }
+        Assembled::Disk { dir, disk } => {
+            // The firmware's variable store lives next to the disk, so boot
+            // entries persist across `run`s like on a real machine.
+            let vars = dir.join("efivars.fd");
+            if !vars.exists() {
+                std::fs::copy(OVMF_VARS, &vars)?;
+            }
+            cmd.arg("-drive")
+                .arg(format!("if=pflash,format=raw,readonly=on,file={OVMF_CODE}"))
+                .arg("-drive")
+                .arg(format!("if=pflash,format=raw,file={}", vars.display()))
+                .arg("-drive")
+                .arg(format!("if=virtio,format=raw,file={}", disk.display()));
+            if !extra.is_empty() {
+                cmd.arg("-smbios").arg(format!(
+                    "type=11,value=io.systemd.stub.kernel-cmdline-extra={extra}"
+                ));
+            }
+            if scratch {
+                cmd.arg("-snapshot");
+            }
+        }
+    }
+    Ok(cmd)
 }
 
 /// Boots the image with the serial console on this terminal.
-pub fn run(image: &Assembled, cmdline: &str) -> Result<()> {
+pub fn run(image: &Assembled) -> Result<()> {
     println!("  boot    (Ctrl-A X quits QEMU)");
-    let status = qemu(image, cmdline).status().context("failed to start qemu")?;
+    let status = qemu(image, "", false)?.status().context("failed to start qemu")?;
     if !status.success() {
         bail!("qemu exited with {status}");
     }
@@ -30,13 +69,12 @@ pub fn run(image: &Assembled, cmdline: &str) -> Result<()> {
 
 /// Boots the image headless and passes only when the pass marker reaches the
 /// serial console. Every line is also written to boot.log.
-pub fn test(image: &Assembled, cmdline: &str, spec: &TestSpec) -> Result<()> {
-    let cmdline = format!("{cmdline} {}", spec.cmdline).trim().to_string();
-    let log_path = image.dir.join("boot.log");
+pub fn test(image: &Assembled, spec: &TestSpec) -> Result<()> {
+    let log_path = image.dir().join("boot.log");
     let mut log = File::create(&log_path)?;
-    println!("  test    {cmdline}");
+    println!("  test    {}", spec.cmdline);
 
-    let mut child = qemu(image, &cmdline)
+    let mut child = qemu(image, &spec.cmdline, true)?
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())

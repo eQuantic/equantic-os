@@ -26,7 +26,7 @@ enum Cmd {
     List,
     /// Build recipes and their dependencies.
     Build { recipes: Vec<String> },
-    /// Build an image: kernel plus initramfs.
+    /// Build an image: kernel plus initramfs, or a bootable disk.
     Image { image: String },
     /// Build an image and boot it with the console on this terminal.
     Run { image: String },
@@ -65,7 +65,7 @@ fn main() -> Result<()> {
         Cmd::Run { image } => {
             let img = image::Image::load(&root, &image)?;
             let assembled = img.assemble(&repo, &layout)?;
-            boot::run(&assembled, &img.file.cmdline)?;
+            boot::run(&assembled)?;
         }
         Cmd::Test { image } => {
             let img = image::Image::load(&root, &image)?;
@@ -75,7 +75,7 @@ fn main() -> Result<()> {
                 .as_ref()
                 .with_context(|| format!("image {image} has no [test] section"))?;
             let assembled = img.assemble(&repo, &layout)?;
-            boot::test(&assembled, &img.file.cmdline, spec)?;
+            boot::test(&assembled, spec)?;
         }
     }
     Ok(())

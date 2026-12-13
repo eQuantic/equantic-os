@@ -1,0 +1,2 @@
+# boot-check also verifies the disk layout when this file exists: /usr on
+# erofs from a usr slot, root on ext4, booted by systemd-boot.

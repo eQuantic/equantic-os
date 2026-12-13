@@ -60,10 +60,35 @@ refuses a package that ships any of them as a real directory.
 |---|---|---|
 | `minimal` | a busybox shell script | `/init` runs glibc itself |
 | `base` | systemd | `systemctl is-system-running --wait` says `running`: no unit failed |
+| `disk` | systemd, from a GPT disk via UEFI | as `base`, plus `/usr` is erofs from a usr slot, root is ext4 and systemd-boot booted it |
 
 `base` masks two things for now: `getty.target` (there is no `agetty` yet; a
 root shell on the serial console stands in, outside test boots) and
 `systemd-firstboot`, whose place the eQuanticOS onboarding will take.
+
+## The disk image
+
+`./eqos image disk` writes `out/images/disk/disk.raw`, a GPT disk that boots
+like a sealed-system OS:
+
+| Partition | Filesystem | Holds |
+|---|---|---|
+| ESP | vfat, 512M | systemd-boot and one UKI per installed version |
+| usr slot A (`equanticos_<version>`) | erofs, read-only | `/usr`: the whole OS |
+| usr slot B (`_empty`) | none yet | where the next version gets written |
+| root (`equanticos-root`) | ext4 | `/etc`, `/var`, `/home` |
+
+A **UKI** (unified kernel image) is the kernel, the initrd and the kernel
+command line in one EFI file. Each UKI's command line mounts its own /usr slot
+(`mount.usr=PARTLABEL=equanticos_<version>`), so switching versions is
+booting another UKI, and a failed version can be left by booting the old one.
+
+The partitions are defined in `images/disk/repart.d/` and created by
+systemd-repart without root or loop devices. Their `Type=` must name the
+architecture (`usr-x86-64`): a bare `usr` means the build machine's, and forge
+refuses it. Test boots reach the kernel command line through SMBIOS
+(`io.systemd.stub.kernel-cmdline-extra`) and run on `-snapshot`, so the disk
+stays as built. `./eqos run disk` boots it for real and keeps what changes.
 
 ## Stage 0
 
@@ -71,9 +96,17 @@ The toolchain is the toolbox's cross GCC (Debian's). `gcc-runtime` copies its
 `libgcc_s` into the image instead of building it. Both go away when we build
 our own GCC.
 
+Image tools also come from the toolbox: systemd-repart, mkfs.erofs,
+mkfs.ext4, mkfs.vfat and systemd-sysusers (which writes the initrd's
+`/etc/passwd` and `/etc/group`). They only write files and filesystems; none
+of them ships in the image.
+
 ## Status
 
 - Milestone 1: kernel, glibc and busybox boot in QEMU to a shell.
 - Milestone 2: systemd 262 as PID 1, booting clean.
+- Milestone 3a: a GPT disk boots through UEFI, systemd-boot, a UKI and a
+  systemd initrd into /usr slot A.
 
-Next: a disk image with A/B partitions and UEFI boot, then the desktop.
+Next (3b): write a new version into slot B and boot it, with boot counting
+falling back to slot A when it fails. Then the graphics stack and the desktop.

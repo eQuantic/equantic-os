@@ -3,6 +3,7 @@ version = "262.2"
 depends = ["glibc", "util-linux"]
 # Every optional feature is off unless named here; each daemon comes back
 # when the image is ready for it (logind needs D-Bus, networkd a network...).
+# systemd-boot, its UKI stub and ukify are on: the disk images boot with them.
 build = '''
 meson setup build --cross-file "$MESON_CROSS_FILE" \
     --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var \
@@ -12,6 +13,7 @@ meson setup build --cross-file "$MESON_CROSS_FILE" \
     -Dlibc=glibc \
     -Dsplit-bin=false \
     -Dlibmount=enabled \
+    -Dblkid=enabled \
     -Dtests=false -Dinstall-tests=false \
     -Dtranslations=false \
     -Dsshconfdir=no -Dsshdconfdir=no \
@@ -19,12 +21,23 @@ meson setup build --cross-file "$MESON_CROSS_FILE" \
     -Dhostnamed=false -Dmachined=false -Dmountfsd=false -Dnsresourced=false \
     -Dstoragetm=false -Dportabled=false -Dkernel-install=false \
     -Dvconsole=false -Dbacklight=false -Drfkill=false -Dquotacheck=false \
-    -Dhibernate=false -Dsysext=false -Dcoredump=false -Doomd=false
+    -Dhibernate=false -Dsysext=false -Dcoredump=false -Doomd=false \
+    -Dbootloader=enabled -Dukify=enabled \
+    -Dsbat-distro=equanticos -Dsbat-distro-summary=eQuanticOS \
+    -Dsbat-distro-pkgname=systemd -Dsbat-distro-version="$PKG_VERSION" \
+    -Dsbat-distro-url=https://equantic.tech
 meson compile -C build -j "$JOBS"
 DESTDIR="$DESTDIR" meson install -C build --no-rebuild
 
 test -x "$DESTDIR/usr/lib/systemd/systemd"
 test -x "$DESTDIR/usr/bin/systemctl"
+# The disk images need the boot loader, the UKI stub and ukify.
+test -f "$DESTDIR/usr/lib/systemd/boot/efi/systemd-bootx64.efi"
+test -f "$DESTDIR/usr/lib/systemd/boot/efi/linuxx64.efi.stub"
+test -f "$DESTDIR/usr/bin/ukify"
+# udev reads partition labels through blkid; without it a disk never shows
+# up under /dev/disk/by-partlabel and the initrd waits forever for root.
+grep -q '^#define HAVE_BLKID 1' build/config.h
 '''
 
 # GitHub's archive of the v262.2 tag. systemd publishes no tarball checksum;

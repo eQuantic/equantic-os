@@ -1,0 +1,5 @@
+NAME="eQuanticOS"
+ID=equanticos
+VARIANT="initrd"
+VARIANT_ID=initrd
+PRETTY_NAME="eQuanticOS initrd"
