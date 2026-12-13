@@ -35,8 +35,12 @@ def gql(query: str, **variables) -> dict:
         except subprocess.TimeoutExpired:
             problem = "no answer within 90 seconds"
             continue
-        data = json.loads(result.stdout or "{}")
-        if not result.returncode and not data.get("errors"):
+        try:
+            data = json.loads(result.stdout or "{}")
+        except json.JSONDecodeError:
+            # A gateway error answers in HTML: no answer about the request, so it is retried.
+            data = {"errors": f"HTTP 5xx, not JSON: {result.stdout.strip()[:80]}"}
+        if not result.returncode and not data.get("errors") and "data" in data:
             return data["data"]
         problem = data.get("errors") or result.stderr.strip()
         if "Something went wrong" not in str(problem) and "HTTP 5" not in str(problem):

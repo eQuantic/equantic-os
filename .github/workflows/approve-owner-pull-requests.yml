@@ -57,5 +57,9 @@ jobs:
             echo "The head $HEAD_SHA is already approved."
             exit 0
           fi
-          gh pr review "$NUMBER" --repo "$GITHUB_REPOSITORY" --approve \
-            --body "Approved for the owner: the author, the event's actor and every commit are the owner's account."
+          # Through the API, pinned to the head that was checked: `gh pr review` approves whatever the
+          # head is when the call lands, which could be a commit pushed after the check above.
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/reviews" \
+            -f commit_id="$HEAD_SHA" -f event=APPROVE \
+            -f body="Approved for the owner: the author, the event's actor and every commit are the owner's account." \
+            --jq '"Approved \(.commit_id)"'
