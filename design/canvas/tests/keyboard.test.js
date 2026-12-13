@@ -87,6 +87,16 @@ u.renderVals().fields[0].focus();
 const hk = [].concat(...u.renderVals().rows.map((r) => r.keys)).find((k) => k.aria === 'a');
 hk.down(); u.renderVals().fields[1].focus(); flush();
 assert(!u.renderVals().hasPop, 'a hold cut short by a field change opens nothing');
+const g = new Component({});
+g.renderVals().fields[0].focus();
+g.renderVals().suggestions.find((s) => s.word === 'amanhã').pick();
+key(g, 'h').press();
+assert(g.state.values.title === 'amanhã h' && g.state.status === 'Picked “amanhã”', 'a suggestion picked at the start uses the capital up and the next word stays lower case');
+const h = new Component({});
+h.renderVals().sims.find((s) => s.label === 'Attach a keyboard').press();
+h.renderVals().fields[0].focus(); h.renderVals().showKb();
+key(h, 'Next').press();
+assert(h.renderVals().kbOpen && h.state.focus === 'email', 'opened by hand with a keyboard attached, it stays up on Next');
 // React batches setState inside a handler: run a sequence of handlers under a batched stub.
 class DCLogicBatched { constructor(p) { this.props = p; this._q = null; } setState(u) { if (this._q) this._q.push(u); else this.state = Object.assign({}, this.state, u); } }
 const Batched = new Function('DCLogic', 'setTimeout', 'clearTimeout', src + '\nreturn Component;')(DCLogicBatched, () => 1, () => {});

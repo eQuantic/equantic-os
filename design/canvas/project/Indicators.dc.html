@@ -135,7 +135,7 @@ class Component extends DCLogic {
     const st = this.state;
     const v = clamp(frac);
     if (st.osd === 'vol') this.setState({ vols: Object.assign({}, st.vols, { [st.out]: v }), muted: false, status: 'Dragged to ' + Math.round(v * 100) + ' %' });
-    if (st.osd === 'bright') this.setState({ bright: Math.max(v, 1 / 64), status: 'Dragged to ' + Math.round(v * 100) + ' %' });
+    if (st.osd === 'bright') { const b = Math.max(v, 1 / 64); this.setState({ bright: b, status: 'Dragged to ' + Math.round(b * 100) + ' %' }); }
     if (st.osd === 'kbd') this.setState({ kbd: v, status: 'Dragged to ' + Math.round(v * 100) + ' %' });
   }
   renderVals() {
@@ -144,7 +144,7 @@ class Component extends DCLogic {
     const value = o === 'vol' ? (st.muted ? 0 : st.vols[st.out]) : o === 'bright' ? st.bright : o === 'kbd' ? st.kbd : 0;
     const hasBar = o === 'vol' || o === 'bright' || o === 'kbd';
     const icon = o === 'vol' ? (st.muted || value === 0 ? ICON.mute : value < 0.4 ? ICON.volLow : ICON.vol) : o === 'bright' ? ICON.sun : o === 'kbd' ? ICON.kbd : o === 'mic' ? (st.mic ? ICON.mic : ICON.micOff) : o === 'caps' ? ICON.caps : ICON.globe;
-    const caption = o === 'vol' ? (st.muted ? 'Muted · ' : '') + st.out + (st.fine ? ' · fine steps' : '') : o === 'bright' ? 'Built-in display' + (st.fine ? ' · fine steps' : '') : o === 'kbd' ? 'Keyboard light' : o === 'mic' ? (st.mic ? 'Apps you allowed can hear you' : 'No app can hear you until it is on') : o === 'caps' ? 'Typing in capitals' : o === 'layout' ? 'Super Space switches back' : '';
+    const caption = o === 'vol' ? (st.muted ? 'Muted · ' : '') + st.out + (st.fine ? ' · fine steps' : '') : o === 'bright' ? 'Built-in display' + (st.fine ? ' · fine steps' : '') : o === 'kbd' ? 'Keyboard light' : o === 'mic' ? (st.mic ? 'Apps you allowed can hear you' : 'No app can hear you until it is on') : o === 'caps' ? (st.caps ? 'Typing in capitals' : 'Typing in lower case') : o === 'layout' ? 'Super Space switches back' : '';
     const title = o === 'mic' ? (st.mic ? 'Microphone on' : 'Microphone off') : o === 'caps' ? (st.caps ? 'Caps Lock on' : 'Caps Lock off') : o === 'layout' ? LAYOUTS[st.layout][1] : '';
     const barRect = { w: 196 };
     const k = (id, label, fn, on) => ({ label, pressed: on ? 'true' : 'false', style: on ? 'background:#1F6FD1;border-color:#1F6FD1' : '', press: fn });

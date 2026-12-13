@@ -124,7 +124,7 @@ class Component extends DCLogic {
     const st = this.state;
     const v = st.values[id];
     const capital = f.type === 'text' && (v === '' || /[.!?]\s$/.test(v));
-    this.setState({ focus: id, open: !st.hardware, page: 'letters', shift: capital ? 'once' : 'off', pop: null, undo: null, status: st.hardware ? 'Typing on the attached keyboard' : 'Keyboard up for ' + f.label + (f.type === 'password' ? ' · private mode' : '') });
+    this.setState({ focus: id, open: st.open || !st.hardware, page: 'letters', shift: capital ? 'once' : 'off', pop: null, undo: null, status: st.hardware ? 'Typing on the attached keyboard' : 'Keyboard up for ' + f.label + (f.type === 'password' ? ' · private mode' : '') });
   }
   // One place computes the next text, so a key never reads state it has just set.
   type(ch) {
@@ -286,7 +286,7 @@ class Component extends DCLogic {
     const v = st.values[f.id];
     const cur = lastWord(v);
     const next = v.slice(0, v.length - cur.length) + w + ' ';
-    this.setState({ values: Object.assign({}, st.values, { [f.id]: next }), undo: null, status: i === 0 ? 'Kept “' + w + '” as typed' : 'Picked “' + w + '”' });
+    this.setState({ values: Object.assign({}, st.values, { [f.id]: next }), shift: st.shift === 'once' ? 'off' : st.shift, undo: null, status: i === 0 && cur ? 'Kept “' + w + '” as typed' : 'Picked “' + w + '”' });
   }
 }
 </script>
