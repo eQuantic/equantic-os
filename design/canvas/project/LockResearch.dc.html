@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lock and login: variants and research</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:22px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;min-width:0}
+.scr{position:relative;height:270px;border-radius:14px;overflow:hidden;background:#0b1020}
+.cap{font-size:12.5px;line-height:18px;color:#c9d0e2}
+.ges{position:absolute;font:600 10.5px Inter,system-ui,sans-serif;color:#0e1324;background:#ACF27F;border-radius:9px;padding:2px 8px;white-space:nowrap}
+.card{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card strong{font-size:14px}.card .src{font-size:11.5px;color:#a4acc0}.card .says{font-size:12.5px;line-height:18px;color:#c9d0e2}.card .so{font-size:12.5px;line-height:18px;color:#66A9EA}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:7px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.pad{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:17px;color:#fff}
+</style>
+</helmet>
+<div style="width:1440px;height:1500px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Lock and login · variants and research</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Touch, light wallpapers and the moments around a lock, then what others do, the research, and decisions D36 to D39.</p>
+  </div>
+
+  <section class="panel" aria-label="Variants">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Variants</h2>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr" style="background:linear-gradient(160deg,#16244a,#0b1020)">
+          <div style="position:absolute;left:0;right:0;top:18px;text-align:center;color:#fff;font-size:40px;font-weight:300">22:40</div>
+          <div style="position:absolute;left:50%;top:84px;transform:translateX(-50%);display:grid;grid-template-columns:repeat(3,46px);gap:10px">
+            <span class="pad">1</span><span class="pad">2</span><span class="pad">3</span><span class="pad">4</span><span class="pad">5</span><span class="pad">6</span><span class="pad">7</span><span class="pad">8</span><span class="pad">9</span>
+          </div>
+          <span class="ges" style="left:12px;bottom:12px">swipe up to show the PIN pad</span>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">Touch.</strong> A swipe up shows a PIN pad with 64 px keys. The PIN unlocks this device after a lock only; after a restart the password is needed once, like the fingerprint.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr" style="background:linear-gradient(160deg,#f3d9c6,#cfe0f7)">
+          <div style="position:absolute;left:0;right:0;top:40px;text-align:center;color:#0E1324;font-size:56px;font-weight:300">22:40</div>
+          <div style="position:absolute;left:50%;top:130px;transform:translateX(-50%);width:240px;height:40px;border-radius:14px;background:rgba(255,255,255,.62);display:flex;align-items:center;padding:0 14px;box-sizing:border-box;font-size:13px;color:#0E1324">9 from Claude</div>
+          <div style="position:absolute;left:50%;bottom:30px;transform:translateX(-50%);width:240px;height:40px;border-radius:20px;background:rgba(255,255,255,.7);border:1px solid rgba(14,19,36,.16);box-sizing:border-box"></div>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">A light wallpaper.</strong> The clock and labels switch to ink when the wallpaper under them is light (luminance above 0.6, with 0.1 of hysteresis), and the glass behind cards thickens to keep 4.5 : 1.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr" style="display:flex;flex-direction:column;justify-content:center;gap:12px;padding:20px 24px;box-sizing:border-box">
+          <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span class="mono" style="width:56px;color:#eef1f8">0:00</span><span style="flex:1;height:8px;border-radius:4px;background:#1F6FD1"></span><span style="width:130px">Last touch</span></div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span class="mono" style="width:56px;color:#eef1f8">4:30</span><span style="flex:1;height:8px;border-radius:4px;background:#5D6680"></span><span style="width:130px">Screen dims</span></div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span class="mono" style="width:56px;color:#eef1f8">5:00</span><span style="flex:1;height:8px;border-radius:4px;background:#2A3247"></span><span style="width:130px">Locks</span></div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span class="mono" style="width:56px;color:#eef1f8">5:30</span><span style="flex:1;height:8px;border-radius:4px;background:#1b2234"></span><span style="width:130px">Display off</span></div>
+          <span class="mono">Playing video or presenting holds the timer. A touch while dimmed costs no password.</span>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">Leaving the desk.</strong> Dimming 30 s before the lock is the warning; a touch in that window brings the screen back without asking for anything.</span>
+      </div>
+    </div>
+  </section>
+
+  <div style="display:flex;gap:24px">
+    <section class="panel" aria-label="Measurements" style="flex:1">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Measurements</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:26%">Part</th><th scope="col">Value</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" style="font-weight:500">Clock</th><td>108 / 300 on the lock screen, 72 on the greeter, tabular numerals</td></tr>
+          <tr><th scope="row" style="font-weight:500">Avatar</th><td>64 locked, 84 on the greeter, 2 px ring, initials when there is no picture</td></tr>
+          <tr><th scope="row" style="font-weight:500">Password field</th><td>300 wide, 40 tall, r 20; eye and arrow 32 × 32 inside it</td></tr>
+          <tr><th scope="row" style="font-weight:500">Recovery key</th><td>640 wide, mono 15, 8 groups of 8, a 6 px bar per group</td></tr>
+          <tr><th scope="row" style="font-weight:500">Corners</th><td>Layout, accessibility and power at bottom right on both screens, 32 tall</td></tr>
+          <tr><th scope="row" style="font-weight:500">Waits</th><td>3 wrong → 30 s, then 60, 120… never a permanent lockout</td></tr>
+          <tr><th scope="row" style="font-weight:500">Motion</th><td>Field shakes 400 ms on a wrong try; Reduce motion: a red edge instead</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="panel" aria-label="Sampling" style="flex:1.4">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Sampling</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:16%">System</th><th scope="col" style="width:52%">Lock and login</th><th scope="col">We take</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" style="font-weight:600">macOS</th><td>Clock over the wallpaper, Touch ID after a lock, password after a restart; FileVault asks before the system starts</td><td>Fingerprint only after a lock</td></tr>
+          <tr><th scope="row" style="font-weight:600">Windows 11</th><td>Lock screen then sign-in; Hello PIN bound to the device; BitLocker recovery key of 48 digits</td><td>A device-bound PIN; a key any keyboard can type</td></tr>
+          <tr><th scope="row" style="font-weight:600">GNOME</th><td>The shield slides up to the password; GDM lists users; LUKS asks for a passphrase in Plymouth</td><td>The field appears on the first key</td></tr>
+          <tr><th scope="row" style="font-weight:600">systemd</th><td>systemd-cryptenroll binds the disk key to the TPM; its recovery keys use the modhex alphabet</td><td>TPM unlock, modhex recovery keys</td></tr>
+          <tr><th scope="row" style="font-weight:600">iPadOS</th><td>Swipe up to a passcode pad; notifications hidden until Face ID</td><td>PIN pad on touch, counts only</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <section aria-label="Theory" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+    <div class="card"><strong>Let people see what they type</strong><span class="src">NIST SP 800-63B · Nielsen 2009</span><span class="says">Verifiers should offer to show the secret while it is typed; masking costs errors and pushes people to simpler passwords.</span><span class="so">So the eye, and Caps Lock and the layout always named.</span></div>
+    <div class="card"><strong>Slow guessing, never lock out</strong><span class="src">NIST SP 800-63B, rate limiting</span><span class="says">Limit consecutive failed attempts, with waits that grow, rather than locking the account for good.</span><span class="so">So 30 s after three, doubling, with the wait in words.</span></div>
+    <div class="card"><strong>Keys that survive any keyboard</strong><span class="src">systemd-cryptenroll · Yubico modhex</span><span class="says">The modhex letters sit in the same place on keyboard layouts worldwide, so a key typed on AZERTY or QWERTZ comes out right.</span><span class="so">So recovery keys accept only those 16 letters, and say so.</span></div>
+    <div class="card"><strong>A lock screen is in public</strong><span class="src">Shoulder-surfing studies, e.g. Eiband et al., CHI 2017</span><span class="says">People often see others’ screens in daily life, and notifications are among what they read.</span><span class="so">So counts per app, no previews, until unlocked.</span></div>
+  </section>
+
+  <section class="panel" aria-label="Decisions">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Decisions · continue the log on board 05</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:6%">#</th><th scope="col" style="width:46%">Decision</th><th scope="col" style="width:32%">Because</th><th scope="col" style="width:16%">Status</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">D36</th><td>The lock screen shows the time, counts per app and what is recording; the field appears on the first key with that key typed</td><td>Shoulder surfing; no typing into nothing</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D37</th><td>Wrong passwords wait 30 s after three, doubling, never a lockout; Caps Lock, layout and a show toggle always there; the fingerprint only after a lock</td><td>NIST SP 800-63B</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D38</th><td>The disk unlocks by TPM; when it can’t, the screen names the cause and takes a modhex recovery key, 8 groups of 8, formatted as typed</td><td>systemd-cryptenroll; any layout types it</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D39</th><td>The greeter lists people by name and picture, says which image runs and that the previous one is kept, and shares the lock screen’s corners and rules</td><td>One set of habits for both screens</td><td style="color:#F5B83D">Proposed</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

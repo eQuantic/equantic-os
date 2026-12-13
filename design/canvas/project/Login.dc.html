@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Login and disk unlock</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
+.user{width:132px;border:0;border-radius:20px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;color:#fff;font:500 14px Inter,system-ui,sans-serif;background:transparent}
+.user:hover{background:rgba(255,255,255,.10)}
+.pw{width:100%;height:40px;box-sizing:border-box;border-radius:20px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;padding:0 76px 0 16px;font:400 15px Inter,system-ui,sans-serif;outline:none}
+.key{width:100%;height:48px;box-sizing:border-box;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:#141A2C;color:#eef1f8;padding:0 14px;font:500 15px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.04em;outline:none}
+.pw:focus-visible,.key:focus-visible{box-shadow:0 0 0 2px #66A9EA}
+.ib{width:32px;height:32px;border-radius:16px;border:0;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.cb{height:32px;padding:0 12px;border-radius:16px;border:0;background:rgba(255,255,255,.14);color:#fff;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.lnk{border:0;background:transparent;color:#A9CDF3;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer;padding:0 4px;height:26px}
+.btn{height:40px;padding:0 20px;border-radius:10px;border:0;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;background:#1F6FD1;color:#fff}
+.mi{width:100%;height:30px;border:0;border-radius:8px;background:transparent;color:#eef1f8;text-align:left;padding:0 10px;font:400 13px Inter,system-ui,sans-serif;cursor:pointer}
+.mi:hover,.mi:focus-visible{background:#1F6FD1;color:#fff;outline:none}
+.sim{height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(255,255,255,.14);background:#141a2c;color:#eef1f8;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.user:focus-visible,.ib:focus-visible,.cb:focus-visible,.lnk:focus-visible,.btn:focus-visible,.sim:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1260px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Login and disk unlock</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Pick Ana and type “tram28”. Then simulate a firmware change: the disk asks for its recovery key, the demo key is under the field, and only 16 letters are accepted.</p>
+  </div>
+
+  <div tabindex="0" aria-label="{{sceneLabel}}" onKeyDown="{{onKey}}" style="position:relative;width:1328px;height:720px;border-radius:16px;overflow:hidden;background:#05070d;outline:none">
+    <sc-if value="{{isDisk}}" hint-placeholder-val="{{ false }}">
+      <section aria-label="Disk unlock" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:720px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center">
+        <img src="/_blob/450307cfb3ec6f66202838ea08c10540" alt="eQuanticOS" width="44" height="44">
+        <strong style="font-size:24px;font-weight:600">This disk needs its recovery key</strong>
+        <span style="font-size:14px;line-height:21px;color:#c9d0e2;max-width:620px">The security chip kept the key because the firmware changed since the last start (Secure Boot settings). Your files are safe. Type the recovery key you saved when eQuanticOS was installed.</span>
+        <div style="{{keyWrap}}">
+          <label for="rk" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Recovery key</label>
+          <input id="rk" class="key" autocomplete="off" spellcheck="false" placeholder="xxxxxxxx-xxxxxxxx-…" value="{{rk}}" onChange="{{setRk}}" onKeyDown="{{rkKey}}">
+        </div>
+        <div style="display:flex;gap:6px;justify-content:center"><sc-for list="{{groups}}" as="g" hint-placeholder-count="8"><span style="{{g}}"></span></sc-for></div>
+        <span role="status" style="{{rkMsgStyle}}">{{rkMsg}}</span>
+        <button class="btn" onClick="{{unlockDisk}}" disabled="{{rkIncomplete}}" style="{{unlockStyle}}">Unlock</button>
+        <span class="mono" style="color:#8f98b0">Any keyboard layout works: c b d e f g h i j k l n r t u v sit in the same place on all of them.</span>
+        <button class="lnk" onClick="{{noKey}}">I don’t have the key</button>
+        <sc-if value="{{showNoKey}}" hint-placeholder-val="{{ false }}"><span style="font-size:12.5px;line-height:18px;color:#F5B83D;max-width:600px">Without it, the files on this disk can’t be read by anyone. Put the previous firmware settings back and restart, or reinstall from the USB stick.</span></sc-if>
+        <span class="mono" style="color:#5D6680">Demo key: fhjlbelj-ruhgltcv-ktnbedcr-jivhgulk-dhvnlurf-ifgtbreg-vrbcelnf-hdtnkjeb</span>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{isGreeter}}" hint-placeholder-val="{{ true }}">
+      <div aria-hidden="true" style="position:absolute;inset:0;filter:blur(24px) brightness(.72);transform:scale(1.08)">
+        <div style="position:absolute;left:-120px;top:160px;width:760px;height:600px;border-radius:50%;background:#0050A0;filter:blur(120px);opacity:.7"></div>
+        <div style="position:absolute;left:760px;top:-140px;width:700px;height:520px;border-radius:50%;background:#80B85C;filter:blur(130px);opacity:.3"></div>
+        <div style="position:absolute;left:480px;top:460px;width:560px;height:400px;border-radius:50%;background:#1F6FD1;filter:blur(140px);opacity:.35"></div>
+      </div>
+      <div style="position:absolute;right:18px;top:12px;display:flex;align-items:center;gap:14px;font-size:13px;color:#fff">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-label="Wi-Fi connected"><path d="M2 6.5a9 9 0 0 1 12 0M4.3 9a5.5 5.5 0 0 1 7.4 0M6.6 11.4a2 2 0 0 1 2.8 0" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>78 %</span><span style="font-variant-numeric:tabular-nums">Mon 14 Dec 08:12</span>
+      </div>
+      <div style="position:absolute;left:0;right:0;top:110px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff">
+        <span style="font-size:72px;font-weight:300;letter-spacing:-.03em;line-height:1">08:12</span>
+        <span style="font-size:14px;opacity:.85">Monday 14 December</span>
+      </div>
+
+      <sc-if value="{{choosing}}" hint-placeholder-val="{{ true }}">
+        <div role="listbox" aria-label="Who is logging in" style="position:absolute;left:0;right:0;top:300px;display:flex;justify-content:center;gap:18px">
+          <sc-for list="{{users}}" as="u" hint-placeholder-count="2">
+            <button class="user" role="option" aria-selected="{{u.selected}}" onClick="{{u.pick}}" style="{{u.style}}"><span style="{{u.avatar}}">{{u.initials}}</span>{{u.name}}<span style="font-size:11.5px;opacity:.7">{{u.note}}</span></button>
+          </sc-for>
+        </div>
+        <button class="lnk" onClick="{{other}}" style="position:absolute;left:50%;top:484px;transform:translateX(-50%)">Another account…</button>
+      </sc-if>
+
+      <sc-if value="{{typing}}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;left:50%;top:290px;transform:translateX(-50%);width:300px;display:flex;flex-direction:column;align-items:center;gap:12px">
+          <span style="{{selAvatar}}">{{selInitials}}</span>
+          <strong style="font-size:17px;color:#fff">{{selName}}</strong>
+          <div style="{{fieldWrap}}">
+            <label for="lg-pw" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Password for {{selName}}</label>
+            <input id="lg-pw" class="pw" type="password" autocomplete="current-password" placeholder="{{placeholder}}" disabled="{{waiting}}" value="{{pw}}" onChange="{{setPw}}" onKeyDown="{{pwKey}}">
+            <button class="ib" aria-label="Log in" onClick="{{login}}" disabled="{{waiting}}" style="position:absolute;right:4px;top:4px;background:rgba(255,255,255,.22)"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+          <span role="status" style="{{msgStyle}}">{{msg}}</span>
+          <div style="display:flex;gap:10px"><button class="lnk" onClick="{{backToUsers}}">← Other people</button><button class="lnk" onClick="{{forgot}}">Forgot the password?</button></div>
+          <sc-if value="{{showForgot}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;line-height:17px;color:#F5B83D;text-align:center">{{forgotText}}</span></sc-if>
+        </div>
+      </sc-if>
+
+      <div style="position:absolute;left:18px;bottom:18px;display:flex;flex-direction:column;gap:2px;font-size:12px;color:rgba(255,255,255,.8)">
+        <span style="display:flex;align-items:center;gap:8px"><img src="/_blob/450307cfb3ec6f66202838ea08c10540" alt="" width="18" height="18">eQuanticOS</span>
+        <span>{{updateLine}}</span>
+      </div>
+      <div style="position:absolute;right:18px;bottom:18px;display:flex;align-items:center;gap:8px">
+        <button class="cb" aria-label="Keyboard layout, {{layoutName}}" onClick="{{cycleLayout}}">{{layout}}</button>
+        <button class="ib" aria-label="Accessibility" onClick="{{a11y}}"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="1.8" fill="#fff"/><path d="M5 8.5l7 1.5 7-1.5M12 10v5l-3 6M12 15l3 6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="ib" aria-label="Power" aria-expanded="{{powerStr}}" onClick="{{togglePower}}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v8M7.5 6.8a7 7 0 1 0 9 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <sc-if value="{{powerOpen}}" hint-placeholder-val="{{ false }}">
+        <div role="menu" aria-label="Power" style="position:absolute;right:18px;bottom:60px;width:260px;border-radius:14px;padding:6px;background:rgba(20,26,44,.86);border:1px solid rgba(255,255,255,.2);box-sizing:border-box">
+          <sc-for list="{{power}}" as="m" hint-placeholder-count="3"><button class="mi" role="menuitem" onClick="{{m.pick}}">{{m.label}}</button></sc-for>
+        </div>
+      </sc-if>
+    </sc-if>
+
+    <sc-if value="{{isIn}}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 30% 40%,rgba(31,111,209,.5),transparent 60%),#0b1020"><strong style="font-size:26px">{{welcome}}</strong><span style="color:#c9d0e2;font-size:14px">{{welcomeSub}}</span></div>
+    </sc-if>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <span class="mono" style="color:#a4acc0;margin-right:4px">Simulate</span>
+    <sc-for list="{{sims}}" as="s" hint-placeholder-count="4"><button class="sim" onClick="{{s.press}}">{{s.label}}</button></sc-for>
+  </div>
+  <div role="status" class="mono" style="color:#a4acc0;height:14px;margin-top:-8px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>The disk usually opens itself</strong><span>The security chip (TPM) releases the disk key when the firmware and boot chain are the ones it knows. Nobody types anything, and the greeter is the first screen.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>When it doesn’t, it says why</strong><span>A firmware or Secure Boot change makes the chip keep the key. The screen names the cause, says the files are safe, and asks for the recovery key shown once at install.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>A key any keyboard can type</strong><span>Recovery keys use systemd’s 16-letter modhex alphabet, in the same place on QWERTY, AZERTY and QWERTZ. Other characters are refused as typed, dashes appear by themselves, and the groups fill as you go.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>People, not usernames</strong><span>The greeter shows the people of this computer by name and picture. Another account… is there for a name that isn’t listed, never a blank username box first.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>The same rules as the lock screen</strong><span>Wrong passwords wait 30 s after three, doubling. Layout, accessibility and power sit in the same corners, so nothing is learned twice.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>What changed overnight</strong><span>After an update, the greeter says which image is running and that the previous one is kept, so a surprise has an explanation and a way back.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1260}}'>
+const RECOVERY = 'fhjlbelj-ruhgltcv-ktnbedcr-jivhgulk-dhvnlurf-ifgtbreg-vrbcelnf-hdtnkjeb';
+const MODHEX = 'cbdefghijklnrtuv';
+const USERS = [
+  { id: 'ana', name: 'Ana Lima', initials: 'AL', note: 'Administrator', password: 'tram28', color: 'linear-gradient(135deg,#1F6FD1,#0050A0)' },
+  { id: 'rui', name: 'Rui Lima', initials: 'RL', note: 'Standard', password: 'azulejos', color: 'linear-gradient(135deg,#23864A,#12a594)' }
+];
+const LAYOUTS = [['PT', 'Portuguese'], ['US', 'English (US)'], ['FR', 'French (AZERTY)']];
+function waitFor(fails) { return fails < 3 ? 0 : 30 * Math.pow(2, fails - 3); }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { phase: 'greeter', sel: null, focus: 0, pw: '', fails: 0, waitLeft: 0, msg: '', shake: 0, rk: '', rkMsg: '', rkBad: 0, noKey: false, forgot: false, power: false, layout: 0, who: null, status: 'Started after last night’s update · the disk unlocked itself' };
+  }
+  componentDidMount() { this.loop(); }
+  componentWillUnmount() { this.dead = true; clearTimeout(this.t); }
+  loop() { this.t = setTimeout(() => { if (this.dead) return; this.tick(1); this.loop(); }, 1000); }
+  tick(sec) { const st = this.state; if (st.waitLeft > 0) { const w = Math.max(0, st.waitLeft - sec); this.setState({ waitLeft: w, msg: w ? 'Try again in ' + w + ' s' : 'You can try again' }); } }
+  pick(id) { this.setState({ sel: id, pw: '', msg: '', forgot: false, status: 'Logging in as ' + USERS.find((u) => u.id === id).name }); if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById('lg-pw'); if (el) el.focus(); }, 30); }
+  login() {
+    const st = this.state;
+    const u = USERS.find((x) => x.id === st.sel);
+    if (!u || st.waitLeft > 0 || !st.pw) return;
+    if (st.pw === u.password) { this.setState({ phase: 'in', who: u, pw: '', fails: 0, msg: '', status: 'Logged in as ' + u.name }); return; }
+    const fails = st.fails + 1;
+    const w = waitFor(fails);
+    this.setState({ fails, pw: '', shake: st.shake + 1, waitLeft: w, msg: w ? 'Wrong password · try again in ' + w + ' s' : 'That’s not ' + u.name.split(' ')[0] + '’s password', status: 'Wrong password, try ' + fails });
+  }
+  typeKey(raw) {
+    const lower = raw.replace(/[-\s]/g, '').toLowerCase();
+    const refused = lower.split('').some((ch) => !MODHEX.includes(ch));
+    const kept = lower.split('').filter((ch) => MODHEX.includes(ch)).join('').slice(0, 64);
+    const groups = kept.match(/.{1,8}/g) || [];
+    this.setState({ rk: groups.join('-'), rkMsg: refused ? 'Only c b d e f g h i j k l n r t u v are used in recovery keys' : '', rkBad: refused ? this.state.rkBad : 0 });
+  }
+  unlockDisk() {
+    const st = this.state;
+    if (st.rk.replace(/-/g, '').length < 64) return;
+    if (st.rk === RECOVERY) { this.setState({ phase: 'greeter', rk: '', rkMsg: '', status: 'Disk unlocked with the recovery key · the chip now trusts the new firmware' }); return; }
+    this.setState({ rkMsg: 'This key doesn’t open this disk · check each group against the one you saved', rkBad: st.rkBad + 1, shake: st.shake + 1, status: 'Wrong recovery key' });
+  }
+  renderVals() {
+    const st = this.state;
+    const u = USERS.find((x) => x.id === st.sel);
+    const count = st.rk.replace(/-/g, '').length;
+    const keyMsgBad = /doesn’t open/.test(st.rkMsg);
+    return {
+      sceneLabel: st.phase === 'disk' ? 'Disk unlock' : st.phase === 'in' ? 'Desktop' : 'Login',
+      isDisk: st.phase === 'disk', isGreeter: st.phase === 'greeter', isIn: st.phase === 'in',
+      rk: st.rk,
+      setRk: (e) => this.typeKey(e.target.value),
+      rkKey: (e) => { if (e.key === 'Enter') { e.preventDefault && e.preventDefault(); this.unlockDisk(); } },
+      keyWrap: 'position:relative;width:640px;' + (st.shake % 2 && keyMsgBad ? 'animation:shake .4s' : 'animation:none'),
+      groups: Array.from({ length: 8 }, (_, i) => { const filled = Math.max(0, Math.min(8, count - i * 8)); return 'width:56px;height:6px;border-radius:3px;background:linear-gradient(90deg,' + (filled === 8 ? '#2FBF5B' : '#1F6FD1') + ' ' + filled / 8 * 100 + '%,rgba(255,255,255,.12) ' + filled / 8 * 100 + '%)'; }),
+      rkMsg: st.rkMsg || (count ? Math.floor(count / 8) + ' of 8 groups' : ''),
+      rkMsgStyle: 'min-height:18px;font-size:13px;color:' + (keyMsgBad ? '#FFD2CF' : st.rkMsg ? '#F5B83D' : '#a4acc0'),
+      rkIncomplete: count < 64,
+      unlockStyle: count < 64 ? 'opacity:.45;cursor:not-allowed' : '',
+      unlockDisk: () => this.unlockDisk(),
+      noKey: () => this.setState({ noKey: !st.noKey }), showNoKey: st.noKey,
+      choosing: st.phase === 'greeter' && !st.sel, typing: st.phase === 'greeter' && !!st.sel,
+      users: USERS.map((x, i) => ({
+        name: x.name, initials: x.initials, note: x.note, selected: st.focus === i ? 'true' : 'false',
+        avatar: 'width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:600;color:#fff;background:' + x.color + ';box-shadow:0 0 0 ' + (st.focus === i ? '3px #66A9EA' : '2px rgba(255,255,255,.35)'),
+        style: st.focus === i ? 'background:rgba(255,255,255,.08)' : '',
+        pick: () => this.pick(x.id)
+      })),
+      other: () => this.setState({ status: 'Another account… asks for a name, then its password' }),
+      selAvatar: u ? 'width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:600;color:#fff;background:' + u.color + ';box-shadow:0 0 0 2px rgba(255,255,255,.4)' : '',
+      selInitials: u ? u.initials : '', selName: u ? u.name : '',
+      fieldWrap: 'position:relative;width:100%;' + (st.shake % 2 ? 'animation:shake .4s' : 'animation:none'),
+      pw: st.pw, waiting: st.waitLeft > 0, placeholder: st.waitLeft ? 'Wait ' + st.waitLeft + ' s' : 'Password',
+      setPw: (e) => this.setState({ pw: e.target.value, msg: st.waitLeft ? st.msg : '' }),
+      pwKey: (e) => { if (e.key === 'Enter') { e.preventDefault && e.preventDefault(); this.login(); } if (e.key === 'Escape') this.setState({ sel: null, pw: '', msg: '' }); },
+      login: () => this.login(),
+      msg: st.msg, msgStyle: 'min-height:18px;font-size:12.5px;color:' + (st.msg && st.msg !== 'You can try again' ? '#FFD2CF' : 'rgba(255,255,255,.75)'),
+      backToUsers: () => this.setState({ sel: null, pw: '', msg: '', forgot: false }),
+      forgot: () => this.setState({ forgot: !st.forgot }), showForgot: st.forgot,
+      forgotText: u && u.id === 'ana' ? 'Ana is the only administrator. Restart and choose “Reset a password” in the start menu; it asks for this disk’s recovery key.' : 'Ana, an administrator, can set a new one in Settings › Users.',
+      updateLine: 'Updated last night to image 2026.12.13 · the previous one is kept',
+      layout: LAYOUTS[st.layout][0], layoutName: LAYOUTS[st.layout][1],
+      cycleLayout: () => { const l = (st.layout + 1) % LAYOUTS.length; this.setState({ layout: l, status: 'Keyboard layout · ' + LAYOUTS[l][1] }); },
+      a11y: () => this.setState({ status: 'Accessibility: larger text, screen reader, on-screen keyboard · kept for whoever logs in' }),
+      powerOpen: st.power, powerStr: st.power ? 'true' : 'false',
+      togglePower: () => this.setState({ power: !st.power }),
+      power: [['sleep', 'Sleep'], ['restart', 'Restart'], ['shutdown', 'Shut down']].map((m) => ({ label: m[1], pick: () => this.setState({ power: false, status: 'Would ' + m[1].toLowerCase() + ' (demo) · nobody is logged in, so no question' }) })),
+      welcome: st.who ? 'Welcome back, ' + st.who.name.split(' ')[0] : '', welcomeSub: 'Opening the apps from last time',
+      onKey: (e) => {
+        if (st.phase !== 'greeter' || st.sel) return;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault && e.preventDefault(); this.setState({ focus: Math.max(0, Math.min(USERS.length - 1, st.focus + (e.key === 'ArrowRight' ? 1 : -1))) }); }
+        if (e.key === 'Enter') { e.preventDefault && e.preventDefault(); this.pick(USERS[st.focus].id); }
+      },
+      sims: [['firmware', 'Firmware changed: restart'], ['restart', 'Restart normally'], ['wrongkey', 'Type a wrong key'], ['skip', 'Skip the wait']].map((s) => ({
+        label: s[1],
+        press: () => {
+          if (s[0] === 'firmware') this.setState({ phase: 'disk', sel: null, rk: '', rkMsg: '', noKey: false, status: 'Restarted after a Secure Boot change · the chip kept the key' });
+          if (s[0] === 'restart') this.setState({ phase: 'greeter', sel: null, pw: '', msg: '', status: 'Restarted · the disk unlocked itself' });
+          if (s[0] === 'wrongkey') { this.setState({ phase: 'disk' }); this.typeKey('fhjlbelj-ruhgltcv-ktnbedcr-jivhgulk-dhvnlurf-ifgtbreg-vrbcelnf-hdtnkjec'); this.unlockDisk(); }
+          if (s[0] === 'skip') { if (st.waitLeft) this.tick(st.waitLeft); }
+        }
+      })),
+      status: st.status
+    };
+  }
+}
+</script>
+</body>
+</html>
