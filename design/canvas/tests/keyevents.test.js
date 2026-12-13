@@ -126,6 +126,27 @@ v().onFocus();
 v().onKeyDown(ev('KeyC', 11500)); v().onKeyUp(ev('KeyC', 11550));
 assert(v().rows.find((x) => x.pressed === '↓ C').sent[0].key === 'C', 'back in the window, C is C: nothing held stuck');
 
+// A swapped modifier comes up as what it went down as, even if the rules change meanwhile.
+v().clear();
+v().setDevice({ target: { value: 'Keychron K2' } });
+v().onKeyDown(ev('AltLeft', 14000));
+v().setProfile({ target: { value: 'Plain' } });
+v().onKeyUp(ev('AltLeft', 14100));
+v().onKeyDown(ev('KeyC', 14200)); v().onKeyUp(ev('KeyC', 14250));
+assert(v().rows.find((x) => x.pressed === '↓ C').sent[0].key === 'C', 'Alt held as Super on the Keychron, let go after a profile change, leaves no Super stuck');
+v().setProfile({ target: { value: 'Default' } });
+v().setDevice({ target: { value: 'Built-in keyboard' } });
+
+// The third Escape can also be the escape hatch: both take effect.
+v().clear(); v().onFocus();
+const tg = { blur: () => {} };
+v().onKeyDown(ev('Escape', 15000, { currentTarget: tg })); v().onKeyUp(ev('Escape', 15040, { currentTarget: tg }));
+v().onKeyDown(ev('Escape', 15200, { currentTarget: tg })); v().onKeyUp(ev('Escape', 15240, { currentTarget: tg }));
+v().onKeyDown(ev('ShiftLeft', 15300)); v().onKeyDown(ev('ShiftRight', 15350));
+v().onKeyDown(ev('Escape', 15500, { currentTarget: tg }));
+assert(v().paused && !c.state.focused && c.state.status.startsWith('Both Shift keys + Escape'), 'a third Escape with both Shift keys pauses the rules and leaves');
+v().resume();
+
 // Terminal’s copy is Super C alone; other modifiers keep their meaning.
 v().clear();
 [['MetaLeft', 1], ['ShiftLeft', 1], ['KeyC', 1], ['KeyC', 0], ['ShiftLeft', 0], ['MetaLeft', 0]].forEach(([code, d], i) => (d ? v().onKeyDown : v().onKeyUp)(ev(code, 12000 + i * 40)));

@@ -122,6 +122,7 @@ function remap(seq, on, ctx) {
   const quiet = [];
   const hold = (at, rule, note) => quiet.push({ at, rule, note });
   const held = new Map();
+  const pressedAs = new Map();
   const skipDown = new Set();
   const skipUp = [];
   let caps = null, space = null, hyper = false;
@@ -137,7 +138,7 @@ function remap(seq, on, ctx) {
     const [raw, down, t, own] = seq[i];
     const rules = own ? own.on : on, cx = own || ctx;
     let k = raw, swapped = null;
-    if (rules.keychron && cx.device === 'Keychron K2' && (k === 'Alt' || k === 'Super')) { k = k === 'Alt' ? 'Super' : 'Alt'; swapped = 'keychron'; }
+    if (down && rules.keychron && cx.device === 'Keychron K2' && (k === 'Alt' || k === 'Super')) { k = k === 'Alt' ? 'Super' : 'Alt'; swapped = 'keychron'; }
     if (down) {
       if (skipDown.has(i)) { hold(i, 'jk', 'Part of J + K'); continue; }
       // Another key while Space waits: Space was typed, not held, so fast typing keeps its order.
@@ -157,6 +158,8 @@ function remap(seq, on, ctx) {
         // Counted, so letting go of one Shift while the other is down keeps Shift held.
         const h = held.get(k);
         held.set(k, { n: h ? h.n + 1 : 1, rule: swapped || (h ? h.rule : null) });
+        // Remember what the key went down as, so it comes up as the same modifier whatever changes meanwhile.
+        pressedAs.set(raw, (pressedAs.get(raw) || []).concat([k]));
         hold(i, swapped, (swapped ? raw + ' is ' + k : k) + ', sent with the next key');
         continue;
       }
@@ -193,7 +196,9 @@ function remap(seq, on, ctx) {
       }
       if (k === 'AltRight' && hyper) { hyper = false; if (cx.leave) hold(i, null, 'Let go by the system: the window lost the keyboard'); continue; }
       if (cx.leave) hold(i, null, 'Let go by the system: the window lost the keyboard');
-      const m = k === 'AltRight' ? 'Alt' : k;
+      const as = pressedAs.get(raw);
+      const m = as && as.length ? as[as.length - 1] : k === 'AltRight' ? 'Alt' : k;
+      if (as && as.length) pressedAs.set(raw, as.slice(0, -1));
       const h = held.get(m);
       if (h && h.n > 1) held.set(m, { n: h.n - 1, rule: h.rule }); else held.delete(m);
     }
