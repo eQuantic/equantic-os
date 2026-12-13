@@ -109,10 +109,24 @@ pub struct DisplayStep {
     /// How far each colour channel may be from the expected value.
     #[serde(default = "default_tolerance")]
     pub tolerance: u8,
+    /// A region the screen must show exactly as a reference picture does, within the tolerance.
+    pub golden: Option<Golden>,
     /// After the check: move the pointer here, as fractions of the screen.
     pub pointer: Option<[f64; 2]>,
     /// After the check and the move: press and release this button.
     pub click: Option<Button>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Golden {
+    /// The region's top-left corner, in pixels.
+    pub at: [u32; 2],
+    /// The region's width and height, in pixels.
+    pub size: [u32; 2],
+    /// The reference picture, a binary PPM, relative to the repository's root. Written from the
+    /// screen with FORGE_UPDATE_GOLDENS=1, looked at, and committed.
+    pub file: String,
 }
 
 #[derive(Debug, Deserialize, Clone, Copy)]

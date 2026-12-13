@@ -1,7 +1,7 @@
 //! Reads the guest's screen back from QEMU's display device and checks it,
 //! and drives the guest's pointer, through QMP.
 
-use crate::image::{Button, DisplayStep};
+use crate::image::{Button, DisplayStep, Golden};
 use anyhow::{Context, Result, bail};
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixStream;
@@ -34,6 +34,9 @@ impl Screen {
         let mut done = Vec::new();
         if !step.pixels.is_empty() {
             done.push(self.expect(step)?);
+        }
+        if let Some(golden) = &step.golden {
+            done.push(self.compare(golden, step.tolerance)?);
         }
         if let Some([fx, fy]) = step.pointer {
             if !(0.0..1.0).contains(&fx) || !(0.0..1.0).contains(&fy) {
@@ -92,6 +95,56 @@ impl Screen {
             std::thread::sleep(Duration::from_millis(500));
         }
         bail!("the screen does not show what it should: {last} (screenshot: {})", self.dump.display())
+    }
+
+    /// Passes when the region matches its reference picture, every pixel within the tolerance in
+    /// every channel, retried for a few seconds as `expect` is. With FORGE_UPDATE_GOLDENS=1 the
+    /// region is written to the file instead, to be looked at and committed.
+    fn compare(&mut self, golden: &Golden, tolerance: u8) -> Result<String> {
+        let path = Path::new(&golden.file);
+        let [x, y] = golden.at.map(|v| v as usize);
+        let [w, h] = golden.size.map(|v| v as usize);
+        if std::env::var_os("FORGE_UPDATE_GOLDENS").is_some_and(|v| v == "1") {
+            let picture = self.capture()?;
+            let region = crop(&picture, x, y, w, h)?;
+            if let Some(dir) = path.parent() {
+                std::fs::create_dir_all(dir)?;
+            }
+            std::fs::write(path, write_ppm(&region))?;
+            return Ok(format!("golden {} written ({w}x{h} at {x},{y})", golden.file));
+        }
+        let expected = parse_ppm(&std::fs::read(path).with_context(|| {
+            format!("no reference picture {}: write it with FORGE_UPDATE_GOLDENS=1, look at it, commit it", golden.file)
+        })?)?;
+        if (expected.width, expected.height) != (w, h) {
+            bail!("{} is {}x{}, the region is {w}x{h}", golden.file, expected.width, expected.height);
+        }
+        let mut last = String::new();
+        for _ in 0..10 {
+            let region = crop(&self.capture()?, x, y, w, h)?;
+            let differing: Vec<usize> = (0..w * h)
+                .filter(|i| {
+                    (0..3).any(|c| region.rgb[i * 3 + c].abs_diff(expected.rgb[i * 3 + c]) > tolerance)
+                })
+                .collect();
+            if differing.is_empty() {
+                return Ok(format!("{w}x{h} at {x},{y} as {}", golden.file));
+            }
+            let first = differing[0];
+            let px = |p: &Picture| format!("#{:02x}{:02x}{:02x}", p.rgb[first * 3], p.rgb[first * 3 + 1], p.rgb[first * 3 + 2]);
+            last = format!(
+                "{} of {} pixels differ from {} (the first at {},{}: {} where the reference has {})",
+                differing.len(),
+                w * h,
+                golden.file,
+                x + first % w,
+                y + first / w,
+                px(&region),
+                px(&expected)
+            );
+            std::thread::sleep(Duration::from_millis(500));
+        }
+        bail!("{last} (screenshot: {})", self.dump.display())
     }
 
     fn capture(&mut self) -> Result<Picture> {
@@ -205,4 +258,24 @@ fn parse_ppm(data: &[u8]) -> Result<Picture> {
         height,
         rgb: rgb.to_vec(),
     })
+}
+
+/// The region of a picture at (x, y), w by h pixels.
+fn crop(picture: &Picture, x: usize, y: usize, w: usize, h: usize) -> Result<Picture> {
+    if x + w > picture.width || y + h > picture.height {
+        bail!("the region {w}x{h} at {x},{y} is off the {}x{} screen", picture.width, picture.height);
+    }
+    let mut rgb = Vec::with_capacity(w * h * 3);
+    for row in y..y + h {
+        let start = (row * picture.width + x) * 3;
+        rgb.extend_from_slice(&picture.rgb[start..start + w * 3]);
+    }
+    Ok(Picture { width: w, height: h, rgb })
+}
+
+/// A binary PPM (P6) of a picture.
+fn write_ppm(picture: &Picture) -> Vec<u8> {
+    let mut out = format!("P6\n{} {}\n255\n", picture.width, picture.height).into_bytes();
+    out.extend_from_slice(&picture.rgb);
+    out
 }

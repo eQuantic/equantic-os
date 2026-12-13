@@ -34,6 +34,7 @@ exec docker run --rm ${tty[@]+"${tty[@]}"} \
     --volume "$out:/eqos/out" \
     --tmpfs "/work:exec,size=${EQOS_WORK_SIZE:-12g}" \
     --env FORGE_WORK=/work \
+    --env FORGE_UPDATE_GOLDENS \
     --env CARGO_HOME=/eqos/out/cargo-home \
     --env CARGO_TARGET_DIR=/eqos/out/cargo-target \
     --workdir /eqos \
