@@ -18,5 +18,5 @@
 
 ## 4. Proof and documentation
 
-- [ ] 4.1 `./eqos test` passes for minimal, base, desktop and disk
-- [ ] 4.2 README and the wiki (Graphics, Packages, Testing, Changelog, Roadmap) in all five languages, on the wiki branch `feat/the-compositor-draws-text`
+- [x] 4.1 `./eqos test` passes for minimal, base, desktop and disk
+- [x] 4.2 README and the wiki (Graphics, Packages, Testing, Changelog, Roadmap) in all five languages, on the wiki branch `feat/the-compositor-draws-text`
