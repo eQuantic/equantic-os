@@ -286,7 +286,7 @@ impl Image {
             check_shell_scripts(overlay)?;
             run(Command::new("cp").arg("-a").arg(overlay.join(".")).arg(tree))?;
         }
-        Ok(())
+        check_machine(tree)
     }
 
     /// Builds one version of the OS in a staging folder: usr/ (what goes in a
@@ -588,6 +588,72 @@ fn check_shell_scripts(dir: &Path) -> Result<()> {
     Ok(())
 }
 
+/// x86-64's `e_machine`, the only machine an image runs on.
+const EM_X86_64: u16 = 62;
+
+/// The machine an ELF file is built for, from its header; None when the bytes are not an ELF
+/// header.
+fn elf_machine(header: &[u8]) -> Option<u16> {
+    if header.len() < 20 || &header[..4] != b"\x7fELF" {
+        return None;
+    }
+    let bytes = [header[18], header[19]];
+    // EI_DATA: 1 is little-endian, 2 big-endian.
+    match header[5] {
+        1 => Some(u16::from_le_bytes(bytes)),
+        2 => Some(u16::from_be_bytes(bytes)),
+        _ => None,
+    }
+}
+
+/// Fails when an ELF file in the tree is built for a machine other than x86-64. A tool built for the
+/// build machine (llvm-native) or a library of the toolbox would otherwise reach the image and fail
+/// only when something runs it.
+fn check_machine(tree: &Path) -> Result<()> {
+    fn walk(root: &Path, dir: &Path, foreign: &mut Vec<String>) -> Result<()> {
+        for entry in fs::read_dir(dir)? {
+            let entry = entry?;
+            let path = entry.path();
+            let kind = entry.file_type()?;
+            if kind.is_dir() {
+                walk(root, &path, foreign)?;
+            } else if kind.is_file() {
+                let mut header = [0u8; 20];
+                let read = {
+                    use std::io::Read;
+                    let mut file = fs::File::open(&path)?;
+                    let mut n = 0;
+                    while n < header.len() {
+                        match file.read(&mut header[n..])? {
+                            0 => break,
+                            k => n += k,
+                        }
+                    }
+                    n
+                };
+                if let Some(machine) = elf_machine(&header[..read]) {
+                    if machine != EM_X86_64 {
+                        let name = path.strip_prefix(root).unwrap_or(&path).display().to_string();
+                        foreign.push(format!("{name} (e_machine {machine})"));
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+    let mut foreign = Vec::new();
+    walk(tree, tree, &mut foreign)?;
+    if !foreign.is_empty() {
+        foreign.sort();
+        bail!(
+            "{} file(s) in the image are built for a machine other than x86-64: {}",
+            foreign.len(),
+            foreign.join(", ")
+        );
+    }
+    Ok(())
+}
+
 fn strip_dev(rootfs: &Path) -> Result<()> {
     for dir in ["usr/include", "usr/share/man", "usr/share/info", "usr/share/doc"] {
         remove_path(&rootfs.join(dir))?;
@@ -610,4 +676,49 @@ fn strip_dev(rootfs: &Path) -> Result<()> {
         Ok(())
     }
     walk(rootfs)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The first 20 bytes of an ELF header: class, data and e_machine set, the rest zero.
+    fn header(data: u8, machine: [u8; 2]) -> Vec<u8> {
+        let mut h = vec![0u8; 20];
+        h[..4].copy_from_slice(b"\x7fELF");
+        h[4] = 2;
+        h[5] = data;
+        h[18..20].copy_from_slice(&machine);
+        h
+    }
+
+    #[test]
+    fn elf_machine_reads_the_header() {
+        assert_eq!(elf_machine(&header(1, 62u16.to_le_bytes())), Some(EM_X86_64));
+        assert_eq!(elf_machine(&header(1, 183u16.to_le_bytes())), Some(183));
+        assert_eq!(elf_machine(&header(2, 62u16.to_be_bytes())), Some(EM_X86_64));
+    }
+
+    #[test]
+    fn elf_machine_ignores_what_is_not_an_elf_header() {
+        assert_eq!(elf_machine(b"#!/bin/sh\necho hello world\n"), None);
+        assert_eq!(elf_machine(&header(1, [62, 0])[..10]), None);
+        assert_eq!(elf_machine(&[]), None);
+    }
+
+    #[test]
+    fn check_machine_names_a_foreign_file() {
+        let tree = std::env::temp_dir().join(format!("forge-check-machine-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&tree);
+        fs::create_dir_all(tree.join("usr/lib/llvm-native/bin")).unwrap();
+        fs::create_dir_all(tree.join("usr/bin")).unwrap();
+        fs::write(tree.join("usr/bin/ok"), header(1, 62u16.to_le_bytes())).unwrap();
+        fs::write(tree.join("usr/bin/script"), "#!/bin/sh\n").unwrap();
+        assert!(check_machine(&tree).is_ok());
+
+        fs::write(tree.join("usr/lib/llvm-native/bin/llvm-config"), header(1, 183u16.to_le_bytes())).unwrap();
+        let error = check_machine(&tree).err().map(|e| e.to_string()).unwrap_or_default();
+        fs::remove_dir_all(&tree).unwrap();
+        assert!(error.contains("usr/lib/llvm-native/bin/llvm-config (e_machine 183)"), "{error}");
+    }
 }
