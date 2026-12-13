@@ -28,5 +28,5 @@
 
 ## 5. Documentation
 
-- [ ] 5.1 The wiki's Contributing page in all five languages, on the wiki branch `chore/adopt-the-working-agreement`, and Home's "For contributors" pointing to it
+- [x] 5.1 The wiki's Contributing page in all five languages, on the wiki branch `chore/adopt-the-working-agreement`, and Home's "For contributors" pointing to it
 - [ ] 5.2 Archive this change before the merge (`openspec archive adopt-the-working-agreement --yes`)
