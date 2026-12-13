@@ -8,7 +8,10 @@ from source, the images that combine them, and `forge`, the Rust tool that
 does both.
 
 The documentation, from a first build to how updates and rollbacks work, is
-in the [wiki](https://github.com/eQuantic/equantic-os/wiki).
+in the [wiki](https://github.com/eQuantic/equantic-os/wiki). The work is on the
+[board](https://github.com/orgs/eQuantic/projects/18); how to contribute is in
+[CONTRIBUTING.md](CONTRIBUTING.md), and the rules every change follows in
+[CLAUDE.md](CLAUDE.md) and [AGENTS.md](AGENTS.md).
 
 ## Requirements
 

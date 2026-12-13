@@ -1,0 +1,23 @@
+name: Feature request
+description: Something eQuanticOS should do, on a machine or in its build.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What it should do
+      description: What someone building or running the OS would be able to do, in their terms.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: The problem this solves, and what you do today without it.
+    validations:
+      required: true
+  - type: textarea
+    id: proof
+    attributes:
+      label: How we would know it works
+      description: What a test boot, a screenshot or a check could show once it is done.

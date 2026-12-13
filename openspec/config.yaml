@@ -1,0 +1,46 @@
+schema: spec-driven
+
+# House context, added to the instructions for every artifact. Keep it short: the working
+# agreement is the Workflow section of CLAUDE.md and AGENTS.md, the project guide is the rest of
+# CLAUDE.md, and the user documentation is the wiki. Everything here is prompt text, not a gate:
+# `openspec validate --all --strict` checks structure only.
+context: |
+  Repository: eQuanticOS, a Linux distribution built from source, aiming at macOS-level quality on
+  a small set of reference hardware. forge (Rust) builds every component from a recipe
+  (recipes/<name>/recipe.toml) with a source pinned by sha256, assembles images
+  (images/<name>/image.toml), and boots them in QEMU to test them. The system is sealed and
+  updated whole: an erofs /usr in A/B slots, one UKI per version, signed updates through
+  systemd-sysupdate, rollback by boot counting. The desktop is our own Wayland compositor in Rust
+  on Smithay (desktop/), drawing with OpenGL ES through Mesa.
+  CLAUDE.md is the project guide and its Workflow section is the working agreement; the GitHub
+  wiki (https://github.com/eQuantic/equantic-os/wiki) is the documentation, in English,
+  Portuguese, Spanish, French and German. Write every artifact in English.
+  The proof is a boot: a change is done when `./eqos test <image>` passes, and what a test checks
+  is what the image itself reports on its serial console or shows on its screen. Builds
+  cross-compile from the host's architecture to x86_64 and never run a target binary.
+  Every change belongs to an issue on the board (https://github.com/orgs/eQuantic/projects/18),
+  and its pull request closes that issue.
+
+rules:
+  proposal:
+    - "Open with the issue it closes (#N) and the epic or feature that issue is a sub-issue of"
+    - "Say what changes for someone building or running the OS: the image, the boot, the screen, the command, the update"
+    - "Name every part the change reaches (forge, a recipe, an image or its overlay, the kernel configuration, the compositor, the toolbox) and every source it adds, with how its checksum was verified"
+  specs:
+    - "A capability gets its spec when a change first touches it, not before"
+    - "State behaviour as observable requirements, each with a scenario a test boot, a recipe check or a script can execute"
+  design:
+    - "Prefer what the upstream project already provides (systemd, Mesa, Smithay) to a mechanism of our own, and say why when we own a piece anyway"
+    - "An instrument that fails beats one that warns: a recipe check that fails the build, a marker the test requires"
+  tasks:
+    - "End every task group with the check that proves it against the real thing: the image's `./eqos test`, a screenshot read back, a recipe's loud check"
+    - "Prove each check both ways: it passes on the right result and fails on a plausible wrong one"
+    - "Include the documentation in the same pull request: the wiki pages in all five languages, on a wiki branch named like the pull request's branch, and the Changelog entry when a milestone lands"
+
+operations:
+  apply:
+    guidance:
+      - "Commit in English as `emoji type: description`, with no co-authorship or attribution line"
+  archive:
+    guidance:
+      - "Archive inside the same pull request, before it merges, with `openspec archive <change> --yes`, so openspec/specs on main always matches the code on main"
