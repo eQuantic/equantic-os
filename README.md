@@ -65,7 +65,7 @@ refuses a package that ships any of them as a real directory.
 | `minimal` | a busybox shell script | `/init` runs glibc itself |
 | `base` | systemd | `systemctl is-system-running --wait` says `running`: no unit failed |
 | `disk` | systemd, from a GPT disk via UEFI | as `base`, plus `/usr` is erofs from a usr slot, root is ext4, systemd-boot booted it and DHCP gave an address; then its update scenarios |
-| `desktop` | systemd | as `base`, plus the compositor shows a client's window, the pointer the test moves, and passes the test's click to the client, each read back from the screen |
+| `desktop` | systemd | as `base`, plus the compositor draws with OpenGL ES and shows three clients' windows (wl_shm, linux-dmabuf, EGL), the pointer the test moves, and passes the test's click to the EGL client, each read back from the screen |
 
 `base` masks two things for now: `getty.target` (there is no `agetty` yet; a
 root shell on the serial console stands in, outside test boots) and
@@ -151,17 +151,24 @@ libinput, keymaps through xkbcommon, and gets its devices from libseat.
 
 Mesa is built with softpipe only for now: on a display no GPU driver claims
 (QEMU's virtio-gpu), GBM falls back to `kms_swrast`, which draws with softpipe,
-so the GPU path runs in every test. llvmpipe and radeonsi come later. It runs as
+so the GPU path runs in every test. llvmpipe and radeonsi come later.
+
+Clients draw in software (wl_shm), hand over dma-bufs (linux-dmabuf, which
+the compositor imports into OpenGL ES), or draw with EGL through Mesa's
+Wayland platform (libwayland 1.26). In QEMU, Mesa's EGL clients fall back to
+software and send wl_shm buffers; dma-bufs are proved by a client that
+allocates one itself. It runs as
 `eqos-compositor.service` (`Type=notify`: ready once its first frame is on the
 screen), with its socket at `/run/equanticos-desktop/wayland-0`.
 
 The `desktop` test requires the compositor to report `renderer=gles:`, then
-drives it like a person would. `boot-check` starts
-`probe-client`, a Wayland client that shows a 640x400 window in a known colour
-and waits for a click. forge reads the screen back through QMP's `screendump`
+drives it like a person would. `boot-check` starts three Wayland clients, each
+window centred on top of the one before: `probe-client` (wl_shm, 640x400
+green), `probe-dmabuf` (linux-dmabuf, 480x300 lime) and `probe-gl` (EGL and
+OpenGL ES, 320x200 blue), which waits for a click. forge reads the screen back through QMP's `screendump`
 and checks the desktop and the window, moves the pointer through QEMU's
 virtio tablet and checks the arrow under it, clicks, and the click must reach
-the client (`[[test.display]]` in `images/desktop/image.toml`). The last
+the GL client (`[[test.display]]` in `images/desktop/image.toml`). The last
 screenshot stays in `out/images/desktop/`.
 
 Recipes can build from this repository instead of a download (`local =
@@ -210,5 +217,7 @@ of them ships in the image.
 - Milestone 6a: the compositor draws with OpenGL ES through Mesa (GBM, EGL),
   softpipe underneath in QEMU.
 
-Next: clients drawing with EGL (Wayland platform, linux-dmabuf), llvmpipe,
-fonts and the shell.
+- Milestone 6b: clients draw with EGL in their own windows, and hand over
+  dma-bufs through linux-dmabuf.
+
+Next: llvmpipe, fonts and the shell.

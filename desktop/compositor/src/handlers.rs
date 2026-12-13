@@ -3,8 +3,11 @@
 
 use crate::state::{ClientState, State};
 use smithay::{
-    backend::renderer::utils::on_commit_buffer_handler,
-    delegate_compositor, delegate_data_device, delegate_output, delegate_seat, delegate_shm,
+    backend::{
+        allocator::dmabuf::Dmabuf,
+        renderer::{ImportDma, utils::on_commit_buffer_handler},
+    },
+    delegate_compositor, delegate_data_device, delegate_dmabuf, delegate_output, delegate_seat, delegate_shm,
     delegate_xdg_shell,
     desktop::{PopupKind, Window},
     input::{Seat, SeatHandler, SeatState, pointer::CursorImageStatus},
@@ -15,7 +18,11 @@ use smithay::{
     utils::Serial,
     wayland::{
         buffer::BufferHandler,
-        compositor::{CompositorClientState, CompositorHandler, CompositorState, get_parent, is_sync_subsurface, with_states},
+        compositor::{
+            BufferAssignment, CompositorClientState, CompositorHandler, CompositorState, SurfaceAttributes, get_parent,
+            is_sync_subsurface, with_states,
+        },
+        dmabuf::{DmabufGlobal, DmabufHandler, DmabufState, ImportNotifier, get_dmabuf},
         output::OutputHandler,
         selection::{
             SelectionHandler,
@@ -36,6 +43,17 @@ impl CompositorHandler for State {
     }
 
     fn commit(&mut self, surface: &WlSurface) {
+        // Note what kind of buffer arrived, before the renderer takes it.
+        let kind = with_states(surface, |states| {
+            match &states.cached_state.get::<SurfaceAttributes>().current().buffer {
+                Some(BufferAssignment::NewBuffer(buffer)) if get_dmabuf(buffer).is_ok() => Some("dmabuf"),
+                Some(BufferAssignment::NewBuffer(_)) => Some("shm"),
+                _ => None,
+            }
+        });
+        if let Some(kind) = kind {
+            self.buffer_kinds.insert(surface.clone(), kind);
+        }
         on_commit_buffer_handler::<Self>(surface);
         if !is_sync_subsurface(surface) {
             let mut root = surface.clone();
@@ -142,6 +160,21 @@ impl DataDeviceHandler for State {
     }
 }
 
+impl DmabufHandler for State {
+    fn dmabuf_state(&mut self) -> &mut DmabufState {
+        &mut self.dmabuf_state
+    }
+
+    fn dmabuf_imported(&mut self, _global: &DmabufGlobal, dmabuf: Dmabuf, notifier: ImportNotifier) {
+        // Refused now, not at the first frame: the client learns at once.
+        if self.screen.renderer.import_dmabuf(&dmabuf, None).is_ok() {
+            let _ = notifier.successful::<State>();
+        } else {
+            notifier.failed();
+        }
+    }
+}
+
 impl ClientDndGrabHandler for State {}
 impl ServerDndGrabHandler for State {}
 impl OutputHandler for State {}
@@ -151,4 +184,5 @@ delegate_shm!(State);
 delegate_xdg_shell!(State);
 delegate_seat!(State);
 delegate_data_device!(State);
+delegate_dmabuf!(State);
 delegate_output!(State);

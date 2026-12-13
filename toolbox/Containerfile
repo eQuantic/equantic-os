@@ -7,12 +7,14 @@ ARG DEBIAN_FRONTEND=noninteractive
 
 # amd64 as a foreign architecture: only for the Rust standard library of the
 # target (libstd-rust-dev:amd64), which recipes written in Rust link against.
+# libexpat1-dev: for building wayland-scanner below.
 RUN dpkg --add-architecture amd64 && apt-get update && apt-get install -y --no-install-recommends \
         build-essential \
         gcc-x86-64-linux-gnu g++-x86-64-linux-gnu binutils-x86-64-linux-gnu \
         bc bison flex gawk perl python3 texinfo \
         meson ninja-build gperf pkgconf python3-jinja2 \
         python3-mako python3-yaml python3-packaging \
+        libexpat1-dev \
         python3-pyelftools python3-pefile \
         systemd-repart systemd-standalone-sysusers erofs-utils e2fsprogs dosfstools mtools fdisk \
         ovmf gnupg openssl \
@@ -22,6 +24,23 @@ RUN dpkg --add-architecture amd64 && apt-get update && apt-get install -y --no-i
         cargo rustc libstd-rust-dev:amd64 \
         qemu-system-x86 \
     && rm -rf /var/lib/apt/lists/*
+
+# wayland-scanner turns protocol XML into C at build time. Cross builds that
+# use it (wayland itself, Mesa) require it to be the same version as the
+# libwayland they build against, so it is built here from the same tarball
+# as recipes/wayland, checked against the same sha256. That recipe fails if
+# the two versions part.
+ARG WAYLAND_VERSION=1.26.0
+ARG WAYLAND_SHA256=64176eaa46e4969903e286f8e5ef8331affc17fdf03ac9b58381d2b23162b7a3
+RUN curl -fsSLo /tmp/wayland.tar.xz \
+        "https://gitlab.freedesktop.org/wayland/wayland/-/releases/$WAYLAND_VERSION/downloads/wayland-$WAYLAND_VERSION.tar.xz" \
+    && echo "$WAYLAND_SHA256  /tmp/wayland.tar.xz" | sha256sum -c - \
+    && mkdir /tmp/wayland && tar -xJf /tmp/wayland.tar.xz -C /tmp/wayland --strip-components=1 \
+    && meson setup /tmp/wayland/build /tmp/wayland --prefix=/usr/local \
+        -Dlibraries=false -Dscanner=true -Dtests=false -Ddocumentation=false -Ddtd_validation=false \
+    && meson install -C /tmp/wayland/build \
+    && rm -rf /tmp/wayland /tmp/wayland.tar.xz \
+    && wayland-scanner --version
 
 ENV CARGO_HOME=/opt/cargo
 WORKDIR /eqos

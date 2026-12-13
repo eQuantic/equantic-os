@@ -1,0 +1,17 @@
+name = "wayland-protocols"
+version = "1.50"
+# Data only: the XML of the protocols beyond the core (xdg-shell,
+# linux-dmabuf...), turned into code by whoever uses them.
+build = '''
+meson setup build --prefix=/usr -Dtests=false
+DESTDIR="$DESTDIR" meson install -C build
+test -e "$DESTDIR/usr/share/wayland-protocols/stable/xdg-shell/xdg-shell.xml"
+test -e "$DESTDIR/usr/share/wayland-protocols/stable/linux-dmabuf/linux-dmabuf-v1.xml"
+test -e "$DESTDIR/usr/share/pkgconfig/wayland-protocols.pc"
+'''
+
+# The release's sha256sum file and its detached signature by Daniel Stone
+# (A66D805F7C9329B4C5D82767CCC4F07FAC641EFF) both verified this tarball.
+[source]
+url = "https://gitlab.freedesktop.org/wayland/wayland-protocols/-/releases/1.50/downloads/wayland-protocols-1.50.tar.xz"
+sha256 = "4460c20cfcf68b994a5ee206ed15fc19ad312f16c96075186e83b0e3f4aa48a5"

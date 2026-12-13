@@ -1,0 +1,24 @@
+name = "libffi"
+version = "3.8.3"
+depends = ["glibc"]
+# Calls functions whose signature is known only at run time: libwayland
+# dispatches protocol events with it.
+build = '''
+. "$TOOLCHAIN_ENV"
+./configure $HOST_ARGS --build="$(gcc -dumpmachine)" \
+    --disable-static --disable-docs --disable-multi-os-directory
+make -j"$JOBS"
+make install DESTDIR="$DESTDIR"
+find "$DESTDIR" -name '*.la' -delete
+rm -rf "$DESTDIR/usr/share/info" "$DESTDIR/usr/share/man"
+test -e "$DESTDIR/usr/lib/libffi.so.8"
+test -e "$DESTDIR/usr/lib/pkgconfig/libffi.pc"
+'''
+
+# libffi publishes no checksum or signature. Debian's
+# libffi_3.8.3.orig.tar.gz is the tagged tree; every file it shares with this
+# release tarball is the same except the generated README, config.guess and
+# config.sub, and src/ is identical.
+[source]
+url = "https://github.com/libffi/libffi/releases/download/v3.8.3/libffi-3.8.3.tar.gz"
+sha256 = "ec4eced49619165c5a18a66b00a0a501250e74eb1b0e7b6547c8beabf95a98e2"

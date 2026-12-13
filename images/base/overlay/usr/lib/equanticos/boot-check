@@ -43,15 +43,32 @@ if [ -e /etc/equanticos/expect-network ]; then
 fi
 
 if [ -e /etc/equanticos/expect-desktop ] && grep -qw equanticos.test=1 /proc/cmdline; then
-    # The compositor is a Type=notify unit: a running system has it up. The
-    # probe client shows a window and waits for the click the test sends.
-    if XDG_RUNTIME_DIR=/run/equanticos-desktop WAYLAND_DISPLAY=wayland-0 \
-        /usr/lib/equanticos/probe-client; then
+    # The compositor is a Type=notify unit: a running system has it up. A
+    # window drawn in software (wl_shm) opens first and stays, then one handed
+    # over as a dma-buf; a window drawn with OpenGL ES opens on top of both
+    # and waits for the click the test sends.
+    session="XDG_RUNTIME_DIR=/run/equanticos-desktop WAYLAND_DISPLAY=wayland-0"
+    # Starts a client in the background and waits for its line, in order, so
+    # the windows stack as the test expects.
+    start_probe() {
+        env $session "$1" $2 >"/run/equanticos-$3.log" 2>&1 &
+        for _ in $(seq 20); do
+            grep -q "$4" "/run/equanticos-$3.log" 2>/dev/null && return 0
+            sleep 1
+        done
+        cat "/run/equanticos-$3.log"
+    }
+    start_probe /usr/lib/equanticos/probe-client --stay probe-client EQUANTICOS_CLIENT_SHOWN
+    shm_client=$!
+    start_probe /usr/lib/equanticos/probe-dmabuf "" probe-dmabuf EQUANTICOS_DMABUF_SHOWN
+    dmabuf_client=$!
+    if env $session /usr/lib/equanticos/probe-gl; then
         desktop=click-received
     else
         desktop=no-click
         problems="$problems desktop"
     fi
+    kill "$shm_client" "$dmabuf_client" 2>/dev/null
     facts="$facts desktop=$desktop"
 fi
 

@@ -10,6 +10,7 @@ use smithay::{
             render_elements,
             surface::WaylandSurfaceRenderElement,
         },
+        ImportDma,
         gles::GlesRenderer,
     },
     desktop::{
@@ -28,6 +29,7 @@ use smithay::{
     utils::{Logical, Point},
     wayland::{
         compositor::{CompositorClientState, CompositorState},
+        dmabuf::{DmabufFeedbackBuilder, DmabufGlobal, DmabufState},
         output::OutputManagerState,
         selection::data_device::DataDeviceState,
         shell::xdg::XdgShellState,
@@ -35,7 +37,12 @@ use smithay::{
         socket::ListeningSocketSource,
     },
 };
-use std::{collections::HashSet, error::Error, sync::Arc, time::Duration, time::Instant};
+use std::{
+    collections::{HashMap, HashSet},
+    error::Error,
+    sync::Arc,
+    time::{Duration, Instant},
+};
 
 render_elements! {
     /// What a frame is made of, front to back: the pointer, then the windows.
@@ -61,6 +68,10 @@ pub struct State {
     /// Keeps the wl_output and xdg-output globals alive.
     _output_manager_state: OutputManagerState,
     pub data_device_state: DataDeviceState,
+    pub dmabuf_state: DmabufState,
+    _dmabuf_global: DmabufGlobal,
+    /// What each window's last buffer was: "shm" or "dmabuf".
+    pub buffer_kinds: HashMap<WlSurface, &'static str>,
     pub seat_state: SeatState<State>,
     pub seat: Seat<State>,
 
@@ -94,6 +105,11 @@ impl State {
         let shm_state = ShmState::new::<Self>(&dh, vec![]);
         let output_manager_state = OutputManagerState::new_with_xdg_output::<Self>(&dh);
         let data_device_state = DataDeviceState::new::<Self>(&dh);
+        // linux-dmabuf: clients draw on the GPU and hand over the buffer, in
+        // the formats the renderer can read, allocated on the screen's device.
+        let mut dmabuf_state = DmabufState::new();
+        let feedback = DmabufFeedbackBuilder::new(screen.node.dev_id(), screen.renderer.dmabuf_formats()).build()?;
+        let dmabuf_global = dmabuf_state.create_global_with_default_feedback::<Self>(&dh, &feedback);
         let mut seat_state = SeatState::new();
         let mut seat: Seat<Self> = seat_state.new_wl_seat(&dh, "seat0");
         // The keymap comes from xkeyboard-config's data; without it there is
@@ -133,6 +149,9 @@ impl State {
             shm_state,
             _output_manager_state: output_manager_state,
             data_device_state,
+            dmabuf_state,
+            _dmabuf_global: dmabuf_global,
+            buffer_kinds: HashMap::new(),
             seat_state,
             seat,
             redraw: true,
@@ -205,8 +224,12 @@ impl State {
                 })
                 .unwrap_or_default();
                 let place = format!(
-                    "{},{},{}x{}",
-                    geometry.loc.x, geometry.loc.y, geometry.size.w, geometry.size.h
+                    "{},{},{}x{} buffer={}",
+                    geometry.loc.x,
+                    geometry.loc.y,
+                    geometry.size.w,
+                    geometry.size.h,
+                    self.buffer_kinds.get(&surface).copied().unwrap_or("none")
                 );
                 Some((surface, app_id, place))
             })

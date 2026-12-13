@@ -8,6 +8,8 @@
 //!   EQUANTICOS_CLIENT_CLICK button=272 x=320 y=200
 //!
 //! and exits 0 on the press, or prints EQUANTICOS_CLIENT_FAIL and exits 1.
+//! With `--stay` it only shows the window and stays until it is killed, for a
+//! test that clicks on another window.
 //! The colour is part of the boot test's contract (images/desktop/image.toml).
 
 use std::{
@@ -46,10 +48,13 @@ fn fail(why: &str) -> ! {
 }
 
 fn main() {
-    std::thread::spawn(|| {
-        std::thread::sleep(PATIENCE);
-        fail("timeout: no click");
-    });
+    let stay = std::env::args().any(|a| a == "--stay");
+    if !stay {
+        std::thread::spawn(|| {
+            std::thread::sleep(PATIENCE);
+            fail("timeout: no click");
+        });
+    }
 
     let connection = Connection::connect_to_env().unwrap_or_else(|e| fail(&format!("connect: {e}")));
     let (globals, mut queue) =
@@ -91,7 +96,7 @@ fn main() {
             probe.shown = true;
             println!("EQUANTICOS_CLIENT_SHOWN size={WIDTH}x{HEIGHT}");
         }
-        if let Some(button) = probe.clicked {
+        if let Some(button) = probe.clicked.take().filter(|_| !stay) {
             let (x, y) = probe.pointer;
             println!("EQUANTICOS_CLIENT_CLICK button={button} x={} y={}", x.round(), y.round());
             return;

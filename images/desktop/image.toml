@@ -1,13 +1,14 @@
 name = "desktop"
 kernel = "linux"
 # Grows into the desktop. For now: the base system, the compositor and what
-# it needs at run time (Mesa for drawing, input, keymaps, seat), and the probe
-# client its test drives it with.
+# it needs at run time (Mesa for drawing, input, keymaps, seat), and the
+# probe clients its test drives it with: one drawing in software (wl_shm), one
+# handing over a dma-buf (linux-dmabuf), one drawing with OpenGL ES (EGL).
 packages = [
     "filesystem", "glibc", "gcc-runtime", "util-linux", "busybox", "systemd",
-    "zlib", "libdrm", "mesa",
+    "zlib", "libdrm", "libffi", "wayland", "mesa",
     "libevdev", "mtdev", "libinput", "libxkbcommon", "xkeyboard-config", "seatd",
-    "eqos-desktop",
+    "eqos-desktop", "eqos-probes",
 ]
 overlays = ["base/overlay", "desktop/overlay"]
 cmdline = "console=ttyS0 panic=-1"
@@ -16,27 +17,40 @@ strip_dev = true
 [test]
 pass = "EQUANTICOS_BOOT_OK"
 fail = [
-    "EQUANTICOS_BOOT_FAIL", "EQUANTICOS_CLIENT_FAIL", "panicked at",
+    "EQUANTICOS_BOOT_FAIL", "EQUANTICOS_CLIENT_FAIL", "EQUANTICOS_GL_FAIL", "EQUANTICOS_DMABUF_FAIL",
+    "panicked at",
     "Kernel panic", "Freezing execution",
 ]
 timeout_secs = 300
 cmdline = "equanticos.test=1"
 
 # The compositor draws with OpenGL ES (Mesa), never anything else. It shows
-# the probe client's window centred on the desktop. The test reads both back
-# from the screen, moves the pointer onto the window and reads the arrow back,
-# then clicks, and the click must reach the client.
+# three windows centred on the desktop, each on top of the one before: the
+# software client's 640x400 green one, the dma-buf client's 480x300 lime one
+# and the GL client's 320x200 blue one. The test reads all of them back from
+# the screen, moves the pointer onto the blue window and reads the arrow back,
+# then clicks, and the click must reach the GL client.
 
 [[test.display]]
 wait = "socket=wayland-0 renderer=gles:"
 
 [[test.display]]
-wait = "EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client"
+wait = "EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,200,640x400 buffer=shm"
+
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,250,480x300 buffer=dmabuf"
+
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,300,320x200"
 pixels = [
     { at = [0.05, 0.05], rgb = "#0f2540" },  # the desktop
     { at = [0.95, 0.95], rgb = "#0f2540" },
-    { at = [0.30, 0.30], rgb = "#80b85c" },  # the window, 640x400 in the middle
-    { at = [0.70, 0.70], rgb = "#80b85c" },
+    { at = [0.28, 0.28], rgb = "#80b85c" },  # the software window, outermost
+    { at = [0.72, 0.72], rgb = "#80b85c" },
+    { at = [0.34, 0.34], rgb = "#acf27f" },  # the dma-buf window, between
+    { at = [0.66, 0.66], rgb = "#acf27f" },
+    { at = [0.40, 0.40], rgb = "#1f6fd1" },  # the GL window, drawn with OpenGL ES
+    { at = [0.60, 0.60], rgb = "#1f6fd1" },
 ]
 pointer = [0.5, 0.5]
 
@@ -44,9 +58,9 @@ pointer = [0.5, 0.5]
 wait = "EQUANTICOS_POINTER"
 pixels = [
     { at = [0.5, 0.5], offset = [2, 6], rgb = "#ffffff" },  # inside the arrow
-    { at = [0.5, 0.5], offset = [-4, 6], rgb = "#80b85c" }, # beside it: still the window
+    { at = [0.5, 0.5], offset = [-4, 6], rgb = "#1f6fd1" }, # beside it: the GL window
 ]
 click = "left"
 
 [[test.display]]
-wait = "EQUANTICOS_CLIENT_CLICK button=272"
+wait = "EQUANTICOS_GL_CLICK button=272"

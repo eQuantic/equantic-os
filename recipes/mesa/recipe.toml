@@ -1,15 +1,15 @@
 name = "mesa"
 version = "26.3.2"
-depends = ["glibc", "gcc-runtime", "zlib", "libdrm", "systemd"]
+depends = ["glibc", "gcc-runtime", "zlib", "libdrm", "systemd", "wayland", "wayland-protocols"]
 # GBM, EGL and OpenGL ES, with softpipe for software rendering: on a display
 # no GPU driver claims (QEMU's virtio-gpu, for one), GBM falls back to
 # kms_swrast, which draws with softpipe into dumb buffers. llvmpipe (faster,
 # needs LLVM) and radeonsi (AMD, needs real hardware to prove) come later.
-# No window-system platforms yet: the compositor uses GBM and surfaceless.
+# Platforms: GBM and surfaceless for the compositor, Wayland for its clients.
 build = '''
 meson setup build --cross-file "$MESON_CROSS_FILE" \
     --prefix=/usr --libdir=lib --buildtype=release -Db_ndebug=true \
-    -Dplatforms= -Dgallium-drivers=softpipe -Dvulkan-drivers= \
+    -Dplatforms=wayland -Dgallium-drivers=softpipe -Dvulkan-drivers= \
     -Degl=enabled -Dgbm=enabled -Dgles2=enabled -Dgles1=disabled -Dopengl=false \
     -Dglx=disabled -Dglvnd=disabled \
     -Dllvm=disabled -Dshared-llvm=disabled -Damd-use-llvm=false -Ddraw-use-llvm=false \
@@ -23,6 +23,8 @@ meson compile -C build -j "$JOBS"
 DESTDIR="$DESTDIR" meson install -C build --no-rebuild
 find "$DESTDIR" -name '*.la' -delete
 
+# Clients draw through EGL's Wayland platform: libEGL must be built with it.
+${CROSS_COMPILE}readelf -d "$DESTDIR/usr/lib/libEGL.so.1" | grep -q 'Shared library: \[libwayland-client.so.0\]'
 for lib in libEGL.so.1 libgbm.so.1 libGLESv2.so.2 "libgallium-$PKG_VERSION.so" gbm/dri_gbm.so; do
     test -e "$DESTDIR/usr/lib/$lib"
 done

@@ -1,0 +1,31 @@
+name = "wayland"
+version = "1.26.0"
+depends = ["glibc", "libffi"]
+# libwayland-client, -server, -egl and -cursor: what Mesa's Wayland platform
+# and C clients are built on. (The compositor speaks the protocol in Rust.)
+build = '''
+# A cross build of wayland needs a wayland-scanner of the same version on the
+# build machine; the toolbox builds one (toolbox/Containerfile).
+test "$(wayland-scanner --version 2>&1)" = "wayland-scanner $PKG_VERSION" || {
+    echo "toolbox wayland-scanner is $(wayland-scanner --version 2>&1), recipe is $PKG_VERSION: update WAYLAND_VERSION in toolbox/Containerfile" >&2
+    exit 1
+}
+
+meson setup build --cross-file "$MESON_CROSS_FILE" \
+    --prefix=/usr --libdir=lib --buildtype=release \
+    -Dlibraries=true -Dscanner=false -Dtests=false -Ddocumentation=false -Ddtd_validation=false
+meson compile -C build -j "$JOBS"
+DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+
+for lib in libwayland-client.so.0 libwayland-server.so.0 libwayland-egl.so.1 libwayland-cursor.so.0; do
+    test -e "$DESTDIR/usr/lib/$lib"
+done
+test -e "$DESTDIR/usr/lib/pkgconfig/wayland-egl-backend.pc"
+test ! -e "$DESTDIR/usr/bin/wayland-scanner"
+'''
+
+# The release's sha256sum file and its detached signature by Simon Ser
+# (34FF9526CFEF0E97A340E2E40FDE7BE0E88F5E48) both verified this tarball.
+[source]
+url = "https://gitlab.freedesktop.org/wayland/wayland/-/releases/1.26.0/downloads/wayland-1.26.0.tar.xz"
+sha256 = "64176eaa46e4969903e286f8e5ef8331affc17fdf03ac9b58381d2b23162b7a3"

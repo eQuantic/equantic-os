@@ -14,7 +14,7 @@ use smithay::{
             gbm::{GbmAllocator, GbmBufferFlags, GbmDevice},
         },
         drm::{
-            DrmDevice, DrmDeviceFd, DrmEvent,
+            DrmDevice, DrmDeviceFd, DrmEvent, DrmNode, NodeType,
             compositor::{DrmCompositor, FrameFlags},
             exporter::gbm::GbmFramebufferExporter,
         },
@@ -48,6 +48,9 @@ pub struct Screen {
     /// What draws: "gles:<GL_RENDERER>", e.g. "gles:softpipe".
     pub renderer_name: String,
     pub mode: Mode,
+    /// The device clients should allocate their buffers on: the render
+    /// node when there is one.
+    pub node: DrmNode,
     compositor: Compositor,
     _device: DrmDevice,
     /// A frame is queued and its vblank has not come yet.
@@ -71,6 +74,8 @@ impl Screen {
             .map_err(|e| format!("open {}: {e}", path.display()))?;
         let fd = DrmDeviceFd::new(DeviceFd::from(fd));
         let (mut device, events) = DrmDevice::new(fd.clone(), true)?;
+        let card = DrmNode::from_file(&fd)?;
+        let node = card.node_with_type(NodeType::Render).and_then(Result::ok).unwrap_or(card);
 
         // The first connected display with a mode, its preferred mode, and a
         // CRTC that can drive it.
@@ -165,6 +170,7 @@ impl Screen {
             connector_name,
             renderer_name,
             mode,
+            node,
             compositor,
             _device: device,
             in_flight: false,

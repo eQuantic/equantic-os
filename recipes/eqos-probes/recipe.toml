@@ -1,0 +1,27 @@
+name = "eqos-probes"
+version = "1"
+depends = ["glibc", "libdrm", "wayland", "wayland-protocols", "mesa"]
+# Wayland clients the desktop's boot test drives the compositor with, beyond
+# the software one in desktop/: probe-gl draws with EGL and OpenGL ES and
+# waits for a click; probe-dmabuf hands over a buffer through linux-dmabuf.
+# The protocols' C code is generated here with the toolbox's wayland-scanner.
+build = '''
+. "$TOOLCHAIN_ENV"
+protocols="$SYSROOT/usr/share/wayland-protocols"
+for p in stable/xdg-shell/xdg-shell stable/linux-dmabuf/linux-dmabuf-v1; do
+    name="$(basename "$p")"
+    wayland-scanner client-header "$protocols/$p.xml" "$name-client-protocol.h"
+    wayland-scanner private-code "$protocols/$p.xml" "$name-protocol.c"
+done
+cflags="-O2 -Wall -Wextra -Werror -I."
+$CC $cflags $(pkg-config --cflags wayland-client wayland-egl egl glesv2) \
+    -o probe-gl "$FILES/probe-gl.c" xdg-shell-protocol.c \
+    $(pkg-config --libs wayland-client wayland-egl egl glesv2)
+$CC $cflags $(pkg-config --cflags wayland-client libdrm) \
+    -o probe-dmabuf "$FILES/probe-dmabuf.c" xdg-shell-protocol.c linux-dmabuf-v1-protocol.c \
+    $(pkg-config --libs wayland-client libdrm)
+for probe in probe-gl probe-dmabuf; do
+    install -Dm755 "$probe" "$DESTDIR/usr/lib/equanticos/$probe"
+    file "$DESTDIR/usr/lib/equanticos/$probe" | grep -q 'x86-64'
+done
+'''

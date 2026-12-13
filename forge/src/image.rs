@@ -269,6 +269,7 @@ impl Image {
             if !overlay.is_dir() {
                 bail!("overlay {} does not exist", overlay.display());
             }
+            check_shell_scripts(overlay)?;
             run(Command::new("cp").arg("-a").arg(overlay.join(".")).arg(tree))?;
         }
         Ok(())
@@ -548,6 +549,29 @@ fn report(files: &[(&str, &Path)]) {
         let size = fs::metadata(path).map(|m| m.len() / 1024).unwrap_or(0);
         println!("          {what:<9} {size} KiB  {}", path.display());
     }
+}
+
+/// Fails on a shell script in an overlay that does not parse. Such a script
+/// would otherwise fail only at boot, and a test would wait out its timeout.
+fn check_shell_scripts(dir: &Path) -> Result<()> {
+    for entry in fs::read_dir(dir)? {
+        let entry = entry?;
+        let path = entry.path();
+        let kind = entry.file_type()?;
+        if kind.is_dir() {
+            check_shell_scripts(&path)?;
+        } else if kind.is_file() {
+            let mut head = [0u8; 9];
+            let n = fs::File::open(&path).and_then(|mut f| std::io::Read::read(&mut f, &mut head))?;
+            if head[..n].starts_with(b"#!/bin/sh") {
+                let status = Command::new("sh").arg("-n").arg(&path).status()?;
+                if !status.success() {
+                    bail!("{} does not parse (sh -n)", path.display());
+                }
+            }
+        }
+    }
+    Ok(())
 }
 
 fn strip_dev(rootfs: &Path) -> Result<()> {
