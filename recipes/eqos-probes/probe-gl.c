@@ -5,11 +5,15 @@
  * Opens a 320x200 window, clears it to eQuantic's interactive blue with
  * OpenGL ES, and waits for a pointer button press on it. Prints
  *
- *   EQUANTICOS_GL_SHOWN renderer=<GL_RENDERER> linux-dmabuf=<yes|no>
+ *   EQUANTICOS_GL_SHOWN renderer=<GL_RENDERER> linux-dmabuf=<yes|no> alpha=<bits> visual=<fourcc> drawn=#rrggbbaa
  *   EQUANTICOS_GL_CLICK button=272 x=160 y=100
  *
  * and exits 0 on the press, or prints EQUANTICOS_GL_FAIL and exits 1. The
  * colour is part of the boot test's contract (images/desktop/image.toml).
+ * alpha and visual describe the EGL config it drew with (visual is the DRM
+ * fourcc of the buffers the compositor gets), and drawn is the pixel read
+ * back from the middle of the window before the swap: what the client drew,
+ * whatever the compositor then shows.
  */
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
@@ -186,10 +190,16 @@ int main(void)
     glViewport(0, 0, WIDTH, HEIGHT);
     glClearColor(RED, GREEN, BLUE, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
+    unsigned char drawn[4] = { 0 };
+    glReadPixels(WIDTH / 2, HEIGHT / 2, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, drawn);
+    EGLint alpha = -1, visual = 0;
+    eglGetConfigAttrib(egl, config, EGL_ALPHA_SIZE, &alpha);
+    eglGetConfigAttrib(egl, config, EGL_NATIVE_VISUAL_ID, &visual);
     if (!eglSwapBuffers(egl, egl_surface))
         fail("eglSwapBuffers");
-    printf("EQUANTICOS_GL_SHOWN renderer=%s linux-dmabuf=%s\n",
-           (const char *)glGetString(GL_RENDERER), has_dmabuf ? "yes" : "no");
+    printf("EQUANTICOS_GL_SHOWN renderer=%s linux-dmabuf=%s alpha=%d visual=%.4s drawn=#%02x%02x%02x%02x\n",
+           (const char *)glGetString(GL_RENDERER), has_dmabuf ? "yes" : "no", alpha, (const char *)&visual,
+           drawn[0], drawn[1], drawn[2], drawn[3]);
     fflush(stdout);
 
     while (!clicked) {
