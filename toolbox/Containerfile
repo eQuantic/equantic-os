@@ -7,12 +7,12 @@ ARG DEBIAN_FRONTEND=noninteractive
 
 # amd64 as a foreign architecture: only for the Rust standard library of the
 # target (libstd-rust-dev:amd64), which recipes written in Rust link against.
-# libexpat1-dev: for building wayland-scanner below.
+# libexpat1-dev: for building wayland-scanner below. cmake: LLVM builds with it.
 RUN dpkg --add-architecture amd64 && apt-get update && apt-get install -y --no-install-recommends \
         build-essential \
         gcc-x86-64-linux-gnu g++-x86-64-linux-gnu binutils-x86-64-linux-gnu \
         bc bison flex gawk perl python3 texinfo \
-        meson ninja-build gperf pkgconf python3-jinja2 \
+        meson ninja-build cmake gperf pkgconf python3-jinja2 \
         python3-mako python3-yaml python3-packaging \
         libexpat1-dev \
         python3-pyelftools python3-pefile \
