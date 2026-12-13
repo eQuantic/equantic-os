@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Key remapping: variants and research</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:22px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;min-width:0}
+.scr{position:relative;height:300px;border-radius:14px;overflow:hidden;background:#0b1020;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px}
+.sheet{border-radius:14px;background:rgba(28,34,54,.96);border:1px solid rgba(255,255,255,.16);padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.cap{font-size:12.5px;line-height:18px;color:#c9d0e2}
+.kc{font:500 11px 'JetBrains Mono',ui-monospace,monospace;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);white-space:nowrap}
+.rad{display:flex;align-items:center;gap:8px;font-size:12px;color:#c9d0e2}.rad i{width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.4);box-sizing:border-box;flex:none}.rad.on i{border:4px solid #1F6FD1;background:#fff}
+.b{height:24px;padding:0 10px;border-radius:7px;font:500 11.5px Inter,system-ui,sans-serif;display:inline-flex;align-items:center;white-space:nowrap;background:rgba(255,255,255,.08);color:#eef1f8}
+.b.p{background:#1F6FD1}
+.card{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card strong{font-size:14px}.card .src{font-size:11.5px;color:#a4acc0}.card .says{font-size:12.5px;line-height:18px;color:#c9d0e2}.card .so{font-size:12.5px;line-height:18px;color:#66A9EA}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:7px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="width:1440px;height:1640px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Key remapping · variants and research</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Adding a rule, a rule that could never run, passwords, importing rules, what others do, and decisions D44 to D47.</p>
+  </div>
+
+  <section class="panel" aria-label="Variants">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Variants</h2>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr">
+          <div class="sheet">
+            <strong style="font-size:13px">Add a rule</strong>
+            <span class="mono">1 · Press the key to change</span>
+            <div style="display:flex;align-items:center;gap:8px"><span class="kc" style="background:rgba(31,111,209,.25);border-color:#1F6FD1">Caps Lock</span><span class="mono">from the Built-in keyboard</span></div>
+            <span class="mono">2 · What it does</span>
+            <span class="rad"><i></i>Another key</span>
+            <span class="rad on"><i></i>Tap one thing, hold another</span>
+            <div style="display:flex;gap:6px;padding-left:20px"><span class="kc">tap · Escape</span><span class="kc">hold · Control</span></div>
+            <span class="rad"><i></i>Opens a layer</span>
+            <span class="mono">3 · Only in · All apps · All keyboards</span>
+            <div style="display:flex;gap:6px;justify-content:flex-end"><span class="b">Cancel</span><span class="b p">Try it, then add</span></div>
+          </div>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">Add a rule.</strong> Press the key instead of picking it from a list, then choose what it does in words. The sheet ends in Try it, never in a rule nobody has pressed.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr">
+          <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05)"><span style="flex:1;font-size:12.5px">Caps Lock: Control held, Escape tapped</span><span class="mono" style="color:#2FBF5B">on</span></div>
+          <div style="display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:10px;background:rgba(245,184,61,.10);border:1px solid rgba(245,184,61,.45)">
+            <span style="font-size:12.5px">Caps Lock is Backspace</span>
+            <span class="cap" style="font-size:12px">Caps Lock already does Control when held, in all apps. This rule would never run.</span>
+            <div style="display:flex;flex-wrap:wrap;gap:6px"><span class="b p">Replace the first</span><span class="b">Only in Terminal</span><span class="b">Keep it off</span></div>
+          </div>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">A rule that could never run.</strong> Two rules on the same key in the same place are caught when the second is added, with the ways out, instead of the first one winning without a word.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr" style="align-items:center;justify-content:center">
+          <span style="width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.14)"></span>
+          <span style="font-size:15px;font-weight:600">Ana</span>
+          <div style="width:220px;height:36px;border-radius:18px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;padding:0 14px;box-sizing:border-box;gap:6px;font-size:15px;letter-spacing:2px">••••••<span style="flex:1"></span><span class="kc" style="letter-spacing:0">keys as printed</span></div>
+          <span class="mono" style="text-align:center">disk unlock · login · lock · administrator prompts</span>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">Passwords as printed.</strong> The system’s own password fields take no rules, so a password is typed the way it was set, even with a rule half finished or another person’s profile.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr">
+          <div class="sheet">
+            <strong style="font-size:13px">Import vim-friendly.toml</strong>
+            <span class="cap" style="font-size:12px">3 rules. Each arrives off and says what it changes:</span>
+            <span class="cap" style="font-size:12px">· Caps Lock is Escape when tapped, Control when held</span>
+            <span class="cap" style="font-size:12px">· Holding ; makes H J K L arrows</span>
+            <span class="cap" style="font-size:12px;color:#F5B83D">· Super Q does nothing (no way to quit an app by key)</span>
+            <div style="display:flex;gap:6px;justify-content:flex-end"><span class="b">Cancel</span><span class="b p">Import, all off</span></div>
+          </div>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">Importing rules.</strong> A file from someone else arrives off, read back in plain words, with anything that removes a key’s only way out marked. Turning each one on is a choice.</span>
+      </div>
+    </div>
+  </section>
+
+  <div style="display:flex;gap:24px">
+    <section class="panel" aria-label="Measurements" style="flex:1">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Measurements</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:30%">Part</th><th scope="col">Value</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" style="font-weight:500">Tap or hold</th><td>200 ms to decide; another key pressed decides at once</td></tr>
+          <tr><th scope="row" style="font-weight:500">Keys together</th><td>The second key within 50 ms of the first</td></tr>
+          <tr><th scope="row" style="font-weight:500">Escape hatch</th><td>Left Shift, Right Shift and Escape, read before any rule</td></tr>
+          <tr><th scope="row" style="font-weight:500">Rules file</th><td>~/.config/equantic/keys/&lt;profile&gt;.toml, read again on save</td></tr>
+          <tr><th scope="row" style="font-weight:500">Budget</th><td>Under 1 ms per event in the compositor, measured, or the rule kind is cut</td></tr>
+          <tr><th scope="row" style="font-weight:500">Key events</th><td>The last 500, in memory, only while in front</td></tr>
+          <tr><th scope="row" style="font-weight:500">Chains</th><td>None: what a rule sends is never read again by rules</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="panel" aria-label="Sampling" style="flex:1.5">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Sampling</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:20%">Tool</th><th scope="col" style="width:50%">What it does</th><th scope="col">We take</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" style="font-weight:600">Karabiner-Elements</th><td>Simple and complex rules, tap alone, keys together, app and device conditions, profiles, a community gallery · a virtual keyboard driver</td><td>The kinds of rule and their conditions</td></tr>
+          <tr><th scope="row" style="font-weight:600">Karabiner-EventViewer</th><td>Key codes, the app in front and device ids, for writing rules</td><td>The viewer, with what the app got</td></tr>
+          <tr><th scope="row" style="font-weight:600">keyd</th><td>Linux daemon, overload(control, esc), layers in a plain file · runs as root on /dev/input</td><td>A readable file, not the root daemon</td></tr>
+          <tr><th scope="row" style="font-weight:600">kanata</th><td>Tap-hold variants, chords and layers on Linux, Windows and macOS</td><td>A hold decided by the next key</td></tr>
+          <tr><th scope="row" style="font-weight:600">PowerToys</th><td>Keyboard Manager: keys and shortcuts remapped in a window, per app</td><td>Built into Settings, no file needed</td></tr>
+          <tr><th scope="row" style="font-weight:600">QMK</th><td>Rules in the keyboard’s firmware · TAPPING_TERM 200 ms, combos</td><td>The timings; a keyboard’s own rules stay its own</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <section aria-label="Theory" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+    <div class="card"><strong>Control used to be there</strong><span class="src">Lear Siegler ADM-3A, 1976 · vi</span><span class="says">The terminal vi was written on had Control where Caps Lock is today, Escape where Tab is, and arrows printed on H J K L.</span><span class="so">So Caps Lock as Control and Escape, and a Space layer for H J K L, are the first suggestions in Add a rule.</span></div>
+    <div class="card"><strong>Tap or hold needs a deadline</strong><span class="src">QMK TAPPING_TERM, 200 ms by default</span><span class="says">A key that taps one thing and holds another must wait to know which. Too short turns holds into taps, too long makes taps feel late.</span><span class="so">So 200 ms, and another key pressed decides at once, so fast typing keeps its order.</span></div>
+    <div class="card"><strong>Together is a window</strong><span class="src">Karabiner-Elements simultaneous threshold, 50 ms by default</span><span class="says">Two fingers never land at the same moment. Chords need a short window, or every fast pair of letters becomes one.</span><span class="so">So 50 ms, and J then K typed at a normal pace stay two letters.</span></div>
+    <div class="card"><strong>Every key is a keylogger’s power</strong><span class="src">Wayland’s input model · keyd and kanata on /dev/input</span><span class="says">Under Wayland an app gets only the keys sent to its own windows. A remapping daemon reads every key on the machine, as root or the input group.</span><span class="so">So rules run in the compositor, which already sees every key, and nothing new gets that power.</span></div>
+  </section>
+
+  <section class="panel" aria-label="Decisions">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Decisions · continue the log on board 05</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:6%">#</th><th scope="col" style="width:50%">Decision</th><th scope="col" style="width:30%">Because</th><th scope="col" style="width:14%">Status</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">D44</th><td>Remapping lives in Settings › Keyboard › Remapping and runs in the compositor, between libinput and the focused window, with no daemon, driver or uinput</td><td>No new reader of every key; works in every app and game</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D45</th><td>Rules: a key for a key, tap or hold (200 ms), layers, keys together (50 ms), Hyper, each narrowed to an app or a keyboard; what a rule sends is not read again</td><td>Karabiner’s kinds, QMK’s timings; no loops</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D46</th><td>Profiles are TOML files in the home folder, tried before kept; both Shift keys and Escape pause every rule until the next login; the system’s password fields take keys as printed</td><td>Readable and portable; always a way out</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D47</th><td>Key events shows what was pressed beside what the app got, with the rule, codes, keyboard and app id; it sees keys only while in front and keeps the last 500 in memory</td><td>Rules are debugged, not guessed; not a keylogger</td><td style="color:#F5B83D">Proposed</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1640}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
