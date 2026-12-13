@@ -1,4 +1,4 @@
-"""The roadmap's arithmetic, held to what docs/ROADMAP-FORECAST.md says it does.
+"""The roadmap's arithmetic, held to what scripts/roadmap_model.py says it does.
 
     python3 -m unittest discover -s scripts -p 'roadmap_*_test.py'
 """

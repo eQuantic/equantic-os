@@ -1,8 +1,8 @@
 """The roadmap's arithmetic: what the board says happened, what is left, and when it is likely to land.
 
 Pure: it takes Issue values and answers with plans, so its tests need no network. scripts/roadmap.py
-reads the board into these values and writes the answer back, and docs/ROADMAP-FORECAST.md says why
-each rule below is the rule.
+reads the board into these values and writes the answer back. The comment above each rule says why
+it is the rule; the method is eQuantic.UI's, where its docs/ROADMAP-FORECAST.md tells it at length.
 
 Work is counted in points, the Fibonacci numbers of the board's Estimate field. An open issue carries
 the points a person gave it; a delivered one nobody pointed gets the points the size of what it

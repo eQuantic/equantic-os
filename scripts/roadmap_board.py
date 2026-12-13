@@ -24,11 +24,12 @@ from roadmap_model import STARTED, Issue, PullRequest, Sprint, lines_by_day, lin
 OWNER, REPO, PROJECT = "eQuantic", "equantic-os", 18
 
 
-def gql(query: str, **variables) -> dict:
+def gql(query: str, tries: int = 3, **variables) -> dict:
     """One GraphQL request. GitHub sometimes hangs or answers "Something went wrong", so a request is
-    tried three times; every write here sets a value, so a repeat changes nothing twice."""
+    tried three times: a write that sets a value changes nothing twice. A write that creates something
+    passes tries=1, since a request that timed out may have created it already."""
     payload, problem = json.dumps({"query": query, "variables": variables}), "no answer"
-    for _ in range(3):
+    for _ in range(tries):
         try:
             result = subprocess.run(["gh", "api", "graphql", "--input", "-"], capture_output=True, text=True,
                                     encoding="utf-8", input=payload, timeout=90)

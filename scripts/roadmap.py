@@ -24,7 +24,7 @@ person to close or to leave open, the open issues the plan cannot count as they 
 priority, an issue with no type, no epic above it or no points), and the work shown under way for a
 week with no pull request. It also puts each open milestone's forecast beside its due date, as
 the plan's date, a range, and the date it would land with all the pace. How the forecast is made is
-docs/ROADMAP-FORECAST.md, and scripts/roadmap_model.py says it in code. Needs gh, logged in with the
+scripts/roadmap_model.py, in code and in the comment above each rule. Needs gh, logged in with the
 project scope.
 """
 from __future__ import annotations

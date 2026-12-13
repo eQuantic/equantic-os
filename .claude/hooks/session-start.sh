@@ -10,8 +10,8 @@
 #   - Docker, started when the container has it and allows it: ./eqos runs every build and boot in
 #     the toolbox container.
 #
-# Every installer this downloads is pinned by version AND SHA-256, and a mismatch refuses the
-# install. The hook never blocks the session: each step reports what it did or why it could not, and
+# What this installs is pinned: the OpenSpec CLI comes from tools/openspec/package-lock.json, whose
+# integrity hashes npm checks, and a mismatch refuses the install. The hook never blocks the session: each step reports what it did or why it could not, and
 # the report becomes part of the session's context. What the Workflow section makes mandatory (the
 # OpenSpec CLI, and in a cloud container the owner's identity with signing off) is also REQUIRED here: when
 # one of them could not be prepared, the person in the session is told, not only the model. Docker
