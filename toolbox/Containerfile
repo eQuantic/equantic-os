@@ -12,7 +12,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         meson ninja-build gperf pkgconf python3-jinja2 \
         python3-pyelftools python3-pefile \
         systemd-repart systemd-standalone-sysusers erofs-utils e2fsprogs dosfstools mtools fdisk \
-        ovmf \
+        ovmf gnupg openssl \
         libelf-dev libssl-dev \
         cpio xz-utils bzip2 zstd gzip file rsync \
         curl ca-certificates git \

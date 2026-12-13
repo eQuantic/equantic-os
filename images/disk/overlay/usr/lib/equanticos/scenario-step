@@ -1,13 +1,17 @@
 #!/bin/sh
 # Test only: runs when equanticos.scenario is on the kernel command line, and
 # drives the update scenarios one boot at a time. $1 says how this boot went.
+#
+# The test passes two system credentials: the update server's URL, which
+# replaces the production one in /etc/sysupdate.d, and the test CA that
+# signed the server's certificate, added to /etc/ssl/certs.
 
 outcome="$1"
 . /usr/lib/os-release
 running="$IMAGE_VERSION"
 # Where systemd mounted the ESP (/efi or /boot).
 esp="$(bootctl --print-esp-path 2>/dev/null)"
-ukis="$(ls "$esp/EFI/Linux" 2>/dev/null | tr '\n' ' ')"
+ukis="$(ls "$esp/EFI/Linux" 2>/dev/null | tr '\n' ' ' | sed 's/ $//')"
 echo "EQUANTICOS_SCENARIO boot=$outcome running=$running ukis=$ukis"
 
 if [ "$outcome" != ok ]; then
@@ -24,23 +28,52 @@ for uki in "$esp"/EFI/Linux/*+0-*.efi; do
     exit 0
 done
 
-media=/run/equanticos-updates
-mkdir -p "$media"
-mount -t erofs -o ro /dev/disk/by-label/EQUPDATES "$media" || {
-    echo "EQUANTICOS_SCENARIO_ERROR no update media"
+creds=/run/credentials/@system
+if [ ! -r "$creds/equanticos.update-url" ] || [ ! -r "$creds/equanticos.test-ca" ]; then
+    echo "EQUANTICOS_SCENARIO_ERROR missing test credentials"
     systemctl poweroff
     exit 1
-}
+fi
+mkdir -p /etc/ssl/certs /etc/sysupdate.d
+cp "$creds/equanticos.test-ca" /etc/ssl/certs/equanticos-test-ca.pem
+openssl rehash /etc/ssl/certs
+url="$(cat "$creds/equanticos.update-url")"
+for transfer in /usr/lib/sysupdate.d/*.transfer; do
+    sed "s|^Path=https://updates.equantic.tech/os/x86-64/\$|Path=$url|" "$transfer" \
+        > "/etc/sysupdate.d/${transfer##*/}"
+done
 
 sysupdate=/usr/lib/systemd/systemd-sysupdate
-if new="$($sysupdate check-new)"; then
-    if $sysupdate update; then
-        echo "EQUANTICOS_UPDATE installed=$new"
-        systemctl reboot
-    else
-        echo "EQUANTICOS_SCENARIO_ERROR update to $new failed"
-        systemctl poweroff
-    fi
+refuse() {
+    # The /usr slots by label, and by type: while sysupdate writes a slot it
+    # labels it with the new version but gives it a derived "partial" type,
+    # which nothing mounts as /usr and the next sysupdate run reclaims.
+    usr_type=8484680c-9521-48c6-9c11-b0720656f69e
+    slots=""
+    for link in /dev/disk/by-partlabel/*; do
+        label="${link##*/}"
+        case "$label" in equanticos_*|_empty) ;; *) continue ;; esac
+        type="$(udevadm info --query=property --property=ID_PART_ENTRY_TYPE --value "$link")"
+        [ "$type" = "$usr_type" ] || label="$label(partial)"
+        slots="$slots${slots:+ }$label"
+    done
+    echo "EQUANTICOS_UPDATE_REFUSED stage=$1 running=$running ukis=$ukis slots=$slots"
+    tail -n 3 /run/sysupdate.err
+    systemctl poweroff
+    exit 0
+}
+# check-new fails both when nothing is new and when something goes wrong (a
+# bad signature included); with --json only the first prints a verdict.
+found="$($sysupdate --json=short check-new 2>/run/sysupdate.err)"
+case "$found" in
+    *'"available":'*) ;;
+    *) refuse check ;;
+esac
+new="$(echo "$found" | sed -n 's/.*"available":"\([^"]*\)".*/\1/p')"
+if [ -n "$new" ]; then
+    $sysupdate update 2>/run/sysupdate.err || refuse install
+    echo "EQUANTICOS_UPDATE installed=$new"
+    systemctl reboot
 else
     echo "EQUANTICOS_SCENARIO_DONE running=$running ukis=$ukis"
     systemctl poweroff

@@ -1,0 +1,3 @@
+# eQuanticOS's own choices; they win over systemd's 90-systemd.preset.
+# Booting never waits for the network.
+disable systemd-networkd-wait-online.service

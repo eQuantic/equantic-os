@@ -16,6 +16,8 @@ and how a build works.
   comment.
 - **Never write `bin`, `sbin`, `lib`, `lib64`, `usr/sbin` or `usr/lib64`** from
   a recipe other than `filesystem`: they are merged-/usr symlinks.
+- **Never commit or print key material.** `out/keys/` holds the development
+  signing keys and the test CA; the release key never touches this repo.
 - Packages, logs and images live in `out/` (ignored). The host disk is an
   external case-insensitive APFS volume: anything with case-sensitive names
   stays inside the toolbox's tmpfs or inside a tarball.

@@ -1,6 +1,7 @@
 use crate::build::{self, Layout};
 use crate::recipe::Repo;
-use crate::util::{fresh_dir, remove_path, run, unpack};
+use crate::keys::Keys;
+use crate::util::{fresh_dir, remove_path, run, sha256_file, unpack};
 use anyhow::{Context, Result, bail};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
@@ -36,9 +37,17 @@ pub struct ImageFile {
 #[serde(deny_unknown_fields)]
 pub struct Scenario {
     pub name: String,
-    /// Versions built as update releases and put on the update media, a
-    /// read-only disk labelled EQUPDATES that the machine sees as a second disk.
+    /// Versions built as update releases and served over HTTPS to the
+    /// machine, with a signed SHA256SUMS manifest.
     pub releases: Vec<ReleaseSpec>,
+    /// Which key signs the manifest: "release" (trusted by the image) or any
+    /// other name (a key the image has never seen).
+    #[serde(default = "default_signing_key")]
+    pub signing_key: String,
+    /// Change a byte of each /usr image after signing, as an attacker on the
+    /// way would.
+    #[serde(default)]
+    pub corrupt: bool,
     /// Texts that must reach the serial console, in this order, across every
     /// boot of the scenario. Several may match the same line.
     pub steps: Vec<String>,
@@ -46,6 +55,10 @@ pub struct Scenario {
     #[serde(default)]
     pub fail: Vec<String>,
     pub timeout_secs: u64,
+}
+
+fn default_signing_key() -> String {
+    "release".to_string()
 }
 
 #[derive(Debug, Deserialize)]
@@ -94,12 +107,8 @@ pub enum Assembled {
         initramfs: PathBuf,
         cmdline: String,
     },
-    /// A GPT disk booted by UEFI firmware, with update media for scenarios.
-    Disk {
-        dir: PathBuf,
-        disk: PathBuf,
-        media: Option<PathBuf>,
-    },
+    /// A GPT disk booted by UEFI firmware.
+    Disk { dir: PathBuf, disk: PathBuf },
 }
 
 impl Assembled {
@@ -243,6 +252,14 @@ impl Image {
         text.push_str(&format!("IMAGE_ID=equanticos\nIMAGE_VERSION={version}\n"));
         fs::write(&os_release, text)?;
 
+        // The keys systemd-pull accepts update manifests from: ours, not the
+        // ones systemd ships.
+        let pubring = rootfs.join("usr/lib/systemd/import-pubring.pgp");
+        if !pubring.exists() {
+            bail!("systemd no longer installs {}; find where it reads keys now", pubring.display());
+        }
+        fs::copy(Keys::new(layout)?.public_keyring("release")?, &pubring)?;
+
         // /usr gets its own partition; root keeps an empty mount point.
         let usr = staging.join("usr");
         fs::rename(rootfs.join("usr"), &usr)?;
@@ -366,26 +383,27 @@ impl Image {
         Ok(Assembled::Disk {
             dir: out.to_path_buf(),
             disk,
-            media: None,
         })
     }
 
-    /// Builds a scenario's releases and packs them as the update media: what
-    /// systemd-sysupdate installs from, named the way sysupdate.d matches.
-    pub fn media(&self, repo: &Repo, layout: &Layout, scenario: &Scenario) -> Result<PathBuf> {
+    /// Builds a scenario's releases into the folder the test update server
+    /// serves: the /usr images and UKIs, named the way sysupdate.d matches
+    /// them, and a SHA256SUMS manifest with its detached signature.
+    pub fn updates(&self, repo: &Repo, layout: &Layout, scenario: &Scenario) -> Result<PathBuf> {
         let spec = self
             .file
             .disk
             .as_ref()
             .with_context(|| format!("image {} is not a disk; it has no scenarios", self.file.name))?;
-        println!("  media   {}", scenario.name);
+        println!("  updates {}", scenario.name);
         let out = layout.out.join("images").join(&self.file.name);
         let kernel = self.kernel(repo, layout, &out)?;
-        let files = layout.work.join(format!("media-{}", scenario.name));
-        fresh_dir(&files)?;
+        let dir = out.join(format!("updates-{}", scenario.name));
+        fresh_dir(&dir)?;
+        let mut usr_images = Vec::new();
         for release in &scenario.releases {
             let os = self.os_version(repo, layout, spec, &release.version, &release.overlays, &kernel)?;
-            let usr_image = files.join(format!("equanticos_{}.usr-x86-64.raw", os.version));
+            let usr_image = dir.join(format!("equanticos_{}.usr-x86-64.raw", os.version));
             run(Command::new("mkfs.erofs")
                 .arg("--quiet")
                 .arg("--all-root")
@@ -393,18 +411,32 @@ impl Image {
                 .arg(format!("-U{}", seed(&self.file.name, &format!("{}/usr", os.version))))
                 .arg(&usr_image)
                 .arg(&os.usr))?;
-            fs::copy(&os.uki, files.join(format!("equanticos_{}.efi", os.version)))?;
+            fs::copy(&os.uki, dir.join(format!("equanticos_{}.efi", os.version)))?;
             fs::remove_dir_all(&os.staging)?;
+            usr_images.push(usr_image);
         }
-        let media = out.join(format!("media-{}.erofs", scenario.name));
-        remove_path(&media)?;
-        run(Command::new("mkfs.erofs")
-            .arg("--quiet")
-            .arg("-LEQUPDATES")
-            .arg(&media)
-            .arg(&files))?;
-        fs::remove_dir_all(&files)?;
-        Ok(media)
+
+        let mut manifest = String::new();
+        let mut names: Vec<String> = fs::read_dir(&dir)?
+            .map(|e| e.map(|e| e.file_name().to_string_lossy().into_owned()))
+            .collect::<std::io::Result<_>>()?;
+        names.sort();
+        for name in names {
+            manifest.push_str(&format!("{}  {name}\n", sha256_file(&dir.join(&name))?));
+        }
+        let sums = dir.join("SHA256SUMS");
+        fs::write(&sums, manifest)?;
+        Keys::new(layout)?.sign(&scenario.signing_key, &sums)?;
+
+        if scenario.corrupt {
+            for usr_image in &usr_images {
+                let mut bytes = fs::read(usr_image)?;
+                let at = bytes.len() / 2;
+                bytes[at] ^= 0xff;
+                fs::write(usr_image, bytes)?;
+            }
+        }
+        Ok(dir)
     }
 }
 

@@ -1,0 +1,28 @@
+name = "gnupg"
+version = "2.5.24"
+# Only gpg itself: systemd-pull verifies signed update manifests with it.
+depends = ["glibc", "zlib", "libgpg-error", "libgcrypt", "libassuan", "libksba", "npth"]
+build = '''
+. "$TOOLCHAIN_ENV"
+# The GnuPG libraries find each other through gpgrt-config; point it at the
+# sysroot, or configure looks on the build machine and finds nothing.
+export GPGRT_CONFIG="$SYSROOT/usr/bin/gpgrt-config --libdir=$SYSROOT/usr/lib"
+./configure $HOST_ARGS --build="$(gcc -dumpmachine)" \
+    --disable-static --disable-nls --disable-doc \
+    --disable-gpgsm --disable-scdaemon --disable-dirmngr --disable-keyboxd \
+    --disable-tpm2d --disable-card-support --disable-ldap --disable-sqlite \
+    --disable-gnutls --disable-ntbtls --disable-wks-tools --disable-bzip2 \
+    --without-readline
+make -j"$JOBS"
+make install DESTDIR="$DESTDIR"
+find "$DESTDIR" -name '*.la' -delete
+# systemd-pull runs gpg to check update manifests: it must be there.
+test -x "$DESTDIR/usr/bin/gpg"
+file "$DESTDIR/usr/bin/gpg" | grep -q x86-64
+'''
+
+# gnupg.org publishes SHA1 sums (download/integrity_check.html); the tarball
+# matched it, and this sha256 was taken from that tarball.
+[source]
+url = "https://gnupg.org/ftp/gcrypt/gnupg/gnupg-2.5.24.tar.bz2"
+sha256 = "bf149d01a2b9fcc0e4589b8ae8697d3d5c557ea48ed95a3fa55dd3b1187e6039"

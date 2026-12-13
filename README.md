@@ -61,7 +61,7 @@ refuses a package that ships any of them as a real directory.
 |---|---|---|
 | `minimal` | a busybox shell script | `/init` runs glibc itself |
 | `base` | systemd | `systemctl is-system-running --wait` says `running`: no unit failed |
-| `disk` | systemd, from a GPT disk via UEFI | as `base`, plus `/usr` is erofs from a usr slot, root is ext4 and systemd-boot booted it; then the `update` and `rollback` scenarios |
+| `disk` | systemd, from a GPT disk via UEFI | as `base`, plus `/usr` is erofs from a usr slot, root is ext4, systemd-boot booted it and DHCP gave an address; then its update scenarios |
 
 `base` masks two things for now: `getty.target` (there is no `agetty` yet; a
 root shell on the serial console stands in, outside test boots) and
@@ -94,9 +94,12 @@ stays as built. `./eqos run disk` boots it for real and keeps what changes.
 ## Updates and rollback
 
 A release is one version's /usr image and UKI
-(`equanticos_<version>.usr-x86-64.raw`, `equanticos_<version>.efi`).
-systemd-sysupdate (`/usr/lib/sysupdate.d/`) installs it: the /usr image into
-the free slot, never over the running version, and the UKI into the ESP with
+(`equanticos_<version>.usr-x86-64.raw`, `equanticos_<version>.efi`), served
+over HTTPS next to a `SHA256SUMS` manifest and its detached OpenPGP signature
+`SHA256SUMS.gpg`. systemd-sysupdate (`/usr/lib/sysupdate.d/`, `Verify=yes`)
+checks the signature with gpg against `/usr/lib/systemd/import-pubring.pgp`,
+then every file against the manifest, and installs: the /usr image into the
+free slot, never over the running version, and the UKI into the ESP with
 three tries (`equanticos_0.2+3-0.efi`).
 
 - systemd-boot boots the newest entry with tries left, spending one per boot.
@@ -106,17 +109,41 @@ three tries (`equanticos_0.2+3-0.efi`).
 - A version whose boots never complete runs out of tries
   (`equanticos_0.2+0-3.efi`) and systemd-boot goes back to the previous one.
 
-The `disk` image proves both paths in one QEMU run each, the guest rebooting
-itself between steps: `update` (0.1 installs 0.2, boots it, 0.2 is blessed)
-and `rollback` (0.1 installs a 0.2 with a unit that always fails; after three
-failed boots 0.1 is back). Releases reach the guest on a read-only disk
-labelled `EQUPDATES`, standing in for HTTPS until signed updates are served.
+The `disk` image's scenarios run each in one QEMU run, the guest rebooting
+itself, against a real HTTPS server in the toolbox (10.0.2.2 to the guest).
+The server's URL and the test CA reach the guest as systemd credentials over
+SMBIOS, so the image under test is the one that ships.
+
+| Scenario | Proves |
+|---|---|
+| `update` | 0.1 installs 0.2, boots it, 0.2 is blessed |
+| `rollback` | a 0.2 with a unit that always fails is abandoned after three boots; 0.1 is back |
+| `untrusted-signature` | a manifest signed by a key the image does not trust is refused before any download; slot B stays `_empty` |
+| `corrupt-download` | a /usr image changed after signing fails its checksum; nothing gets a UKI, and slot B keeps the "partial" type that nothing mounts |
 
 The health check is ours because systemd's own
 (`systemd-boot-check-no-failures`) asks over D-Bus, which arrives with the
 desktop. No unit is enabled unless a preset names it: systemd ships no closing
 `disable *`, and without `99-equanticos-default.preset` the first boot would
 enable everything, automatic update and reboot timers included.
+
+## Keys
+
+`out/keys/` (never committed) holds what forge makes on first use:
+
+- `release.secret.pgp`: signs update manifests; its public half becomes every
+  image's `import-pubring.pgp`. It is a **development key**. Release builds
+  must sign with a key kept off developer machines and ship its public half.
+- `untrusted.secret.pgp`: the key no image trusts, for `untrusted-signature`.
+- `tls/`: the test CA and the update server's certificate.
+
+## Network and trust
+
+networkd brings wired networks up with DHCP (`89-equanticos-ethernet.network`)
+and resolved answers lookups, with no fallback DNS servers built in. The boot
+never waits for the network. HTTPS trusts Mozilla's CA set
+(`ca-certificates`, in /usr so updates refresh it) plus anything added to
+`/etc/ssl/certs`.
 
 ## Stage 0
 
@@ -140,4 +167,7 @@ of them ships in the image.
   version that boots clean is kept, one that does not is rolled back by boot
   counting.
 
-Next: signed updates over HTTPS, then the graphics stack and the desktop.
+- Milestone 4: updates come over HTTPS with signed manifests; a bad
+  signature or a changed file is refused and the machine stays as it was.
+
+Next: the graphics stack and the desktop.

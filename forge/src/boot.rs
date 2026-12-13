@@ -1,4 +1,5 @@
 use crate::image::{Assembled, Scenario, TestSpec};
+use crate::keys::Tls;
 use anyhow::{Context, Result, bail};
 use std::fs::File;
 use std::io::{BufRead, BufReader, Write};
@@ -20,6 +21,8 @@ struct Boot<'a> {
     scratch: bool,
     /// Let the guest reboot; otherwise a reboot ends QEMU.
     reboot: bool,
+    /// systemd credentials for the guest: name and base64 value.
+    credentials: Vec<(String, String)>,
 }
 
 fn qemu(image: &Assembled, boot: &Boot) -> Result<Command> {
@@ -43,7 +46,7 @@ fn qemu(image: &Assembled, boot: &Boot) -> Result<Command> {
                 .arg(initramfs)
                 .args(["-append", cmdline.trim()]);
         }
-        Assembled::Disk { dir, disk, media } => {
+        Assembled::Disk { dir, disk } => {
             // The firmware's variable store lives next to the disk, so boot
             // entries persist across `run`s like on a real machine.
             let vars = dir.join("efivars.fd");
@@ -56,10 +59,10 @@ fn qemu(image: &Assembled, boot: &Boot) -> Result<Command> {
                 .arg(format!("if=pflash,format=raw,file={}", vars.display()))
                 .arg("-drive")
                 .arg(format!("if=virtio,format=raw,file={}", disk.display()));
-            if let Some(media) = media {
-                cmd.arg("-drive").arg(format!(
-                    "if=virtio,format=raw,readonly=on,file={}",
-                    media.display()
+            // System credentials, read by PID 1 from SMBIOS type 11 strings.
+            for (name, value) in &boot.credentials {
+                cmd.arg("-smbios").arg(format!(
+                    "type=11,value=io.systemd.credential.binary:{name}={value}"
                 ));
             }
             if !boot.extra.is_empty() {
@@ -83,6 +86,7 @@ pub fn run(image: &Assembled) -> Result<()> {
         extra: "",
         scratch: false,
         reboot: true,
+        credentials: Vec::new(),
     };
     let status = qemu(image, &boot)?.status().context("failed to start qemu")?;
     if !status.success() {
@@ -99,6 +103,7 @@ pub fn test(image: &Assembled, spec: &TestSpec) -> Result<()> {
         extra: &spec.cmdline,
         scratch: true,
         reboot: false,
+        credentials: Vec::new(),
     };
     watch(
         qemu(image, &boot)?,
@@ -110,21 +115,90 @@ pub fn test(image: &Assembled, spec: &TestSpec) -> Result<()> {
 }
 
 /// Several boots in one QEMU run (the guest reboots itself), on a scratch
-/// copy of the disk with the scenario's update media attached.
-pub fn scenario(image: &Assembled, scenario: &Scenario) -> Result<()> {
+/// copy of the disk, with an HTTPS update server serving `updates`. The guest
+/// learns the server's URL and the test CA from system credentials.
+pub fn scenario(image: &Assembled, scenario: &Scenario, updates: &Path, tls: &Tls) -> Result<()> {
     println!("  scenario {}", scenario.name);
+    let mut server = Server::start(updates, tls)?;
     let boot = Boot {
         extra: "equanticos.test=1 equanticos.scenario=1",
         scratch: true,
         reboot: true,
+        credentials: vec![
+            ("equanticos.update-url".into(), base64(format!("https://10.0.2.2:{PORT}/").as_bytes())),
+            ("equanticos.test-ca".into(), base64(&std::fs::read(&tls.ca)?)),
+        ],
     };
-    watch(
+    let result = watch(
         qemu(image, &boot)?,
         &image.dir().join(format!("scenario-{}.log", scenario.name)),
         &scenario.steps,
         &scenario.fail,
         scenario.timeout_secs,
-    )
+    );
+    server.stop();
+    result
+}
+
+/// The port the test update server listens on, in the toolbox. QEMU's user
+/// network shows the toolbox to the guest as 10.0.2.2.
+const PORT: u16 = 8443;
+
+/// A static HTTPS file server, the toolbox's python, for the length of a scenario.
+struct Server(Child);
+
+impl Server {
+    fn start(dir: &Path, tls: &Tls) -> Result<Self> {
+        // Paths go in as arguments, never into the script text.
+        let child = Command::new("python3")
+            .args([
+                "-c",
+                r#"
+import functools, http.server, ssl, sys
+directory, cert, key, port = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, fmt, *args):
+        sys.stderr.write("update-server: " + (fmt % args) + "\n")
+handler = functools.partial(Handler, directory=directory)
+server = http.server.ThreadingHTTPServer(("127.0.0.1", port), handler)
+context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+context.load_cert_chain(cert, key)
+server.socket = context.wrap_socket(server.socket, server_side=True)
+server.serve_forever()
+"#,
+            ])
+            .arg(dir)
+            .arg(&tls.cert)
+            .arg(&tls.key)
+            .arg(PORT.to_string())
+            .spawn()
+            .context("failed to start the update server")?;
+        // Give it a moment to bind before the guest asks.
+        std::thread::sleep(Duration::from_millis(500));
+        Ok(Server(child))
+    }
+
+    fn stop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
+fn base64(bytes: &[u8]) -> String {
+    const ALPHABET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::new();
+    for chunk in bytes.chunks(3) {
+        let b = [chunk[0], *chunk.get(1).unwrap_or(&0), *chunk.get(2).unwrap_or(&0)];
+        let n = (u32::from(b[0]) << 16) | (u32::from(b[1]) << 8) | u32::from(b[2]);
+        for i in 0..4 {
+            if i <= chunk.len() {
+                out.push(ALPHABET[(n >> (18 - 6 * i) & 63) as usize] as char);
+            } else {
+                out.push('=');
+            }
+        }
+    }
+    out
 }
 
 /// Runs QEMU and passes when every step reached the serial console in order

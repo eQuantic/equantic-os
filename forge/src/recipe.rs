@@ -29,6 +29,14 @@ pub struct Source {
     /// Name to store the download under, when the URL's last segment is not
     /// a good one (GitHub tag archives are all called v<version>.tar.gz).
     pub file: Option<String>,
+    /// false for a source that is a single file, not an archive: it is
+    /// copied into the source folder as it is.
+    #[serde(default = "default_unpack")]
+    pub unpack: bool,
+}
+
+fn default_unpack() -> bool {
+    true
 }
 
 #[derive(Debug)]

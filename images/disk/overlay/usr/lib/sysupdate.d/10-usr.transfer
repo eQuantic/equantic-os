@@ -2,13 +2,13 @@
 # never over the version that is running.
 [Transfer]
 ProtectVersion=%A
-Verify=no
+# The SHA256SUMS manifest must carry a valid signature by a key in
+# /usr/lib/systemd/import-pubring.pgp, and every file must match it.
+Verify=yes
 
-# Local update media for now (a disk labelled EQUPDATES, mounted here);
-# HTTPS with signed manifests replaces it.
 [Source]
-Type=regular-file
-Path=/run/equanticos-updates
+Type=url-file
+Path=https://updates.equantic.tech/os/x86-64/
 MatchPattern=equanticos_@v.usr-x86-64.raw
 
 [Target]

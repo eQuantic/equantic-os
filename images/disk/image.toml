@@ -1,7 +1,14 @@
 name = "disk"
 kernel = "linux"
-# zlib, xz, openssl and curl: systemd-sysupdate loads them at run time.
-packages = ["filesystem", "glibc", "gcc-runtime", "util-linux", "zlib", "xz", "openssl", "curl", "busybox", "systemd"]
+# zlib, xz, openssl and curl: systemd-sysupdate loads them at run time. gpg
+# (and the libraries under it) checks the signature of update manifests;
+# ca-certificates decides which HTTPS servers are trusted.
+packages = [
+    "filesystem", "glibc", "gcc-runtime", "util-linux",
+    "zlib", "xz", "openssl", "curl", "ca-certificates",
+    "libgpg-error", "libgcrypt", "libassuan", "libksba", "npth", "gnupg",
+    "busybox", "systemd",
+]
 overlays = ["base/overlay", "disk/overlay"]
 # Each UKI mounts its own /usr slot: booting another UKI is switching version.
 cmdline = "root=PARTLABEL=equanticos-root rootfstype=ext4 rw mount.usr=PARTLABEL=equanticos_@VERSION@ mount.usrfstype=erofs mount.usrflags=ro console=ttyS0 panic=-1"
@@ -17,6 +24,9 @@ fail = ["EQUANTICOS_BOOT_FAIL", "Kernel panic", "Freezing execution", "emergency
 timeout_secs = 400
 cmdline = "equanticos.test=1"
 
+# Every scenario gets its releases from an HTTPS server, with a SHA256SUMS
+# manifest signed by the release key unless the scenario says otherwise.
+
 # 0.1 installs 0.2 into slot B, boots it, and 0.2 gets blessed (its UKI loses
 # the tries counter).
 [[scenario]]
@@ -28,7 +38,7 @@ steps = [
     "state=running usr=erofs:equanticos_0.2",
     "EQUANTICOS_SCENARIO_DONE running=0.2 ukis=equanticos_0.1.efi equanticos_0.2.efi",
 ]
-fail = ["EQUANTICOS_BOOT_FAIL", "EQUANTICOS_SCENARIO_ERROR", "Kernel panic", "Freezing execution", "emergency mode", "UEFI Interactive Shell"]
+fail = ["EQUANTICOS_BOOT_FAIL", "EQUANTICOS_UPDATE_REFUSED", "EQUANTICOS_SCENARIO_ERROR", "Kernel panic", "Freezing execution", "emergency mode", "UEFI Interactive Shell"]
 timeout_secs = 1500
 
 # 0.1 installs a 0.2 that never boots clean. Each failed boot spends a try;
@@ -43,5 +53,33 @@ steps = [
     "usr=erofs:equanticos_0.2",
     "EQUANTICOS_ROLLBACK_OK running=0.1 gave-up-on=equanticos_0.2+0-3.efi",
 ]
-fail = ["EQUANTICOS_SCENARIO_ERROR", "Kernel panic", "Freezing execution", "emergency mode", "UEFI Interactive Shell"]
+fail = ["EQUANTICOS_UPDATE_REFUSED", "EQUANTICOS_SCENARIO_ERROR", "Kernel panic", "Freezing execution", "emergency mode", "UEFI Interactive Shell"]
 timeout_secs = 2400
+
+# The manifest is signed by a key the image does not trust: nothing may be
+# installed, and the machine stays on 0.1.
+[[scenario]]
+name = "untrusted-signature"
+releases = [{ version = "0.2" }]
+signing_key = "untrusted"
+steps = [
+    "state=running usr=erofs:equanticos_0.1",
+    "EQUANTICOS_UPDATE_REFUSED stage=check running=0.1 ukis=equanticos_0.1.efi slots=_empty equanticos_0.1",
+]
+fail = ["EQUANTICOS_UPDATE installed", "EQUANTICOS_BOOT_FAIL", "EQUANTICOS_SCENARIO_ERROR", "Kernel panic", "Freezing execution", "emergency mode", "UEFI Interactive Shell"]
+timeout_secs = 900
+
+# A correctly signed manifest, but the /usr image changed on the way: its
+# sha256 no longer matches, the install must fail, 0.1 stays. The slot it
+# was writing keeps the derived "partial" type: never mounted, reclaimed by
+# the next run, and no UKI points at it.
+[[scenario]]
+name = "corrupt-download"
+releases = [{ version = "0.2" }]
+corrupt = true
+steps = [
+    "state=running usr=erofs:equanticos_0.1",
+    "EQUANTICOS_UPDATE_REFUSED stage=install running=0.1 ukis=equanticos_0.1.efi slots=equanticos_0.1 equanticos_0.2(partial)",
+]
+fail = ["EQUANTICOS_UPDATE installed", "EQUANTICOS_BOOT_FAIL", "EQUANTICOS_SCENARIO_ERROR", "Kernel panic", "Freezing execution", "emergency mode", "UEFI Interactive Shell"]
+timeout_secs = 900

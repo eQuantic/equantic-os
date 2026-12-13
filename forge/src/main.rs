@@ -6,6 +6,7 @@
 mod boot;
 mod build;
 mod image;
+mod keys;
 mod recipe;
 mod util;
 
@@ -81,7 +82,7 @@ fn main() -> Result<()> {
                     bail!("image {image} has no test named '{o}'");
                 }
             }
-            let mut assembled = img.assemble(&repo, &layout)?;
+            let assembled = img.assemble(&repo, &layout)?;
             if wanted("boot") {
                 let spec = img
                     .file
@@ -91,11 +92,9 @@ fn main() -> Result<()> {
                 boot::test(&assembled, spec)?;
             }
             for scenario in img.file.scenario.iter().filter(|s| wanted(&s.name)) {
-                let media = img.media(&repo, &layout, scenario)?;
-                if let image::Assembled::Disk { media: slot, .. } = &mut assembled {
-                    *slot = Some(media);
-                }
-                boot::scenario(&assembled, scenario)?;
+                let updates = img.updates(&repo, &layout, scenario)?;
+                let tls = keys::Keys::new(&layout)?.tls()?;
+                boot::scenario(&assembled, scenario, &updates, &tls)?;
             }
         }
     }

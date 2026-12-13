@@ -1,0 +1,21 @@
+name = "libksba"
+version = "1.9.2"
+depends = ["glibc", "libgpg-error"]
+build = '''
+. "$TOOLCHAIN_ENV"
+# The GnuPG libraries find each other through gpgrt-config; point it at the
+# sysroot, or configure looks on the build machine and finds nothing.
+export GPGRT_CONFIG="$SYSROOT/usr/bin/gpgrt-config --libdir=$SYSROOT/usr/lib"
+./configure $HOST_ARGS --build="$(gcc -dumpmachine)" \
+    --disable-static --disable-nls --disable-doc
+make -j"$JOBS"
+make install DESTDIR="$DESTDIR"
+find "$DESTDIR" -name '*.la' -delete
+test -e "$DESTDIR/usr/lib/libksba.so.8"
+'''
+
+# gnupg.org publishes SHA1 sums (download/integrity_check.html); the tarball
+# matched it, and this sha256 was taken from that tarball.
+[source]
+url = "https://gnupg.org/ftp/gcrypt/libksba/libksba-1.9.2.tar.bz2"
+sha256 = "c7e7cf0fa8c556bcd80758bf2dc842bc023fd07461ea684789029db4252c1122"

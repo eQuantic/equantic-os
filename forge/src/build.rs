@@ -76,14 +76,18 @@ fn build_one(repo: &Repo, layout: &Layout, recipe: &Recipe) -> Result<()> {
 
     if let Some(source) = &recipe.file.source {
         let tarball = fetch(layout, source)?;
-        run(Command::new("tar")
-            .arg("--extract")
-            .arg("--no-same-owner")
-            .arg("--strip-components=1")
-            .arg("--file")
-            .arg(&tarball)
-            .arg("--directory")
-            .arg(&src))?;
+        if !source.unpack {
+            fs::copy(&tarball, src.join(tarball.file_name().unwrap()))?;
+        } else {
+            run(Command::new("tar")
+                .arg("--extract")
+                .arg("--no-same-owner")
+                .arg("--strip-components=1")
+                .arg("--file")
+                .arg(&tarball)
+                .arg("--directory")
+                .arg(&src))?;
+        }
     }
 
     // The sysroot holds every dependency, so the build compiles and links

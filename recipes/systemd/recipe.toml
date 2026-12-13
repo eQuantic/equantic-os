@@ -6,6 +6,8 @@ depends = ["glibc", "util-linux", "zlib", "xz", "openssl", "curl"]
 # systemd-boot, its UKI stub and ukify are on: the disk images boot with them.
 # systemd-sysupdate is on (it needs importd, hence curl, openssl, zlib, xz):
 # it installs new versions into the /usr slots.
+# networkd and resolved bring the network up for it; no fallback DNS servers
+# are built in (-Ddns-servers=), so lookups go only where DHCP says.
 build = '''
 meson setup build --cross-file "$MESON_CROSS_FILE" \
     --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var \
@@ -21,7 +23,9 @@ meson setup build --cross-file "$MESON_CROSS_FILE" \
     -Dtests=false -Dinstall-tests=false \
     -Dtranslations=false \
     -Dsshconfdir=no -Dsshdconfdir=no \
-    -Dlogind=false -Dnetworkd=false -Dresolve=false -Dtimesyncd=false \
+    -Dlogind=false -Dtimesyncd=false \
+    -Dnetworkd=true -Dresolve=true -Dnss-resolve=enabled -Dnss-myhostname=true \
+    -Ddns-servers= \
     -Dhostnamed=false -Dmachined=false -Dmountfsd=false -Dnsresourced=false \
     -Dstoragetm=false -Dportabled=false -Dkernel-install=false \
     -Dvconsole=false -Dbacklight=false -Drfkill=false -Dquotacheck=false \
@@ -43,6 +47,8 @@ test -f "$DESTDIR/usr/bin/ukify"
 # up under /dev/disk/by-partlabel and the initrd waits forever for root.
 grep -q '^#define HAVE_BLKID 1' build/config.h
 test -x "$DESTDIR/usr/lib/systemd/systemd-sysupdate"
+test -x "$DESTDIR/usr/lib/systemd/systemd-networkd"
+test -e "$DESTDIR/usr/lib/libnss_resolve.so.2"
 test -x "$DESTDIR/usr/lib/systemd/systemd-bless-boot"
 test -f "$DESTDIR/usr/lib/systemd/system/systemd-boot-check-no-failures.service"
 '''

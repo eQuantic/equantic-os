@@ -7,6 +7,7 @@ build = '''
     --with-openssl --with-zlib \
     --without-libpsl --without-brotli --without-zstd --without-nghttp2 \
     --without-libidn2 --disable-ldap --disable-static --disable-manual \
+    --with-ca-bundle=/usr/share/ca-certificates/ca-bundle.crt \
     --with-ca-path=/etc/ssl/certs
 make -j"$JOBS"
 make install DESTDIR="$DESTDIR"
@@ -14,6 +15,8 @@ find "$DESTDIR" -name '*.la' -delete
 test -e "$DESTDIR/usr/lib/libcurl.so.4"
 # Loud check: HTTPS must be in, or updates over the network cannot work.
 grep -q '^#define USE_OPENSSL 1' lib/curl_config.h
+# Trust: the Mozilla bundle in /usr (updated with the OS) plus /etc/ssl/certs.
+grep -q '^#define CURL_CA_BUNDLE "/usr/share/ca-certificates/ca-bundle.crt"' lib/curl_config.h
 '''
 
 # curl publishes only GPG signatures; this sha256 was the same on curl.se

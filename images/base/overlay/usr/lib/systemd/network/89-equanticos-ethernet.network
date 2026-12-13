@@ -1,0 +1,6 @@
+# Wired networks: DHCP, IPv4 and IPv6.
+[Match]
+Type=ether
+
+[Network]
+DHCP=yes
