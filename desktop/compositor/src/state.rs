@@ -600,6 +600,11 @@ impl State {
     /// and some of the window stays in view across.
     pub fn move_window(&mut self, window: &Window, to: Point<i32, Logical>) {
         const KEEP: i32 = 64;
+        // A window that closed while it was dragged stays closed: the grab outlives it until the
+        // button is released.
+        if !window.toplevel().is_some_and(|t| self.placed.contains(t.wl_surface())) {
+            return;
+        }
         let screen = self.screen.mode.size;
         let size = window.geometry().size;
         let top = if window.toplevel().is_some_and(frame::wanted) { BAR } else { 0 };
