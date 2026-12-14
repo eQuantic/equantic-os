@@ -15,11 +15,13 @@ cmdline = "console=ttyS0 panic=-1"
 strip_dev = true
 
 [test]
-# The end of EQUANTICOS_BOOT_OK's line: the click reached the GL client, which
-# drew with llvmpipe. boot-check reports the renderer once the client exits,
-# so the check does not depend on whether the client's lines or the
-# compositor's reach the console first.
-pass = "desktop=click-received gl=llvmpipe"
+# The end of EQUANTICOS_BOOT_OK's line: the click reached the GL client, the
+# dma-buf client received the close its frame's control sent, the software
+# client was maximised and restored, and the GL client drew with llvmpipe.
+# boot-check reports these once the clients have said so, so the check does
+# not depend on whether the clients' lines or the compositor's reach the
+# console first.
+pass = "desktop=click-received close=received maximise=restored gl=llvmpipe"
 fail = [
     "EQUANTICOS_BOOT_FAIL", "EQUANTICOS_CLIENT_FAIL", "EQUANTICOS_GL_FAIL", "EQUANTICOS_DMABUF_FAIL",
     "panicked at",
@@ -30,11 +32,14 @@ cmdline = "equanticos.test=1"
 
 # The compositor draws with OpenGL ES (Mesa), never anything else, and in
 # QEMU, where no GPU driver claims the display, through llvmpipe. It shows
-# three windows centred on the desktop, each on top of the one before: the
-# software client's 640x400 green one, the dma-buf client's 480x300 lime one
-# and the GL client's 320x200 blue one. The test reads all of them back from
-# the screen, moves the pointer onto the blue window and reads the arrow back,
-# then clicks, and the click must reach the GL client.
+# three windows, each asking for the compositor's frame and each on top of the
+# one before, centred with their bars: the software client's 640x400 green
+# one, the dma-buf client's 480x300 lime one and the GL client's 320x200 blue
+# one. The test reads them and their bars back from the screen, drags the GL
+# window by its bar, clicks it (the click must reach the GL client), closes
+# the dma-buf window through its close control, maximises the software window
+# and restores it with a double-click on its bar. The screen is 1280x800; a
+# window's geometry is its content's, and its 32 px bar sits above it.
 
 [[test.display]]
 wait = "socket=wayland-0 renderer=gles:llvmpipe"
@@ -46,13 +51,17 @@ wait = 'EQUANTICOS_TEXT label="eQuanticOS" font=Inter '
 golden = { at = [16, 740], size = [176, 48], file = "images/desktop/golden/label.ppm" }
 
 [[test.display]]
-wait = "EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,200,640x400 buffer=shm"
+wait = "EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,216,640x400 buffer=shm decoration=server"
 
 [[test.display]]
-wait = "EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,250,480x300 buffer=dmabuf"
+wait = "EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,266,480x300 buffer=dmabuf decoration=server"
 
+# The GL window is active (it has the keyboard): its controls are red, amber
+# and green. The software window's bar, inactive, has neutral ones and its
+# title at half opacity. Both bars are held to reference pictures, with the
+# pointer on the desktop, away from both.
 [[test.display]]
-wait = "EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,300,320x200"
+wait = "EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,316,320x200 "
 pixels = [
     { at = [0.05, 0.05], rgb = "#0f2540" },  # the desktop
     { at = [0.95, 0.95], rgb = "#0f2540" },
@@ -63,15 +72,69 @@ pixels = [
     { at = [0.40, 0.40], rgb = "#1f6fd1" },  # the GL window, drawn with OpenGL ES
     { at = [0.60, 0.60], rgb = "#1f6fd1" },
 ]
-pointer = [0.5, 0.5]
+golden = { at = [319, 184], size = [642, 32], file = "images/desktop/golden/bar-inactive.ppm" }
+pointer = [0.05, 0.5]
+
+# Then drag the GL window by its bar, clear of the controls, by (192, 100).
+[[test.display]]
+wait = "EQUANTICOS_POINTER"
+golden = { at = [479, 284], size = [322, 32], file = "images/desktop/golden/bar-active.ppm" }
+pointer = [0.6, 0.375]
+drag_to = [0.75, 0.5]
+
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_MOVED app_id=eqos-probe-gl geometry=672,416,320x200"
+pixels = [
+    { at = [0.6, 0.6], rgb = "#1f6fd1" },    # the GL window, in its new place
+    { at = [0.40, 0.40], rgb = "#acf27f" },  # where it was: the dma-buf window
+    { at = [0.6, 0.375], rgb = "#acf27f" },  # where its bar was
+]
+pointer = [0.65, 0.65]
 
 [[test.display]]
 wait = "EQUANTICOS_POINTER"
 pixels = [
-    { at = [0.5, 0.5], offset = [2, 6], rgb = "#ffffff" },  # inside the arrow
-    { at = [0.5, 0.5], offset = [-4, 6], rgb = "#1f6fd1" }, # beside it: the GL window
+    { at = [0.65, 0.65], offset = [2, 6], rgb = "#ffffff" },  # inside the arrow
+    { at = [0.65, 0.65], offset = [-4, 6], rgb = "#1f6fd1" }, # beside it: the GL window
 ]
 click = "left"
 
+# The GL client exits on the click. Then close the dma-buf window through its
+# close control: 13 px in from its bar's left, 9 px down.
 [[test.display]]
-wait = "EQUANTICOS_GL_CLICK button=272"
+wait = "EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-gl"
+pixels = [
+    { at = [0.65, 0.65], rgb = "#acf27f" },  # the dma-buf window, where the GL one was
+]
+pointer = [0.327, 0.3125]
+click = "left"
+
+# Maximise the software window through its maximise control.
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-dmabuf"
+pixels = [
+    { at = [0.34, 0.34], rgb = "#80b85c" },  # the software window, where the dma-buf one was
+    { at = [0.66, 0.66], rgb = "#80b85c" },
+]
+pointer = [0.3023, 0.25]
+click = "left"
+
+# Maximised: the content fills the screen below the bar. A double-click on
+# the bar restores it.
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_MAXIMISED app_id=eqos-probe-client geometry=0,32,1280x768"
+pixels = [
+    { at = [0.05, 0.05], rgb = "#80b85c" },
+    { at = [0.95, 0.95], rgb = "#80b85c" },
+]
+pointer = [0.5, 0.02]
+click = "left"
+clicks = 2
+
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_RESTORED app_id=eqos-probe-client geometry=320,216,640x400"
+pixels = [
+    { at = [0.05, 0.05], rgb = "#0f2540" },
+    { at = [0.95, 0.95], rgb = "#0f2540" },
+    { at = [0.28, 0.28], rgb = "#80b85c" },
+]

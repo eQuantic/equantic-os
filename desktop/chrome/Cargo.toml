@@ -1,0 +1,15 @@
+[package]
+name = "eqos-chrome"
+version = "0.1.0"
+description = "The pictures the eQuanticOS compositor draws: shapes, text and window frames"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Pure Rust, with no system library, so its tests run on the build machine.
+[dependencies]
+# Text: shaping, font fallback and rasterising, in Rust. 0.17.0 is the last release that builds with
+# the toolbox's Rust 1.85.
+cosmic-text = { version = "=0.17.0", default-features = false, features = ["std", "swash"] }
+tracing = "0.1"

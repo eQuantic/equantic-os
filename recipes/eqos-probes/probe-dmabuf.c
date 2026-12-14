@@ -8,8 +8,10 @@
  *
  *   EQUANTICOS_DMABUF_SHOWN size=480x300
  *
- * and stays until it is killed; prints EQUANTICOS_DMABUF_FAIL and exits 1 if
- * anything is refused. The colour is part of the boot test's contract
+ * and stays until it is killed or the compositor asks it to close, when it
+ * prints EQUANTICOS_DMABUF_CLOSED and exits 0; prints EQUANTICOS_DMABUF_FAIL
+ * and exits 1 if anything is refused. It asks the compositor for its frame
+ * through xdg-decoration. The colour is part of the boot test's contract
  * (images/desktop/image.toml).
  */
 #include <drm_fourcc.h>
@@ -23,6 +25,7 @@
 #include <wayland-client.h>
 #include <xf86drm.h>
 #include "linux-dmabuf-v1-client-protocol.h"
+#include "xdg-decoration-unstable-v1-client-protocol.h"
 #include "xdg-shell-client-protocol.h"
 
 #define WIDTH 480
@@ -33,6 +36,7 @@
 static struct wl_compositor *compositor;
 static struct xdg_wm_base *wm_base;
 static struct zwp_linux_dmabuf_v1 *dmabuf;
+static struct zxdg_decoration_manager_v1 *decorations;
 static int configured, closed;
 
 static void fail(const char *why)
@@ -78,6 +82,8 @@ static void reg_global(void *data, struct wl_registry *reg, uint32_t name, const
     else if (!strcmp(iface, zwp_linux_dmabuf_v1_interface.name) && version >= 3)
         /* Version 3: create_immed, and no feedback objects to answer. */
         dmabuf = wl_registry_bind(reg, name, &zwp_linux_dmabuf_v1_interface, 3);
+    else if (!strcmp(iface, zxdg_decoration_manager_v1_interface.name))
+        decorations = wl_registry_bind(reg, name, &zxdg_decoration_manager_v1_interface, 1);
 }
 static void reg_remove(void *data, struct wl_registry *reg, uint32_t name)
 {
@@ -152,6 +158,12 @@ int main(void)
     xdg_toplevel_add_listener(top, &top_listener, NULL);
     xdg_toplevel_set_title(top, "eQuanticOS dmabuf probe");
     xdg_toplevel_set_app_id(top, "eqos-probe-dmabuf");
+    /* The compositor draws the frame: the window is the content only. */
+    if (!decorations)
+        fail("no zxdg_decoration_manager_v1");
+    struct zxdg_toplevel_decoration_v1 *decoration =
+        zxdg_decoration_manager_v1_get_toplevel_decoration(decorations, top);
+    zxdg_toplevel_decoration_v1_set_mode(decoration, ZXDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE);
     wl_surface_commit(surface);
     while (!configured)
         if (wl_display_dispatch(display) < 0)
@@ -178,5 +190,6 @@ int main(void)
     while (!closed)
         if (wl_display_dispatch(display) < 0)
             fail("dispatch");
+    printf("EQUANTICOS_DMABUF_CLOSED\n");
     return 0;
 }

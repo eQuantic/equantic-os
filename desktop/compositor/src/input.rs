@@ -1,7 +1,11 @@
-//! Input from libinput: the pointer moves and clicks, keys go to the
+//! Input from libinput: the pointer moves, clicks and drags windows by their bars, keys go to the
 //! focused window.
 
-use crate::state::State;
+use crate::{
+    frame,
+    grabs::{Move, Press},
+    state::{Hit, State},
+};
 use smithay::{
     backend::input::{
         AbsolutePositionEvent, Axis, AxisSource, ButtonState, Event, InputBackend, InputEvent, KeyboardKeyEvent,
@@ -9,11 +13,13 @@ use smithay::{
     },
     input::{
         keyboard::FilterResult,
-        pointer::{AxisFrame, ButtonEvent, MotionEvent, RelativeMotionEvent},
+        pointer::{AxisFrame, ButtonEvent, Focus, GrabStartData, MotionEvent, PointerHandle, RelativeMotionEvent},
     },
-    reexports::wayland_server::protocol::wl_surface::WlSurface,
-    utils::{Logical, Point, SERIAL_COUNTER},
+    utils::{Logical, Point, SERIAL_COUNTER, Serial},
 };
+
+/// The left button's evdev code.
+const BTN_LEFT: u32 = 0x110;
 
 impl State {
     pub fn process_input_event<I: InputBackend>(&mut self, event: InputEvent<I>) {
@@ -55,18 +61,12 @@ impl State {
                 let Some(pointer) = self.seat.get_pointer() else { return };
                 let serial = SERIAL_COUNTER.next_serial();
                 let state = event.state();
+                let button = event.button_code();
+                let time = event.time_msec();
                 if state == ButtonState::Pressed && !pointer.is_grabbed() {
-                    self.focus_at(pointer.current_location(), serial);
+                    self.press(&pointer, button, time, serial);
                 }
-                pointer.button(
-                    self,
-                    &ButtonEvent {
-                        button: event.button_code(),
-                        state,
-                        serial,
-                        time: event.time_msec(),
-                    },
-                );
+                pointer.button(self, &ButtonEvent { button, state, serial, time });
                 pointer.frame(self);
             }
             InputEvent::PointerAxis { event } => {
@@ -113,27 +113,43 @@ impl State {
             },
         );
         self.pointer_moved = true;
+        self.update_hover(location);
         self.request_redraw();
     }
 
-    /// A press raises the window under the pointer and gives it the keyboard;
-    /// a press on the desktop takes the keyboard from every window.
-    fn focus_at(&mut self, location: Point<f64, Logical>, serial: smithay::utils::Serial) {
-        let Some(keyboard) = self.seat.get_keyboard() else { return };
-        let window = self.space.element_under(location).map(|(w, _)| w.clone());
-        match window {
-            Some(window) => {
-                self.space.raise_element(&window, true);
-                let surface = window.toplevel().map(|t| t.wl_surface().clone());
-                keyboard.set_focus(self, surface, serial);
+    /// A press raises the window under the pointer and gives it the keyboard, and a press on the
+    /// desktop takes the keyboard from every window. On a bar, it presses a control, starts a drag,
+    /// or, the second of a double-click, maximises or restores the window.
+    fn press(&mut self, pointer: &PointerHandle<State>, button: u32, time: u32, serial: Serial) {
+        let location = pointer.current_location();
+        match self.hit(location) {
+            Some(Hit::Client(window, ..)) => self.focus_window(Some(&window), serial),
+            None => self.focus_window(None, serial),
+            Some(Hit::Bar(window, control)) => {
+                self.focus_window(Some(&window), serial);
+                // The bar answers the left button only; the others raise and focus the window.
+                if button != BTN_LEFT {
+                    return;
+                }
+                let Some(surface) = window.toplevel().map(|t| t.wl_surface().clone()) else { return };
+                let start = GrabStartData { focus: None, button, location };
+                match control {
+                    Some(control) if control.enabled() => {
+                        self.pressed = Some((surface, control));
+                        pointer.set_grab(self, Press { start, window, control }, serial, Focus::Clear);
+                    }
+                    // A control the window cannot use does nothing.
+                    Some(_) => {}
+                    None if self.double_click(&window, time, location) => self.toggle_maximise(&window),
+                    // A maximised window stays where it is: a double-click or its control restores it.
+                    None if window.toplevel().is_some_and(frame::maximised) => {}
+                    None => {
+                        let Some(origin) = self.space.element_location(&window) else { return };
+                        self.moving = Some(surface);
+                        pointer.set_grab(self, Move { start, window, origin }, serial, Focus::Clear);
+                    }
+                }
             }
-            None => keyboard.set_focus(self, Option::<WlSurface>::None, serial),
         }
-        for window in self.space.elements() {
-            if let Some(toplevel) = window.toplevel() {
-                toplevel.send_pending_configure();
-            }
-        }
-        self.request_redraw();
     }
 }

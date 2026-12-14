@@ -53,7 +53,10 @@ if [ -e /etc/equanticos/expect-desktop ] && grep -qw equanticos.test=1 /proc/cmd
     # The compositor is a Type=notify unit: a running system has it up. A
     # window drawn in software (wl_shm) opens first and stays, then one handed
     # over as a dma-buf; a window drawn with OpenGL ES opens on top of both
-    # and waits for the click the test sends.
+    # and waits for the click the test sends. Each asks the compositor for its
+    # frame, and the test then works the frames: it closes the dma-buf window
+    # through its close control, and maximises the software window and
+    # restores it with a double-click on its bar.
     session="XDG_RUNTIME_DIR=/run/equanticos-desktop WAYLAND_DISPLAY=wayland-0"
     # Starts a client in the background and waits for its line, in order, so
     # the windows stack as the test expects.
@@ -80,8 +83,32 @@ if [ -e /etc/equanticos/expect-desktop ] && grep -qw equanticos.test=1 /proc/cmd
     fi
     cat "$gl_log"
     gl="$(sed -n 's/^EQUANTICOS_GL_SHOWN renderer=\([^ ]*\).*/\1/p' "$gl_log")"
+    # The dma-buf client exits once the compositor has asked it to close.
+    close=none
+    for _ in $(seq 60); do
+        kill -0 "$dmabuf_client" 2>/dev/null || break
+        sleep 1
+    done
+    grep -q '^EQUANTICOS_DMABUF_CLOSED' /run/equanticos-probe-dmabuf.log && close=received
+    # The software client draws at the maximised size, then back at its own
+    # (it only reports a size that differs from the one before), and the
+    # compositor shows it restored. Its facts reach a file in its runtime
+    # directory as well as the console; without waiting for that one, the
+    # client would be gone before the screen showed it back.
+    maximise=none
+    for _ in $(seq 60); do
+        if grep -q '^EQUANTICOS_CLIENT_RESIZED size=640x400$' /run/equanticos-probe-client.log &&
+            grep -q '^EQUANTICOS_WINDOW_RESTORED app_id=eqos-probe-client ' /run/equanticos-desktop/marks; then
+            maximise=restored
+            break
+        fi
+        sleep 1
+    done
+    cat /run/equanticos-probe-dmabuf.log /run/equanticos-probe-client.log
+    [ "$close" = received ] || problems="$problems close"
+    [ "$maximise" = restored ] || problems="$problems maximise"
     kill "$shm_client" "$dmabuf_client" 2>/dev/null
-    facts="$facts desktop=$desktop gl=${gl:-none}"
+    facts="$facts desktop=$desktop close=$close maximise=$maximise gl=${gl:-none}"
 fi
 
 if [ "$state" = running ] && [ -z "$problems" ]; then

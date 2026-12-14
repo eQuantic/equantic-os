@@ -5,6 +5,8 @@
 //! OpenGL ES through Mesa's EGL and GBM.
 
 mod cursor;
+mod frame;
+mod grabs;
 mod handlers;
 mod input;
 mod marks;
