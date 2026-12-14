@@ -49,6 +49,11 @@ the line it replaces is gone. Passwords, `pam_unix` and the real login come with
 PAM reads its vendor configuration from `/usr/lib/pam.d`, where systemd installs its stacks, so
 `/etc/pam.d` stays empty and an update replaces the stacks with `/usr`.
 
+`pam_systemd` gives the session its runtime directory, `/run/user/0`, in `XDG_RUNTIME_DIR`: the
+Wayland socket is `/run/user/0/wayland-0`, and the unit's own `/run/equanticos-desktop` goes. The
+session's VT is the unit's terminal, so what the compositor reports for the boot test goes to
+`/dev/console` instead (`StandardOutput=file:/dev/console`), as it did before.
+
 The compositor still runs as root. Running it as a user of its own needs accounts, which come with
 onboarding (#7) and the login (#8); logind gives root sessions as it gives anyone's.
 
