@@ -1,6 +1,6 @@
 # eQuanticOS's own desktop programs, built by recipes/eqos-desktop.
 [workspace]
-members = ["compositor", "probe-client"]
+members = ["chrome", "compositor", "probe-client"]
 resolver = "3"
 
 [workspace.package]
