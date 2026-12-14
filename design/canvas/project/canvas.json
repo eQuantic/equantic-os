@@ -484,6 +484,32 @@
       "x": 3040,
       "y": 10680,
       "page": "shell"
+    },
+    "AdminPrompt.dc.html": {
+      "h": 1300,
+      "title": "37 · Administrator prompt",
+      "w": 1440,
+      "x": 0,
+      "y": 12720,
+      "page": "shell",
+      "is_interactive": true
+    },
+    "AppPermissions.dc.html": {
+      "h": 1300,
+      "title": "38 · App permissions",
+      "w": 1440,
+      "x": 1520,
+      "y": 12720,
+      "page": "shell",
+      "is_interactive": true
+    },
+    "PermsResearch.dc.html": {
+      "h": 1600,
+      "title": "39 · Permissions · variants and research",
+      "w": 1440,
+      "x": 3040,
+      "y": 12720,
+      "page": "shell"
     }
   },
   "createdOnFiles": {
@@ -509,7 +535,7 @@
       "fill": "blue",
       "page": "shell",
       "size": "m",
-      "text": "Shell\n\nRow 1, done first pass: top bar and dock (07), launcher and search (11), notifications and Today (12), control centre (13), touch and light variants (14), research D14–D19 (15).\n\nRow 2, notifications as a whole system: anatomy and app contract (21), the complete centre (22), Settings › Notifications (23), states and research D27–D31 (24).\n\nRow 3, switching: app switcher (25), overview and workspaces (26), variants and research D32–D35 (27).\n\nRow 4, lock and login: lock screen (28), login and disk unlock (29), variants and research D36–D39 (30).\n\nRow 5, keyboard and indicators: on-screen keyboard (31), volume, brightness and indicators (32), variants and research D40–D43 (33).\n\nRow 6, key remapping: rules, profiles and Try it (34), the key events viewer (35), variants and research D44–D47 (36).",
+      "text": "Shell\n\nRow 1, done first pass: top bar and dock (07), launcher and search (11), notifications and Today (12), control centre (13), touch and light variants (14), research D14–D19 (15).\n\nRow 2, notifications as a whole system: anatomy and app contract (21), the complete centre (22), Settings › Notifications (23), states and research D27–D31 (24).\n\nRow 3, switching: app switcher (25), overview and workspaces (26), variants and research D32–D35 (27).\n\nRow 4, lock and login: lock screen (28), login and disk unlock (29), variants and research D36–D39 (30).\n\nRow 5, keyboard and indicators: on-screen keyboard (31), volume, brightness and indicators (32), variants and research D40–D43 (33).\n\nRow 6, key remapping: rules, profiles and Try it (34), the key events viewer (35), variants and research D44–D47 (36).\n\nRow 7, permissions: the administrator prompt (37), camera, microphone, screen and location (38), variants and research D48–D51 (39).",
       "w": 420,
       "x": -500,
       "y": 0
@@ -651,6 +677,14 @@
       "x": 0,
       "y": 10380,
       "page": "shell"
+    },
+    "t17": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Administrator and app permissions",
+      "x": 0,
+      "y": 12420,
+      "page": "shell"
     }
   },
   "order": [
@@ -710,7 +744,10 @@
     "KeyboardResearch.dc.html",
     "KeyRemap.dc.html",
     "KeyEvents.dc.html",
-    "KeyRemapResearch.dc.html"
+    "KeyRemapResearch.dc.html",
+    "AdminPrompt.dc.html",
+    "AppPermissions.dc.html",
+    "PermsResearch.dc.html"
   ],
   "pages": [
     {

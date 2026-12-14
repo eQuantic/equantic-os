@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>App permissions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
+.win{position:absolute;border-radius:18px;background:#141A2C;border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 90px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden}
+.tl{height:40px;flex:none;display:flex;align-items:center;gap:8px;padding:0 14px;color:#c9d0e2;font-size:13px;font-weight:600}
+.tl i{width:13px;height:13px;border-radius:4px;display:block}
+.btn{height:32px;padding:0 14px;border-radius:9px;border:0;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer;background:rgba(255,255,255,.12);color:#fff;white-space:nowrap}
+.btn.p{background:#1F6FD1}
+.sw{width:36px;height:22px;border-radius:11px;border:0;padding:3px;cursor:pointer;display:flex;flex:none}
+.sw span{width:16px;height:16px;border-radius:50%;background:#fff}
+.sel{background:#1b2234;color:#eef1f8;border:1px solid rgba(255,255,255,.16);border-radius:7px;height:28px;font:500 12px Inter,system-ui,sans-serif}
+.th{border:0;padding:0;border-radius:10px;cursor:pointer;background:transparent;color:#eef1f8;display:flex;flex-direction:column;gap:5px;font:500 11.5px Inter,system-ui,sans-serif;text-align:left}
+.th b{display:block;height:70px;border-radius:9px;background:#0b1020;border:2px solid rgba(255,255,255,.12)}
+.mk{height:22px;padding:0 9px;border-radius:11px;border:0;display:inline-flex;align-items:center;gap:6px;font:600 11.5px Inter,system-ui,sans-serif;cursor:pointer;color:#fff}
+.sim{height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(255,255,255,.14);background:#141a2c;color:#eef1f8;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.rst{height:24px;padding:0 10px;border-radius:7px;border:0;background:rgba(255,255,255,.08);color:#eef1f8;font:500 11.5px Inter,system-ui,sans-serif;cursor:pointer}
+.btn:focus-visible,.sw:focus-visible,.th:focus-visible,.mk:focus-visible,.sim:focus-visible,.rst:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1300px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">App permissions</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Let Browser ask for the camera, the microphone or the screen, and Maps for your location. Answer, watch the marks in the top bar, stop things from there, and reset an app on the right.</p>
+  </div>
+
+  <div style="position:relative;width:1328px;height:800px;border-radius:16px;overflow:hidden;background:linear-gradient(140deg,#0b1f45 0%,#13285a 45%,#3a1f5c 100%)">
+    <div style="position:absolute;left:0;right:0;top:0;height:32px;display:flex;align-items:center;gap:12px;padding:0 16px;background:rgba(10,14,28,.55);font-size:13px;color:#eef1f8;z-index:4">
+      <strong>eQuanticOS</strong><span style="color:#c9d0e2">{{front}}</span><span style="flex:1"></span>
+      <sc-if value="{{anyInUse}}" hint-placeholder-val="{{ false }}"><button class="mk" aria-label="{{marksAria}}" aria-expanded="{{marksOpenStr}}" onClick="{{toggleMarks}}" style="background:rgba(255,255,255,.10)"><sc-for list="{{marks}}" as="m" hint-placeholder-count="2"><span style="display:inline-flex;align-items:center;gap:5px"><i style="width:8px;height:8px;border-radius:50%;background:{{m.color}};display:block"></i>{{m.label}}</span></sc-for></button></sc-if>
+      <span style="padding:3px 10px;border-radius:12px;background:rgba(255,255,255,.12);font-size:12px">Wi‑Fi · 82 %</span><span>21:40</span>
+    </div>
+    <sc-if value="{{marksOpen}}" hint-placeholder-val="{{ false }}">
+      <div role="dialog" aria-label="In use now" style="position:absolute;right:150px;top:40px;width:330px;padding:12px;border-radius:14px;background:rgba(28,34,54,.97);border:1px solid rgba(255,255,255,.16);box-shadow:0 20px 50px rgba(0,0,0,.5);z-index:9;display:flex;flex-direction:column;gap:6px">
+        <strong style="font-size:13px;padding:0 4px 4px">In use now</strong>
+        <sc-for list="{{uses}}" as="u" hint-placeholder-count="2"><div style="display:flex;align-items:center;gap:10px;padding:6px 4px"><i style="width:9px;height:9px;border-radius:50%;background:{{u.color}};display:block;flex:none"></i><span style="flex:1;display:flex;flex-direction:column;gap:1px"><span style="font-size:13px">{{u.what}}</span><span class="mono" style="color:#a4acc0">{{u.who}}</span></span><button class="btn" onClick="{{u.stop}}" style="height:26px">Stop</button></div></sc-for>
+      </div>
+    </sc-if>
+
+    <section class="win" aria-label="{{winTitle}}" style="left:40px;top:60px;width:780px;height:600px">
+      <div class="tl"><i style="background:#FF5A52"></i><i style="background:#F5B83D"></i><i style="background:#2FBF5B"></i><span style="flex:1;text-align:center;margin-right:56px">{{winTitle}}</span></div>
+      <div style="flex:1;position:relative;padding:10px 24px 22px;display:flex;flex-direction:column;gap:12px">
+        <div class="mono" style="height:28px;border-radius:8px;background:rgba(255,255,255,.06);display:flex;align-items:center;padding:0 12px;color:#c9d0e2">{{winAddress}}</div>
+        <div style="flex:1;border-radius:14px;background:{{stageBg}};position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center">
+          <sc-if value="{{camLive}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position:absolute;right:16px;bottom:16px;width:180px;height:112px;border-radius:10px;background:#28314d;overflow:hidden"><span style="position:absolute;left:68px;top:22px;width:44px;height:44px;border-radius:50%;background:#8fa3c9"></span><span style="position:absolute;left:46px;top:72px;width:88px;height:60px;border-radius:44px 44px 0 0;background:#8fa3c9"></span></div></sc-if>
+          <span style="font-size:15px;color:#c9d0e2;text-align:center;max-width:420px;line-height:22px">{{stageText}}</span>
+        </div>
+      </div>
+
+      <sc-if value="{{asking}}" hint-placeholder-val="{{ false }}">
+        <div aria-hidden="true" style="position:absolute;inset:40px 0 0 0;background:rgba(4,7,16,.45)"></div>
+        <div id="perm-dlg" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="perm-title" onKeyDown="{{onKey}}" style="outline:none;position:absolute;left:150px;top:40px;width:480px;border-radius:0 0 18px 18px;background:#1a2036;border:1px solid rgba(255,255,255,.18);border-top:0;box-shadow:0 30px 70px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:12px;padding:18px 20px;box-sizing:border-box">
+          <strong id="perm-title" style="font-size:16px">{{askTitle}}</strong>
+          <span style="font-size:12.5px;line-height:18px;color:#c9d0e2">{{askWho}}</span>
+          <sc-if value="{{askCamera}}" hint-placeholder-val="{{ false }}">
+            <div aria-label="Preview of what the camera sends" style="height:170px;border-radius:12px;background:{{camBg}};position:relative;overflow:hidden"><span style="position:absolute;left:calc(50% - 32px);top:28px;width:64px;height:64px;border-radius:50%;background:#8fa3c9"></span><span style="position:absolute;left:calc(50% - 64px);top:100px;width:128px;height:90px;border-radius:64px 64px 0 0;background:#8fa3c9"></span><span class="mono" style="position:absolute;left:10px;top:8px;color:#fff">● preview · nothing is sent yet</span></div>
+            <label class="mono" style="color:#a4acc0">Camera <select class="sel" value="{{camDevice}}" onChange="{{setCam}}"><option value="Built-in camera">Built-in camera</option><option value="USB camera">USB camera</option></select></label>
+          </sc-if>
+          <sc-if value="{{askMic}}" hint-placeholder-val="{{ false }}">
+            <div aria-label="Microphone level" style="display:flex;align-items:flex-end;gap:4px;height:40px;padding:0 4px"><sc-for list="{{level}}" as="l" hint-placeholder-count="16"><span style="flex:1;border-radius:2px;background:{{l.color}};height:{{l.h}}"></span></sc-for></div>
+            <label class="mono" style="color:#a4acc0">Microphone <select class="sel" value="{{micDevice}}" onChange="{{setMic}}"><option value="Built-in microphone">Built-in microphone</option><option value="Headset">Headset</option></select></label>
+          </sc-if>
+          <sc-if value="{{askScreen}}" hint-placeholder-val="{{ false }}">
+            <div role="radiogroup" aria-label="What to share" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px"><sc-for list="{{targets}}" as="t" hint-placeholder-count="4"><button class="th" role="radio" aria-checked="{{t.checked}}" onClick="{{t.pick}}"><b style="{{t.style}}"></b>{{t.label}}</button></sc-for></div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:12.5px"><span style="flex:1">Share the sound too</span><button class="sw" role="switch" aria-checked="{{soundStr}}" aria-label="Share the sound too" onClick="{{toggleSound}}" style="{{soundSw}}"><span></span></button></div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:12.5px"><span style="flex:1">Hold notifications while sharing</span><button class="sw" role="switch" aria-checked="{{holdStr}}" aria-label="Hold notifications while sharing" onClick="{{toggleHold}}" style="{{holdSw}}"><span></span></button></div>
+          </sc-if>
+          <sc-if value="{{askLocation}}" hint-placeholder-val="{{ false }}">
+            <div aria-label="What Maps would see" style="height:140px;border-radius:12px;background:#1d3a32;position:relative;overflow:hidden"><span style="{{locStyle}}"></span><span class="mono" style="position:absolute;left:10px;top:8px;color:#fff">{{locNote}}</span></div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:12.5px"><span style="flex:1">Precise location</span><button class="sw" role="switch" aria-checked="{{preciseStr}}" aria-label="Precise location" onClick="{{togglePrecise}}" style="{{preciseSw}}"><span></span></button></div>
+          </sc-if>
+          <sc-if value="{{askedBefore}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#F5B83D">You said no once. Saying no again stops {{askApp}} asking; it can still be allowed in Settings.</span></sc-if>
+          <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><sc-for list="{{answers}}" as="a" hint-placeholder-count="3"><button class="btn" onClick="{{a.pick}}" style="{{a.style}}">{{a.label}}</button></sc-for></div>
+        </div>
+      </sc-if>
+    </section>
+
+    <section aria-label="Settings, Privacy" style="position:absolute;left:850px;top:60px;width:440px;height:600px;border-radius:18px;background:rgba(20,26,44,.92);border:1px solid rgba(255,255,255,.12);padding:16px 18px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px">
+      <strong style="font-size:15px">Settings › Privacy</strong>
+      <span style="font-size:12.5px;color:#a4acc0;line-height:18px">What each app may use. Reset makes it ask again.</span>
+      <sc-for list="{{privacy}}" as="p" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;background:rgba(255,255,255,.04)"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px">{{p.label}}</span><span class="mono" style="color:{{p.color}}">{{p.state}}</span></span><button class="rst" onClick="{{p.reset}}" disabled="{{p.fresh}}">Reset</button></div></sc-for>
+      <sc-if value="{{heldShown}}" hint-placeholder-val="{{ false }}"><span class="mono" style="color:#F5B83D">{{held}}</span></sc-if>
+    </section>
+
+    <sc-if value="{{bannerShown}}" hint-placeholder-val="{{ false }}"><div role="status" style="position:absolute;right:24px;top:44px;width:340px;padding:12px 14px;border-radius:14px;background:rgba(28,34,54,.96);border:1px solid rgba(255,255,255,.16);z-index:8;display:flex;flex-direction:column;gap:4px"><strong style="font-size:13px">{{bannerTitle}}</strong><span style="font-size:12.5px;color:#c9d0e2">{{bannerText}}</span></div></sc-if>
+    <sc-if value="{{toastShown}}" hint-placeholder-val="{{ false }}"><div role="status" style="position:absolute;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 16px;border-radius:14px;background:rgba(28,34,54,.94);border:1px solid rgba(255,255,255,.16);font-size:13px;z-index:8">{{toast}}</div></sc-if>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <span class="mono" style="color:#a4acc0;margin-right:4px">Simulate</span>
+    <sc-for list="{{sims}}" as="s" hint-placeholder-count="8"><button class="sim" onClick="{{s.press}}">{{s.label}}</button></sc-for>
+  </div>
+  <div role="status" class="mono" style="color:#a4acc0;height:14px;margin-top:-8px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>See it before you give it</strong><span>The camera’s picture, the microphone’s level, the window you pick, the circle Maps would see: the prompt shows what would leave, and nothing leaves before Allow.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>Once, always, or not</strong><span>Once lasts until the app stops using it. Location is approximate unless Precise is turned on. The screen is picked every time: no app keeps it.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Asked on the window that wants it</strong><span>The prompt hangs from the asking window and blocks only that window. An app in the background gets a notification instead of a prompt, so nothing jumps over what you are doing.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Two noes end the asking</strong><span>After a second no, the app cannot ask again; Settings › Privacy still can allow it. Asking more never wears anyone down.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>Marked while in use</strong><span>Camera green, microphone orange, screen red, location an arrow, in the top bar for as long as it lasts. One click lists who uses what, with Stop.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>Sharing keeps your screen yours</strong><span>While sharing, notifications wait and are counted, so a private message never shows up on someone else’s screen.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+const KINDS = {
+  camera: { app: 'Browser', what: 'Camera', color: '#2FBF5B', title: 'Use the camera?' },
+  mic: { app: 'Browser', what: 'Microphone', color: '#F5A23D', title: 'Use the microphone?' },
+  screen: { app: 'Browser', what: 'Screen', color: '#FF5A52', title: 'Share your screen?' },
+  location: { app: 'Maps', what: 'Location', color: '#66A9EA', title: 'Use your location?' }
+};
+const TARGETS = ['Entire screen', 'Slides — Q3 review', 'Terminal', 'Acervo'];
+// A small picture of each target, so the choice is seen, not read.
+const THUMBS = {
+  'Entire screen': 'background:linear-gradient(140deg,#0b1f45,#3a1f5c)',
+  'Slides — Q3 review': 'background:linear-gradient(#e8ecf5 0 0) 14px 14px/60% 8px no-repeat,linear-gradient(#c9d3e6 0 0) 14px 30px/80% 26px no-repeat,#f7f8fb',
+  'Terminal': 'background:linear-gradient(#2FBF5B 0 0) 10px 12px/40% 4px no-repeat,linear-gradient(#5b6b8c 0 0) 10px 22px/70% 4px no-repeat,linear-gradient(#5b6b8c 0 0) 10px 32px/55% 4px no-repeat,#05070d',
+  'Acervo': 'background:linear-gradient(#1F6FD1 0 0) 0 0/28% 100% no-repeat,linear-gradient(rgba(255,255,255,.12) 0 0) 34% 14px/20% 18px no-repeat,linear-gradient(rgba(255,255,255,.12) 0 0) 62% 14px/20% 18px no-repeat,#141A2C'
+};
+const ROWS = [['Browser', 'camera'], ['Browser', 'mic'], ['Maps', 'location']];
+const LEVEL = [3, 5, 8, 12, 18, 24, 30, 26, 20, 28, 34, 22, 14, 9, 6, 4];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      ask: null, front: 'Browser', grants: {}, noes: {}, inUse: {}, camDevice: 'Built-in camera', micDevice: 'Built-in microphone',
+      target: 'Slides — Q3 review', sound: false, hold: true, precise: false, marksOpen: false, held: 0, banner: null, toast: '', status: 'Nothing asked yet'
+    };
+  }
+  request(kind, st, background) {
+    const k = KINDS[kind];
+    const key = k.app + '.' + kind;
+    if (st.ask && st.ask !== kind) { this.setState({ status: k.app + ' waits: the ' + KINDS[st.ask].what.toLowerCase() + ' question comes first' }); return; }
+    // Two noes end the asking everywhere, notifications included.
+    if (kind !== 'screen' && (st.noes[key] || 0) >= 2) { this.setState({ front: background ? st.front : k.app, ask: null, toast: k.app + ' can’t ask again: you said no twice. Settings › Privacy can allow it.', status: k.app + ' asked again: no prompt' + (background ? ', no notification' : '') }); return; }
+    if (background) {
+      this.setState({ banner: { title: k.app + ' wants your ' + k.what.toLowerCase(), text: 'It is in the background, so it does not interrupt. Open ' + k.app + ' to answer.' }, status: k.app + ' asked from the background: a notification, not a prompt' });
+      return;
+    }
+    if (kind !== 'screen' && st.grants[key] === 'always') { this.use(kind, st, {}, k.what + ' allowed before, always: ' + k.app + ' uses it'); return; }
+    this.setState({ front: k.app, ask: kind, banner: null, toast: '', marksOpen: false, status: k.app + ' asks for the ' + k.what.toLowerCase() });
+    if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById('perm-dlg'); if (el) el.focus(); }, 30);
+  }
+  use(kind, st, extra, note) {
+    const k = KINDS[kind];
+    const detail = kind === 'screen' ? st.target : kind === 'camera' ? st.camDevice : kind === 'mic' ? st.micDevice : st.precise ? 'precise' : 'approximate';
+    this.setState(Object.assign({ ask: null, front: k.app, inUse: Object.assign({}, st.inUse, { [kind]: { app: k.app, detail } }), toast: '', status: note }, extra));
+  }
+  answer(kind, how, st) {
+    const k = KINDS[kind];
+    const key = k.app + '.' + kind;
+    // Cancelling the screen picker is not a refusal: the screen is picked every time, so nothing is counted.
+    if (how === 'no' && kind === 'screen') { this.setState({ ask: null, status: 'Not shared' }); return; }
+    if (how === 'no') {
+      const n = (st.noes[key] || 0) + 1;
+      this.setState({ ask: null, grants: Object.assign({}, st.grants, { [key]: 'denied' }), noes: Object.assign({}, st.noes, { [key]: n }), status: 'Not allowed' + (n >= 2 ? ': ' + k.app + ' can’t ask again' : '') });
+      return;
+    }
+    if (kind === 'screen') { this.use(kind, st, {}, 'Sharing ' + st.target + (st.sound ? ' with sound' : '') + (st.hold ? ' · notifications held' : '')); return; }
+    this.use(kind, st, { grants: Object.assign({}, st.grants, { [key]: how }) }, k.what + ' allowed ' + (how === 'once' ? 'once' : 'always') + (kind === 'location' ? ', ' + (st.precise ? 'precise' : 'approximate') : ''));
+  }
+  stop(kinds, st, note) {
+    const inUse = Object.assign({}, st.inUse);
+    const grants = Object.assign({}, st.grants);
+    kinds.forEach((kind) => {
+      if (!inUse[kind]) return;
+      const key = KINDS[kind].app + '.' + kind;
+      delete inUse[kind];
+      // Once lasts until the app stops using it.
+      if (grants[key] === 'once') delete grants[key];
+    });
+    const held = !inUse.screen && st.held ? st.held : 0;
+    this.setState({ inUse, grants, marksOpen: false, held: inUse.screen ? st.held : 0, toast: held ? held + ' notification' + (held === 1 ? '' : 's') + ' held while sharing, now in the centre' : '', status: note });
+  }
+  renderVals() {
+    const st = this.state;
+    const ask = st.ask ? KINDS[st.ask] : null;
+    const sw = (v) => 'background:' + (v ? '#1F6FD1' : 'rgba(255,255,255,.22)') + ';justify-content:' + (v ? 'flex-end' : 'flex-start');
+    const key = ask ? ask.app + '.' + st.ask : '';
+    const order = ['camera', 'mic', 'screen', 'location'];
+    const using = order.filter((kind) => st.inUse[kind]);
+    const answers = !ask ? [] : st.ask === 'screen'
+      ? [{ label: 'Cancel', style: '', pick: () => this.answer('screen', 'no', st) }, { label: 'Share', style: 'background:#1F6FD1', pick: () => this.answer('screen', 'once', st) }]
+      : [{ label: 'Don’t allow', style: '', pick: () => this.answer(st.ask, 'no', st) }, { label: 'Allow once', style: '', pick: () => this.answer(st.ask, 'once', st) }, { label: st.ask === 'location' ? 'Allow while using Maps' : 'Always allow', style: 'background:#1F6FD1', pick: () => this.answer(st.ask, 'always', st) }];
+    const browser = st.front === 'Browser';
+    const label = (kind) => kind === 'screen' ? 'Sharing' : KINDS[kind].what;
+    return {
+      front: st.front,
+      winTitle: browser ? 'Browser' : 'Maps',
+      winAddress: browser ? 'meet.example.org/q3-review' : 'Maps · around you',
+      stageBg: browser ? '#10182c' : '#1d3a32',
+      stageText: browser ? (st.inUse.screen ? 'Presenting ' + st.inUse.screen.detail + ' to the call' : 'Q3 review · waiting for others to join') : (st.inUse.location ? 'Showing places near you, ' + st.inUse.location.detail : 'Maps can show places near you if you allow your location'),
+      camLive: browser && !!st.inUse.camera,
+      asking: !!ask,
+      askTitle: ask ? ask.title : '',
+      askApp: ask ? ask.app : '',
+      askWho: !ask ? '' : st.ask === 'location' ? 'Maps · org.equantic.Maps' : 'Browser · org.mozilla.firefox, for meet.example.org (the site, as Browser says)',
+      askCamera: st.ask === 'camera', askMic: st.ask === 'mic', askScreen: st.ask === 'screen', askLocation: st.ask === 'location',
+      askedBefore: !!ask && (st.noes[key] || 0) === 1,
+      camDevice: st.camDevice, micDevice: st.micDevice,
+      camBg: st.camDevice === 'USB camera' ? '#2b3550' : '#28314d',
+      setCam: (e) => this.setState({ camDevice: e.target.value }),
+      setMic: (e) => this.setState({ micDevice: e.target.value }),
+      level: LEVEL.map((h, i) => ({ h: h + 'px', color: i < 11 ? '#2FBF5B' : '#F5A23D' })),
+      targets: TARGETS.map((t) => ({ label: t, checked: st.target === t ? 'true' : 'false', style: THUMBS[t] + (st.target === t ? ';border-color:#1F6FD1' : ''), pick: () => this.setState({ target: t }) })),
+      soundStr: st.sound ? 'true' : 'false', soundSw: sw(st.sound), toggleSound: () => this.setState({ sound: !st.sound }),
+      holdStr: st.hold ? 'true' : 'false', holdSw: sw(st.hold), toggleHold: () => this.setState({ hold: !st.hold }),
+      preciseStr: st.precise ? 'true' : 'false', preciseSw: sw(st.precise), togglePrecise: () => this.setState({ precise: !st.precise }),
+      locStyle: st.precise ? 'position:absolute;left:206px;top:62px;width:14px;height:14px;border-radius:50%;background:#66A9EA;box-shadow:0 0 0 4px rgba(102,169,234,.35)' : 'position:absolute;left:150px;top:10px;width:130px;height:130px;border-radius:50%;background:rgba(102,169,234,.25);border:2px solid #66A9EA;box-sizing:border-box',
+      locNote: st.precise ? 'precise · the street you are in' : 'approximate · a circle of about 3 km',
+      answers,
+      onKey: (e) => { if (e.key === 'Escape' && st.ask) { e.preventDefault && e.preventDefault(); this.answer(st.ask, 'no', st); } },
+      anyInUse: using.length > 0,
+      marks: using.map((kind) => ({ label: label(kind), color: KINDS[kind].color })),
+      marksAria: 'In use: ' + using.map((kind) => KINDS[kind].what.toLowerCase() + ' by ' + st.inUse[kind].app).join(', '),
+      marksOpen: st.marksOpen && using.length > 0,
+      marksOpenStr: st.marksOpen ? 'true' : 'false',
+      toggleMarks: () => this.setState({ marksOpen: !st.marksOpen }),
+      uses: using.map((kind) => ({ what: KINDS[kind].what + (kind === 'screen' ? ' · ' + st.inUse[kind].detail : ''), who: st.inUse[kind].app + ' · ' + st.inUse[kind].detail, color: KINDS[kind].color, stop: () => this.stop([kind], st, KINDS[kind].what + ' stopped from the top bar') })),
+      privacy: ROWS.map(([app, kind]) => {
+        const k = app + '.' + kind;
+        const g = st.grants[k];
+        const n = st.noes[k] || 0;
+        const state = g === 'always' ? (kind === 'location' ? 'While using' : 'Always') : g === 'once' ? 'Once, in use now' : g === 'denied' ? (n >= 2 ? 'Not allowed · can’t ask again' : 'Not allowed · may ask once more') : 'Not asked yet';
+        return { label: app + ' · ' + KINDS[kind].what, state, color: g === 'denied' ? '#FF8A84' : g ? '#7fd69b' : '#a4acc0', fresh: !g && !n, reset: () => {
+          const grants = Object.assign({}, st.grants); delete grants[k];
+          const noes = Object.assign({}, st.noes); delete noes[k];
+          // Taking a permission back also stops what it allowed, now.
+          const inUse = Object.assign({}, st.inUse); const was = !!inUse[kind]; delete inUse[kind];
+          this.setState({ grants, noes, inUse, marksOpen: false, status: (was ? KINDS[kind].what + ' stopped. ' : '') + app + ' will ask again for the ' + KINDS[kind].what.toLowerCase() });
+        } };
+      }),
+      heldShown: !!st.inUse.screen && st.held > 0,
+      held: st.held + ' notification' + (st.held === 1 ? '' : 's') + ' held while sharing',
+      bannerShown: !!st.banner, bannerTitle: st.banner ? st.banner.title : '', bannerText: st.banner ? st.banner.text : '',
+      toastShown: !!st.toast, toast: st.toast,
+      sims: [
+        { label: 'Browser asks for the camera', press: () => this.request('camera', st) },
+        { label: 'Browser asks for the microphone', press: () => this.request('mic', st) },
+        { label: 'Browser asks to share the screen', press: () => this.request('screen', st) },
+        { label: 'Maps asks for your location', press: () => this.request('location', st) },
+        { label: 'Maps asks from the background', press: () => this.request('location', st, true) },
+        { label: 'A message arrives', press: () => { if (st.inUse.screen && st.hold) this.setState({ held: st.held + 1, status: 'A message arrived and waits: you are sharing' }); else this.setState({ banner: { title: 'Rui', text: 'are you still coming tonight?' }, status: 'A message arrived' }); } },
+        { label: 'End the call', press: () => this.stop(['camera', 'mic', 'screen'], st, 'Call ended: camera, microphone and sharing stopped') },
+        { label: 'Close Maps', press: () => this.stop(['location'], st, 'Maps closed: location stopped') }
+      ],
+      status: st.status
+    };
+  }
+}
+</script>
+</body>
+</html>
