@@ -235,7 +235,13 @@ class Component extends DCLogic {
         const g = st.grants[k];
         const n = st.noes[k] || 0;
         const state = g === 'always' ? (kind === 'location' ? 'While using' : 'Always') : g === 'once' ? 'Once, in use now' : g === 'denied' ? (n >= 2 ? 'Not allowed · can’t ask again' : 'Not allowed · may ask once more') : 'Not asked yet';
-        return { label: app + ' · ' + KINDS[kind].what, state, color: g === 'denied' ? '#FF8A84' : g ? '#7fd69b' : '#a4acc0', fresh: !g && !n, reset: () => { const grants = Object.assign({}, st.grants); delete grants[k]; const noes = Object.assign({}, st.noes); delete noes[k]; this.setState({ grants, noes, status: app + ' will ask again for the ' + KINDS[kind].what.toLowerCase() }); } };
+        return { label: app + ' · ' + KINDS[kind].what, state, color: g === 'denied' ? '#FF8A84' : g ? '#7fd69b' : '#a4acc0', fresh: !g && !n, reset: () => {
+          const grants = Object.assign({}, st.grants); delete grants[k];
+          const noes = Object.assign({}, st.noes); delete noes[k];
+          // Taking a permission back also stops what it allowed, now.
+          const inUse = Object.assign({}, st.inUse); const was = !!inUse[kind]; delete inUse[kind];
+          this.setState({ grants, noes, inUse, marksOpen: false, status: (was ? KINDS[kind].what + ' stopped. ' : '') + app + ' will ask again for the ' + KINDS[kind].what.toLowerCase() });
+        } };
       }),
       heldShown: !!st.inUse.screen && st.held > 0,
       held: st.held + ' notification' + (st.held === 1 ? '' : 's') + ' held while sharing',

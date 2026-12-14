@@ -20,6 +20,10 @@ answer('Allow once');
 assert(!v().asking && v().camLive && v().marks.map((m) => m.label).join() === 'Camera' && row('Browser · Camera').state === 'Once, in use now', 'allowed once: the camera is on and marked green');
 assert(v().marksAria === 'In use: camera by Browser', 'the mark says who uses what');
 
+row('Browser · Camera').reset();
+assert(!c.state.inUse.camera && !v().camLive && c.state.status.startsWith('Camera stopped.'), 'resetting the camera in Settings stops it now');
+sim('Browser asks for the camera'); answer('Allow once');
+
 // The microphone, refused twice.
 sim('Browser asks for the microphone');
 assert(v().askMic && v().level.length === 16 && !v().askedBefore, 'the microphone shows its level');

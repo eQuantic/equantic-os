@@ -212,6 +212,13 @@ class Component extends DCLogic {
       onKey: (e) => {
         if (e.key === 'Escape') { e.preventDefault && e.preventDefault(); cancel(); }
         else if (e.key === 'Enter') { e.preventDefault && e.preventDefault(); if (r && !r.verified && !st.pw) cancel(); else allow(); }
+        // Tab stays inside the prompt: the rest of the screen waits for this answer.
+        else if (e.key === 'Tab' && e.currentTarget && e.currentTarget.querySelectorAll) {
+          const f = Array.from(e.currentTarget.querySelectorAll('button:not([disabled]),input:not([disabled])'));
+          const i = f.indexOf(e.target);
+          if (f.length && e.shiftKey && i <= 0) { e.preventDefault && e.preventDefault(); f[f.length - 1].focus(); }
+          else if (f.length && !e.shiftKey && i === f.length - 1) { e.preventDefault && e.preventDefault(); f[0].focus(); }
+        }
       },
       msg: st.msg || (st.caps && r ? 'Caps Lock is on' : ''),
       // Only a wrong password or the wait is urgent; Caps Lock is said politely.

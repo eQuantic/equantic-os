@@ -56,6 +56,20 @@ sim('Software asks');
 assert(v().asking, 'after ending it, Software asks again');
 v().cancel();
 
+// Tab stays inside the prompt.
+sim('Settings asks');
+const el = (n) => ({ n, focused: 0, focus() { this.focused++; } });
+const first = el('details'), mid = el('pw'), last = el('allow');
+const box = { querySelectorAll: () => [first, mid, last] };
+let stopped = 0;
+v().onKey({ key: 'Tab', shiftKey: false, target: last, currentTarget: box, preventDefault: () => { stopped++; } });
+assert(first.focused === 1 && stopped === 1, 'Tab past the last control comes back to the first');
+v().onKey({ key: 'Tab', shiftKey: true, target: first, currentTarget: box, preventDefault: () => { stopped++; } });
+assert(last.focused === 1 && stopped === 2, 'Shift Tab before the first goes to the last');
+v().onKey({ key: 'Tab', shiftKey: false, target: mid, currentTarget: box, preventDefault: () => { stopped++; } });
+assert(stopped === 2, 'Tab between controls moves as usual');
+v().cancel();
+
 // One prompt at a time.
 sim('Settings asks');
 sim('A script from Downloads asks');
