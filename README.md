@@ -155,9 +155,12 @@ drives the display through KMS and draws with OpenGL ES through Mesa's GBM and
 EGL (Smithay's `DrmCompositor` and `GlesRenderer`), reads input through
 libinput, keymaps through xkbcommon, and gets its devices from libseat.
 
-Mesa is built with softpipe only for now: on a display no GPU driver claims
-(QEMU's virtio-gpu), GBM falls back to `kms_swrast`, which draws with softpipe,
-so the GPU path runs in every test. llvmpipe and radeonsi come later.
+Mesa is built with llvmpipe, on LLVM built from source (`recipes/llvm`): on a
+display no GPU driver claims (QEMU's virtio-gpu), GBM falls back to
+`kms_swrast`, which draws with llvmpipe, so the GPU path runs in every test.
+radeonsi comes with real hardware. LLVM's cross build runs tools built for the
+build machine (`recipes/llvm-native`), which no image may ship: forge refuses
+an image that holds an ELF file for a machine other than x86-64.
 
 The compositor draws text with cosmic-text (shaping, layout and rasterising,
 in Rust), from the fonts under `/usr/share/fonts`. The desktop image ships
@@ -237,4 +240,6 @@ of them ships in the image.
 - Milestone 7a: the compositor draws text in Inter, checked against a
   reference picture.
 
-Next: llvmpipe, then the shell.
+- Milestone 7b: Mesa draws with llvmpipe, on LLVM 23 built from source.
+
+Next: the shell.
