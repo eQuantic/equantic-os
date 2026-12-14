@@ -156,8 +156,9 @@ EGL (Smithay's `DrmCompositor` and `GlesRenderer`), reads input through
 libinput, keymaps through xkbcommon, and gets its devices from logind through
 libseat, built with the logind backend only.
 
-Every image with systemd has a system bus, run by dbus-broker (with expat for
-its launcher's configuration), and logind on it. The compositor runs in a
+Every image that boots systemd has a system bus, run by dbus-broker (with
+expat for its launcher's configuration), and logind on it; the disk image's
+initrd has none. The compositor runs in a
 logind session of type `wayland` on seat0 and VT 1: its unit names a PAM
 service (`PAMName=eqos-compositor`), and Linux-PAM's `pam_systemd` registers
 the session before the compositor starts. Linux-PAM is built without

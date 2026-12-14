@@ -47,6 +47,9 @@ if [ -e "$DESTDIR$SYSROOT" ]; then echo "installed under the sysroot's path" >&2
 test -f "$units/system/dbus-broker.service"
 test -f "$units/user/dbus-broker.service"
 grep -q '^ExecStart=/usr/bin/dbus-broker-launch --scope system' "$units/system/dbus-broker.service"
+# Both buses start services on demand from the standard service directories.
+grep -q '<standard_system_servicedirs/>' "$DESTDIR/usr/share/dbus-1/system.conf"
+grep -q '<standard_session_servicedirs/>' "$DESTDIR/usr/share/dbus-1/session.conf"
 '''
 
 # The release asset on GitHub. Its sha256 is the digest GitHub records for it
