@@ -61,7 +61,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 
       <sc-if value="{{asking}}" hint-placeholder-val="{{ false }}">
         <div aria-hidden="true" style="position:absolute;inset:40px 0 0 0;background:rgba(4,7,16,.45)"></div>
-        <div id="perm-dlg" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="perm-title" onKeyDown="{{onKey}}" style="outline:none;"position:absolute;left:150px;top:40px;width:480px;border-radius:0 0 18px 18px;background:#1a2036;border:1px solid rgba(255,255,255,.18);border-top:0;box-shadow:0 30px 70px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:12px;padding:18px 20px;box-sizing:border-box">
+        <div id="perm-dlg" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="perm-title" onKeyDown="{{onKey}}" style="outline:none;position:absolute;left:150px;top:40px;width:480px;border-radius:0 0 18px 18px;background:#1a2036;border:1px solid rgba(255,255,255,.18);border-top:0;box-shadow:0 30px 70px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:12px;padding:18px 20px;box-sizing:border-box">
           <strong id="perm-title" style="font-size:16px">{{askTitle}}</strong>
           <span style="font-size:12.5px;line-height:18px;color:#c9d0e2">{{askWho}}</span>
           <sc-if value="{{askCamera}}" hint-placeholder-val="{{ false }}">

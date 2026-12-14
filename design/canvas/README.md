@@ -104,8 +104,9 @@ board carries the sources and the decisions of its area.
 node design/canvas/tests/run.js
 ```
 
-It first checks every file against `MANIFEST.sha256`, then runs the checks of
-each interactive board against the logic in `project/`.
+It first checks every file against `MANIFEST.sha256`, then that no board's markup
+glues one attribute to the next (a stray quote the browser drops without a word),
+then runs the checks of each interactive board against the logic in `project/`.
 The stub applies `setState` at once; the runtime batches it inside a handler,
 as React does, so a check of a handler that sets and then reads state runs
 under the batched stub too (`act` in `lock`, `login`, `switcher` and `keyboard`). It fails if a file

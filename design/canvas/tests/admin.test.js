@@ -32,6 +32,10 @@ type('x'); key('Enter');
 assert(v().waiting && v().msg === 'Three wrong tries: try again in 30 s' && v().placeholder === 'Wait', 'the third wrong try waits 30 s');
 type('tram28'); v().allow();
 assert(v().asking && !c.state.done.software, 'nothing is accepted while waiting');
+const snap = JSON.parse(JSON.stringify(c.state));
+sim('5 minutes pass');
+assert(!v().waiting && v().msg === '', '5 minutes also end the 30 s wait, and its message');
+c.state = snap;
 sim('30 seconds pass');
 assert(!v().waiting && v().msg === '', 'after 30 s it can be tried again');
 

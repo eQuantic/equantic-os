@@ -254,7 +254,7 @@ class Component extends DCLogic {
         sim('Type a wrong password', () => { if (r && !waiting) this.setState({ pw: 'tram29', msg: st.caps ? 'Caps Lock is on' : '' }); }, false),
         sim('Caps Lock', () => this.setState({ caps: !st.caps, status: st.caps ? 'Caps Lock off' : 'Caps Lock on' }), st.caps),
         sim('30 seconds pass', () => this.setState({ now: st.now + WAIT_MS, msg: '', status: '30 s later' }), false),
-        sim('5 minutes pass', () => this.setState({ now: st.now + KEEP_MS, keptMenu: false, status: '5 minutes later' + (kept ? ': administrator access ended' : '') }), false)
+        sim('5 minutes pass', () => this.setState({ now: st.now + KEEP_MS, msg: waiting ? '' : st.msg, keptMenu: false, status: '5 minutes later' + (kept ? ': administrator access ended' : '') }), false)
       ],
       status: st.status
     };
