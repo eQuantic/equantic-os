@@ -447,13 +447,15 @@ impl State {
             self.ready = true;
             let mode = self.screen.mode;
             marks::mark(&format!(
-                "EQUANTICOS_COMPOSITOR_READY output={} mode={}x{}@{} socket={} renderer={}",
+                "EQUANTICOS_COMPOSITOR_READY output={} mode={}x{}@{} socket={} renderer={} session={}",
                 self.screen.connector_name,
                 mode.size.w,
                 mode.size.h,
                 (mode.refresh + 500) / 1000,
                 crate::SOCKET_NAME,
-                self.screen.renderer_name
+                self.screen.renderer_name,
+                // The logind session its unit opened, which libseat took the devices through.
+                std::env::var("XDG_SESSION_ID").unwrap_or_else(|_| "none".into())
             ));
             marks::mark(&format!(
                 // The box is the text's, inside the picture's own margin.

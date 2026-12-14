@@ -1,19 +1,34 @@
 [Unit]
 Description=eQuanticOS compositor
-# The display and input devices are the ones udev has seen.
-After=systemd-udev-trigger.service systemd-udevd.service
+# The display and input devices are the ones udev has seen, and logind hands
+# them out.
+After=systemd-udev-trigger.service systemd-udevd.service systemd-logind.service
+Wants=systemd-logind.service
+# The session's VT is the compositor's: no getty on it.
+Conflicts=getty@tty1.service
+After=getty@tty1.service
 
 [Service]
 # Ready once its first frame is on the screen and clients can connect.
 Type=notify
 NotifyAccess=main
 ExecStart=/usr/bin/eqos-compositor
-RuntimeDirectory=equanticos-desktop
-RuntimeDirectoryMode=0700
-Environment=XDG_RUNTIME_DIR=/run/equanticos-desktop
-StandardOutput=tty
-StandardError=tty
-TTYPath=/dev/console
+# A logind session on seat0 and VT 1: systemd runs the eqos-compositor PAM
+# service before starting it, and pam_systemd registers the session. libseat
+# then takes the display and input devices from logind. The session's runtime
+# directory, /run/user/0, holds the Wayland socket.
+PAMName=eqos-compositor
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+UtmpIdentifier=tty1
+UtmpMode=user
+# What the compositor reports goes to the system console, where the boot test
+# reads it, not to the session's VT.
+StandardOutput=file:/dev/console
+StandardError=file:/dev/console
 TimeoutStartSec=30
 
 [Install]
