@@ -1,38 +1,44 @@
-//! The compositor's state: Wayland globals, windows, the seat and the screen,
-//! and the frame loop that ties them together.
+//! The compositor's state: Wayland globals, windows and their frames, the seat and the screen, and
+//! the frame loop that ties them together.
 
-use crate::{cursor, marks, screen::Screen, text};
+use crate::{
+    cursor,
+    frame::{self, BAR, Control, Frame},
+    marks,
+    screen::Screen,
+    text,
+};
+use eqos_chrome::{Text, bar, text::Style};
 use smithay::{
     backend::renderer::{
+        ImportDma,
         element::{
-            Kind,
+            AsRenderElements, Kind,
             memory::{MemoryRenderBuffer, MemoryRenderBufferRenderElement},
             render_elements,
+            solid::SolidColorRenderElement,
             surface::WaylandSurfaceRenderElement,
         },
-        ImportDma,
         gles::GlesRenderer,
     },
-    desktop::{
-        PopupManager, Space, Window, WindowSurfaceType,
-        space::{SpaceRenderElements, space_render_elements},
-    },
+    desktop::{PopupManager, Space, Window, WindowSurfaceType},
     input::{Seat, SeatState, keyboard::XkbConfig},
     reexports::{
         calloop::{EventLoop, Interest, Mode as CalloopMode, PostAction, generic::Generic},
+        wayland_protocols::xdg::shell::server::xdg_toplevel,
         wayland_server::{
-            Display, DisplayHandle,
+            Display, DisplayHandle, Resource,
             backend::{ClientData, ClientId, DisconnectReason},
             protocol::wl_surface::WlSurface,
         },
     },
-    utils::{Logical, Point},
+    utils::{Logical, Point, Rectangle, SERIAL_COUNTER, Scale, Serial},
     wayland::{
-        compositor::{CompositorClientState, CompositorState},
+        compositor::{CompositorClientState, CompositorState, with_states},
         dmabuf::{DmabufFeedbackBuilder, DmabufGlobal, DmabufState},
         output::OutputManagerState,
         selection::data_device::DataDeviceState,
-        shell::xdg::XdgShellState,
+        shell::xdg::{XdgShellState, XdgToplevelSurfaceData, decoration::XdgDecorationState},
         shm::ShmState,
         socket::ListeningSocketSource,
     },
@@ -45,11 +51,13 @@ use std::{
 };
 
 render_elements! {
-    /// What a frame is made of, front to back: the pointer, the windows, then what is drawn on the
-    /// desktop itself (the label). Pictures the compositor draws (the pointer, text) are Memory.
+    /// What a frame is made of, front to back: the pointer, then each window from the top down (its
+    /// surfaces, then its frame), then what is drawn on the desktop itself (the label). Pictures the
+    /// compositor draws (the pointer, text, bars) are Memory; a frame's edges are Solid.
     pub FrameElement<=GlesRenderer>;
     Memory=MemoryRenderBufferRenderElement<GlesRenderer>,
-    Space=SpaceRenderElements<GlesRenderer, WaylandSurfaceRenderElement<GlesRenderer>>,
+    Surface=WaylandSurfaceRenderElement<GlesRenderer>,
+    Solid=SolidColorRenderElement,
 }
 
 /// The label on the desktop: the system's name, in the interface's typeface.
@@ -60,6 +68,25 @@ const LABEL_MARGIN: i32 = 24;
 /// The desktop behind every window: brand blue, deepened.
 pub const DESKTOP: [f32; 4] = [15.0 / 255.0, 37.0 / 255.0, 64.0 / 255.0, 1.0];
 
+/// Two presses on a bar closer than this, in time and in distance, are a double-click.
+const DOUBLE_CLICK_MS: u32 = 400;
+const DOUBLE_CLICK_PX: f64 = 4.0;
+
+/// What is under a point on the screen.
+pub enum Hit {
+    /// A window's bar, and the control whose target is there.
+    Bar(Window, Option<Control>),
+    /// A client's surface, and where the surface's origin is.
+    Client(Window, WlSurface, Point<f64, Logical>),
+}
+
+/// The first press of a possible double-click on a bar.
+struct BarPress {
+    surface: WlSurface,
+    time: u32,
+    at: Point<f64, Logical>,
+}
+
 pub struct State {
     pub start: Instant,
     pub display: DisplayHandle,
@@ -67,12 +94,15 @@ pub struct State {
     pub popups: PopupManager,
     pub screen: Screen,
     pointer_image: MemoryRenderBuffer,
+    fonts: Text,
     /// The label on the desktop, and where it is.
     label: text::Label,
     label_at: Point<i32, Logical>,
 
     pub compositor_state: CompositorState,
     pub xdg_shell_state: XdgShellState,
+    /// Keeps the xdg-decoration global alive.
+    _xdg_decoration_state: XdgDecorationState,
     pub shm_state: ShmState,
     /// Keeps the wl_output and xdg-output globals alive.
     _output_manager_state: OutputManagerState,
@@ -88,16 +118,49 @@ pub struct State {
     redraw: bool,
     /// Windows already placed on the desktop.
     placed: HashSet<WlSurface>,
-    /// What the frame in flight shows, announced once it is on the screen.
+    /// The frames of the windows that have one.
+    frames: HashMap<WlSurface, Frame>,
+    /// The window whose controls the pointer is over.
+    hover: Option<WlSurface>,
+    /// The control held down, and its window.
+    pub pressed: Option<(WlSurface, Control)>,
+    /// The window being dragged.
+    pub moving: Option<WlSurface>,
+    last_bar_press: Option<BarPress>,
+    /// Where a maximised window was, to go back to.
+    restore_to: HashMap<WlSurface, Rectangle<i32, Logical>>,
+    /// Windows laid out maximised, after their client took the state on.
+    laid_out_maximised: HashSet<WlSurface>,
+    /// What the frame in flight shows, reported once it is on the screen.
     in_flight: Option<Shown>,
-    announced_windows: HashSet<WlSurface>,
-    /// Pointer motion from input since the last announced position.
+    /// What was last reported of each window.
+    reported: HashMap<WlSurface, Report>,
+    /// Pointer motion from input since the last reported position.
     pub pointer_moved: bool,
     ready: bool,
 }
 
+/// A window as a frame shows it, as the boot test reads it.
+#[derive(Clone, PartialEq)]
+struct Report {
+    app_id: String,
+    geometry: Rectangle<i32, Logical>,
+    buffer: &'static str,
+    decoration: &'static str,
+    maximised: bool,
+}
+
+impl Report {
+    fn geometry(&self) -> String {
+        let Rectangle { loc, size } = self.geometry;
+        format!("{},{},{}x{}", loc.x, loc.y, size.w, size.h)
+    }
+}
+
 struct Shown {
-    windows: Vec<(WlSurface, String, String)>,
+    windows: Vec<(WlSurface, Report)>,
+    /// The window being dragged then: its place is reported when the drag ends.
+    moving: Option<WlSurface>,
     pointer: Option<Point<i32, Logical>>,
 }
 
@@ -111,6 +174,8 @@ impl State {
         let dh = display.handle();
         let compositor_state = CompositorState::new::<Self>(&dh);
         let xdg_shell_state = XdgShellState::new::<Self>(&dh);
+        // xdg-decoration: a client can ask the compositor to draw its frame.
+        let xdg_decoration_state = XdgDecorationState::new::<Self>(&dh);
         let shm_state = ShmState::new::<Self>(&dh, vec![]);
         let output_manager_state = OutputManagerState::new_with_xdg_output::<Self>(&dh);
         let data_device_state = DataDeviceState::new::<Self>(&dh);
@@ -127,8 +192,9 @@ impl State {
             .map_err(|e| format!("keyboard: no keymap ({e:?}); is xkeyboard-config installed?"))?;
         seat.add_pointer();
 
-        let mut fonts = text::Text::new();
-        let label = fonts.label(LABEL, "Inter", cosmic_text::Weight::SEMIBOLD, 20.0, [0xff, 0xff, 0xff]);
+        let mut fonts = Text::new(text::FONTS);
+        let style = Style { family: "Inter", weight: eqos_chrome::text::Weight::SEMIBOLD, size: 20.0, rgb: [0xff; 3] };
+        let label = text::label(&mut fonts, LABEL, style);
         // The label's picture has a margin of its own (text::PAD): the text, not the picture, sits
         // LABEL_MARGIN from the edges.
         let label_at: Point<i32, Logical> = (
@@ -163,10 +229,12 @@ impl State {
             popups: PopupManager::default(),
             screen,
             pointer_image: cursor::arrow(),
+            fonts,
             label_at,
             label,
             compositor_state,
             xdg_shell_state,
+            _xdg_decoration_state: xdg_decoration_state,
             shm_state,
             _output_manager_state: output_manager_state,
             data_device_state,
@@ -177,8 +245,15 @@ impl State {
             seat,
             redraw: true,
             placed: HashSet::new(),
+            frames: HashMap::new(),
+            hover: None,
+            pressed: None,
+            moving: None,
+            last_bar_press: None,
+            restore_to: HashMap::new(),
+            laid_out_maximised: HashSet::new(),
             in_flight: None,
-            announced_windows: HashSet::new(),
+            reported: HashMap::new(),
             pointer_moved: false,
             ready: false,
         })
@@ -203,10 +278,12 @@ impl State {
 
     fn draw(&mut self) -> Result<(), Box<dyn Error>> {
         self.redraw = false;
+        self.update_frames();
         let pointer = self.seat.get_pointer().expect("added in new");
         let location = pointer.current_location();
+        let renderer = &mut self.screen.renderer;
         let cursor = MemoryRenderBufferRenderElement::from_buffer(
-            &mut self.screen.renderer,
+            renderer,
             location.to_physical(1.0),
             &self.pointer_image,
             None,
@@ -214,9 +291,8 @@ impl State {
             None,
             Kind::Cursor,
         )?;
-
         let label = MemoryRenderBufferRenderElement::from_buffer(
-            &mut self.screen.renderer,
+            renderer,
             self.label_at.to_f64().to_physical(1.0),
             &self.label.buffer,
             None,
@@ -226,50 +302,141 @@ impl State {
         )?;
 
         let mut elements = vec![FrameElement::Memory(cursor)];
-        elements.extend(
-            space_render_elements(&mut self.screen.renderer, [&self.space], &self.screen.output, 1.0)?
-                .into_iter()
-                .map(FrameElement::Space),
-        );
-        elements.push(FrameElement::Memory(label));
-        if !self.screen.draw(&elements, DESKTOP)? {
-            // Nothing changed on the screen, so no vblank will come: clients
-            // waiting for a frame callback get it now.
-            self.send_frames();
-            return Ok(());
+        for window in self.space.elements().rev() {
+            let Some(loc) = self.space.element_location(window) else { continue };
+            let geometry = window.geometry();
+            let surfaces = window.render_elements::<WaylandSurfaceRenderElement<GlesRenderer>>(
+                renderer,
+                (loc - geometry.loc).to_physical(1),
+                Scale::from(1.0),
+                1.0,
+            );
+            elements.extend(surfaces.into_iter().map(FrameElement::Surface));
+            let Some(frame) = window.toplevel().and_then(|t| self.frames.get(t.wl_surface())) else { continue };
+            let content = Rectangle::new(loc, geometry.size);
+            elements.push(FrameElement::Memory(MemoryRenderBufferRenderElement::from_buffer(
+                renderer,
+                frame::bar_rect(content).loc.to_f64().to_physical(1.0),
+                &frame.bar,
+                None,
+                None,
+                None,
+                Kind::Unspecified,
+            )?));
+            for (edge, at) in frame.edges.iter().zip(Frame::edge_places(content)) {
+                elements.push(FrameElement::Solid(SolidColorRenderElement::from_buffer(
+                    edge,
+                    at.to_physical(1),
+                    1.0,
+                    1.0,
+                    Kind::Unspecified,
+                )));
+            }
         }
+        elements.push(FrameElement::Memory(label));
 
-        let windows = self
-            .space
+        let pointer = self.pointer_moved.then(|| location.to_i32_round());
+        self.pointer_moved = false;
+        let shown = Shown { windows: self.snapshot(), moving: self.moving.clone(), pointer };
+        if self.screen.draw(&elements, DESKTOP)? {
+            self.in_flight = Some(shown);
+        } else {
+            // Nothing changed on the screen: it already shows this, and no vblank will come.
+            // Report it now, and let clients waiting for a frame callback have it.
+            self.report(shown);
+            self.send_frames();
+        }
+        Ok(())
+    }
+
+    /// Brings every frame up to its window: a frame for each placed window that wants one.
+    fn update_frames(&mut self) {
+        let focus = self.seat.get_keyboard().and_then(|k| k.current_focus());
+        let mut framed = HashSet::new();
+        let windows: Vec<Window> = self.space.elements().cloned().collect();
+        for window in windows {
+            let Some(toplevel) = window.toplevel() else { continue };
+            let surface = toplevel.wl_surface();
+            if !self.placed.contains(surface) || !frame::wanted(toplevel) {
+                continue;
+            }
+            let size = window.geometry().size;
+            let look = bar::Look {
+                width: size.w + 2 * frame::EDGE,
+                title: title(surface),
+                active: focus.as_ref() == Some(surface),
+                hover: self.hover.as_ref() == Some(surface),
+                pressed: self.pressed.as_ref().filter(|(s, _)| s == surface).map(|(_, c)| *c),
+                maximised: frame::maximised(toplevel),
+            };
+            self.frames.entry(surface.clone()).or_insert_with(Frame::new).update(look, size, &mut self.fonts);
+            framed.insert(surface.clone());
+        }
+        self.frames.retain(|surface, _| framed.contains(surface));
+    }
+
+    /// Every placed window, as the screen will show it.
+    fn snapshot(&self) -> Vec<(WlSurface, Report)> {
+        self.space
             .elements()
             .filter_map(|w| {
-                let surface = w.toplevel()?.wl_surface().clone();
+                let toplevel = w.toplevel()?;
+                let surface = toplevel.wl_surface().clone();
                 if !self.placed.contains(&surface) {
                     return None;
                 }
-                let geometry = self.space.element_geometry(w)?;
-                let app_id = smithay::wayland::compositor::with_states(&surface, |states| {
-                    states
-                        .data_map
-                        .get::<smithay::wayland::shell::xdg::XdgToplevelSurfaceData>()
-                        .and_then(|d| d.lock().ok()?.app_id.clone())
-                })
-                .unwrap_or_default();
-                let place = format!(
-                    "{},{},{}x{} buffer={}",
-                    geometry.loc.x,
-                    geometry.loc.y,
-                    geometry.size.w,
-                    geometry.size.h,
-                    self.buffer_kinds.get(&surface).copied().unwrap_or("none")
-                );
-                Some((surface, app_id, place))
+                let geometry = Rectangle::new(self.space.element_location(w)?, w.geometry().size);
+                let report = Report {
+                    app_id: app_id(&surface),
+                    geometry,
+                    buffer: self.buffer_kinds.get(&surface).copied().unwrap_or("none"),
+                    decoration: if frame::wanted(toplevel) { "server" } else { "client" },
+                    maximised: frame::maximised(toplevel),
+                };
+                Some((surface, report))
             })
-            .collect();
-        let pointer = self.pointer_moved.then(|| location.to_i32_round());
-        self.pointer_moved = false;
-        self.in_flight = Some(Shown { windows, pointer });
-        Ok(())
+            .collect()
+    }
+
+    /// Says what the screen now shows that it did not before: one line per window that appeared,
+    /// moved, changed state or went away.
+    fn report(&mut self, shown: Shown) {
+        let mut present = HashSet::new();
+        for (surface, now) in shown.windows {
+            present.insert(surface.clone());
+            let what = match self.reported.get(&surface) {
+                None => {
+                    marks::mark(&format!(
+                        "EQUANTICOS_WINDOW_MAPPED app_id={} geometry={} buffer={} decoration={}",
+                        now.app_id,
+                        now.geometry(),
+                        now.buffer,
+                        now.decoration
+                    ));
+                    self.reported.insert(surface, now);
+                    continue;
+                }
+                // Its place is reported once, when the drag ends.
+                Some(_) if shown.moving.as_ref() == Some(&surface) => continue,
+                Some(before) if before.maximised != now.maximised => {
+                    if now.maximised { "MAXIMISED" } else { "RESTORED" }
+                }
+                Some(before) if before.geometry.size != now.geometry.size => "RESIZED",
+                Some(before) if before.geometry.loc != now.geometry.loc => "MOVED",
+                Some(_) => continue,
+            };
+            marks::mark(&format!("EQUANTICOS_WINDOW_{what} app_id={} geometry={}", now.app_id, now.geometry()));
+            self.reported.insert(surface, now);
+        }
+        let gone: Vec<WlSurface> = self.reported.keys().filter(|s| !present.contains(*s)).cloned().collect();
+        for surface in gone {
+            if let Some(before) = self.reported.remove(&surface) {
+                marks::mark(&format!("EQUANTICOS_WINDOW_UNMAPPED app_id={}", before.app_id));
+            }
+        }
+        if let Some(p) = shown.pointer {
+            marks::mark(&format!("EQUANTICOS_POINTER x={} y={}", p.x, p.y));
+        }
     }
 
     /// The frame in flight is on the screen: say what it shows, and let
@@ -301,14 +468,7 @@ impl State {
             marks::notify_ready();
         }
         if let Some(shown) = self.in_flight.take() {
-            for (surface, app_id, place) in shown.windows {
-                if self.announced_windows.insert(surface) {
-                    marks::mark(&format!("EQUANTICOS_WINDOW_MAPPED app_id={app_id} geometry={place}"));
-                }
-            }
-            if let Some(p) = shown.pointer {
-                marks::mark(&format!("EQUANTICOS_POINTER x={} y={}", p.x, p.y));
-            }
+            self.report(shown);
         }
         self.send_frames();
     }
@@ -322,8 +482,8 @@ impl State {
         let _ = self.display.flush_clients();
     }
 
-    /// Places a window the first time it has a size: centred on the screen,
-    /// raised, and given the keyboard.
+    /// Places a window the first time it has a size: the framed window, bar included, centred on the
+    /// screen, raised, and given the keyboard.
     pub fn place_if_new(&mut self, window: &Window) {
         let Some(toplevel) = window.toplevel() else { return };
         let surface = toplevel.wl_surface().clone();
@@ -331,23 +491,259 @@ impl State {
         if self.placed.contains(&surface) || size.w <= 0 || size.h <= 0 {
             return;
         }
+        let top = if frame::wanted(toplevel) { BAR } else { 0 };
         let screen = self.screen.mode.size;
-        let loc = ((screen.w - size.w) / 2, (screen.h - size.h) / 2);
+        let loc = ((screen.w - size.w) / 2, ((screen.h - size.h - top) / 2).max(0) + top);
         self.space.map_element(window.clone(), loc, true);
-        self.placed.insert(surface.clone());
-        let serial = smithay::utils::SERIAL_COUNTER.next_serial();
-        if let Some(keyboard) = self.seat.get_keyboard() {
-            keyboard.set_focus(self, Some(surface), serial);
+        self.placed.insert(surface);
+        self.focus_window(Some(window), SERIAL_COUNTER.next_serial());
+    }
+
+    /// Raises `window` and gives it the keyboard, or takes the keyboard from every window. The active
+    /// window is the one with the keyboard, and its client is told (xdg-shell's `activated`).
+    pub fn focus_window(&mut self, window: Option<&Window>, serial: Serial) {
+        let Some(keyboard) = self.seat.get_keyboard() else { return };
+        match window {
+            Some(window) => {
+                self.space.raise_element(window, true);
+                keyboard.set_focus(self, window.toplevel().map(|t| t.wl_surface().clone()), serial);
+            }
+            None => {
+                for window in self.space.elements() {
+                    window.set_activated(false);
+                }
+                keyboard.set_focus(self, Option::<WlSurface>::None, serial);
+            }
+        }
+        for window in self.space.elements() {
+            if let Some(toplevel) = window.toplevel().filter(|t| t.is_initial_configure_sent()) {
+                toplevel.send_pending_configure();
+            }
+        }
+        self.request_redraw();
+    }
+
+    /// What is under `pos`: windows from the top down, each window's bar before its content, so a
+    /// position on a bar is never a window's below it.
+    pub fn hit(&self, pos: Point<f64, Logical>) -> Option<Hit> {
+        for window in self.space.elements().rev() {
+            let Some(toplevel) = window.toplevel() else { continue };
+            if !self.placed.contains(toplevel.wl_surface()) {
+                continue;
+            }
+            let Some(loc) = self.space.element_location(window) else { continue };
+            let geometry = window.geometry();
+            if self.frames.contains_key(toplevel.wl_surface()) {
+                let bar = frame::bar_rect(Rectangle::new(loc, geometry.size));
+                if bar.to_f64().contains(pos) {
+                    let at = pos - bar.loc.to_f64();
+                    let control = bar::control_at(at.x.floor() as i32, at.y.floor() as i32);
+                    return Some(Hit::Bar(window.clone(), control));
+                }
+            }
+            let origin = (loc - geometry.loc).to_f64();
+            if let Some((surface, at)) = window.surface_under(pos - origin, WindowSurfaceType::ALL) {
+                return Some(Hit::Client(window.clone(), surface, at.to_f64() + origin));
+            }
+        }
+        None
+    }
+
+    /// The client surface under `pos`, for the pointer's focus: none over a bar.
+    pub fn surface_under(&self, pos: Point<f64, Logical>) -> Option<(WlSurface, Point<f64, Logical>)> {
+        match self.hit(pos)? {
+            Hit::Client(_, surface, origin) => Some((surface, origin)),
+            Hit::Bar(..) => None,
         }
     }
 
-    pub fn surface_under(&self, pos: Point<f64, Logical>) -> Option<(WlSurface, Point<f64, Logical>)> {
-        self.space.element_under(pos).and_then(|(window, location)| {
-            window
-                .surface_under(pos - location.to_f64(), WindowSurfaceType::ALL)
-                .map(|(s, p)| (s, (p + location).to_f64()))
-        })
+    /// The control whose target is under `pos`, and its window.
+    pub fn control_under(&self, pos: Point<f64, Logical>) -> Option<(Window, Control)> {
+        match self.hit(pos)? {
+            Hit::Bar(window, Some(control)) => Some((window, control)),
+            _ => None,
+        }
     }
+
+    /// Notes which window's controls the pointer is over, whose glyphs then show.
+    pub fn update_hover(&mut self, pos: Point<f64, Logical>) {
+        let hover = match self.hit(pos) {
+            Some(Hit::Bar(window, Some(_))) => window.toplevel().map(|t| t.wl_surface().clone()),
+            _ => None,
+        };
+        if hover != self.hover {
+            self.hover = hover;
+            self.request_redraw();
+        }
+    }
+
+    /// True when this press on `window`'s bar is the second of a double-click.
+    pub fn double_click(&mut self, window: &Window, time: u32, at: Point<f64, Logical>) -> bool {
+        let Some(surface) = window.toplevel().map(|t| t.wl_surface().clone()) else { return false };
+        let double = self.last_bar_press.as_ref().is_some_and(|p| {
+            p.surface == surface
+                && time.wrapping_sub(p.time) <= DOUBLE_CLICK_MS
+                && (p.at.x - at.x).abs() <= DOUBLE_CLICK_PX
+                && (p.at.y - at.y).abs() <= DOUBLE_CLICK_PX
+        });
+        self.last_bar_press = if double { None } else { Some(BarPress { surface, time, at }) };
+        double
+    }
+
+    /// Moves `window`'s content to `to`, keeping its bar reachable: its top stays on the screen,
+    /// and some of the window stays in view across.
+    pub fn move_window(&mut self, window: &Window, to: Point<i32, Logical>) {
+        const KEEP: i32 = 64;
+        let screen = self.screen.mode.size;
+        let size = window.geometry().size;
+        let top = if window.toplevel().is_some_and(frame::wanted) { BAR } else { 0 };
+        let (left, right) = (KEEP - size.w, screen.w - KEEP);
+        let x = to.x.clamp(left.min(right), right);
+        let y = to.y.clamp(top, screen.h - KEEP.min(screen.h));
+        self.space.map_element(window.clone(), (x, y), false);
+        self.request_redraw();
+    }
+
+    /// What a released control does.
+    pub fn act(&mut self, window: &Window, control: Control) {
+        let Some(toplevel) = window.toplevel() else { return };
+        match control {
+            Control::Close => toplevel.send_close(),
+            Control::Maximise => self.toggle_maximise(window),
+            // Waits for the dock (Control::enabled).
+            Control::Minimise => {}
+        }
+    }
+
+    /// Maximises a window that is not, or is not about to be, and restores one that is.
+    pub fn toggle_maximise(&mut self, window: &Window) {
+        let Some(toplevel) = window.toplevel() else { return };
+        if toplevel.with_pending_state(|s| s.states.contains(xdg_toplevel::State::Maximized)) {
+            self.restore(window);
+        } else {
+            self.maximise(window);
+        }
+    }
+
+    /// Where a maximised window's content goes: the screen, below its bar when it has one.
+    fn work_area(&self, window: &Window) -> Rectangle<i32, Logical> {
+        let screen = self.screen.mode.size;
+        let top = if window.toplevel().is_some_and(frame::wanted) { BAR } else { 0 };
+        Rectangle::new((0, top).into(), (screen.w, screen.h - top).into())
+    }
+
+    /// Asks the client to fill the work area. The window moves there when the client takes the
+    /// state on (`lay_out`).
+    pub fn maximise(&mut self, window: &Window) {
+        let Some(toplevel) = window.toplevel() else { return };
+        let surface = toplevel.wl_surface().clone();
+        if !self.laid_out_maximised.contains(&surface) && !self.restore_to.contains_key(&surface) {
+            if let Some(loc) = self.space.element_location(window) {
+                self.restore_to.insert(surface, Rectangle::new(loc, window.geometry().size));
+            }
+        }
+        let area = self.work_area(window);
+        toplevel.with_pending_state(|s| {
+            s.states.set(xdg_toplevel::State::Maximized);
+            s.size = Some(area.size);
+        });
+        if toplevel.is_initial_configure_sent() {
+            toplevel.send_pending_configure();
+        }
+    }
+
+    /// Asks the client for its size from before it was maximised. The window moves back when the
+    /// client lets the state go (`lay_out`).
+    pub fn restore(&mut self, window: &Window) {
+        let Some(toplevel) = window.toplevel() else { return };
+        let before = self.restore_to.get(toplevel.wl_surface()).copied();
+        toplevel.with_pending_state(|s| {
+            s.states.unset(xdg_toplevel::State::Maximized);
+            s.size = before.map(|r| r.size);
+        });
+        if toplevel.is_initial_configure_sent() {
+            toplevel.send_pending_configure();
+        }
+    }
+
+    /// After a commit: lays a window out as the state its client committed says. The window moves
+    /// when the client takes maximised on or lets it go, never before, so the screen never shows a
+    /// state in a place it does not belong to.
+    pub fn lay_out(&mut self, window: &Window) {
+        let Some(toplevel) = window.toplevel() else { return };
+        let surface = toplevel.wl_surface().clone();
+        if !self.placed.contains(&surface) {
+            return;
+        }
+        if frame::maximised(toplevel) {
+            let area = self.work_area(window);
+            if self.space.element_location(window) != Some(area.loc) {
+                self.space.map_element(window.clone(), area.loc, false);
+            }
+            self.laid_out_maximised.insert(surface);
+        } else if self.laid_out_maximised.remove(&surface) {
+            if let Some(before) = self.restore_to.remove(&surface) {
+                self.space.map_element(window.clone(), before.loc, false);
+            }
+        }
+    }
+
+    /// A window went away: forgets it, and when it held the keyboard, the window on top takes it.
+    pub fn window_closed(&mut self, surface: &WlSurface) {
+        let window = self.space.elements().find(|w| w.toplevel().is_some_and(|t| t.wl_surface() == surface)).cloned();
+        if let Some(window) = window {
+            self.space.unmap_elem(&window);
+        }
+        self.placed.remove(surface);
+        self.frames.remove(surface);
+        self.restore_to.remove(surface);
+        self.laid_out_maximised.remove(surface);
+        self.buffer_kinds.remove(surface);
+        if self.hover.as_ref() == Some(surface) {
+            self.hover = None;
+        }
+        let focus = self.seat.get_keyboard().and_then(|k| k.current_focus());
+        if focus.as_ref().is_none_or(|f| f == surface || !f.is_alive()) {
+            let top = self
+                .space
+                .elements()
+                .rev()
+                .find(|w| w.toplevel().is_some_and(|t| self.placed.contains(t.wl_surface())))
+                .cloned();
+            self.focus_window(top.as_ref(), SERIAL_COUNTER.next_serial());
+        }
+        self.request_redraw();
+    }
+
+    /// The placed window whose toplevel surface is `surface`.
+    pub fn window_for(&self, surface: &WlSurface) -> Option<Window> {
+        self.space
+            .elements()
+            .find(|w| w.toplevel().is_some_and(|t| t.wl_surface() == surface) && self.placed.contains(surface))
+            .cloned()
+    }
+}
+
+/// A toplevel's title, or nothing.
+fn title(surface: &WlSurface) -> String {
+    with_states(surface, |states| {
+        states
+            .data_map
+            .get::<XdgToplevelSurfaceData>()
+            .and_then(|d| d.lock().ok()?.title.clone())
+    })
+    .unwrap_or_default()
+}
+
+/// A toplevel's app_id, or nothing.
+fn app_id(surface: &WlSurface) -> String {
+    with_states(surface, |states| {
+        states
+            .data_map
+            .get::<XdgToplevelSurfaceData>()
+            .and_then(|d| d.lock().ok()?.app_id.clone())
+    })
+    .unwrap_or_default()
 }
 
 #[derive(Default)]

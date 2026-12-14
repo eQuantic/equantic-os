@@ -1,19 +1,32 @@
 //! The Wayland protocols the compositor speaks: wl_compositor, wl_shm,
-//! xdg-shell, wl_seat, wl_data_device and wl_output.
+//! xdg-shell and xdg-decoration, wl_seat, wl_data_device and wl_output.
 
-use crate::state::{ClientState, State};
+use crate::{
+    frame,
+    grabs::Move,
+    state::{ClientState, State},
+};
 use smithay::{
     backend::{
         allocator::dmabuf::Dmabuf,
         renderer::{ImportDma, utils::on_commit_buffer_handler},
     },
     delegate_compositor, delegate_data_device, delegate_dmabuf, delegate_output, delegate_seat, delegate_shm,
-    delegate_xdg_shell,
+    delegate_xdg_decoration, delegate_xdg_shell,
     desktop::{PopupKind, Window},
-    input::{Seat, SeatHandler, SeatState, pointer::CursorImageStatus},
-    reexports::wayland_server::{
-        Client, Resource,
-        protocol::{wl_buffer, wl_seat, wl_surface::WlSurface},
+    input::{
+        Seat, SeatHandler, SeatState,
+        pointer::{CursorImageStatus, Focus},
+    },
+    reexports::{
+        wayland_protocols::xdg::{
+            decoration::zv1::server::zxdg_toplevel_decoration_v1::Mode as DecorationMode,
+            shell::server::xdg_toplevel,
+        },
+        wayland_server::{
+            Client, Resource,
+            protocol::{wl_buffer, wl_seat, wl_surface::WlSurface},
+        },
     },
     utils::Serial,
     wayland::{
@@ -28,7 +41,10 @@ use smithay::{
             SelectionHandler,
             data_device::{ClientDndGrabHandler, DataDeviceHandler, DataDeviceState, ServerDndGrabHandler, set_data_device_focus},
         },
-        shell::xdg::{PopupSurface, PositionerState, ToplevelSurface, XdgShellHandler, XdgShellState, XdgToplevelSurfaceData},
+        shell::xdg::{
+            PopupSurface, PositionerState, ToplevelSurface, XdgShellHandler, XdgShellState, XdgToplevelSurfaceData,
+            decoration::XdgDecorationHandler,
+        },
         shm::{ShmHandler, ShmState},
     },
 };
@@ -81,6 +97,7 @@ impl CompositorHandler for State {
                     }
                 }
                 self.place_if_new(&window);
+                self.lay_out(&window);
             }
         }
         self.popups.commit(surface);
@@ -128,8 +145,72 @@ impl XdgShellHandler for State {
 
     fn grab(&mut self, _surface: PopupSurface, _seat: wl_seat::WlSeat, _serial: Serial) {}
 
-    fn toplevel_destroyed(&mut self, _surface: ToplevelSurface) {
+    /// A client that draws its own frame asks to be dragged: honoured when the press it names is the
+    /// one the pointer holds, and it was on this window.
+    fn move_request(&mut self, surface: ToplevelSurface, seat: wl_seat::WlSeat, serial: Serial) {
+        let Some(seat) = Seat::<State>::from_resource(&seat) else { return };
+        let Some(pointer) = seat.get_pointer() else { return };
+        let Some(start) = pointer.grab_start_data().filter(|_| pointer.has_grab(serial)) else { return };
+        let on_this_window = start
+            .focus
+            .as_ref()
+            .is_some_and(|(focus, _)| focus.id().same_client_as(&surface.wl_surface().id()));
+        let Some(window) = self.window_for(surface.wl_surface()) else { return };
+        if !on_this_window || frame::maximised(&surface) {
+            return;
+        }
+        let Some(origin) = self.space.element_location(&window) else { return };
+        self.moving = Some(surface.wl_surface().clone());
+        pointer.set_grab(self, Move { start, window, origin }, serial, Focus::Clear);
+    }
+
+    fn maximize_request(&mut self, surface: ToplevelSurface) {
+        match self.window_for(surface.wl_surface()) {
+            Some(window) => self.maximise(&window),
+            // Not placed yet: the state goes out with the first configure, and the window is laid
+            // out maximised once it commits.
+            None => surface.with_pending_state(|s| {
+                s.states.set(xdg_toplevel::State::Maximized);
+            }),
+        }
+    }
+
+    fn unmaximize_request(&mut self, surface: ToplevelSurface) {
+        if let Some(window) = self.window_for(surface.wl_surface()) {
+            self.restore(&window);
+        }
+    }
+
+    fn title_changed(&mut self, _surface: ToplevelSurface) {
         self.request_redraw();
+    }
+
+    fn toplevel_destroyed(&mut self, surface: ToplevelSurface) {
+        self.window_closed(surface.wl_surface());
+    }
+}
+
+/// xdg-decoration: the compositor prefers to draw the frame, and honours a client that asks to draw
+/// its own. A client that never asks draws its own, as the protocol says.
+impl XdgDecorationHandler for State {
+    fn new_decoration(&mut self, toplevel: ToplevelSurface) {
+        set_decoration(&toplevel, DecorationMode::ServerSide);
+    }
+
+    fn request_mode(&mut self, toplevel: ToplevelSurface, mode: DecorationMode) {
+        set_decoration(&toplevel, mode);
+    }
+
+    fn unset_mode(&mut self, toplevel: ToplevelSurface) {
+        set_decoration(&toplevel, DecorationMode::ServerSide);
+    }
+}
+
+/// Sets the mode the next configure carries, and sends it if the client has had its first one.
+fn set_decoration(toplevel: &ToplevelSurface, mode: DecorationMode) {
+    toplevel.with_pending_state(|state| state.decoration_mode = Some(mode));
+    if toplevel.is_initial_configure_sent() {
+        toplevel.send_pending_configure();
     }
 }
 
@@ -182,6 +263,7 @@ impl OutputHandler for State {}
 delegate_compositor!(State);
 delegate_shm!(State);
 delegate_xdg_shell!(State);
+delegate_xdg_decoration!(State);
 delegate_seat!(State);
 delegate_data_device!(State);
 delegate_dmabuf!(State);

@@ -242,10 +242,18 @@ dependencies = [
 ]
 
 [[package]]
-name = "eqos-compositor"
+name = "eqos-chrome"
 version = "0.1.0"
 dependencies = [
  "cosmic-text",
+ "tracing",
+]
+
+[[package]]
+name = "eqos-compositor"
+version = "0.1.0"
+dependencies = [
+ "eqos-chrome",
  "smithay",
  "tracing",
  "tracing-subscriber",
