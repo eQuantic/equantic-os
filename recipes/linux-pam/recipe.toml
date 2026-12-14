@@ -1,0 +1,40 @@
+name = "linux-pam"
+version = "1.7.4"
+depends = ["glibc", "libxcrypt"]
+# Pluggable authentication: systemd runs a PAM stack before a unit with
+# PAMName=, and pam_systemd (built by systemd) opens the logind session there.
+# Its build needs libcrypt, which libxcrypt provides. No stack authenticates
+# anyone yet, so pam_unix, which checks passwords, comes with the login (#8).
+# Vendor stacks live in /usr/lib/pam.d, where systemd installs its own, so
+# they are updated with /usr.
+build = '''
+meson setup build --cross-file "$MESON_CROSS_FILE" \
+    --prefix=/usr --libdir=lib --sbindir=bin --sysconfdir=/etc --buildtype=release \
+    -Dvendordir=/usr/lib \
+    -Dpam_unix=disabled -Dpam_userdb=disabled -Dpam_lastlog=disabled \
+    -Ddocs=disabled -Di18n=disabled -Daudit=disabled -Deconf=disabled \
+    -Dlogind=disabled -Delogind=disabled -Dselinux=disabled -Dnis=disabled \
+    -Dpwaccess=disabled -Dexamples=false -Dxtests=false
+meson compile -C build -j "$JOBS"
+DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+rm -rf "$DESTDIR/usr/share/doc" "$DESTDIR/usr/share/man"
+
+# Fail loudly: the library for x86-64, reading its vendor stacks from
+# /usr/lib/pam.d, and the modules the session stacks name.
+file -L "$DESTDIR/usr/lib/libpam.so.0" | grep -q 'x86-64'
+test -e "$DESTDIR/usr/lib/pkgconfig/pam.pc"
+strings "$DESTDIR/usr/lib/libpam.so.0" > strings.txt
+grep -qx '/usr/lib/pam.d/%s' strings.txt
+for m in pam_permit pam_rootok pam_loginuid pam_keyinit pam_namespace pam_umask pam_env pam_limits; do
+    test -e "$DESTDIR/usr/lib/security/$m.so"
+done
+if test -e "$DESTDIR/usr/lib/security/pam_unix.so"; then exit 1; fi
+'''
+
+# The release asset on GitHub. Its sha256 is the digest GitHub records for it,
+# and its detached signature (Linux-PAM-1.7.4.tar.xz.asc) verified in the
+# toolbox as a good signature by Dmitry V. Levin, a Linux-PAM maintainer
+# (primary key 7BECFE3AF7B280BB52FF77F104BA4521C996DDE1).
+[source]
+url = "https://github.com/linux-pam/linux-pam/releases/download/v1.7.4/Linux-PAM-1.7.4.tar.xz"
+sha256 = "c343f85891c6fbdd039599612a63144a4c6ebc1b74cad7cfd1e49315d67c0ab2"
