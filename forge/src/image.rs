@@ -591,6 +591,9 @@ fn check_shell_scripts(dir: &Path) -> Result<()> {
 /// x86-64's `e_machine`, the only machine an image runs on.
 const EM_X86_64: u16 = 62;
 
+/// Where device firmware lives, which may be ELF for any processor.
+const FIRMWARE: &str = "usr/lib/firmware";
+
 /// The machine an ELF file is built for, from its header; None when the bytes are not an ELF
 /// header.
 fn elf_machine(header: &[u8]) -> Option<u16> {
@@ -608,7 +611,7 @@ fn elf_machine(header: &[u8]) -> Option<u16> {
 
 /// Fails when an ELF file in the tree is built for a machine other than x86-64. A tool built for the
 /// build machine (llvm-native) or a library of the toolbox would otherwise reach the image and fail
-/// only when something runs it.
+/// only when something runs it. Firmware is left out: it is code for the devices' own processors.
 fn check_machine(tree: &Path) -> Result<()> {
     fn walk(root: &Path, dir: &Path, foreign: &mut Vec<String>) -> Result<()> {
         for entry in fs::read_dir(dir)? {
@@ -616,6 +619,9 @@ fn check_machine(tree: &Path) -> Result<()> {
             let path = entry.path();
             let kind = entry.file_type()?;
             if kind.is_dir() {
+                if path.strip_prefix(root).is_ok_and(|p| p == Path::new(FIRMWARE)) {
+                    continue;
+                }
                 walk(root, &path, foreign)?;
             } else if kind.is_file() {
                 let mut header = [0u8; 20];
@@ -714,6 +720,9 @@ mod tests {
         fs::create_dir_all(tree.join("usr/bin")).unwrap();
         fs::write(tree.join("usr/bin/ok"), header(1, 62u16.to_le_bytes())).unwrap();
         fs::write(tree.join("usr/bin/script"), "#!/bin/sh\n").unwrap();
+        // Firmware for a device's own processor is not the CPU's code.
+        fs::create_dir_all(tree.join("usr/lib/firmware/vendor")).unwrap();
+        fs::write(tree.join("usr/lib/firmware/vendor/dsp.elf"), header(1, 40u16.to_le_bytes())).unwrap();
         assert!(check_machine(&tree).is_ok());
 
         fs::write(tree.join("usr/lib/llvm-native/bin/llvm-config"), header(1, 183u16.to_le_bytes())).unwrap();

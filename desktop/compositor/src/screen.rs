@@ -45,7 +45,7 @@ pub struct Screen {
     pub renderer: GlesRenderer,
     /// e.g. "Virtual-1"
     pub connector_name: String,
-    /// What draws: "gles:<GL_RENDERER>", e.g. "gles:softpipe".
+    /// What draws: "gles:<GL_RENDERER>", e.g. "gles:llvmpipe".
     pub renderer_name: String,
     pub mode: Mode,
     /// The device clients should allocate their buffers on: the render

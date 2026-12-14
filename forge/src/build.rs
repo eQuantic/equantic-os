@@ -234,19 +234,19 @@ fn write_toolchain(work: &Path, sysroot: &Path) -> Result<Toolchain> {
         format!(
             "set(CMAKE_SYSTEM_NAME Linux)\n\
              set(CMAKE_SYSTEM_PROCESSOR x86_64)\n\
-             set(CMAKE_SYSROOT {sysroot})\n\
+             set(CMAKE_SYSROOT \"{sysroot}\")\n\
              set(CMAKE_C_COMPILER {TARGET}-gcc)\n\
              set(CMAKE_CXX_COMPILER {TARGET}-g++)\n\
              set(CMAKE_AR {TARGET}-ar)\n\
              set(CMAKE_RANLIB {TARGET}-ranlib)\n\
              set(CMAKE_STRIP {TARGET}-strip)\n\
-             set(CMAKE_FIND_ROOT_PATH {sysroot})\n\
+             set(CMAKE_FIND_ROOT_PATH \"{sysroot}\")\n\
              set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)\n\
              set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)\n\
              set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)\n\
              set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)\n\
-             set(ENV{{PKG_CONFIG_SYSROOT_DIR}} {sysroot})\n\
-             set(ENV{{PKG_CONFIG_LIBDIR}} {pkg_libdir})\n"
+             set(ENV{{PKG_CONFIG_SYSROOT_DIR}} \"{sysroot}\")\n\
+             set(ENV{{PKG_CONFIG_LIBDIR}} \"{pkg_libdir}\")\n"
         ),
     )?;
     Ok(Toolchain { env: env_path, meson: meson_path, cmake: cmake_path })
