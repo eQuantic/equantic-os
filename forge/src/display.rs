@@ -10,6 +10,10 @@ use std::time::Duration;
 
 /// How many moves a drag is sent as.
 const DRAG_STEPS: u32 = 10;
+/// A click is held and spaced as a hand would: libinput takes a press and a release closer than
+/// 25 ms for a bouncing switch and drops them, so a double-click sent at once arrives as one click.
+const CLICK_HOLD: Duration = Duration::from_millis(50);
+const CLICK_GAP: Duration = Duration::from_millis(150);
 
 pub struct Screen {
     socket: PathBuf,
@@ -68,8 +72,12 @@ impl Screen {
             if step.clicks == 0 {
                 bail!("clicks must be 1 or more");
             }
-            for _ in 0..step.clicks {
+            for i in 0..step.clicks {
+                if i > 0 {
+                    std::thread::sleep(CLICK_GAP);
+                }
                 self.button(name, true)?;
+                std::thread::sleep(CLICK_HOLD);
                 self.button(name, false)?;
             }
             done.push(match step.clicks {
