@@ -151,10 +151,14 @@ impl XdgShellHandler for State {
         let Some(seat) = Seat::<State>::from_resource(&seat) else { return };
         let Some(pointer) = seat.get_pointer() else { return };
         let Some(start) = pointer.grab_start_data().filter(|_| pointer.has_grab(serial)) else { return };
-        let on_this_window = start
-            .focus
-            .as_ref()
-            .is_some_and(|(focus, _)| focus.id().same_client_as(&surface.wl_surface().id()));
+        // The press must have been on this window: its surface, or one of its subsurfaces.
+        let on_this_window = start.focus.as_ref().is_some_and(|(focus, _)| {
+            let mut root = focus.clone();
+            while let Some(parent) = get_parent(&root) {
+                root = parent;
+            }
+            &root == surface.wl_surface()
+        });
         let Some(window) = self.window_for(surface.wl_surface()) else { return };
         if !on_this_window || frame::maximised(&surface) {
             return;

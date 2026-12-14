@@ -18,6 +18,9 @@ use smithay::{
     utils::{Logical, Point, SERIAL_COUNTER, Serial},
 };
 
+/// The left button's evdev code.
+const BTN_LEFT: u32 = 0x110;
+
 impl State {
     pub fn process_input_event<I: InputBackend>(&mut self, event: InputEvent<I>) {
         match event {
@@ -124,6 +127,10 @@ impl State {
             None => self.focus_window(None, serial),
             Some(Hit::Bar(window, control)) => {
                 self.focus_window(Some(&window), serial);
+                // The bar answers the left button only; the others raise and focus the window.
+                if button != BTN_LEFT {
+                    return;
+                }
                 let Some(surface) = window.toplevel().map(|t| t.wl_surface().clone()) else { return };
                 let start = GrabStartData { focus: None, button, location };
                 match control {

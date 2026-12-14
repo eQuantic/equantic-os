@@ -491,12 +491,18 @@ impl State {
         if self.placed.contains(&surface) || size.w <= 0 || size.h <= 0 {
             return;
         }
-        let top = if frame::wanted(toplevel) { BAR } else { 0 };
-        let screen = self.screen.mode.size;
-        let loc = ((screen.w - size.w) / 2, ((screen.h - size.h - top) / 2).max(0) + top);
-        self.space.map_element(window.clone(), loc, true);
+        self.space.map_element(window.clone(), self.centred(window), true);
         self.placed.insert(surface);
         self.focus_window(Some(window), SERIAL_COUNTER.next_serial());
+    }
+
+    /// Where `window`'s content goes for the framed window, bar included, to be centred on the
+    /// screen, with its bar on the screen.
+    fn centred(&self, window: &Window) -> Point<i32, Logical> {
+        let size = window.geometry().size;
+        let top = if window.toplevel().is_some_and(frame::wanted) { BAR } else { 0 };
+        let screen = self.screen.mode.size;
+        ((screen.w - size.w) / 2, ((screen.h - size.h - top) / 2).max(0) + top).into()
     }
 
     /// Raises `window` and gives it the keyboard, or takes the keyboard from every window. The active
@@ -679,12 +685,25 @@ impl State {
             let area = self.work_area(window);
             if self.space.element_location(window) != Some(area.loc) {
                 self.space.map_element(window.clone(), area.loc, false);
+                self.refresh_hover();
             }
             self.laid_out_maximised.insert(surface);
         } else if self.laid_out_maximised.remove(&surface) {
-            if let Some(before) = self.restore_to.remove(&surface) {
-                self.space.map_element(window.clone(), before.loc, false);
-            }
+            // Back where it was; a window that started maximised was never anywhere else, so it is
+            // centred, at the size its client chose.
+            let to = match self.restore_to.remove(&surface) {
+                Some(before) => before.loc,
+                None => self.centred(window),
+            };
+            self.space.map_element(window.clone(), to, false);
+            self.refresh_hover();
+        }
+    }
+
+    /// Recomputes which controls the pointer is over, after windows moved under a still pointer.
+    fn refresh_hover(&mut self) {
+        if let Some(pointer) = self.seat.get_pointer() {
+            self.update_hover(pointer.current_location());
         }
     }
 
@@ -699,9 +718,7 @@ impl State {
         self.restore_to.remove(surface);
         self.laid_out_maximised.remove(surface);
         self.buffer_kinds.remove(surface);
-        if self.hover.as_ref() == Some(surface) {
-            self.hover = None;
-        }
+        self.refresh_hover();
         let focus = self.seat.get_keyboard().and_then(|k| k.current_focus());
         if focus.as_ref().is_none_or(|f| f == surface || !f.is_alive()) {
             let top = self
