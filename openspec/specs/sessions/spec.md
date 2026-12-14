@@ -1,4 +1,10 @@
-## ADDED Requirements
+# sessions Specification
+
+## Purpose
+The system bus and logind every image with systemd runs, the compositor's logind session on seat0,
+and the boot health check the bus makes possible.
+
+## Requirements
 
 ### Requirement: Every image with systemd has a system bus and logind
 
@@ -10,6 +16,14 @@ systemd-logind on it, and a boot SHALL reach a running state with both up and no
 - **WHEN** the base image boots in a test boot
 - **THEN** its boot report says `EQUANTICOS_BOOT_OK` with `state=running`
 - **AND** the report names the bus and logind as running
+
+#### Scenario: The bus starts services on demand
+
+- **WHEN** the base image boots in a test boot
+- **THEN** the system bus lists logind's name among the names it can activate, and the report says
+  `activatable=yes`
+- **AND** with the bus configuration's service directories left out, the report says
+  `problems: bus-activation` and the boot fails
 
 #### Scenario: dbus-broker is built without its launcher
 
