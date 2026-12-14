@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Key remapping</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
+.nav{width:100%;height:26px;border-radius:7px;display:flex;align-items:center;padding:0 8px;font:400 13px Inter,system-ui,sans-serif;color:#c9d0e2;box-sizing:border-box}
+.row{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 10px;border-radius:10px;box-sizing:border-box;cursor:pointer;border:0;background:transparent;color:#eef1f8;text-align:left;width:100%;font-family:Inter,system-ui,sans-serif}
+.sw{width:40px;height:24px;border-radius:12px;border:0;padding:3px;cursor:pointer;display:flex;flex:none}
+.sw span{width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.opt{height:26px;padding:0 11px;border:0;border-radius:7px;font:500 12px Inter,system-ui,sans-serif;cursor:pointer}
+.chip{font:500 10.5px 'JetBrains Mono',ui-monospace,monospace;padding:1px 6px;border-radius:5px;white-space:nowrap}
+.try{height:28px;padding:0 10px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#eef1f8;font:500 12px Inter,system-ui,sans-serif;cursor:pointer}
+.kc{font:500 12px 'JetBrains Mono',ui-monospace,monospace;padding:3px 8px;border-radius:7px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);white-space:nowrap}
+.sim{height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(255,255,255,.14);background:#141a2c;color:#eef1f8;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.sw:focus-visible,.opt:focus-visible,.try:focus-visible,.row:focus-visible,.sim:focus-visible{outline:2px solid #66A9EA;outline-offset:1px}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1240px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Key remapping</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Turn rules on and off, pick a profile, then use Try it: each button sends a real timed key sequence through the rules and shows what an app would receive. Change the app and the keyboard to see rules for one of them.</p>
+  </div>
+
+  <div style="position:relative;width:1328px;height:800px;border-radius:16px;overflow:hidden;background:#0b1020">
+    <div aria-hidden="true" style="position:absolute;left:-80px;top:120px;width:620px;height:520px;border-radius:50%;background:#1F6FD1;filter:blur(110px);opacity:.4"></div>
+    <section aria-label="Settings, Keyboard, Remapping" style="position:absolute;left:30px;top:24px;width:1268px;height:752px;border-radius:18px;background:#141A2C;border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 90px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden">
+      <div style="height:44px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;color:#c9d0e2;font-size:13px;font-weight:600"><span style="width:14px;height:14px;border-radius:4px;background:#FF5A52"></span><span style="width:14px;height:14px;border-radius:4px;background:#F5B83D"></span><span style="width:14px;height:14px;border-radius:4px;background:#2FBF5B"></span><span style="flex:1;text-align:center;margin-right:62px">Keyboard › Remapping</span></div>
+      <div style="flex:1;min-height:0;display:flex;gap:8px;padding:0 8px 8px">
+        <aside aria-label="Settings sections" style="width:180px;flex:none;border-radius:12px;padding:8px;background:rgba(255,255,255,.04);display:flex;flex-direction:column;gap:2px">
+          <span class="nav">Displays</span><span class="nav">Sound</span><span class="nav" aria-current="page" style="background:#1F6FD1;color:#fff">Keyboard</span><span class="nav" style="padding-left:20px;font-size:12px">Layouts</span><span class="nav" style="padding-left:20px;font-size:12px;color:#fff;font-weight:600">Remapping</span><span class="nav" style="padding-left:20px;font-size:12px">Shortcuts</span><span class="nav">Pointer</span><span class="nav">Accessibility</span><span class="nav">Developer</span>
+        </aside>
+
+        <div style="flex:1;min-width:0;display:flex;gap:14px;padding:10px 6px">
+          <div style="width:560px;flex:none;display:flex;flex-direction:column;gap:12px;overflow:auto">
+            <div style="display:flex;align-items:center;gap:10px">
+              <strong style="font-size:15px;flex:1">Profile</strong>
+              <button class="try" onClick="{{showEvents}}">Key events…</button>
+              <div role="radiogroup" aria-label="Profile" style="display:flex;gap:2px;padding:2px;border-radius:9px;background:rgba(255,255,255,.08)"><sc-for list="{{profiles}}" as="p" hint-placeholder-count="2"><button class="opt" role="radio" aria-checked="{{p.checked}}" onClick="{{p.pick}}" style="{{p.style}}">{{p.label}}</button></sc-for></div>
+            </div>
+            <sc-if value="{{paused}}" hint-placeholder-val="{{ false }}"><div role="alert" style="padding:8px 12px;border-radius:10px;background:rgba(245,184,61,.12);border:1px solid rgba(245,184,61,.45);font-size:12.5px;line-height:18px">All rules are paused until the next login (escape hatch). <button class="try" onClick="{{resume}}" style="margin-left:6px">Resume</button></div></sc-if>
+            <span style="font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#a4acc0">Rules · {{activeCount}}</span>
+            <div style="display:flex;flex-direction:column;gap:1px">
+              <sc-for list="{{rules}}" as="r" hint-placeholder-count="7">
+                <div style="{{r.wrap}}">
+                  <button class="row" aria-pressed="{{r.selectedStr}}" onClick="{{r.select}}" style="{{r.style}}"><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font-size:13.5px">{{r.name}}</span><span style="display:flex;gap:6px"><span class="chip" style="background:rgba(102,169,234,.14);color:#A9CDF3">{{r.kind}}</span><span class="chip" style="background:rgba(255,255,255,.08);color:#c9d0e2">{{r.scope}}</span></span></span></button>
+                  <button class="sw" role="switch" aria-checked="{{r.checked}}" aria-label="{{r.name}}" onClick="{{r.toggle}}" style="{{r.sw}}"><span></span></button>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:2px">
+              <span style="font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#a4acc0">Keyboards</span>
+              <sc-for list="{{devices}}" as="d" hint-placeholder-count="2"><div style="display:flex;align-items:center;gap:10px;font-size:13px;padding:4px 10px"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span>{{d.name}}</span><span class="mono" style="color:#a4acc0">{{d.note}}</span></span><span style="font-size:12.5px;color:#c9d0e2">Top row sends F1–F12</span><button class="sw" role="switch" aria-checked="{{d.checked}}" aria-label="{{d.aria}}" onClick="{{d.toggle}}" style="{{d.sw}}"><span></span></button></div></sc-for>
+              <div style="display:flex;align-items:center;gap:10px;font-size:13px;padding:4px 10px"><span style="flex:1">Turn off the built-in keyboard while the Keychron K2 is connected</span><button class="sw" role="switch" aria-checked="{{builtinOffStr}}" aria-label="Turn off the built-in keyboard while the Keychron K2 is connected" onClick="{{toggleBuiltin}}" style="{{builtinSw}}"><span></span></button></div>
+            </div>
+          </div>
+
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">
+            <div style="border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;align-items:center;gap:10px"><strong style="font-size:15px;flex:1">Try it</strong>
+                <label class="mono" style="color:#a4acc0">App <select value="{{app}}" onChange="{{setApp}}" style="background:#1b2234;color:#eef1f8;border:1px solid rgba(255,255,255,.16);border-radius:6px;height:24px"><option value="Terminal">Terminal</option><option value="Firefox">Firefox</option></select></label>
+                <label class="mono" style="color:#a4acc0">Keyboard <select value="{{device}}" onChange="{{setDevice}}" style="background:#1b2234;color:#eef1f8;border:1px solid rgba(255,255,255,.16);border-radius:6px;height:24px"><option value="Built-in keyboard">Built-in</option><option value="Keychron K2">Keychron K2</option></select></label>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{scenarios}}" as="s" hint-placeholder-count="13"><button class="try" aria-pressed="{{s.pressed}}" onClick="{{s.run}}" style="{{s.style}}">{{s.label}}</button></sc-for></div>
+              <div style="display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:10px;background:rgba(0,0,0,.25)">
+                <span class="mono" style="color:#a4acc0">Pressed</span>
+                <div style="display:flex;flex-wrap:wrap;gap:5px;min-height:24px"><sc-for list="{{inKeys}}" as="k" hint-placeholder-count="4"><span class="kc" style="{{k.style}}">{{k.label}}</span></sc-for></div>
+                <span class="mono" style="color:#a4acc0">The app receives</span>
+                <div style="display:flex;flex-wrap:wrap;gap:5px;min-height:24px"><sc-for list="{{outKeys}}" as="k" hint-placeholder-count="2"><span class="kc" style="{{k.style}}">{{k.label}}</span></sc-for><sc-if value="{{nothingOut}}" hint-placeholder-val="{{ false }}"><span class="mono" style="color:#a4acc0">nothing</span></sc-if></div>
+                <span class="mono" style="color:#A9CDF3">{{because}}</span>
+              </div>
+            </div>
+            <div style="flex:1;min-height:0;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);padding:12px 14px;display:flex;flex-direction:column;gap:6px;overflow:auto">
+              <div style="display:flex;align-items:center;gap:8px"><strong style="font-size:13px;flex:1">{{fileName}}</strong><span class="mono" style="color:#a4acc0;white-space:nowrap">plain TOML, yours to copy</span></div>
+              <pre class="mono" style="margin:0;color:#c9d0e2;font-size:12px;line-height:18px;white-space:pre-wrap">{{toml}}</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <span class="mono" style="color:#a4acc0;margin-right:4px">Simulate</span>
+    <button class="sim" onClick="{{hatch}}">Escape hatch: both Shift keys + Escape</button>
+  </div>
+  <div role="status" class="mono" style="color:#a4acc0;height:14px;margin-top:-8px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>In the compositor, not an app</strong><span>Rules run where libinput’s events meet the focused window, so they work in every app, on the lock screen and in games, with no extra daemon or driver to trust.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>Every kind of rule</strong><span>A key for a key, tap or hold (200 ms), a held key that opens a layer, keys pressed together (50 ms), a Hyper key, and any rule narrowed to one app or one keyboard.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Try before you keep</strong><span>Try it sends timed sequences through the rules as they are now and shows what the app would get and which rule did it. Nothing is guessed from the rule’s text.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Profiles for moments</strong><span>Default for daily work, Plain for a game or a shared session: one click, and the profile shows in the keyboard indicator so nobody wonders why keys changed.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>Readable, portable rules</strong><span>Each profile is a TOML file in your home, so rules can be read, copied to another computer and kept in Git. Settings and the file are the same thing.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>Always a way out</strong><span>Both Shift keys with Escape pause every rule until the next login, whatever a rule did to Escape. Rules never touch that combination.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+// The rule engine. The same text is in KeyRemap and KeyEvents, and a check keeps the copies equal.
+// In: key events in time order, [key, down (1 or 0), ms, settings], where settings, when given, is
+// { on, app, device, fkeys, leave } for that event and replaces on and ctx; leave marks a release the
+// system made when the window lost the keyboard, which clears the key and sends nothing. Out: { sent, quiet }. sent is what the
+// focused app receives, [{ at, key, rules }]: at is the index of the event that sent it, rules the ids
+// that changed it. quiet is every event a rule kept back, [{ at, rule, note }], so nothing vanishes unexplained.
+const TAP_MS = 200, CHORD_MS = 50;
+const MODS = ['Ctrl', 'Alt', 'Shift', 'Super'];
+const ARROWS = { H: '←', J: '↓', K: '↑', L: '→' };
+const TOP_ROW = ['Brightness down', 'Brightness up', 'Overview', 'Launcher', 'Keyboard light down', 'Keyboard light up', 'Previous', 'Play', 'Next', 'Mute', 'Volume down', 'Volume up'];
+function remap(seq, on, ctx) {
+  const out = [];
+  const quiet = [];
+  const hold = (at, rule, note) => quiet.push({ at, rule, note });
+  const held = new Map();
+  const pressedAs = new Map();
+  const skipDown = new Set();
+  const skipUp = [];
+  let caps = null, space = null, hyper = false;
+  const send = (at, k, rule) => {
+    const mods = [];
+    const rules = rule ? [rule] : [];
+    const by = (r) => { if (r && !rules.includes(r)) rules.push(r); };
+    if (hyper) { mods.push(...MODS); by('hyper'); } else MODS.forEach((m) => { if (held.has(m)) { mods.push(m); by(held.get(m).rule); } });
+    if (caps) { caps.used = true; if (!mods.includes('Ctrl')) mods.unshift('Ctrl'); by('caps'); }
+    out.push({ at, key: mods.concat([k]).join(' '), rules });
+  };
+  for (let i = 0; i < seq.length; i++) {
+    const [raw, down, t, own] = seq[i];
+    const rules = own ? own.on : on, cx = own || ctx;
+    let k = raw, swapped = null;
+    if (down && rules.keychron && cx.device === 'Keychron K2' && (k === 'Alt' || k === 'Super')) { k = k === 'Alt' ? 'Super' : 'Alt'; swapped = 'keychron'; }
+    if (down) {
+      if (skipDown.has(i)) { hold(i, 'jk', 'Part of J + K'); continue; }
+      // Another key while Space waits: Space was typed, not held, so fast typing keeps its order.
+      if (space && !space.used && !ARROWS[k] && !MODS.includes(k)) { space = null; send(i, 'Space', 'space'); }
+      // A layer key pressed soon after Space and let go after it was typing too: “ hello” stays a space and an h.
+      if (space && !space.used && ARROWS[k] && rules.space && t - space.t < TAP_MS) {
+        const upK = seq.findIndex((e, j) => j > i && e[0] === raw && !e[1]);
+        const upS = seq.findIndex((e, j) => j > i && e[0] === 'Space' && !e[1]);
+        if (upS >= 0 && (upK < 0 || upS < upK)) { space = null; send(i, 'Space', 'space'); }
+      }
+      if (k === 'CapsLock' && rules.caps) { caps = { t, used: false }; hold(i, 'caps', 'Waits: Escape if let go within ' + TAP_MS + ' ms, Control with another key'); continue; }
+      if (k === 'Escape' && rules.esc) { send(i, 'CapsLock', 'esc'); continue; }
+      if (k === 'AltRight' && rules.hyper) { hyper = true; hold(i, 'hyper', 'Hyper, sent with the next key'); continue; }
+      if (k === 'Space' && rules.space) { space = { at: i, t, used: false }; hold(i, 'space', 'Waits: Space if let go within ' + TAP_MS + ' ms, arrows with H J K L'); continue; }
+      if (k === 'AltRight') k = 'Alt';
+      if (MODS.includes(k)) {
+        // Counted, so letting go of one Shift while the other is down keeps Shift held.
+        const h = held.get(k);
+        held.set(k, { n: h ? h.n + 1 : 1, rule: swapped || (h ? h.rule : null) });
+        // Remember what the key went down as, so it comes up as the same modifier whatever changes meanwhile.
+        pressedAs.set(raw, (pressedAs.get(raw) || []).concat([k]));
+        hold(i, swapped, (swapped ? raw + ' is ' + k : k) + ', sent with the next key');
+        continue;
+      }
+      if (/^Top([1-9]|1[0-2])$/.test(k)) { const n = Number(k.slice(3)); send(i, cx.fkeys ? 'F' + n : TOP_ROW[n - 1], cx.fkeys ? 'fkeys' : null); continue; }
+      if ((k === 'J' || k === 'K') && rules.jk) {
+        const other = k === 'J' ? 'K' : 'J';
+        const n = seq[i + 1];
+        if (n && n[1] && n[0] === other && n[2] - t <= CHORD_MS) { send(i, 'Escape', 'jk'); skipDown.add(i + 1); skipUp.push(k, other); continue; }
+      }
+      if (space && ARROWS[k]) { space.used = true; send(i, ARROWS[k], 'space'); continue; }
+      if (rules.term && cx.app === 'Terminal' && held.size === 1 && held.has('Super') && !hyper && !caps && (k === 'C' || k === 'V')) {
+        out.push({ at: i, key: 'Ctrl Shift ' + k, rules: ['term'].concat(held.get('Super').rule ? [held.get('Super').rule] : []) });
+        continue;
+      }
+      send(i, k, null);
+    } else {
+      const s = skipUp.indexOf(k);
+      if (s >= 0) { skipUp.splice(s, 1); hold(i, 'jk', 'Part of J + K'); continue; }
+      // A key's state ends when it goes up, whatever the rules are by then: a rule turned off
+      // while its key is held never leaves that key stuck.
+      if (k === 'CapsLock' && caps) {
+        const c = caps; caps = null;
+        if (cx.leave) hold(i, null, 'Let go by the system: the window lost the keyboard');
+        else if (rules.caps && !c.used && t - c.t < TAP_MS) send(i, 'Escape', 'caps');
+        else if (!c.used) hold(i, 'caps', 'Caps Lock held alone past ' + TAP_MS + ' ms: a Control with no key sends nothing');
+        continue;
+      }
+      if (k === 'Space' && space) {
+        const sp = space; space = null;
+        if (cx.leave) hold(i, null, 'Let go by the system: the window lost the keyboard');
+        else if (rules.space && !sp.used && t - sp.t < TAP_MS) send(i, 'Space', 'space');
+        else if (!sp.used) hold(i, 'space', 'Space held alone past ' + TAP_MS + ' ms: the layer opened and nothing was pressed on it');
+        continue;
+      }
+      if (k === 'AltRight' && hyper) { hyper = false; if (cx.leave) hold(i, null, 'Let go by the system: the window lost the keyboard'); continue; }
+      if (cx.leave) hold(i, null, 'Let go by the system: the window lost the keyboard');
+      const as = pressedAs.get(raw);
+      const m = as && as.length ? as[as.length - 1] : k === 'AltRight' ? 'Alt' : k;
+      if (as && as.length) pressedAs.set(raw, as.slice(0, -1));
+      const h = held.get(m);
+      if (h && h.n > 1) held.set(m, { n: h.n - 1, rule: h.rule }); else held.delete(m);
+    }
+  }
+  return { sent: out, quiet };
+}
+const RULES = [
+  { id: 'caps', name: 'Caps Lock: Control when held, Escape when tapped', kind: 'Tap or hold', scope: 'All apps' },
+  { id: 'hyper', name: 'Right Alt is Hyper: Ctrl Alt Shift Super', kind: 'Modifier', scope: 'All apps' },
+  { id: 'space', name: 'Hold Space: H J K L are arrows', kind: 'Layer', scope: 'All apps' },
+  { id: 'jk', name: 'J and K together: Escape', kind: 'Keys together', scope: 'All apps' },
+  { id: 'term', name: 'Super C and Super V copy and paste', kind: 'One app', scope: 'Terminal' },
+  { id: 'keychron', name: 'Swap Alt and Super', kind: 'One keyboard', scope: 'Keychron K2' },
+  { id: 'esc', name: 'Escape is Caps Lock', kind: 'A key for a key', scope: 'All apps' }
+];
+const NAMES = Object.assign({ fkeys: 'Top row sends F1–F12 on this keyboard' }, ...RULES.map((r) => ({ [r.id]: r.name })));
+const PROFILES = { Default: { caps: true, hyper: true, space: true, jk: false, term: true, keychron: true, esc: false }, Plain: { caps: false, hyper: false, space: false, jk: false, term: false, keychron: false, esc: false } };
+const TOML = {
+  caps: 'name = "Caps Lock: Control when held, Escape when tapped"\nfrom = "CapsLock"\nheld = "Ctrl"\ntapped = "Escape"\ntap_ms = 200',
+  hyper: 'name = "Right Alt is Hyper"\nfrom = "AltRight"\nto = ["Ctrl", "Alt", "Shift", "Super"]',
+  space: 'name = "Hold Space: H J K L are arrows"\nlayer = "Space"\ntapped = "Space"\nkeys = { H = "Left", J = "Down", K = "Up", L = "Right" }',
+  jk: 'name = "J and K together: Escape"\ntogether = ["J", "K"]\nwithin_ms = 50\nto = "Escape"',
+  term: 'name = "Super C and Super V copy and paste"\nwhen.app = "org.equantic.Terminal"\nfrom = ["Super C", "Super V"]\nto = ["Ctrl Shift C", "Ctrl Shift V"]',
+  keychron: 'name = "Swap Alt and Super"\nwhen.keyboard = "Keychron K2"\nswap = ["Alt", "Super"]',
+  esc: 'name = "Escape is Caps Lock"\nfrom = "Escape"\nto = "CapsLock"'
+};
+// Timed sequences: [key, down, ms].
+const SCENARIOS = [
+  ['Tap Caps Lock', [['CapsLock', 1, 0], ['CapsLock', 0, 120]]],
+  ['Caps Lock + C', [['CapsLock', 1, 0], ['C', 1, 150], ['C', 0, 200], ['CapsLock', 0, 300]]],
+  ['Hold Caps Lock alone', [['CapsLock', 1, 0], ['CapsLock', 0, 400]]],
+  ['Space + H J K L', [['Space', 1, 0], ['H', 1, 220], ['H', 0, 260], ['J', 1, 300], ['J', 0, 340], ['K', 1, 380], ['K', 0, 420], ['L', 1, 460], ['L', 0, 500], ['Space', 0, 560]]],
+  ['Tap Space', [['Space', 1, 0], ['Space', 0, 90]]],
+  ['Fast typing: Space, B', [['Space', 1, 0], ['B', 1, 40], ['Space', 0, 70], ['B', 0, 110]]],
+  ['Fast typing: Space, H', [['Space', 1, 0], ['H', 1, 40], ['Space', 0, 70], ['H', 0, 110]]],
+  ['J + K together', [['J', 1, 0], ['K', 1, 20], ['J', 0, 80], ['K', 0, 90]]],
+  ['J, then K', [['J', 1, 0], ['J', 0, 60], ['K', 1, 200], ['K', 0, 260]]],
+  ['Right Alt + T', [['AltRight', 1, 0], ['T', 1, 100], ['T', 0, 150], ['AltRight', 0, 200]]],
+  ['Super + C', [['Super', 1, 0], ['C', 1, 80], ['C', 0, 120], ['Super', 0, 200]]],
+  ['Alt + Tab', [['Alt', 1, 0], ['Tab', 1, 80], ['Tab', 0, 120], ['Alt', 0, 200]]],
+  ['Top row, second key', [['Top2', 1, 0], ['Top2', 0, 80]]]
+];
+const DEVICES = [{ name: 'Built-in keyboard', note: 'ISO · Portuguese' }, { name: 'Keychron K2', note: 'USB · Windows layout' }];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      profile: 'Default', on: { Default: Object.assign({}, PROFILES.Default), Plain: Object.assign({}, PROFILES.Plain) },
+      selected: 'caps', app: 'Terminal', device: 'Built-in keyboard', fkeys: { 'Built-in keyboard': false, 'Keychron K2': true }, builtinOff: false,
+      scenario: null, paused: false, status: 'Default profile · 5 of 7 rules on'
+    };
+  }
+  current() { return this.state.on[this.state.profile]; }
+  result(st, i) {
+    if (i == null) return null;
+    const sc = SCENARIOS[i];
+    if (st.builtinOff && st.device === 'Built-in keyboard') return { out: [], why: 'The built-in keyboard is off while the Keychron K2 is connected' };
+    const on = st.paused ? {} : st.on[st.profile];
+    const res = remap(sc[1], on, { app: st.app, device: st.device, fkeys: st.fkeys[st.device] });
+    const out = res.sent;
+    const used = Array.from(new Set([].concat(...out.map((o) => o.rules), res.quiet.map((q) => q.rule).filter(Boolean))));
+    const why = !out.length && res.quiet.length ? res.quiet[res.quiet.length - 1].note
+      : used.length ? 'Changed by: ' + used.map((id) => NAMES[id]).join(' · ') : st.paused ? 'Rules paused: keys pass as pressed' : 'No rule applies: keys pass as pressed';
+    return { out, why };
+  }
+  run(i, st) {
+    const r = this.result(st, i);
+    this.setState({ scenario: i, status: SCENARIOS[i][0] + ' → ' + (r.out.length ? r.out.map((o) => o.key).join(', ') : 'nothing') });
+  }
+  rerun(patch) {
+    const st = Object.assign({}, this.state, patch);
+    if (st.scenario != null) { const r = this.result(st, st.scenario); patch.status = (patch.status ? patch.status + ' · ' : '') + SCENARIOS[st.scenario][0] + ' → ' + (r.out.length ? r.out.map((o) => o.key).join(', ') : 'nothing'); }
+    this.setState(patch);
+  }
+  renderVals() {
+    const st = this.state;
+    const on = this.current();
+    const sw = (v) => 'background:' + (v ? '#1F6FD1' : 'rgba(255,255,255,.22)') + ';justify-content:' + (v ? 'flex-end' : 'flex-start');
+    const sc = st.scenario != null ? SCENARIOS[st.scenario] : null;
+    const r = this.result(st, st.scenario);
+    const count = RULES.filter((x) => on[x.id]).length;
+    const sel = RULES.find((x) => x.id === st.selected);
+    return {
+      profiles: Object.keys(PROFILES).map((p) => ({
+        label: p, checked: st.profile === p ? 'true' : 'false',
+        style: st.profile === p ? 'background:#1F6FD1;color:#fff' : 'background:transparent;color:#eef1f8',
+        pick: () => { const n = RULES.filter((x) => st.on[p][x.id]).length; this.rerun({ profile: p, status: p + ' profile · ' + n + ' of 7 rules on' }); }
+      })),
+      showEvents: () => this.setState({ status: 'Opens Key events, board 35: what was pressed beside what the app got' }),
+      paused: st.paused,
+      resume: () => this.rerun({ paused: false, status: 'Rules resumed' }),
+      activeCount: count + ' of ' + RULES.length + ' on' + (st.paused ? ', paused' : ''),
+      rules: RULES.map((x) => ({
+        name: x.name, kind: x.kind, scope: x.scope,
+        checked: on[x.id] ? 'true' : 'false', sw: sw(!!on[x.id]),
+        selectedStr: st.selected === x.id ? 'true' : 'false',
+        wrap: 'display:flex;align-items:center;gap:10px;padding-right:8px;border-radius:10px;background:' + (st.selected === x.id ? 'rgba(31,111,209,.16)' : 'transparent'),
+        style: '',
+        select: () => this.setState({ selected: x.id }),
+        toggle: () => this.rerun({ on: Object.assign({}, st.on, { [st.profile]: Object.assign({}, on, { [x.id]: !on[x.id] }) }), selected: x.id, status: x.name + (on[x.id] ? ' · off' : ' · on') })
+      })),
+      devices: DEVICES.map((d) => ({
+        name: d.name, note: d.note, aria: d.name + ': top row sends F1 to F12',
+        checked: st.fkeys[d.name] ? 'true' : 'false', sw: sw(st.fkeys[d.name]),
+        toggle: () => this.rerun({ fkeys: Object.assign({}, st.fkeys, { [d.name]: !st.fkeys[d.name] }), status: d.name + ' · top row sends ' + (st.fkeys[d.name] ? 'its symbols' : 'F1–F12') })
+      })),
+      builtinOffStr: st.builtinOff ? 'true' : 'false', builtinSw: sw(st.builtinOff),
+      toggleBuiltin: () => this.rerun({ builtinOff: !st.builtinOff, status: st.builtinOff ? 'Built-in keyboard always on' : 'Built-in keyboard off while the Keychron K2 is connected, back when it leaves' }),
+      app: st.app, device: st.device,
+      setApp: (e) => this.rerun({ app: e.target.value }),
+      setDevice: (e) => this.rerun({ device: e.target.value }),
+      scenarios: SCENARIOS.map((s, i) => ({ label: s[0], pressed: st.scenario === i ? 'true' : 'false', style: st.scenario === i ? 'background:#1F6FD1;border-color:#1F6FD1' : '', run: () => this.run(i, st) })),
+      inKeys: sc ? sc[1].map((e) => ({ label: (e[1] ? '↓ ' : '↑ ') + e[0] + ' · ' + e[2] + ' ms', style: e[1] ? '' : 'opacity:.55' })) : [],
+      outKeys: r ? r.out.map((o) => ({ label: o.key, style: o.rules.length ? 'background:rgba(31,111,209,.25);border-color:#1F6FD1' : '' })) : [],
+      nothingOut: !!r && r.out.length === 0,
+      because: r ? r.why : 'Pick a sequence',
+      fileName: '~/.config/equantic/keys/' + st.profile.toLowerCase() + '.toml',
+      toml: '[[rule]]\nenabled = ' + (on[sel.id] ? 'true' : 'false') + '\n' + TOML[sel.id],
+      hatch: () => this.rerun({ paused: true, status: 'Both Shift keys + Escape · every rule paused until the next login' }),
+      status: st.status
+    };
+  }
+}
+</script>
+</body>
+</html>
