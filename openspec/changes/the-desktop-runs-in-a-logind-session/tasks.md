@@ -5,12 +5,15 @@
 - [ ] 1.1 `expat` recipe, 2.11.0, with a check that the library is x86-64 and the pkg-config file is there
 - [ ] 1.2 `dbus-broker` recipe, 37, with the launcher, the bus configuration, the `dbus.socket` units
   and the `dbus` user; checks fail when any of them is missing
-- [ ] 1.3 base, desktop and disk images list `expat` and `dbus-broker`
+- [ ] 1.3 base, desktop and disk images list `expat` and `dbus-broker`; only the desktop lists
+  `linux-pam`
 - [ ] 1.4 Check: `./eqos test base` passes, and its report names the bus and logind as running; with the
   bus left out of the image, the boot report fails
 
 ## 2. Sessions
 
+- [ ] 2.0 `libxcrypt` recipe, 4.5.2, which Linux-PAM's build needs; checks fail when the library,
+  its header or its pkg-config file is missing
 - [ ] 2.1 `linux-pam` recipe, 1.7.4, without `pam_unix`, its vendor directory `/usr/lib`; checks fail
   when `pam_permit` or `pam_rootok` is missing
 - [ ] 2.2 `systemd` recipe: logind and PAM on; its `systemd-user` stack without `pam_unix`, checked

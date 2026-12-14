@@ -14,11 +14,21 @@ dbus-broker ships its service units but not the policy every distribution takes 
 reference daemon's defaults: on the system bus, nothing may own a name or call a method unless a
 service's own policy file in `system.d` allows it; on the user bus, the user may do anything.
 
+dbus-broker takes its unit and catalog directories from systemd's pkg-config file, with no option of
+its own. pkgconf prefixes every path variable with the sysroot, which put the units under the
+sysroot's path inside the package; the recipe asks for pkg-config's own rules
+(`PKG_CONFIG_FDO_SYSROOT_RULES=1`), which prefix only `-I` and `-L`, and fails if anything lands under
+the sysroot's path again.
+
 ## 2. logind on every image with systemd
 
 logind is part of the systemd package, and it starts on every boot of an image that has it. It needs
 a system bus and nothing else, so every image with systemd gets dbus-broker: base, desktop, disk.
 The initrd does not run logind and gets no bus.
+
+systemd 262 loads libpam with `dlopen`, only for a unit that names `PAMName=`: none of its binaries
+links it, and neither does `pam_systemd`. So only the image that opens a session, the desktop,
+ships Linux-PAM; base, disk and the initrd need nothing new but the bus.
 
 ## 3. A session through PAM, opened by the unit
 
@@ -29,8 +39,10 @@ and `TTYPath=/dev/tty1`, so systemd runs the `eqos-compositor` PAM service befor
 `pam_systemd` as `required`: a compositor that gets no session does not start. This is the setup
 cage documents for a kiosk, and the one a display manager's greeter replaces later.
 
-Linux-PAM is built without `pam_unix`, which needs libxcrypt for password hashes: no stack here
-authenticates anyone. systemd's own `systemd-user` stack, which `user@.service` runs, asks
+Linux-PAM is built without `pam_unix`, which checks passwords: no stack here authenticates anyone.
+Its build still needs libcrypt, which glibc 2.44 no longer ships, so libxcrypt is built (its strong
+hashes and glibc's, without the old `libcrypt.so.1` interface). The library does not link it, so no
+image ships it yet; `pam_unix` will, with the login. systemd's own `systemd-user` stack, which `user@.service` runs, asks
 `pam_unix` for the account's expiry; the systemd recipe swaps that line for `pam_permit` and fails if
 the line it replaces is gone. Passwords, `pam_unix` and the real login come with #8.
 
