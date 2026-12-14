@@ -26,7 +26,8 @@ and the compositor and its GL clients SHALL draw with it on a display no GPU dri
 ### Requirement: An image holds code for its own machine only
 
 Image assembly SHALL fail when any ELF file in the image's root file system is built for a machine
-other than x86-64, and SHALL name the file.
+other than x86-64, and SHALL name the file. Device firmware, under `/usr/lib/firmware`, is code for
+the devices' own processors and is left out.
 
 #### Scenario: A build-time tool is listed in an image
 
