@@ -1,0 +1,9 @@
+# eQuanticOS: QEMU's virtio tablet is a virtual device. Its buttons are events QEMU sends, and they
+# never bounce. Marked virtual, libinput does not debounce them, as it does not for spice's tablet in
+# its own 30-vendor-qemu.quirks. Debouncing a button that cannot bounce only loses clicks: when the
+# compositor reads events late, a release and the next press reach the debounce timer together, and
+# both are dropped as a bounce, so a double-click arrives as one click.
+
+[QEMU Virtio Tablet]
+MatchName=QEMU Virtio Tablet
+AttrIsVirtual=1
