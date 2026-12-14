@@ -62,14 +62,19 @@ if [ -e /etc/equanticos/expect-desktop ] && grep -qw equanticos.test=1 /proc/cmd
     shm_client=$!
     start_probe /usr/lib/equanticos/probe-dmabuf "" probe-dmabuf EQUANTICOS_DMABUF_SHOWN
     dmabuf_client=$!
-    if env $session /usr/lib/equanticos/probe-gl; then
+    # The GL client's lines go through a file, so the renderer it drew with
+    # can be reported below; they reach the console once it exits.
+    gl_log=/run/equanticos-probe-gl.log
+    if env $session /usr/lib/equanticos/probe-gl >"$gl_log" 2>&1; then
         desktop=click-received
     else
         desktop=no-click
         problems="$problems desktop"
     fi
+    cat "$gl_log"
+    gl="$(sed -n 's/^EQUANTICOS_GL_SHOWN renderer=\([^ ]*\).*/\1/p' "$gl_log")"
     kill "$shm_client" "$dmabuf_client" 2>/dev/null
-    facts="$facts desktop=$desktop"
+    facts="$facts desktop=$desktop gl=${gl:-none}"
 fi
 
 if [ "$state" = running ] && [ -z "$problems" ]; then

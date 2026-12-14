@@ -53,9 +53,10 @@ stored by their build keys, so a worktree reuses everything already built.
 3. The build script runs in a scratch tmpfs with a **sysroot** holding every
    dependency, so it compiles against what we built, not the toolbox's
    libraries. It gets `SRC`, `SYSROOT`, `DESTDIR`, `FILES`, `TARGET`,
-   `CROSS_COMPILE` and `JOBS`, plus two opt-in ways to aim a build system at
+   `CROSS_COMPILE` and `JOBS`, plus three opt-in ways to aim a build system at
    the target and the sysroot: `. "$TOOLCHAIN_ENV"` (sets `CC`, pkg-config and
-   `HOST_ARGS` for autotools) and `--cross-file "$MESON_CROSS_FILE"` (meson).
+   `HOST_ARGS` for autotools), `--cross-file "$MESON_CROSS_FILE"` (meson) and
+   `-DCMAKE_TOOLCHAIN_FILE="$CMAKE_CROSS_TOOLCHAIN"` (CMake).
 4. What it installs into `DESTDIR` becomes `out/pkgs/<name>-<key>.tar.zst`.
    Packages are tarballs because the host volume may be case-insensitive and
    the kernel headers are not.

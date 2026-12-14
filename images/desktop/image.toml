@@ -15,7 +15,11 @@ cmdline = "console=ttyS0 panic=-1"
 strip_dev = true
 
 [test]
-pass = "EQUANTICOS_BOOT_OK"
+# The end of EQUANTICOS_BOOT_OK's line: the click reached the GL client, which
+# drew with llvmpipe. boot-check reports the renderer once the client exits,
+# so the check does not depend on whether the client's lines or the
+# compositor's reach the console first.
+pass = "desktop=click-received gl=llvmpipe"
 fail = [
     "EQUANTICOS_BOOT_FAIL", "EQUANTICOS_CLIENT_FAIL", "EQUANTICOS_GL_FAIL", "EQUANTICOS_DMABUF_FAIL",
     "panicked at",
@@ -46,10 +50,6 @@ wait = "EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,200,640x4
 
 [[test.display]]
 wait = "EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,250,480x300 buffer=dmabuf"
-
-# The GL client draws with llvmpipe too: GL_RENDERER is "llvmpipe (LLVM <version>, <bits> bits)".
-[[test.display]]
-wait = "EQUANTICOS_GL_SHOWN renderer=llvmpipe (LLVM 23.1.7, "
 
 [[test.display]]
 wait = "EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,300,320x200"
