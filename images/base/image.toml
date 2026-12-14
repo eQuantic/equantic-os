@@ -7,8 +7,9 @@ cmdline = "console=ttyS0 panic=-1"
 strip_dev = true
 
 [test]
-# The bus and logind are up: boot-check names both at the end of its line.
-pass = "bus=active logind=active"
+# The bus and logind are up, and the bus starts services on demand:
+# boot-check names all three at the end of its line.
+pass = "bus=active logind=active activatable=yes"
 fail = ["EQUANTICOS_BOOT_FAIL", "Kernel panic", "Freezing execution"]
 timeout_secs = 300
 # boot-check powers the machine off after printing the result.

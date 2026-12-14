@@ -35,7 +35,13 @@ bus="$(systemctl is-active dbus-broker.service)"
 logind="$(systemctl is-active systemd-logind.service)"
 [ "$bus" = active ] || problems="$problems bus-${bus:-unknown}"
 [ "$logind" = active ] || problems="$problems logind-${logind:-unknown}"
-facts="$facts bus=$bus logind=$logind"
+# The bus starts services on demand: it knows their names, logind's at least.
+activatable=no
+if busctl list --activatable --no-legend 2>/dev/null | grep -q '^org.freedesktop.login1 '; then
+    activatable=yes
+fi
+[ "$activatable" = yes ] || problems="$problems bus-activation"
+facts="$facts bus=$bus logind=$logind activatable=$activatable"
 
 if [ -e /etc/equanticos/expect-network ]; then
     # DHCP finishes on its own time, after the boot; give it a moment.
