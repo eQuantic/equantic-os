@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Administrator prompt</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
+.win{position:absolute;border-radius:18px;background:#141A2C;border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 90px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden}
+.tl{height:40px;flex:none;display:flex;align-items:center;gap:8px;padding:0 14px;color:#c9d0e2;font-size:13px;font-weight:600}
+.tl i{width:13px;height:13px;border-radius:4px;display:block}
+.pw{width:100%;height:38px;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;padding:0 12px;font:400 15px Inter,system-ui,sans-serif;outline:none}
+.pw:focus-visible{box-shadow:0 0 0 2px #66A9EA}
+.pw:disabled{opacity:.5}
+.btn{height:34px;padding:0 16px;border-radius:9px;border:0;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:default}
+.lnk{border:0;background:transparent;color:#A9CDF3;font:500 12px Inter,system-ui,sans-serif;cursor:pointer;padding:0;height:22px;text-align:left}
+.chk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#c9d0e2;cursor:pointer;border:0;background:transparent;padding:0;text-align:left;font-family:Inter,system-ui,sans-serif}
+.chk i{width:16px;height:16px;border-radius:5px;border:1.5px solid rgba(255,255,255,.45);box-sizing:border-box;flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;color:#fff}
+.sim{height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(255,255,255,.14);background:#141a2c;color:#eef1f8;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.chip{height:22px;padding:0 9px;border-radius:11px;border:0;display:inline-flex;align-items:center;gap:6px;font:600 11.5px Inter,system-ui,sans-serif;cursor:pointer}
+.btn:focus-visible,.lnk:focus-visible,.chk:focus-visible,.sim:focus-visible,.chip:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
+@keyframes shakeA{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@keyframes shakeB{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1300px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Administrator prompt</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Start a request below, then type Ana’s password, “tram28”, or try a wrong one. Sign in as Rui to see a standard account ask an administrator. The script from Downloads shows an app nobody can vouch for.</p>
+  </div>
+
+  <div style="position:relative;width:1328px;height:800px;border-radius:16px;overflow:hidden;background:linear-gradient(140deg,#0b1f45 0%,#13285a 45%,#3a1f5c 100%)">
+    <div style="position:absolute;left:0;right:0;top:0;height:32px;display:flex;align-items:center;gap:14px;padding:0 16px;background:rgba(10,14,28,.55);font-size:13px;color:#eef1f8;z-index:2">
+      <strong>eQuanticOS</strong><span style="color:#c9d0e2">{{appName}}</span><span style="flex:1"></span>
+      <sc-if value="{{keptShown}}" hint-placeholder-val="{{ false }}"><button class="chip" aria-label="{{keptAria}}" onClick="{{toggleKeptMenu}}" style="background:#F5B83D;color:#1a1200">⛨ {{keptLabel}}</button></sc-if>
+      <span style="display:flex;gap:10px;padding:3px 10px;border-radius:12px;background:rgba(255,255,255,.12);font-size:12px">Wi‑Fi · 82 %</span><span>21:40</span>
+    </div>
+    <sc-if value="{{keptMenu}}" hint-placeholder-val="{{ false }}">
+      <div role="dialog" aria-label="Administrator access" style="position:absolute;right:150px;top:40px;width:300px;padding:14px;border-radius:14px;background:rgba(28,34,54,.96);border:1px solid rgba(255,255,255,.16);box-shadow:0 20px 50px rgba(0,0,0,.5);z-index:3;display:flex;flex-direction:column;gap:8px">
+        <strong style="font-size:13.5px">{{keptTitle}}</strong>
+        <span style="font-size:12.5px;line-height:18px;color:#c9d0e2">{{keptText}}</span>
+        <div style="display:flex;justify-content:flex-end"><button class="btn" onClick="{{endKept}}" style="background:rgba(255,255,255,.12);color:#fff">End now</button></div>
+      </div>
+    </sc-if>
+
+    <section class="win" aria-label="{{winTitle}}" style="left:70px;top:70px;width:660px;height:520px">
+      <div class="tl"><i style="background:#FF5A52"></i><i style="background:#F5B83D"></i><i style="background:#2FBF5B"></i><span style="flex:1;text-align:center;margin-right:56px">{{winTitle}}</span></div>
+      <div style="flex:1;padding:8px 26px 24px;display:flex;flex-direction:column;gap:14px">
+        <span style="font-size:20px;font-weight:700">{{winHead}}</span>
+        <span style="font-size:13.5px;line-height:20px;color:#c9d0e2">{{winText}}</span>
+        <div style="display:flex;flex-direction:column;gap:6px"><sc-for list="{{winRows}}" as="r" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.05);font-size:13px"><span style="flex:1">{{r.name}}</span><span class="mono" style="color:#a4acc0">{{r.note}}</span></div></sc-for></div>
+        <span style="flex:1"></span>
+        <div style="display:flex;align-items:center;gap:12px"><span class="mono" style="flex:1;color:{{winDoneColor}}">{{winDone}}</span><button class="btn" onClick="{{winAction}}" disabled="{{winBusy}}" style="background:#1F6FD1;color:#fff">{{winButton}}</button></div>
+      </div>
+    </section>
+
+    <sc-if value="{{asking}}" hint-placeholder-val="{{ false }}">
+      <div aria-hidden="true" onClick="{{blockerClick}}" style="position:absolute;inset:0;z-index:5"></div>
+      <div aria-hidden="true" style="position:absolute;left:70px;top:70px;width:660px;height:520px;border-radius:18px;box-shadow:0 0 0 2px {{ringColor}},0 0 0 4000px rgba(4,7,16,.68);z-index:6;pointer-events:none"></div>
+      <div role="alertdialog" aria-modal="true" aria-labelledby="ap-title" aria-describedby="ap-what" onKeyDown="{{onKey}}" style="position:absolute;left:770px;top:96px;width:470px;border-radius:20px;background:#1a2036;border:1px solid rgba(255,255,255,.18);box-shadow:0 40px 90px rgba(0,0,0,.6);z-index:7;display:flex;flex-direction:column;gap:14px;padding:22px 24px;box-sizing:border-box;{{shake}}">
+        <div style="display:flex;align-items:center;gap:10px"><span aria-hidden="true" style="width:30px;height:30px;border-radius:9px;background:#F5B83D;color:#1a1200;display:flex;align-items:center;justify-content:center;font-weight:700">⛨</span><strong id="ap-title" style="font-size:16px;flex:1">Administrator access</strong><span class="mono" style="color:#a4acc0">drawn by the system</span></div>
+        <div style="{{idStyle}}">
+          <span aria-hidden="true" style="width:34px;height:34px;border-radius:10px;background:{{appColor}};display:flex;align-items:center;justify-content:center;font-weight:700;flex:none">{{appInitial}}</span>
+          <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:14px;font-weight:600">{{idName}}</span><span class="mono" style="color:{{idNoteColor}}">{{idNote}}</span></span>
+        </div>
+        <div id="ap-what" style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;color:#a4acc0">wants to</span><span style="font-size:17px;font-weight:600;line-height:23px">{{what}}</span><span style="font-size:12.5px;line-height:18px;color:{{riskColor}}">{{risk}}</span></div>
+        <button class="lnk" aria-expanded="{{detailsStr}}" onClick="{{toggleDetails}}">{{detailsLabel}}</button>
+        <sc-if value="{{details}}" hint-placeholder-val="{{ false }}"><div class="mono" style="padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.3);color:#c9d0e2;line-height:17px;white-space:pre-wrap">{{detailsText}}</div></sc-if>
+        <div style="display:flex;flex-direction:column;gap:8px;padding-top:4px;border-top:1px solid rgba(255,255,255,.08)">
+          <span style="font-size:12.5px;color:#c9d0e2;padding-top:8px">{{whoLine}}</span>
+          <div style="display:flex;align-items:center;gap:10px"><span aria-hidden="true" style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#1F6FD1,#0050A0);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none">AL</span><span style="font-size:13.5px;font-weight:600;flex:1">Ana Lima</span><button class="lnk" onClick="{{finger}}">Use the fingerprint reader</button></div>
+          <input id="ap-pw" class="pw" type="password" autocomplete="current-password" aria-label="Ana Lima’s password" aria-describedby="ap-msg" placeholder="{{placeholder}}" disabled="{{waiting}}" value="{{pw}}" onChange="{{setPw}}">
+          <span id="ap-msg" role="{{msgRole}}" style="font-size:12.5px;min-height:18px;color:{{msgColor}}">{{msg}}</span>
+          <sc-if value="{{canKeep}}" hint-placeholder-val="{{ true }}"><button class="chk" role="checkbox" aria-checked="{{keepStr}}" onClick="{{toggleKeep}}"><i style="{{keepBox}}">{{keepMark}}</i>Don’t ask again for 5 minutes in {{shortName}}</button></sc-if>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end">
+          <button class="btn" onClick="{{cancel}}" style="{{cancelStyle}}">Cancel</button>
+          <button class="btn" onClick="{{allow}}" disabled="{{allowOff}}" style="{{allowStyle}}">{{allowLabel}}</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{toastShown}}" hint-placeholder-val="{{ false }}"><div role="status" style="position:absolute;left:50%;bottom:28px;transform:translateX(-50%);padding:10px 16px;border-radius:14px;background:rgba(28,34,54,.94);border:1px solid rgba(255,255,255,.16);font-size:13px;z-index:8">{{toast}}</div></sc-if>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <span class="mono" style="color:#a4acc0;margin-right:4px">Simulate</span>
+    <sc-for list="{{sims}}" as="s" hint-placeholder-count="9"><button class="sim" aria-pressed="{{s.pressed}}" onClick="{{s.press}}" style="{{s.style}}">{{s.label}}</button></sc-for>
+  </div>
+  <div role="status" class="mono" style="color:#a4acc0;height:14px;margin-top:-8px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>Only the system draws it</strong><span>The screen dims and no app can draw above the dim, so a look-alike window cannot ask for the password. The asking window stays lit, ringed, so it is clear who asks.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>Who asks, proved</strong><span>The app is named from its signed package, not from what it says about itself. Anything else is marked unverified, Cancel becomes the default, and it is never kept for 5 minutes.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>What, in words, then exactly</strong><span>The change in plain words, with what it risks; Details shows the exact action and command, so a developer can check what will run.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>A standard account asks an administrator</strong><span>Rui cannot install alone: the prompt asks for an administrator’s password, at the same machine, without switching users.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>Mistakes are cheap, guessing is slow</strong><span>A wrong password shakes and says so, Caps Lock is named, and three wrong tries wait 30 s before the next.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>Five minutes, visible</strong><span>Keeping the access for 5 minutes in one app puts a mark in the top bar until it ends, with End now. Nothing keeps it silently.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+const PASSWORD = 'tram28';
+const KEEP_MS = 5 * 60 * 1000, WAIT_MS = 30 * 1000, MAX_TRIES = 3;
+const REQUESTS = {
+  software: {
+    app: 'Software', id: 'org.equantic.Software', verified: true, color: '#1F6FD1',
+    signed: 'org.equantic.Software · signed package, eQuantic',
+    what: 'Install 3 packages', risk: 'Adds programs for every account on this computer.',
+    action: 'org.equantic.forge.install', command: 'forge install ffmpeg libvpx x265',
+    winTitle: 'Software', winHead: 'Video tools', winText: 'Three packages for playing and converting video. They are installed for every account.',
+    rows: [['ffmpeg', '7.1 · 21 MB'], ['libvpx', '1.14 · 3 MB'], ['x265', '3.6 · 4 MB']], button: 'Install', done: 'Installed: ffmpeg, libvpx and x265'
+  },
+  clock: {
+    app: 'Settings', id: 'org.equantic.Settings', verified: true, color: '#5b6b8c',
+    signed: 'org.equantic.Settings · part of the system image',
+    what: 'Set the system clock to 21:45', risk: 'Changes the time for every account and every app.',
+    action: 'org.freedesktop.timedate1.set-time', command: 'timedatectl set-time 21:45',
+    winTitle: 'Settings › Date and time', winHead: 'Date and time', winText: 'Set automatically is off. The clock below changes the time for the whole computer.',
+    rows: [['Time', '21:45'], ['Time zone', 'Europe/Lisbon'], ['Set automatically', 'off']], button: 'Set the time', done: 'The clock now says 21:45'
+  },
+  script: {
+    app: 'Steam Installer', id: '~/Downloads/steam-installer.sh', verified: false, color: '#7a5a1a',
+    signed: 'Not from any package this computer knows',
+    what: 'Run steam-installer.sh as administrator', risk: 'It could change anything on this computer. Anything can call itself “Steam Installer”.',
+    action: 'org.freedesktop.policykit.exec', command: 'pkexec /home/ana/Downloads/steam-installer.sh',
+    winTitle: 'Steam Installer', winHead: 'Install Steam', winText: 'This window came from a script in Downloads. The system cannot tell who wrote it.',
+    rows: [['steam-installer.sh', 'downloaded today'], ['Size', '18 KB']], button: 'Install', done: 'The script ran as administrator'
+  }
+};
+function shakeCss(n) { return n ? 'animation:' + (n % 2 ? 'shakeA' : 'shakeB') + ' .4s' : 'animation:none'; }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    // A demo clock that only moves when the buttons say so, so the 5 minutes and the 30 s can be shown.
+    this.state = { now: 0, user: 'ana', req: null, last: 'software', pw: '', caps: false, details: false, keep: false, tries: 0, waitUntil: 0, msg: '', shake: 0, kept: null, keptMenu: false, done: {}, toast: '', status: 'Pick a request below' };
+  }
+  ask(key, st) {
+    const r = REQUESTS[key];
+    // One prompt at a time: a second request waits its turn instead of replacing the first.
+    if (st.req && st.req !== key) { this.setState({ status: r.app + ' waits: ' + REQUESTS[st.req].app + ' is being answered first' }); return; }
+    if (st.kept && st.kept.app === r.app && st.kept.until > st.now && r.verified) {
+      this.setState({ done: Object.assign({}, st.done, { [key]: true }), last: key, toast: r.done + ' · still within 5 minutes of your password', status: r.app + ' asked again within 5 minutes: allowed without a prompt' });
+      return;
+    }
+    this.setState({ req: key, last: key, pw: '', details: false, keep: false, msg: st.waitUntil > st.now ? this.waitMsg(st.waitUntil - st.now) : '', shake: 0, toast: '', keptMenu: false, status: r.app + ' asks for administrator access' });
+    // The prompt takes the keyboard as it opens, so Enter and Escape answer it at once.
+    if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById('ap-pw'); if (el) el.focus(); }, 30);
+  }
+  waitMsg(ms) { return 'Three wrong tries: try again in ' + Math.ceil(ms / 1000) + ' s'; }
+  finish(st, how) {
+    const r = REQUESTS[st.req];
+    const keep = st.keep && r.verified;
+    this.setState({ req: null, pw: '', tries: 0, msg: '', shake: 0, done: Object.assign({}, st.done, { [st.req]: true }), kept: keep ? { app: r.app, until: st.now + KEEP_MS } : st.kept, toast: r.done, status: 'Allowed with ' + how + (keep ? ' · kept for 5 minutes in ' + r.app : '') });
+  }
+  submit(st) {
+    if (!st.req || st.waitUntil > st.now || !st.pw) return;
+    if (st.pw === PASSWORD) { this.finish(st, 'Ana’s password'); return; }
+    const tries = st.tries + 1;
+    if (tries >= MAX_TRIES) {
+      this.setState({ pw: '', tries: 0, waitUntil: st.now + WAIT_MS, shake: st.shake + 1, msg: this.waitMsg(WAIT_MS), status: 'Third wrong password: 30 s before the next try' });
+      return;
+    }
+    this.setState({ pw: '', tries, shake: st.shake + 1, msg: 'Wrong password' + (st.caps ? ', and Caps Lock is on' : '') + ' · ' + (MAX_TRIES - tries) + (MAX_TRIES - tries === 1 ? ' try' : ' tries') + ' before a 30 s wait', status: 'Wrong password' });
+  }
+  renderVals() {
+    const st = this.state;
+    const r = st.req ? REQUESTS[st.req] : null;
+    const shown = REQUESTS[st.req || st.last];
+    const waiting = !!r && st.waitUntil > st.now;
+    const rui = st.user === 'rui';
+    const kept = st.kept && st.kept.until > st.now ? st.kept : null;
+    const mins = kept ? Math.ceil((kept.until - st.now) / 60000) : 0;
+    const cancel = () => this.setState({ req: null, pw: '', msg: '', shake: 0, status: r ? r.app + ' was told no: nothing changed' : st.status });
+    const allow = () => this.submit(st);
+    const sim = (label, press, on) => ({ label, press, pressed: on ? 'true' : 'false', style: on ? 'background:#1F6FD1;border-color:#1F6FD1' : '' });
+    return {
+      appName: shown.app,
+      winTitle: shown.winTitle, winHead: shown.winHead, winText: shown.winText,
+      winRows: shown.rows.map((x) => ({ name: x[0], note: x[1] })),
+      winButton: shown.button, winBusy: !!r,
+      winDone: st.done[st.req || st.last] ? shown.done : r ? 'Waiting for an administrator…' : '',
+      winDoneColor: st.done[st.req || st.last] ? '#2FBF5B' : '#a4acc0',
+      winAction: () => this.ask(st.req || st.last, st),
+      asking: !!r,
+      blockerClick: () => this.setState({ status: 'The rest of the screen waits for this answer' }),
+      ringColor: r && !r.verified ? '#F5B83D' : '#66A9EA',
+      shake: shakeCss(st.shake),
+      appColor: r ? r.color : '#1F6FD1', appInitial: r ? r.app[0] : '',
+      idName: r ? (r.verified ? r.app : 'Unverified: says it is “' + r.app + '”') : '',
+      idNote: r ? (r.verified ? '✓ ' + r.signed : '⚠ ' + r.signed) : '',
+      idNoteColor: r && r.verified ? '#7fd69b' : '#F5B83D',
+      idStyle: 'display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:' + (r && !r.verified ? 'rgba(245,184,61,.10);border:1px solid rgba(245,184,61,.45)' : 'rgba(255,255,255,.05);border:1px solid transparent'),
+      what: r ? r.what : '', risk: r ? r.risk : '', riskColor: r && !r.verified ? '#F5B83D' : '#a4acc0',
+      details: st.details, detailsStr: st.details ? 'true' : 'false', detailsLabel: st.details ? 'Hide details' : 'Details',
+      toggleDetails: () => this.setState({ details: !st.details }),
+      detailsText: r ? 'action   ' + r.action + '\ncommand  ' + r.command + '\nasked by ' + r.id : '',
+      whoLine: rui ? 'Rui can’t do this alone. An administrator types their password here:' : 'Type your password to allow this.',
+      placeholder: waiting ? 'Wait' : 'Password',
+      waiting, pw: st.pw,
+      setPw: (e) => this.setState({ pw: e.target.value, msg: waiting ? st.msg : st.caps ? 'Caps Lock is on' : '' }),
+      onKey: (e) => {
+        if (e.key === 'Escape') { e.preventDefault && e.preventDefault(); cancel(); }
+        else if (e.key === 'Enter') { e.preventDefault && e.preventDefault(); if (r && !r.verified && !st.pw) cancel(); else allow(); }
+      },
+      msg: st.msg || (st.caps && r ? 'Caps Lock is on' : ''),
+      // Only a wrong password or the wait is urgent; Caps Lock is said politely.
+      msgRole: st.msg && st.msg !== 'Caps Lock is on' ? 'alert' : 'status',
+      msgColor: st.msg && st.msg !== 'Caps Lock is on' ? '#FF8A84' : '#F5B83D',
+      canKeep: !!r && r.verified,
+      keepStr: st.keep ? 'true' : 'false', keepMark: st.keep ? '✓' : '',
+      keepBox: st.keep ? 'background:#1F6FD1;border-color:#1F6FD1' : '',
+      toggleKeep: () => this.setState({ keep: !st.keep }),
+      shortName: r ? r.app : '',
+      finger: () => { if (!r || waiting) return; this.finish(st, 'Ana’s fingerprint'); },
+      cancel, allow,
+      allowOff: !st.pw || waiting,
+      allowLabel: r && !r.verified ? 'Allow anyway' : 'Allow',
+      // Unverified: Cancel is the default button, drawn as the primary one.
+      cancelStyle: r && !r.verified ? 'background:#1F6FD1;color:#fff' : 'background:rgba(255,255,255,.12);color:#fff',
+      allowStyle: r && !r.verified ? 'background:rgba(255,255,255,.12);color:#F5B83D' : 'background:#1F6FD1;color:#fff',
+      keptShown: !!kept,
+      keptLabel: kept ? 'Admin · ' + mins + ' min' : '',
+      keptAria: kept ? 'Administrator access kept in ' + kept.app + ', ' + mins + ' minutes left' : '',
+      keptMenu: st.keptMenu && !!kept,
+      toggleKeptMenu: () => this.setState({ keptMenu: !st.keptMenu }),
+      keptTitle: kept ? 'Administrator access in ' + kept.app : '',
+      keptText: kept ? kept.app + ' can make changes as administrator without asking for ' + mins + ' more minute' + (mins === 1 ? '' : 's') + '. Other apps still ask.' : '',
+      endKept: () => this.setState({ kept: null, keptMenu: false, status: 'Administrator access ended' }),
+      toastShown: !!st.toast, toast: st.toast,
+      sims: [
+        sim('Software asks to install', () => this.ask('software', st), st.req === 'software'),
+        sim('Settings asks to set the clock', () => this.ask('clock', st), st.req === 'clock'),
+        sim('A script from Downloads asks', () => this.ask('script', st), st.req === 'script'),
+        sim(rui ? 'Signed in as Rui · standard' : 'Signed in as Ana · administrator', () => this.setState({ user: rui ? 'ana' : 'rui', status: rui ? 'Ana is signed in: she types her own password' : 'Rui is signed in: an administrator must type theirs' }), rui),
+        sim('Type “tram28”', () => { if (r && !waiting) this.setState({ pw: PASSWORD, msg: '' }); }, false),
+        sim('Type a wrong password', () => { if (r && !waiting) this.setState({ pw: 'tram29', msg: st.caps ? 'Caps Lock is on' : '' }); }, false),
+        sim('Caps Lock', () => this.setState({ caps: !st.caps, status: st.caps ? 'Caps Lock off' : 'Caps Lock on' }), st.caps),
+        sim('30 seconds pass', () => this.setState({ now: st.now + WAIT_MS, msg: '', status: '30 s later' }), false),
+        sim('5 minutes pass', () => this.setState({ now: st.now + KEEP_MS, keptMenu: false, status: '5 minutes later' + (kept ? ': administrator access ended' : '') }), false)
+      ],
+      status: st.status
+    };
+  }
+}
+</script>
+</body>
+</html>

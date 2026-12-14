@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Permissions: variants and research</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:22px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;min-width:0}
+.scr{position:relative;height:280px;border-radius:14px;overflow:hidden;background:#0b1020;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px}
+.sheet{border-radius:14px;background:rgba(28,34,54,.96);border:1px solid rgba(255,255,255,.16);padding:12px;display:flex;flex-direction:column;gap:7px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.cap{font-size:12.5px;line-height:18px;color:#c9d0e2}
+.b{height:24px;padding:0 10px;border-radius:7px;font:500 11.5px Inter,system-ui,sans-serif;display:inline-flex;align-items:center;white-space:nowrap;background:rgba(255,255,255,.08);color:#eef1f8}
+.b.p{background:#1F6FD1}
+.card{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card strong{font-size:14px}.card .src{font-size:11.5px;color:#a4acc0}.card .says{font-size:12.5px;line-height:18px;color:#c9d0e2}.card .so{font-size:12.5px;line-height:18px;color:#66A9EA}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:7px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="width:1440px;height:1600px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Permissions · variants and research</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Sharing a screen with a password on it, a request while locked, a command from Terminal, light mode, what others do, and decisions D48 to D51.</p>
+  </div>
+
+  <section class="panel" aria-label="Variants">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Variants</h2>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr">
+          <span class="mono" style="color:#FF8A84">● what the call sees</span>
+          <div style="flex:1;border-radius:10px;background:#141A2C;border:1px solid rgba(255,255,255,.12);padding:12px;display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:12px;color:#c9d0e2">Sign in to the dashboard</span>
+            <span style="height:26px;border-radius:7px;background:rgba(255,255,255,.08);display:flex;align-items:center;padding:0 8px;font-size:12px">ana@example.org</span>
+            <span style="height:26px;border-radius:7px;background:repeating-linear-gradient(45deg,#2a3150 0 6px,#1d2440 6px 12px);display:flex;align-items:center;justify-content:center;font-size:11px;color:#c9d0e2">password field · hidden from the share</span>
+            <span style="flex:1"></span>
+            <span style="height:46px;border-radius:9px;background:repeating-linear-gradient(45deg,#2a3150 0 6px,#1d2440 6px 12px);display:flex;align-items:center;justify-content:center;font-size:11px;color:#c9d0e2">a system prompt is open · not shared</span>
+          </div>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">Sharing with a password on screen.</strong> Password fields and system prompts are drawn over in the shared picture, so a call never sees a typed password or an administrator prompt.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr" style="align-items:center;justify-content:center;background:linear-gradient(160deg,#0b1f45,#3a1f5c)">
+          <span style="font-size:44px;font-weight:300">21:45</span>
+          <span style="font-size:12px;color:#c9d0e2">Sunday, 13 December</span>
+          <span style="margin-top:18px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.12);font-size:12px">⛨ Software is waiting for an administrator</span>
+          <span class="mono" style="color:#c9d0e2">the prompt comes after you unlock</span>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">A request while locked.</strong> No prompt on the lock screen, where anyone passing could answer. It waits, says that it waits, and opens after unlocking.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr">
+          <div class="sheet">
+            <strong style="font-size:13px">⛨ Administrator access</strong>
+            <span style="font-size:12px"><b>Terminal</b>, for a command you typed</span>
+            <span class="mono" style="color:#c9d0e2">pkexec systemctl restart alarmd</span>
+            <span style="font-size:12px;color:#c9d0e2">wants to restart the alarm service</span>
+            <span style="height:26px;border-radius:7px;background:rgba(255,255,255,.08);display:flex;align-items:center;padding:0 8px;font-size:12px;color:#a4acc0">Password</span>
+            <div style="display:flex;gap:6px;justify-content:flex-end"><span class="b">Cancel</span><span class="b p">Allow</span></div>
+          </div>
+          <span class="mono">sudo still asks inside the terminal, with secure input</span>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">A command from Terminal.</strong> pkexec opens the same system prompt, naming Terminal and the exact command typed. sudo keeps asking in the terminal, as developers expect.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr" style="background:#dfe6f3">
+          <div class="sheet" style="background:rgba(255,255,255,.94);border-color:rgba(14,19,36,.12);color:#0e1324;box-shadow:0 18px 40px rgba(14,19,36,.18)">
+            <strong style="font-size:13px">Use the camera?</strong>
+            <span style="font-size:12px;color:#3d4660">Browser, for meet.example.org</span>
+            <span style="height:84px;border-radius:9px;background:#c9d3e6;position:relative"><i style="position:absolute;left:calc(50% - 18px);top:12px;width:36px;height:36px;border-radius:50%;background:#7f8fb0"></i></span>
+            <div style="display:flex;gap:6px;justify-content:flex-end"><span class="b" style="background:rgba(14,19,36,.08);color:#0e1324">Don’t allow</span><span class="b" style="background:rgba(14,19,36,.08);color:#0e1324">Allow once</span><span class="b p" style="color:#fff">Always allow</span></div>
+          </div>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">Light mode.</strong> White glass at 94 %, ink text, the same order of answers; the primary answer keeps its blue.</span>
+      </div>
+    </div>
+  </section>
+
+  <div style="display:flex;gap:24px">
+    <section class="panel" aria-label="Measurements" style="flex:1">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Measurements</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:32%">Part</th><th scope="col">Value</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" style="font-weight:500">Administrator prompt</th><td>470 wide, r 20, beside the asking window; dim 68 %, ring 2 px</td></tr>
+          <tr><th scope="row" style="font-weight:500">Wrong passwords</th><td>3 tries, then 30 s; the field empties each time</td></tr>
+          <tr><th scope="row" style="font-weight:500">Kept access</th><td>5 minutes, one app, signed apps only, marked in the top bar</td></tr>
+          <tr><th scope="row" style="font-weight:500">App prompt</th><td>480 wide, hanging from the title bar, blocks only that window</td></tr>
+          <tr><th scope="row" style="font-weight:500">Location</th><td>Approximate by default, a circle of about 3 km</td></tr>
+          <tr><th scope="row" style="font-weight:500">Marks</th><td>Camera green, microphone orange, screen red, location blue</td></tr>
+          <tr><th scope="row" style="font-weight:500">Refusals</th><td>Two noes and the app cannot ask again</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="panel" aria-label="Sampling" style="flex:1.5">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Sampling</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:14%">System</th><th scope="col" style="width:54%">Administrator · app permissions</th><th scope="col">We take</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" style="font-weight:600">macOS</th><td>Password or Touch ID sheets · prompts for camera, microphone and screen recording, indicators in the menu bar, and Sequoia asks again about screen recording over time</td><td>A preview before the screen is shared</td></tr>
+          <tr><th scope="row" style="font-weight:600">Windows</th><td>UAC on the secure desktop, which dims the screen · camera and microphone indicators</td><td>The dim no app can draw over</td></tr>
+          <tr><th scope="row" style="font-weight:600">GNOME</th><td>polkit dialog drawn by the shell · portals for the camera and the screen picker, a sharing indicator in the top bar</td><td>polkit actions and portals underneath</td></tr>
+          <tr><th scope="row" style="font-weight:600">Android</th><td>One-time permissions (11), approximate location (12), unused permissions reset</td><td>Once, and approximate first</td></tr>
+          <tr><th scope="row" style="font-weight:600">iOS</th><td>Approximate location and recording indicators (14)</td><td>A mark for as long as it lasts</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <section aria-label="Theory" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+    <div class="card"><strong>Asked too early, read by few</strong><span class="src">Felt et al., SOUPS 2012</span><span class="says">Permissions shown at install were noticed by 17 % of people, and 3 % understood them.</span><span class="so">So ask when the app needs it, on its window, with a preview of what would leave.</span></div>
+    <div class="card"><strong>Repeated warnings stop being seen</strong><span class="src">Anderson et al., CHI 2015</span><span class="says">The brain habituates to the same warning after a few exposures; warnings that change keep attention longer.</span><span class="so">So prompts stay rare (5 minutes kept, answers remembered, two noes end it), and the unverified one looks different.</span></div>
+    <div class="card"><strong>Draw the eye to what matters</strong><span class="src">Bravo-Lillo et al., SOUPS 2013</span><span class="says">Attractors that make people look at the key field of a security dialog raise the chance it is read.</span><span class="so">So who asks comes first, in its own box, amber when nobody can vouch for it.</span></div>
+    <div class="card"><strong>Context decides</strong><span class="src">Wijesekera et al., USENIX Security 2015</span><span class="says">Whether people would allow a request depended on whether the app was in use and visible when it asked.</span><span class="so">So an app in the background gets a notification, not a prompt over what you are doing.</span></div>
+  </section>
+
+  <section class="panel" aria-label="Decisions">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Decisions · continue the log on board 05</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:6%">#</th><th scope="col" style="width:50%">Decision</th><th scope="col" style="width:30%">Because</th><th scope="col" style="width:14%">Status</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">D48</th><td>Administrator prompts are drawn by the shell over a dim no app can draw on, keep the asking window lit and ringed, and name the app from its signed package; anything else is unverified, Cancel by default</td><td>A look-alike cannot ask; who asks is proved</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D49</th><td>The prompt says the change in words with Details for the action and command; a password or fingerprint each time, 5 minutes kept on request for one signed app and marked; three wrong tries wait 30 s; never on the lock screen</td><td>Habituation; guessing made slow</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D50</th><td>Camera, microphone, screen and location are asked by portal prompts on the asking window, with a preview; once, always or not; location approximate first; the screen picked every time; background apps notify; two noes end the asking</td><td>Felt 2012, Wijesekera 2015</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D51</th><td>Anything in use is marked in the top bar while it lasts, with Stop one click away; sharing holds notifications and covers password fields and system prompts in the shared picture</td><td>Nothing private reaches someone else’s screen</td><td style="color:#F5B83D">Proposed</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
