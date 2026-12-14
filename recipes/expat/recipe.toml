@@ -1,0 +1,24 @@
+name = "expat"
+version = "2.11.0"
+depends = ["glibc"]
+# An XML parser: dbus-broker's launcher reads the bus configuration with it.
+build = '''
+. "$TOOLCHAIN_ENV"
+./configure $HOST_ARGS --build="$(gcc -dumpmachine)" \
+    --disable-static --without-docbook --without-xmlwf \
+    --without-examples --without-tests
+make -j"$JOBS"
+make install DESTDIR="$DESTDIR"
+find "$DESTDIR" -name '*.la' -delete
+rm -rf "$DESTDIR/usr/share/doc" "$DESTDIR/usr/share/man" "$DESTDIR/usr/lib/cmake"
+test -e "$DESTDIR/usr/lib/pkgconfig/expat.pc"
+file -L "$DESTDIR/usr/lib/libexpat.so.1" | grep -q 'x86-64'
+'''
+
+# The release asset on GitHub. Its sha256 is the digest GitHub records for it,
+# and its detached signature (expat-2.11.0.tar.xz.asc) verified in the toolbox
+# as a good signature by Sebastian Pipping, expat's maintainer (primary key
+# 3176EF7DB2367F1FCA4F306B1F9B0E909AF37285).
+[source]
+url = "https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.xz"
+sha256 = "61e7614b602201c28a189dafee78f5bceaee192bbde46a930752ff09cf5542fa"

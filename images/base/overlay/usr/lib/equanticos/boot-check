@@ -30,6 +30,13 @@ if [ -e /etc/equanticos/expect-disk ]; then
     facts=" usr=$usr_fs:$usr_slot root=$root_fs loader=$loader"
 fi
 
+# Every image with systemd has a system bus, and logind on it.
+bus="$(systemctl is-active dbus-broker.service)"
+logind="$(systemctl is-active systemd-logind.service)"
+[ "$bus" = active ] || problems="$problems bus-${bus:-unknown}"
+[ "$logind" = active ] || problems="$problems logind-${logind:-unknown}"
+facts="$facts bus=$bus logind=$logind"
+
 if [ -e /etc/equanticos/expect-network ]; then
     # DHCP finishes on its own time, after the boot; give it a moment.
     address=""
