@@ -3,7 +3,7 @@
 ## 1. The build gets CMake
 
 - [ ] 1.1 The toolbox installs Debian's `cmake`
-- [ ] 1.2 forge writes a CMake toolchain file and exports `CMAKE_TOOLCHAIN_FILE`. Verify: the `llvm` recipe builds with it and its library is x86-64
+- [ ] 1.2 forge writes a CMake toolchain file and exports its path as `CMAKE_CROSS_TOOLCHAIN`. Verify: the `llvm` recipe builds with it and its library is x86-64
 
 ## 2. LLVM
 
@@ -13,7 +13,8 @@
 ## 3. Mesa with llvmpipe
 
 - [ ] 3.1 Mesa built with `-Dgallium-drivers=llvmpipe` and LLVM shared, through the copied `llvm-config`. Verify: the recipe fails unless `llvm-config` reports 23.1.7, shared mode, RTTI and X86, and unless libgallium needs `libLLVM` and carries llvmpipe
-- [ ] 3.2 The desktop test waits for `renderer=gles:llvmpipe` and for the GL client's `renderer=llvmpipe`; the screen checks are unchanged. Verify: `./eqos test desktop` passes; with softpipe built instead it fails on the renderer
+- [ ] 3.2 The compositor waits on a frame's sync point when `needs_sync()` says KMS cannot. Verify: without it, the GL window never reaches the screen (screen step 6 reads the window under it); with it, the test passes
+- [ ] 3.3 The desktop test waits for `renderer=gles:llvmpipe` and for the GL client's `renderer=llvmpipe`; the screen checks are unchanged. Verify: `./eqos test desktop` passes; with softpipe built instead it fails on the renderer
 
 ## 4. Images hold x86_64 code only
 

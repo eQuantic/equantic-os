@@ -40,10 +40,24 @@ guide names: a linker picking the toolbox's own libraries.
 
 forge writes a CMake toolchain file beside the Meson cross file: the system and processor, the
 x86_64 compilers with the sysroot, and find-root modes that search the sysroot for libraries and
-headers and the build machine for programs. Recipes pass it with `-DCMAKE_TOOLCHAIN_FILE`, as they
-pass `--cross-file`. The toolbox gains Debian's `cmake`.
+headers and the build machine for programs. Its path is exported as `CMAKE_CROSS_TOOLCHAIN`, and
+recipes pass it with `-DCMAKE_TOOLCHAIN_FILE`, as they pass `--cross-file`: exported under CMake's
+own name, CMake would read it from the environment and a tool built for the build machine
+(`llvm-native`) would be cross-compiled by mistake. The toolbox gains Debian's `cmake`.
 
-## 5. Proving it
+## 5. A frame is drawn before it is shown
+
+Smithay's DrmCompositor hands a frame's fence to KMS through `IN_FENCE_FD` when the plane takes one,
+and leaves the waiting to the caller otherwise: `RenderFrameResult::needs_sync()` says so, and
+Smithay's own `DrmOutput` then waits on the frame's sync point before committing. Our compositor
+called `queue_frame` directly and skipped that wait. softpipe hid it, because it draws synchronously;
+llvmpipe rasterises in threads, virtio-gpu has no `IN_FENCE_FD`, and its writes to a dumb buffer
+carry no fence the kernel could wait on. The first boot with llvmpipe showed it: the GL client's
+buffer arrived right (its middle read `d1 6f 1f 00` in the compositor), the renderer drew its texture,
+and the screen kept the window under it. The compositor now waits when `needs_sync()` asks it to,
+which on hardware with fences is never.
+
+## 6. Proving it
 
 The compositor reports the first word of `GL_RENDERER`, and the desktop test now waits for
 `renderer=gles:llvmpipe`; the GL client prints the whole string (`llvmpipe (LLVM 23.1.7, ...)`), and
