@@ -123,7 +123,10 @@ pixels around each action:
 
 `boot-check` reports the client's side: `close=received` once the dma-buf client has exited on its
 close, and `maximise=restored` once the software client has drawn at the maximised size and back at
-its own. The boot passes only with both.
+its own, and the compositor has shown it restored. The boot passes only with both. `boot-check`
+cannot read the console, so in a test boot the compositor also writes its facts to `marks` in its
+runtime directory. Without that wait, `boot-check` saw the client's line, ended the client and
+reported the boot before the screen had shown the window back, and the restore step never came.
 
 ## 10. forge: dragging and double-clicking
 

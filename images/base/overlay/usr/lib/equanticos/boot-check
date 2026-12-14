@@ -83,11 +83,15 @@ if [ -e /etc/equanticos/expect-desktop ] && grep -qw equanticos.test=1 /proc/cmd
         sleep 1
     done
     grep -q '^EQUANTICOS_DMABUF_CLOSED' /run/equanticos-probe-dmabuf.log && close=received
-    # The software client draws at the maximised size, then back at its own:
-    # it only reports a size that differs from the one before.
+    # The software client draws at the maximised size, then back at its own
+    # (it only reports a size that differs from the one before), and the
+    # compositor shows it restored. Its facts reach a file in its runtime
+    # directory as well as the console; without waiting for that one, the
+    # client would be gone before the screen showed it back.
     maximise=none
     for _ in $(seq 60); do
-        if grep -q '^EQUANTICOS_CLIENT_RESIZED size=640x400$' /run/equanticos-probe-client.log; then
+        if grep -q '^EQUANTICOS_CLIENT_RESIZED size=640x400$' /run/equanticos-probe-client.log &&
+            grep -q '^EQUANTICOS_WINDOW_RESTORED app_id=eqos-probe-client ' /run/equanticos-desktop/marks; then
             maximise=restored
             break
         fi
