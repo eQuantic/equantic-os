@@ -103,7 +103,7 @@ fn build_one(repo: &Repo, layout: &Layout, recipe: &Recipe) -> Result<()> {
         unpack(&layout.package(repo, dep.name()), &sysroot)?;
     }
 
-    let (toolchain_env, meson_cross) = write_toolchain(&work, &sysroot)?;
+    let toolchain = write_toolchain(&work, &sysroot)?;
 
     let log_path = layout.logs.join(format!("{name}.log"));
     let log = File::create(&log_path)?;
@@ -118,8 +118,9 @@ fn build_one(repo: &Repo, layout: &Layout, recipe: &Recipe) -> Result<()> {
         .env("TARGET", TARGET)
         .env("CROSS_COMPILE", format!("{TARGET}-"))
         .env("JOBS", jobs.to_string())
-        .env("TOOLCHAIN_ENV", &toolchain_env)
-        .env("MESON_CROSS_FILE", &meson_cross)
+        .env("TOOLCHAIN_ENV", &toolchain.env)
+        .env("MESON_CROSS_FILE", &toolchain.meson)
+        .env("CMAKE_CROSS_TOOLCHAIN", &toolchain.cmake)
         .env("PKG_NAME", name)
         .env("PKG_VERSION", version)
         .stdin(Stdio::null())
@@ -165,11 +166,23 @@ fn build_one(repo: &Repo, layout: &Layout, recipe: &Recipe) -> Result<()> {
 /// Rust's name for TARGET.
 const RUST_TARGET: &str = "x86_64-unknown-linux-gnu";
 
-/// Writes the two ways a recipe can point a build system at the target and
-/// its sysroot: a shell file to `source` (autotools, plain make, cargo) and a
-/// meson cross file. They are opt-in, so the kernel's host tools keep finding
-/// the toolbox's own libraries.
-fn write_toolchain(work: &Path, sysroot: &Path) -> Result<(PathBuf, PathBuf)> {
+/// The files a recipe points a build system at to build for the target
+/// against its sysroot.
+struct Toolchain {
+    /// A shell file to `source`: autotools, plain make, cargo.
+    env: PathBuf,
+    /// A Meson cross file.
+    meson: PathBuf,
+    /// A CMake toolchain file.
+    cmake: PathBuf,
+}
+
+/// Writes the ways a recipe can point a build system at the target and its
+/// sysroot. They are opt-in, so the kernel's host tools keep finding the
+/// toolbox's own libraries: the CMake file is exported as
+/// CMAKE_CROSS_TOOLCHAIN, never as CMAKE_TOOLCHAIN_FILE, which CMake would
+/// read from the environment on its own.
+fn write_toolchain(work: &Path, sysroot: &Path) -> Result<Toolchain> {
     let sysroot = sysroot.display();
     let pkg_libdir = format!("{sysroot}/usr/lib/pkgconfig:{sysroot}/usr/share/pkgconfig");
     let env_path = work.join("toolchain.env");
@@ -215,7 +228,28 @@ fn write_toolchain(work: &Path, sysroot: &Path) -> Result<(PathBuf, PathBuf)> {
              endian = 'little'\n"
         ),
     )?;
-    Ok((env_path, meson_path))
+    let cmake_path = work.join("toolchain.cmake");
+    fs::write(
+        &cmake_path,
+        format!(
+            "set(CMAKE_SYSTEM_NAME Linux)\n\
+             set(CMAKE_SYSTEM_PROCESSOR x86_64)\n\
+             set(CMAKE_SYSROOT \"{sysroot}\")\n\
+             set(CMAKE_C_COMPILER {TARGET}-gcc)\n\
+             set(CMAKE_CXX_COMPILER {TARGET}-g++)\n\
+             set(CMAKE_AR {TARGET}-ar)\n\
+             set(CMAKE_RANLIB {TARGET}-ranlib)\n\
+             set(CMAKE_STRIP {TARGET}-strip)\n\
+             set(CMAKE_FIND_ROOT_PATH \"{sysroot}\")\n\
+             set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)\n\
+             set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)\n\
+             set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)\n\
+             set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)\n\
+             set(ENV{{PKG_CONFIG_SYSROOT_DIR}} \"{sysroot}\")\n\
+             set(ENV{{PKG_CONFIG_LIBDIR}} \"{pkg_libdir}\")\n"
+        ),
+    )?;
+    Ok(Toolchain { env: env_path, meson: meson_path, cmake: cmake_path })
 }
 
 /// Downloads a source tarball once and refuses it unless its sha256 matches.

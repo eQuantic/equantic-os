@@ -15,7 +15,7 @@ use smithay::{
         },
         drm::{
             DrmDevice, DrmDeviceFd, DrmEvent, DrmNode, NodeType,
-            compositor::{DrmCompositor, FrameFlags},
+            compositor::{DrmCompositor, FrameFlags, PrimaryPlaneElement},
             exporter::gbm::GbmFramebufferExporter,
         },
         egl::{EGLContext, EGLDisplay},
@@ -45,7 +45,7 @@ pub struct Screen {
     pub renderer: GlesRenderer,
     /// e.g. "Virtual-1"
     pub connector_name: String,
-    /// What draws: "gles:<GL_RENDERER>", e.g. "gles:softpipe".
+    /// What draws: "gles:<GL_RENDERER>", e.g. "gles:llvmpipe".
     pub renderer_name: String,
     pub mode: Mode,
     /// The device clients should allocate their buffers on: the render
@@ -196,6 +196,17 @@ impl Screen {
             .map_err(|e| format!("render: {e}"))?;
         if frame.is_empty {
             return Ok(false);
+        }
+        // When KMS cannot wait for the frame's fence itself, wait for it here, as Smithay's own
+        // DrmOutput does: virtio-gpu takes no IN_FENCE_FD, and a software renderer's writes carry no
+        // fence the kernel could see. llvmpipe rasterises in threads, so a frame queued before they
+        // finish reaches the screen with the regions they had not written yet.
+        if frame.needs_sync() {
+            if let PrimaryPlaneElement::Swapchain(element) = &frame.primary_element {
+                if let Err(e) = element.sync.wait() {
+                    tracing::warn!("waiting for the frame to be drawn: {e:?}");
+                }
+            }
         }
         self.compositor.queue_frame(()).map_err(|e| format!("queue: {e}"))?;
         self.in_flight = true;

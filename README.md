@@ -53,9 +53,10 @@ stored by their build keys, so a worktree reuses everything already built.
 3. The build script runs in a scratch tmpfs with a **sysroot** holding every
    dependency, so it compiles against what we built, not the toolbox's
    libraries. It gets `SRC`, `SYSROOT`, `DESTDIR`, `FILES`, `TARGET`,
-   `CROSS_COMPILE` and `JOBS`, plus two opt-in ways to aim a build system at
+   `CROSS_COMPILE` and `JOBS`, plus three opt-in ways to aim a build system at
    the target and the sysroot: `. "$TOOLCHAIN_ENV"` (sets `CC`, pkg-config and
-   `HOST_ARGS` for autotools) and `--cross-file "$MESON_CROSS_FILE"` (meson).
+   `HOST_ARGS` for autotools), `--cross-file "$MESON_CROSS_FILE"` (meson) and
+   `-DCMAKE_TOOLCHAIN_FILE="$CMAKE_CROSS_TOOLCHAIN"` (CMake).
 4. What it installs into `DESTDIR` becomes `out/pkgs/<name>-<key>.tar.zst`.
    Packages are tarballs because the host volume may be case-insensitive and
    the kernel headers are not.
@@ -155,9 +156,12 @@ drives the display through KMS and draws with OpenGL ES through Mesa's GBM and
 EGL (Smithay's `DrmCompositor` and `GlesRenderer`), reads input through
 libinput, keymaps through xkbcommon, and gets its devices from libseat.
 
-Mesa is built with softpipe only for now: on a display no GPU driver claims
-(QEMU's virtio-gpu), GBM falls back to `kms_swrast`, which draws with softpipe,
-so the GPU path runs in every test. llvmpipe and radeonsi come later.
+Mesa is built with llvmpipe, on LLVM built from source (`recipes/llvm`): on a
+display no GPU driver claims (QEMU's virtio-gpu), GBM falls back to
+`kms_swrast`, which draws with llvmpipe, so the GPU path runs in every test.
+radeonsi comes with real hardware. LLVM's cross build runs tools built for the
+build machine (`recipes/llvm-native`), which no image may ship: forge refuses
+an image that holds an ELF file for a machine other than x86-64.
 
 The compositor draws text with cosmic-text (shaping, layout and rasterising,
 in Rust), from the fonts under `/usr/share/fonts`. The desktop image ships
@@ -237,4 +241,6 @@ of them ships in the image.
 - Milestone 7a: the compositor draws text in Inter, checked against a
   reference picture.
 
-Next: llvmpipe, then the shell.
+- Milestone 7b: Mesa draws with llvmpipe, on LLVM 23 built from source.
+
+Next: the shell.

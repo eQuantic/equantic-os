@@ -6,7 +6,7 @@ kernel = "linux"
 # handing over a dma-buf (linux-dmabuf), one drawing with OpenGL ES (EGL).
 packages = [
     "filesystem", "glibc", "gcc-runtime", "util-linux", "busybox", "systemd",
-    "zlib", "libdrm", "libffi", "wayland", "mesa", "font-inter",
+    "zlib", "libdrm", "libffi", "wayland", "llvm", "mesa", "font-inter",
     "libevdev", "mtdev", "libinput", "libxkbcommon", "xkeyboard-config", "seatd",
     "eqos-desktop", "eqos-probes",
 ]
@@ -15,7 +15,11 @@ cmdline = "console=ttyS0 panic=-1"
 strip_dev = true
 
 [test]
-pass = "EQUANTICOS_BOOT_OK"
+# The end of EQUANTICOS_BOOT_OK's line: the click reached the GL client, which
+# drew with llvmpipe. boot-check reports the renderer once the client exits,
+# so the check does not depend on whether the client's lines or the
+# compositor's reach the console first.
+pass = "desktop=click-received gl=llvmpipe"
 fail = [
     "EQUANTICOS_BOOT_FAIL", "EQUANTICOS_CLIENT_FAIL", "EQUANTICOS_GL_FAIL", "EQUANTICOS_DMABUF_FAIL",
     "panicked at",
@@ -24,7 +28,8 @@ fail = [
 timeout_secs = 300
 cmdline = "equanticos.test=1"
 
-# The compositor draws with OpenGL ES (Mesa), never anything else. It shows
+# The compositor draws with OpenGL ES (Mesa), never anything else, and in
+# QEMU, where no GPU driver claims the display, through llvmpipe. It shows
 # three windows centred on the desktop, each on top of the one before: the
 # software client's 640x400 green one, the dma-buf client's 480x300 lime one
 # and the GL client's 320x200 blue one. The test reads all of them back from
@@ -32,7 +37,7 @@ cmdline = "equanticos.test=1"
 # then clicks, and the click must reach the GL client.
 
 [[test.display]]
-wait = "socket=wayland-0 renderer=gles:"
+wait = "socket=wayland-0 renderer=gles:llvmpipe"
 
 # The label on the desktop, in Inter: the font system must have chosen Inter, and the region around
 # the label must match the reference picture, so another string, size or face fails.

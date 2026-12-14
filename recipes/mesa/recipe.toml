@@ -1,18 +1,38 @@
 name = "mesa"
 version = "26.3.2"
-depends = ["glibc", "gcc-runtime", "zlib", "libdrm", "systemd", "wayland", "wayland-protocols"]
-# GBM, EGL and OpenGL ES, with softpipe for software rendering: on a display
+depends = [
+    "glibc", "gcc-runtime", "zlib", "libdrm", "systemd", "wayland", "wayland-protocols",
+    "llvm", "llvm-native",
+]
+# GBM, EGL and OpenGL ES, with llvmpipe for software rendering: on a display
 # no GPU driver claims (QEMU's virtio-gpu, for one), GBM falls back to
-# kms_swrast, which draws with softpipe into dumb buffers. llvmpipe (faster,
-# needs LLVM) and radeonsi (AMD, needs real hardware to prove) come later.
+# kms_swrast, which draws with llvmpipe into dumb buffers. llvmpipe compiles
+# shaders to x86_64 code with LLVM (the llvm recipe, linked shared). radeonsi
+# (AMD, needs real hardware to prove) comes later.
 # Platforms: GBM and surfaceless for the compositor, Wayland for its clients.
 build = '''
-meson setup build --cross-file "$MESON_CROSS_FILE" \
+# Mesa finds LLVM only through llvm-config, and the x86_64 one cannot run here.
+# llvm-native's can, and copied into the sysroot's /usr/bin it reports the
+# sysroot's headers and libLLVM, because it derives its paths from where it is.
+config="$SYSROOT/usr/bin/llvm-config"
+install -Dm755 "$SYSROOT/usr/lib/llvm-native/bin/llvm-config" "$config"
+# Fail loudly: it must describe the x86_64 LLVM this recipe links, which
+# llvm-native was configured to match.
+test "$("$config" --version)" = 23.1.7
+test "$("$config" --shared-mode)" = shared
+test "$("$config" --has-rtti)" = YES
+test "$("$config" --targets-built)" = X86
+test "$("$config" --libdir)" = "$SYSROOT/usr/lib"
+cp "$MESON_CROSS_FILE" cross.ini
+sed -i "/^\[binaries\]/a llvm-config = '$config'" cross.ini
+grep -qx "llvm-config = '$config'" cross.ini
+
+meson setup build --cross-file cross.ini \
     --prefix=/usr --libdir=lib --buildtype=release -Db_ndebug=true \
-    -Dplatforms=wayland -Dgallium-drivers=softpipe -Dvulkan-drivers= \
+    -Dplatforms=wayland -Dgallium-drivers=llvmpipe -Dvulkan-drivers= \
     -Degl=enabled -Dgbm=enabled -Dgles2=enabled -Dgles1=disabled -Dopengl=false \
     -Dglx=disabled -Dglvnd=disabled \
-    -Dllvm=disabled -Dshared-llvm=disabled -Damd-use-llvm=false -Ddraw-use-llvm=false \
+    -Dllvm=enabled -Dshared-llvm=enabled -Damd-use-llvm=false -Ddraw-use-llvm=true \
     -Dexpat=disabled -Dxmlconfig=disabled -Dzstd=disabled -Dzlib=enabled \
     -Dvalgrind=disabled -Dlibunwind=disabled -Dlmsensors=disabled \
     -Ddisplay-info=disabled -Dspirv-tools=disabled -Dmicrosoft-clc=disabled \
@@ -28,11 +48,16 @@ ${CROSS_COMPILE}readelf -d "$DESTDIR/usr/lib/libEGL.so.1" | grep -q 'Shared libr
 for lib in libEGL.so.1 libgbm.so.1 libGLESv2.so.2 "libgallium-$PKG_VERSION.so" gbm/dri_gbm.so; do
     test -e "$DESTDIR/usr/lib/$lib"
 done
-# Fail loudly: without kms_swrast and softpipe, GBM has nothing to draw with
-# on a display no GPU driver claims, and EGL fails only at run time.
+# Fail loudly: without kms_swrast and llvmpipe, GBM has nothing to draw with
+# on a display no GPU driver claims, and EGL fails only at run time. llvmpipe
+# draws with the shared libLLVM, which the image must ship. (Through files:
+# `cmd | grep -q` can fail on SIGPIPE under pipefail.)
 gallium="$DESTDIR/usr/lib/libgallium-$PKG_VERSION.so"
 grep -aq dri_swrast_kms_init_screen "$gallium"
-grep -aqx softpipe <(strings "$gallium")
+strings "$gallium" > gallium-strings
+grep -qx llvmpipe gallium-strings
+${CROSS_COMPILE}readelf -d "$gallium" > gallium-dynamic
+grep -q 'Shared library: \[libLLVM.so.23.1\]' gallium-dynamic
 '''
 
 # archive.mesa3d.org publishes a detached signature; it verified as a good
