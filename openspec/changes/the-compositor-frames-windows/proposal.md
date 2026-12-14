@@ -42,6 +42,9 @@ needs.
     `decoration=server` or `decoration=client`.
 - **forge's display steps can drag and double-click**: `drag_to` presses the left button at the
   pointer, moves it in steps and releases it, and `clicks = 2` clicks twice.
+- **QEMU's virtio tablet is a virtual device to libinput**, as spice's tablet already is, so its
+  buttons are not debounced. Debouncing a button that cannot bounce lost the second click of every
+  double-click the test sent, whenever the compositor read the events late.
 
 Parts reached:
 
@@ -50,6 +53,7 @@ Parts reached:
 - the three probe clients, which ask for a frame, close when asked, and the software one, which
   redraws at the size it is given;
 - `boot-check`, which reports the close and the restore;
+- the `libinput` recipe, which installs one quirk of ours;
 - the desktop image's test and its reference pictures;
 - forge (`image.rs` and `display.rs`).
 

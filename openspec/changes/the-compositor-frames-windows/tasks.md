@@ -3,6 +3,7 @@
 ## 1. forge drags and double-clicks
 
 - [ ] 1.1 A display step accepts `drag_to` and `clicks`, and sends a press, motion in steps and a release, or the clicks. Verify: forge's unit tests parse both; the desktop test's drag moves the GL window
+- [ ] 1.2 libinput treats QEMU's virtio tablet as virtual, so its buttons are not debounced. Verify both ways: without the quirk the compositor sees one press of the test's double-click and the boot fails with `maximise=none`; with it, the window is restored
 
 ## 2. The frame's picture
 

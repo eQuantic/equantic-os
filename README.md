@@ -72,7 +72,7 @@ refuses a package that ships any of them as a real directory.
 | `minimal` | a busybox shell script | `/init` runs glibc itself |
 | `base` | systemd | `systemctl is-system-running --wait` says `running`: no unit failed |
 | `disk` | systemd, from a GPT disk via UEFI | as `base`, plus `/usr` is erofs from a usr slot, root is ext4, systemd-boot booted it and DHCP gave an address; then its update scenarios |
-| `desktop` | systemd | as `base`, plus the compositor draws with OpenGL ES and shows three clients' windows (wl_shm, linux-dmabuf, EGL), the pointer the test moves, and passes the test's click to the EGL client, each read back from the screen |
+| `desktop` | systemd | as `base`, plus the compositor draws with OpenGL ES and shows three clients' windows (wl_shm, linux-dmabuf, EGL) in its frames, the pointer the test moves, passes the test's click to the EGL client, and moves, closes, maximises and restores windows through their bars, each read back from the screen |
 
 `base` masks two things for now: `getty.target` (there is no `agetty` yet; a
 root shell on the serial console stands in, outside test boots) and
@@ -169,6 +169,15 @@ Inter (`recipes/font-inter`), the typeface the design system names for the
 interface, and the compositor's first text is a label, "eQuanticOS", at the
 bottom left of the desktop.
 
+A window whose client asks for it through xdg-decoration gets the system's
+frame: the compact titlebar of the design canvas (boards 02 and 03), with the
+title in Inter centred on the window and close, minimise and maximise on the
+left, drawn by `desktop/chrome` (pictures painted on the CPU, tested on the
+build machine). Dragging the bar moves the window, a double-click or the
+maximise control fills the screen and restores it, and close asks the client
+to close. Minimise is drawn disabled until the dock exists. A client that does
+not ask draws its own frame, as the protocol says.
+
 Clients draw in software (wl_shm), hand over dma-bufs (linux-dmabuf, which
 the compositor imports into OpenGL ES), or draw with EGL through Mesa's
 Wayland platform (libwayland 1.26). In QEMU, Mesa's EGL clients fall back to
@@ -183,11 +192,16 @@ label drawn in Inter with its region matching `images/desktop/golden/label.ppm`
 drives it like a person would. `boot-check` starts three Wayland clients, each
 window centred on top of the one before: `probe-client` (wl_shm, 640x400
 green), `probe-dmabuf` (linux-dmabuf, 480x300 lime) and `probe-gl` (EGL and
-OpenGL ES, 320x200 blue), which waits for a click. forge reads the screen back through QMP's `screendump`
-and checks the desktop and the window, moves the pointer through QEMU's
-virtio tablet and checks the arrow under it, clicks, and the click must reach
-the GL client (`[[test.display]]` in `images/desktop/image.toml`). The last
-screenshot stays in `out/images/desktop/`.
+OpenGL ES, 320x200 blue), which waits for a click. Each asks for the
+compositor's frame. forge reads the screen back through QMP's `screendump` and
+checks the desktop, the windows and their bars (two more reference pictures,
+the active bar and an inactive one), moves the pointer through QEMU's virtio
+tablet and checks the arrow under it, drags the GL window by its bar, clicks,
+and the click must reach the GL client. It then closes the dma-buf window
+through its close control, maximises the software window and restores it with
+a double-click on its bar, and `boot-check` must report that each client
+received what it was sent (`[[test.display]]` in `images/desktop/image.toml`).
+The last screenshot stays in `out/images/desktop/`.
 
 Recipes can build from this repository instead of a download (`local =
 "desktop"`); Rust builds cross-compile against the target's standard library,
@@ -243,4 +257,8 @@ of them ships in the image.
 
 - Milestone 7b: Mesa draws with llvmpipe, on LLVM 23 built from source.
 
-Next: the shell.
+- Milestone 8a: windows get the system's frame: a titlebar whose controls
+  close, maximise and restore, and which moves the window.
+
+Next: the rest of the shell (the top bar, the dock, the launcher), and
+sessions through logind.

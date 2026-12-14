@@ -134,3 +134,20 @@ A display step already moves the pointer and clicks. It gains two things:
 
 QEMU's absolute pointer makes each position exact, and the guest's libinput turns the events into
 motion and button events as it would for a tablet.
+
+## 11. A virtual tablet's buttons are not debounced
+
+libinput debounces mouse buttons: a release followed by a press within 25 ms is taken for a worn
+switch bouncing, and both are dropped. It does not debounce virtual devices, which cannot bounce, and
+it ships a quirk marking spice's tablet as one. QEMU's virtio tablet, the pointer of every test boot,
+is just as virtual but has no quirk, so its buttons were debounced.
+
+In QEMU, drawing a frame with llvmpipe on emulated CPUs can keep the compositor from reading input
+for a few hundred milliseconds. libinput then reads a double-click's events at once, after its
+timer should have fired, and drops the release and the second press as a bounce. The compositor saw
+one press, though the kernel had stamped the events 50, 150 and 50 ms apart.
+
+The `libinput` recipe installs `30-vendor-qemu-virtio.quirks`, marking `QEMU Virtio Tablet` with
+`AttrIsVirtual=1`, as upstream's `30-vendor-qemu.quirks` does for spice. It is a fact about the
+device, so it ships with libinput rather than in a test's overlay. forge also holds each click 50 ms
+and spaces the two clicks of a double-click 150 ms, as a hand would.
