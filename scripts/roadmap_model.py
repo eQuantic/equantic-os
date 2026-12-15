@@ -636,17 +636,32 @@ class Sprint:
 
 
 def calendar(existing: list, until: dt.date, since: dt.date | None = None) -> list:
-    """The board's sprints in order, with sprints of SPRINT_DAYS added on the same grid before them until
-    the first holds `since`, the project's first day, and after them until the last holds `until`, all
-    named Sprint N from the first. The project is older than its board: Sprint 1 is the project's."""
+    """The board's sprints in order, on their own grid, from the one holding `since`, the project's
+    first day, to the one holding `until`, all named Sprint N from the first: Sprint 1 is the project's.
+    A board younger than the project gets sprints of SPRINT_DAYS added before its first; one whose
+    sprints began before the project loses those, which held none of its work."""
     found = sorted(existing, key=lambda s: s.start)
     if not found:
         return found
     while since and found[0].start > since:
         found.insert(0, Sprint("", found[0].start - dt.timedelta(days=SPRINT_DAYS)))
+    while since and found[-1].end < since:
+        found.append(Sprint("", found[-1].end + dt.timedelta(days=1)))
+    if since:
+        found = [s for s in found if s.end >= since]
     while found[-1].end < until:
         found.append(Sprint("", found[-1].end + dt.timedelta(days=1)))
     return [replace(s, title=f"Sprint {k + 1}") for k, s in enumerate(found)]
+
+
+def calendar_changes(held: list, wanted: list) -> list:
+    """What the board's sprints, `held`, must become to be `wanted`: a sprint renamed, one it does not
+    have yet, and one it has that is not wanted, which the board drops when it is given the list."""
+    titles = {s.id: s.title for s in held}
+    kept = {s.id for s in wanted if s.id}
+    return ([f"{titles[s.id]} → {s.title}" if s.id else f"{s.title} from {s.start}"
+             for s in wanted if s.id is None or titles.get(s.id) != s.title]
+            + [f"{s.title} from {s.start} taken away" for s in held if s.id not in kept])
 
 
 def sprinted(issues: dict) -> list:

@@ -162,6 +162,16 @@ def sizes(numbers: list) -> dict:
     return found
 
 
+def first_day(ref: str = "origin/main") -> dt.date | None:
+    """The day of the first commit on main, from this clone's history, fetched first: the project's
+    first day. None outside a clone of the repository."""
+    subprocess.run(["git", "fetch", "--quiet", "origin", "main"], capture_output=True)
+    log = subprocess.run(["git", "log", "--first-parent", "--reverse", "--format=%cd", "--date=short", ref],
+                         capture_output=True, text=True, encoding="utf-8")
+    first = log.stdout.split("\n", 1)[0].strip() if log.returncode == 0 else ""
+    return dt.date.fromisoformat(first) if first else None
+
+
 def lines_on_main(ref: str = "origin/main") -> dict:
     """The lines a person wrote on main each day, from this clone's history: every change main took,
     as a direct commit or a merged pull request, on the day it landed, the files a tool writes left
