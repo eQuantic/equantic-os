@@ -124,6 +124,8 @@ impl State {
         let location = pointer.current_location();
         match self.hit(location) {
             Some(Hit::Client(window, ..)) => self.focus_window(Some(&window), serial),
+            // The top bar keeps the keyboard where it is: its menus act on the active app.
+            Some(Hit::TopBar) => {}
             None => self.focus_window(None, serial),
             Some(Hit::Bar(window, control)) => {
                 self.focus_window(Some(&window), serial);

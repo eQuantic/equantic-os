@@ -7,6 +7,7 @@ use crate::{
     marks,
     screen::Screen,
     text,
+    topbar::{self, TopBar},
 };
 use eqos_chrome::{Text, bar, text::Style};
 use smithay::{
@@ -76,6 +77,8 @@ const DOUBLE_CLICK_PX: f64 = 4.0;
 pub enum Hit {
     /// A window's bar, and the control whose target is there.
     Bar(Window, Option<Control>),
+    /// The top bar.
+    TopBar,
     /// A client's surface, and where the surface's origin is.
     Client(Window, WlSurface, Point<f64, Logical>),
 }
@@ -135,6 +138,9 @@ pub struct State {
     in_flight: Option<Shown>,
     /// What was last reported of each window.
     reported: HashMap<WlSurface, Report>,
+    /// The top bar, and what was last reported of it: the app's name and the clock.
+    top_bar: TopBar,
+    reported_top: Option<(String, String)>,
     /// Pointer motion from input since the last reported position.
     pub pointer_moved: bool,
     ready: bool,
@@ -162,6 +168,8 @@ struct Shown {
     /// The window being dragged then: its place is reported when the drag ends.
     moving: Option<WlSurface>,
     pointer: Option<Point<i32, Logical>>,
+    /// The top bar's app name and clock.
+    top: Option<(String, String)>,
 }
 
 impl State {
@@ -193,7 +201,7 @@ impl State {
         seat.add_pointer();
 
         let mut fonts = Text::new(text::FONTS);
-        let style = Style { family: "Inter", weight: eqos_chrome::text::Weight::SEMIBOLD, size: 20.0, rgb: [0xff; 3] };
+        let style = Style { family: "Inter", weight: eqos_chrome::text::Weight::SEMIBOLD, size: 20.0, rgb: [0xff; 3], tabular: false };
         let label = text::label(&mut fonts, LABEL, style);
         // The label's picture has a margin of its own (text::PAD): the text, not the picture, sits
         // LABEL_MARGIN from the edges.
@@ -208,6 +216,7 @@ impl State {
 
         let handle = event_loop.handle();
         let listener = ListeningSocketSource::with_name(socket_name)?;
+        topbar::watch_clock(&handle)?;
         handle.insert_source(listener, |stream, _, state| {
             if let Err(e) = state.display.insert_client(stream, Arc::new(ClientState::default())) {
                 tracing::warn!("client refused: {e}");
@@ -254,6 +263,8 @@ impl State {
             laid_out_maximised: HashSet::new(),
             in_flight: None,
             reported: HashMap::new(),
+            top_bar: TopBar::new(),
+            reported_top: None,
             pointer_moved: false,
             ready: false,
         })
@@ -279,6 +290,7 @@ impl State {
     fn draw(&mut self) -> Result<(), Box<dyn Error>> {
         self.redraw = false;
         self.update_frames();
+        self.update_top_bar();
         let pointer = self.seat.get_pointer().expect("added in new");
         let location = pointer.current_location();
         let renderer = &mut self.screen.renderer;
@@ -301,7 +313,17 @@ impl State {
             Kind::Unspecified,
         )?;
 
-        let mut elements = vec![FrameElement::Memory(cursor)];
+        // Above every window, below the pointer.
+        let top_bar = MemoryRenderBufferRenderElement::from_buffer(
+            renderer,
+            (0.0, 0.0),
+            &self.top_bar.buffer,
+            None,
+            None,
+            None,
+            Kind::Unspecified,
+        )?;
+        let mut elements = vec![FrameElement::Memory(cursor), FrameElement::Memory(top_bar)];
         for window in self.space.elements().rev() {
             let Some(loc) = self.space.element_location(window) else { continue };
             let geometry = window.geometry();
@@ -337,7 +359,8 @@ impl State {
 
         let pointer = self.pointer_moved.then(|| location.to_i32_round());
         self.pointer_moved = false;
-        let shown = Shown { windows: self.snapshot(), moving: self.moving.clone(), pointer };
+        let top = self.top_bar.look().map(|l| (l.app.clone(), l.clock.clone()));
+        let shown = Shown { windows: self.snapshot(), moving: self.moving.clone(), pointer, top };
         if self.screen.draw(&elements, DESKTOP)? {
             self.in_flight = Some(shown);
         } else {
@@ -347,6 +370,17 @@ impl State {
             self.send_frames();
         }
         Ok(())
+    }
+
+    /// Brings the top bar up to the active window and the clock.
+    fn update_top_bar(&mut self) {
+        let focus = self.seat.get_keyboard().and_then(|k| k.current_focus());
+        let app = match focus.filter(|s| self.placed.contains(s)) {
+            Some(surface) => self.top_bar.app_name(&app_id(&surface), &title(&surface)),
+            None => String::new(),
+        };
+        let look = topbar::Look { width: self.screen.mode.size.w, app, clock: topbar::clock_now() };
+        self.top_bar.update(look, &mut self.fonts);
     }
 
     /// Brings every frame up to its window: a frame for each placed window that wants one.
@@ -434,6 +468,12 @@ impl State {
                 marks::mark(&format!("EQUANTICOS_WINDOW_UNMAPPED app_id={}", before.app_id));
             }
         }
+        if shown.top.is_some() && shown.top != self.reported_top {
+            if let Some((app, clock)) = &shown.top {
+                marks::mark(&format!("EQUANTICOS_TOPBAR app=\"{app}\" clock=\"{clock}\""));
+            }
+            self.reported_top = shown.top;
+        }
         if let Some(p) = shown.pointer {
             marks::mark(&format!("EQUANTICOS_POINTER x={} y={}", p.x, p.y));
         }
@@ -498,13 +538,20 @@ impl State {
         self.focus_window(Some(window), SERIAL_COUNTER.next_serial());
     }
 
-    /// Where `window`'s content goes for the framed window, bar included, to be centred on the
-    /// screen, with its bar on the screen.
+    /// The screen less the top bar: where windows are placed, maximised and dragged.
+    fn screen_area(&self) -> Rectangle<i32, Logical> {
+        let screen = self.screen.mode.size;
+        Rectangle::new((0, topbar::HEIGHT).into(), (screen.w, screen.h - topbar::HEIGHT).into())
+    }
+
+    /// Where `window`'s content goes for the framed window, bar included, to be centred in the
+    /// screen's area below the top bar, with its own bar in that area.
     fn centred(&self, window: &Window) -> Point<i32, Logical> {
         let size = window.geometry().size;
         let top = if window.toplevel().is_some_and(frame::wanted) { BAR } else { 0 };
-        let screen = self.screen.mode.size;
-        ((screen.w - size.w) / 2, ((screen.h - size.h - top) / 2).max(0) + top).into()
+        let area = self.screen_area();
+        let y = area.loc.y + ((area.size.h - size.h - top) / 2).max(0) + top;
+        (area.loc.x + (area.size.w - size.w) / 2, y).into()
     }
 
     /// Raises `window` and gives it the keyboard, or takes the keyboard from every window. The active
@@ -534,6 +581,9 @@ impl State {
     /// What is under `pos`: windows from the top down, each window's bar before its content, so a
     /// position on a bar is never a window's below it.
     pub fn hit(&self, pos: Point<f64, Logical>) -> Option<Hit> {
+        if pos.y < f64::from(topbar::HEIGHT) {
+            return Some(Hit::TopBar);
+        }
         for window in self.space.elements().rev() {
             let Some(toplevel) = window.toplevel() else { continue };
             if !self.placed.contains(toplevel.wl_surface()) {
@@ -561,7 +611,7 @@ impl State {
     pub fn surface_under(&self, pos: Point<f64, Logical>) -> Option<(WlSurface, Point<f64, Logical>)> {
         match self.hit(pos)? {
             Hit::Client(_, surface, origin) => Some((surface, origin)),
-            Hit::Bar(..) => None,
+            Hit::Bar(..) | Hit::TopBar => None,
         }
     }
 
@@ -609,10 +659,10 @@ impl State {
         }
         let screen = self.screen.mode.size;
         let size = window.geometry().size;
-        let top = if window.toplevel().is_some_and(frame::wanted) { BAR } else { 0 };
+        let top = topbar::HEIGHT + if window.toplevel().is_some_and(frame::wanted) { BAR } else { 0 };
         let (left, right) = (KEEP - size.w, screen.w - KEEP);
         let x = to.x.clamp(left.min(right), right);
-        let y = to.y.clamp(top, screen.h - KEEP.min(screen.h));
+        let y = to.y.clamp(top, (screen.h - KEEP).max(top));
         self.space.map_element(window.clone(), (x, y), false);
         self.request_redraw();
     }
@@ -638,11 +688,12 @@ impl State {
         }
     }
 
-    /// Where a maximised window's content goes: the screen, below its bar when it has one.
+    /// Where a maximised window's content goes: the screen below the top bar, and below the
+    /// window's own bar when it has one.
     fn work_area(&self, window: &Window) -> Rectangle<i32, Logical> {
-        let screen = self.screen.mode.size;
+        let area = self.screen_area();
         let top = if window.toplevel().is_some_and(frame::wanted) { BAR } else { 0 };
-        Rectangle::new((0, top).into(), (screen.w, screen.h - top).into())
+        Rectangle::new((area.loc.x, area.loc.y + top).into(), (area.size.w, area.size.h - top).into())
     }
 
     /// Asks the client to fill the work area. The window moves there when the client takes the
