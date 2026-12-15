@@ -193,7 +193,7 @@ pub fn draw(look: &Look, text: &mut Text) -> Picture {
     let cluster_end = Control::Maximise.origin().0 + CONTROL + TITLE_GAP;
     let room = look.width - 2 * cluster_end;
     if room > 0 && !look.title.is_empty() {
-        let style = Style { family: TITLE_FAMILY, weight: Weight::SEMIBOLD, size: TITLE_SIZE, rgb: TITLE_RGB };
+        let style = Style { family: TITLE_FAMILY, weight: Weight::SEMIBOLD, size: TITLE_SIZE, rgb: TITLE_RGB, tabular: false };
         let title = text.render(&look.title, style, Some(room as f32));
         let (tw, th) = (title.picture.width, title.picture.height);
         // Centred on the ink, not on the picture's margin.

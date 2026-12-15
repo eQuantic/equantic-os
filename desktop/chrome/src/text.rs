@@ -4,7 +4,7 @@
 //! picture.
 
 use crate::picture::Picture;
-use cosmic_text::{Attrs, Buffer, Color, Family, FontSystem, Metrics, Shaping, SwashCache, fontdb};
+use cosmic_text::{Attrs, Buffer, Color, Family, FeatureTag, FontFeatures, FontSystem, Metrics, Shaping, SwashCache, fontdb};
 
 pub use cosmic_text::Weight;
 
@@ -36,6 +36,8 @@ pub struct Style<'a> {
     /// The font size, in pixels.
     pub size: f32,
     pub rgb: [u8; 3],
+    /// Every digit as wide as the others (OpenType `tnum`), so a changing number does not jitter.
+    pub tabular: bool,
 }
 
 impl Text {
@@ -123,7 +125,12 @@ impl Text {
     fn layout(&mut self, text: &str, style: Style) -> (Buffer, f32) {
         let mut buffer = Buffer::new(&mut self.fonts, Metrics::new(style.size, (style.size * 1.25).ceil()));
         buffer.set_size(&mut self.fonts, None, None);
-        let attrs = Attrs::new().family(Family::Name(style.family)).weight(style.weight);
+        let mut attrs = Attrs::new().family(Family::Name(style.family)).weight(style.weight);
+        if style.tabular {
+            let mut features = FontFeatures::new();
+            features.enable(FeatureTag::new(b"tnum"));
+            attrs = attrs.font_features(features);
+        }
         buffer.set_text(&mut self.fonts, text, &attrs, Shaping::Advanced, None);
         buffer.shape_until_scroll(&mut self.fonts, false);
         let width = buffer.layout_runs().map(|run| run.line_w).fold(0.0, f32::max);

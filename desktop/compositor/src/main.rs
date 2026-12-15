@@ -13,6 +13,7 @@ mod marks;
 mod screen;
 mod state;
 mod text;
+mod topbar;
 
 use smithay::{
     backend::{

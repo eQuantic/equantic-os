@@ -86,6 +86,16 @@ if [ -e /etc/equanticos/expect-desktop ] && grep -qw equanticos.test=1 /proc/cmd
     fi
     [ "$userbus" = answers ] || problems="$problems user-bus"
     facts="$facts session=${id:-none} seat=$seat vt=$vt type=$type session-state=$sstate userbus=$userbus"
+    # The top bar's clock, as the compositor last showed it, must be the system's time: now, or a
+    # minute ago if the minute turned between the two.
+    shown_clock="$(sed -n 's/^EQUANTICOS_TOPBAR app=".*" clock="\(.*\)"$/\1/p' "$marks" | tail -n 1)"
+    now="$(date +%s)"
+    clock=none
+    for t in "$now" "$((now - 60))"; do
+        [ "$shown_clock" = "$(date -d "@$t" '+%a %-d %b %H:%M')" ] && clock=system
+    done
+    [ "$clock" = system ] || problems="$problems clock"
+    facts="$facts clock=$clock"
 
     client_env="XDG_RUNTIME_DIR=$runtime WAYLAND_DISPLAY=wayland-0"
     # Starts a client in the background and waits for its line, in order, so

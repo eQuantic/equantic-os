@@ -32,6 +32,12 @@ pub fn mark(line: &str) {
     }
 }
 
+/// Text a client supplies (a title, an app_id), made safe for a line of facts: no control character
+/// can start a line of its own, and no quote can end a quoted field early.
+pub fn clean(text: &str) -> String {
+    text.chars().map(|c| if c.is_control() { ' ' } else if c == '"' { '\'' } else { c }).collect()
+}
+
 /// Tells systemd (Type=notify) that the compositor is up: the first frame is
 /// on the screen and clients can connect.
 pub fn notify_ready() {
