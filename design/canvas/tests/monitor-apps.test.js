@@ -23,6 +23,15 @@ assert(v().cols[0].label.includes('est.') && v().sumRight.find((s) => s.k === 'P
 assert(row('Music').vals[4].text === 'Yes' && v().sumRight.find((s) => s.k === 'Keeping it awake').v === 'Music', 'Music keeps the computer awake, from its inhibitor');
 tab('CPU');
 
+// The order holds while the pointer is over the table.
+v().holdOrder();
+const before = apps().map((r) => r.name).join();
+v().sims.find((s) => s.label === 'Build in Terminal').press();
+assert(apps().map((r) => r.name).join() === before, 'with the pointer over the table, a busy Terminal does not jump to the top');
+v().releaseOrder();
+assert(apps()[0].name === 'Terminal', 'when the pointer leaves, the table sorts again');
+v().sims.find((s) => s.label === 'Build in Terminal').press();
+
 // Sorting, searching, opening a row.
 v().sortName();
 assert(apps().map((r) => r.name).join() === 'Acervo,Calendar,Firefox,Music,System Monitor,Terminal' && v().nameSort === 'ascending', 'sorting by name, A to Z');

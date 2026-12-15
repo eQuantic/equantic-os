@@ -61,7 +61,7 @@ a{color:#66A9EA}a:hover{color:#A9CDF3}
         </div>
       </sc-if>
       <div style="flex:1;min-height:0;display:flex;gap:10px;padding:0 14px">
-        <div role="table" aria-label="{{tableLabel}}" style="flex:1;min-width:0;display:flex;flex-direction:column;border-radius:12px;background:rgba(0,0,0,.18);overflow:hidden">
+        <div role="table" aria-label="{{tableLabel}}" onMouseEnter="{{holdOrder}}" onMouseLeave="{{releaseOrder}}" style="flex:1;min-width:0;display:flex;flex-direction:column;border-radius:12px;background:rgba(0,0,0,.18);overflow:hidden">
           <div class="row" role="row" style="min-height:32px;border-bottom:1px solid rgba(255,255,255,.08);border-radius:0">
             <button class="th" role="columnheader" aria-sort="{{nameSort}}" onClick="{{sortName}}" style="text-align:left">Name{{nameArrow}}</button>
             <sc-for list="{{cols}}" as="c" hint-placeholder-count="5"><button class="th" role="columnheader" aria-sort="{{c.sort}}" onClick="{{c.pick}}">{{c.label}}{{c.arrow}}</button></sc-for>
@@ -263,7 +263,7 @@ class Component extends DCLogic {
     const cmp = (a, b) => {
       const va = st.sort.key === 'name' ? a.name.toLowerCase() : cols[st.sort.key][1](a);
       const vb = st.sort.key === 'name' ? b.name.toLowerCase() : cols[st.sort.key][1](b);
-      return (va < vb ? -1 : va > vb ? 1 : 0) * st.sort.dir;
+      return ((va < vb ? -1 : va > vb ? 1 : 0) * st.sort.dir) || a.name.localeCompare(b.name);
     };
     const sel = rows.find((r) => r.id === st.sel) || null;
     const used = this.used(st);
@@ -289,8 +289,11 @@ class Component extends DCLogic {
         select: () => this.setState({ sel: r.id, status: r.name + ' · ' + r.unit })
       };
     };
+    // While the pointer is over the table the order holds, so a row never moves under a click.
+    const held = st.held;
+    const order = (list) => held ? list.sort((a, b) => (held.indexOf(a.id) + 1 || 999) - (held.indexOf(b.id) + 1 || 999)) : list.sort(cmp);
     const group = (kind, label) => {
-      const list = rows.filter((r) => r.kind === kind && match(r)).sort(cmp);
+      const list = order(rows.filter((r) => r.kind === kind && match(r)));
       return { label: label + ' · ' + list.length, rows: list.map(view), n: list.length };
     };
     const groups = [group('app', 'Apps'), group('service', 'System services')].filter((g) => g.n);
@@ -364,6 +367,8 @@ class Component extends DCLogic {
       sumLeft: sum.left.map(([k, v, style]) => ({ k, v, style })), sumRight: sum.right.map(([k, v, style]) => ({ k, v, style })),
       graphTitle: sum.title + ' · scale 0–' + sum.max + sum.unit, graphLabel: sum.title + ', last 60 seconds: open in Performance',
       graphA: poly(sum.a, sum.max), graphB: poly(sum.b, sum.max), graphFillA: sum.fa, graphFillB: sum.fb,
+      holdOrder: () => this.setState({ held: rows.slice().sort(cmp).map((r) => r.id) }),
+      releaseOrder: () => this.setState({ held: null }),
       sims, status: st.status
     };
   }
