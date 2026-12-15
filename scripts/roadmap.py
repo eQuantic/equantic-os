@@ -35,8 +35,9 @@ import math
 from collections import defaultdict
 
 import roadmap_board as board
-from roadmap_model import (NO_EPIC, POINTS, TYPES, calendar, calendar_changes, changes, cost_of, done_below, finish, forecast, idle,
-                           incomplete, inflow, monte_carlo, percentile, plan, scope, sprint_changes, sprint_load)
+from roadmap_model import (NO_EPIC, POINTS, TYPES, calendar, calendar_changes, changes, cost_of, done_below, finish,
+                           forecast, idle, incomplete, inflow, monte_carlo, percentile, plan, scope, sprint_changes,
+                           sprint_load)
 
 
 def when(fc, days) -> str:
@@ -173,7 +174,8 @@ def main():
     ends = [fc.day(end) for _, end in fc.span.values() if end is not None] if fc else []
     # The project began with its first commit on main, before the repository was created where it lives.
     since = board.first_day() or board.day(meta["repository"]["createdAt"])
-    sprints = calendar(board.sprints(meta), max([today] + ends), since)
+    holding = frozenset(i.sprint_id for i in issues.values() if i.sprint_id)
+    sprints = calendar(board.sprints(meta), max([today] + ends), since, holding)
     calendar_changes = renamed(meta, sprints)
     if fc is None:
         # What happened still reaches the board: the points, the statuses, the real dates and the sprints

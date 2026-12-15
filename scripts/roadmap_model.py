@@ -635,11 +635,12 @@ class Sprint:
         return self.start <= day <= self.end
 
 
-def calendar(existing: list, until: dt.date, since: dt.date | None = None) -> list:
+def calendar(existing: list, until: dt.date, since: dt.date | None = None, holding: frozenset = frozenset()) -> list:
     """The board's sprints in order, on their own grid, from the one holding `since`, the project's
     first day, to the one holding `until`, all named Sprint N from the first: Sprint 1 is the project's.
     A board younger than the project gets sprints of SPRINT_DAYS added before its first; one whose
-    sprints began before the project loses those, which held none of its work."""
+    sprints began before the project loses those, but never one whose id is in `holding`, the sprints
+    issues sit in: a `since` too late, as a repository's creation can be, takes no work off the board."""
     found = sorted(existing, key=lambda s: s.start)
     if not found:
         return found
@@ -648,7 +649,8 @@ def calendar(existing: list, until: dt.date, since: dt.date | None = None) -> li
     while since and found[-1].end < since:
         found.append(Sprint("", found[-1].end + dt.timedelta(days=1)))
     if since:
-        found = [s for s in found if s.end >= since]
+        first = next((k for k, s in enumerate(found) if s.end >= since or s.id in holding), len(found) - 1)
+        found = found[first:]
     while found[-1].end < until:
         found.append(Sprint("", found[-1].end + dt.timedelta(days=1)))
     return [replace(s, title=f"Sprint {k + 1}") for k, s in enumerate(found)]

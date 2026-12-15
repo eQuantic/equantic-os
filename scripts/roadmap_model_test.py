@@ -5,8 +5,8 @@
 import datetime as dt
 import unittest
 
-from roadmap_model import (NO_EPIC, Forecast, Issue, PullRequest, Sprint, calendar, calendar_changes, changes, idle, incomplete,
-                           lacks, lines_by_day, pool, ranking, real_start,
+from roadmap_model import (NO_EPIC, Forecast, Issue, PullRequest, Sprint, calendar, calendar_changes, changes, idle,
+                           incomplete, lacks, lines_by_day, pool, ranking, real_start,
                            sprint_changes, sprint_load, sprint_of, sprinted, unread, delivered_points, done_below, forecast, link,
                            monte_carlo, pace, plan, points_for, progressing, queues, scope, simulate, size, work,
                            written)
@@ -281,6 +281,14 @@ class SprintTests(unittest.TestCase):
         found = calendar(held, TODAY, since=day(20))
         self.assertEqual([(s.title, s.id) for s in found], [("Sprint 1", "s10"), ("Sprint 2", "s11")])
         self.assertTrue(found[0].holds(day(20)))
+
+    def test_a_sprint_holding_an_issue_is_never_taken_away(self):
+        # `since` comes too late, as a repository's creation can: the sprint holding work stays, and so
+        # do the ones after it.
+        held = [Sprint(f"Sprint {k + 1}", day(160) + dt.timedelta(days=14 * k), id=f"s{k}") for k in range(12)]
+        found = calendar(held, TODAY, since=day(20), holding=frozenset({"s8"}))
+        self.assertEqual([s.id for s in found], ["s8", "s9", "s10", "s11"])
+        self.assertEqual(found[0].title, "Sprint 1")
 
     def test_a_board_wholly_before_the_project_is_carried_on_on_its_grid(self):
         held = [Sprint("Sprint 1", day(200), id="a")]
