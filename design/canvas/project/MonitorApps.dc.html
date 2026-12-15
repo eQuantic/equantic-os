@@ -68,7 +68,7 @@ a{color:#66A9EA}a:hover{color:#A9CDF3}
           </div>
           <div style="flex:1;min-height:0;overflow:auto;padding:4px 0">
             <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
-              <div class="mono" role="row" style="padding:8px 12px 4px;color:#a4acc0;text-transform:uppercase;letter-spacing:.06em">{{g.label}}</div>
+              <div role="row" style="padding:8px 12px 4px"><span class="mono" role="rowheader" aria-colspan="6" style="color:#a4acc0;text-transform:uppercase;letter-spacing:.06em">{{g.label}}</span></div>
               <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="7">
                 <div class="row" role="row" aria-selected="{{r.selected}}" style="{{r.style}}">
                   <span role="cell" style="display:flex;align-items:center;gap:6px;min-width:0">
@@ -271,7 +271,8 @@ class Component extends DCLogic {
     const cpuAll = Math.min(100, rows.reduce((a, r) => a + r.cpu, 0) / 16);
     const view = (r) => {
       const memW = r.kind === 'app' && r.id === 'org.equantic.Music' && st.leak ? memWait : memWait / 4;
-      const rr = Object.assign({}, r, { waitCpu: r.cpu > 50 ? this.cpuWait(st) : r.cpu > 5 ? 2 : 0, waitMem: memW, waitIo: r.wr > 10 ? 6 : 0 });
+      // An app never waits more than the system does.
+      const rr = Object.assign({}, r, { waitCpu: r.cpu > 50 ? this.cpuWait(st) : r.cpu > 5 ? Math.min(2, this.cpuWait(st)) : 0, waitMem: memW, waitIo: r.wr > 10 ? 6 : 0 });
       const hot = (i) => {
         const v = cols[i][1](rr);
         return i === 0 && (st.tab === 'CPU' ? v > 90 : st.tab === 'Memory' ? v > 4000 : st.tab === 'Energy' ? v > 50 : false);

@@ -175,11 +175,13 @@ class Component extends DCLogic {
     const st = this.state;
     const tabs = ['History', 'Startup'].concat(st.dev ? ['Services', 'Users'] : []);
     const tab = tabs.includes(st.tab) ? st.tab : 'History';
-    const on = STARTUP.filter((s) => !st.off[s.name]);
+    // The Developer panel exists only with the Development profile.
+    const list = STARTUP.filter((s) => st.dev || s.unit !== 'eqos-devpanel.service');
+    const on = list.filter((s) => !st.off[s.name]);
     const loginMs = LOGIN_BASE + on.reduce((a, s) => a + s.ms, 0);
     const maxH = Math.max(...HIST.map((h) => Math.max(...h.hours)));
     return {
-      subtitle: tab === 'History' ? (st.period === 'day' ? 'Last 24 hours' : 'Last 7 days') : tab === 'Startup' ? on.length + ' of ' + STARTUP.length + ' start with the session' : tab === 'Services' ? SERVICES.length + ' units' : '2 sessions',
+      subtitle: tab === 'History' ? (st.period === 'day' ? 'Last 24 hours' : 'Last 7 days') : tab === 'Startup' ? on.length + ' of ' + list.length + ' start with the session' : tab === 'Services' ? SERVICES.length + ' units' : '2 sessions',
       devStr: st.dev ? 'true' : 'false', devSw: 'background:' + (st.dev ? '#1F6FD1' : 'rgba(255,255,255,.22)') + ';justify-content:' + (st.dev ? 'flex-end' : 'flex-start'),
       toggleDev: () => this.setState({ dev: !st.dev, tab: st.dev && (st.tab === 'Services' || st.tab === 'Users') ? 'History' : st.tab, status: st.dev ? 'Everyday profile: Services and Users hidden' : 'Development profile: Services and Users shown' }),
       tabs: tabs.map((t) => ({ label: t, selected: tab === t ? 'true' : 'false', style: tab === t ? 'background:#1F6FD1;color:#fff' : 'background:transparent;color:#eef1f8', pick: () => this.setState({ tab: t }) })),
@@ -203,7 +205,7 @@ class Component extends DCLogic {
       clearHistory: () => this.setState({ cleared: true, status: 'History cleared on this computer; it starts again from now' }),
       loginTime: 'Last login took ' + sec(loginMs),
       loginNote: sec(LOGIN_BASE) + ' for the system and the shell, ' + sec(loginMs - LOGIN_BASE) + ' for ' + on.length + ' startup app' + (on.length === 1 ? '' : 's'),
-      startup: STARTUP.map((s) => {
+      startup: list.map((s) => {
         const off = !!st.off[s.name];
         const [impact, impactStyle] = impactOf(s.ms);
         return {

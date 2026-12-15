@@ -46,11 +46,11 @@ assert(hv().history[0].bars.length === 7 && hv().history[0].cpu === '14 h 10 min
 hv().clearHistory();
 assert(hv().history.length === 0 && hv().historyEmpty, 'Clear history wipes it');
 hv().tabs[1].pick();
-assert(hv().isStartup && hv().loginTime === 'Last login took 8.7 s' && hv().startup[2].impact === 'High', 'startup apps with their measured cost, and the login it adds up to');
+assert(hv().isStartup && hv().loginTime === 'Last login took 8.1 s' && hv().startup[2].impact === 'High' && hv().startup.length === 4, 'startup apps with their measured cost, and the login it adds up to; no Developer panel in Everyday');
 hv().startup[2].toggle();
-assert(hv().loginTime === 'Last login took 6.6 s' && hv().startup[2].impact === 'Off' && h.state.status.includes('about 2.1 s faster'), 'turning one off says how much faster the next login is');
+assert(hv().loginTime === 'Last login took 6.0 s' && hv().startup[2].impact === 'Off' && h.state.status.includes('about 2.1 s faster'), 'turning one off says how much faster the next login is');
 hv().toggleDev();
-assert(hv().tabs.map((t) => t.label).join() === 'History,Startup,Services,Users', 'the Development profile adds Services and Users');
+assert(hv().tabs.map((t) => t.label).join() === 'History,Startup,Services,Users' && hv().startup.length === 5, 'the Development profile adds Services, Users and the Developer panel at startup');
 hv().tabs[2].pick();
 assert(hv().isServices && hv().services.find((u) => u.unit === 'docker.service').state === 'failed', 'services with their state, a failed one marked');
 hv().services[0].restart();

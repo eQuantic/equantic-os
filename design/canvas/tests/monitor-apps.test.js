@@ -13,6 +13,7 @@ const tab = (t) => v().tabs.find((x) => x.label === t).pick();
 
 assert(v().groups.map((g) => g.label).join() === 'Apps · 6,System services · 6', 'apps and system services apart, one row each');
 assert(v().cols.map((x) => x.label).join() === '% CPU,CPU time,Threads,Wake-ups,Waiting' && apps()[0].name === 'Firefox', 'the CPU tab sorts by % CPU, highest first');
+assert([].concat(...v().groups.map((g) => g.rows)).every((r) => parseInt(r.vals[4].text, 10) <= parseInt(v().sumRight[2].v, 10)), 'no app waits more than the system does');
 
 // Tabs change the columns and the summary.
 const expect = { Memory: ['Memory', 'Physical memory'], Energy: ['Impact (est.)', 'Battery'], Disk: ['Read', 'Reads/s'], Network: ['Sent', 'Received'], GPU: ['% GPU', 'GPU'] };
