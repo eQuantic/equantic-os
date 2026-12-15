@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>System Monitor · Performance</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
+.seg{height:28px;padding:0 13px;border:0;border-radius:14px;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.dev{display:flex;gap:10px;align-items:center;width:100%;border:0;border-radius:11px;padding:8px;cursor:pointer;color:#eef1f8;text-align:left;font-family:Inter,system-ui,sans-serif;background:transparent}
+.chip{height:26px;padding:0 10px;border:0;border-radius:13px;font:500 12px Inter,system-ui,sans-serif;cursor:pointer}
+.sim{height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(255,255,255,.14);background:#141a2c;color:#eef1f8;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.big{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.seg:focus-visible,.dev:focus-visible,.chip:focus-visible,.sim:focus-visible{outline:2px solid #66A9EA;outline-offset:1px}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1320px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">System Monitor · Performance</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Every device in the rail with its own graph, as Windows does: pick one for the large graph and its facts. Plug in a USB drive, pull the cable, start a build, and watch the waiting line.</p>
+  </div>
+
+  <div style="position:relative;width:1328px;height:820px;border-radius:16px;overflow:hidden;background:#0b1020">
+    <div aria-hidden="true" style="position:absolute;right:-60px;top:80px;width:560px;height:520px;border-radius:50%;background:#1F6FD1;filter:blur(110px);opacity:.35"></div>
+    <section aria-label="System Monitor" style="position:absolute;left:30px;top:24px;width:1268px;height:772px;border-radius:18px;background:#141A2C;border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 90px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden">
+      <div style="height:54px;flex:none;display:flex;align-items:center;gap:12px;padding:0 14px">
+        <div style="display:flex;gap:9px" aria-hidden="true"><span style="width:13px;height:13px;border-radius:4px;background:#FF5A52"></span><span style="width:13px;height:13px;border-radius:4px;background:#F5B83D"></span><span style="width:13px;height:13px;border-radius:4px;background:#2FBF5B"></span></div>
+        <div style="display:flex;flex-direction:column;margin-left:6px;min-width:170px"><strong style="font-size:14px">System Monitor</strong><span class="mono" style="color:#a4acc0">{{uptime}}</span></div>
+        <nav aria-label="View" style="display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08)">
+          <a class="seg" href="MonitorApps.dc.html" style="color:#eef1f8">Apps</a>
+          <span class="seg" aria-current="page" style="background:#1F6FD1;color:#fff">Performance</span>
+          <a class="seg" href="MonitorHistory.dc.html" style="color:#eef1f8">History and startup</a>
+        </nav>
+        <span style="flex:1"></span>
+        <div role="radiogroup" aria-label="Time shown" style="display:flex;gap:2px;padding:2px;border-radius:15px;background:rgba(255,255,255,.08)"><sc-for list="{{ranges}}" as="r" hint-placeholder-count="3"><button class="chip" role="radio" aria-checked="{{r.checked}}" onClick="{{r.pick}}" style="{{r.style}}">{{r.label}}</button></sc-for></div>
+      </div>
+      <div style="flex:1;min-height:0;display:flex;gap:12px;padding:0 14px 14px">
+        <nav aria-label="Devices" style="width:250px;flex:none;display:flex;flex-direction:column;gap:3px;overflow:auto">
+          <sc-for list="{{devices}}" as="d" hint-placeholder-count="8">
+            <button class="dev" aria-current="{{d.current}}" onClick="{{d.pick}}" style="{{d.style}}">
+              <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true" style="width:72px;height:40px;flex:none;border-radius:6px;background:rgba(0,0,0,.25);border:1px solid {{d.color}}"><polygon points="{{d.spark}}" fill="{{d.fill}}"></polygon></svg>
+              <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:13.5px;font-weight:600">{{d.name}}</span><span style="font-size:11.5px;color:#a4acc0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{d.sub}}</span><span class="mono" style="color:{{d.valColor}}">{{d.val}}</span></span>
+            </button>
+          </sc-for>
+        </nav>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:baseline;gap:14px"><h2 style="margin:0;font-size:26px;font-weight:600">{{title}}</h2><span style="flex:1;color:#c9d0e2;font-size:14px;text-align:right">{{model}}</span></div>
+          <sc-if value="{{offline}}" hint-placeholder-val="{{ false }}"><div role="status" style="padding:9px 12px;border-radius:10px;background:rgba(245,184,61,.10);border:1px solid rgba(245,184,61,.45);font-size:12.5px">{{offlineText}}</div></sc-if>
+          <div style="display:flex;align-items:center;gap:10px"><span class="mono" style="color:#a4acc0;flex:1">{{graphAxis}}</span>
+            <sc-if value="{{canCores}}" hint-placeholder-val="{{ true }}"><button class="chip" aria-pressed="{{coresStr}}" onClick="{{toggleCores}}" style="{{coresStyle}}">Each logical processor</button></sc-if>
+            <button class="chip" aria-pressed="{{waitStr}}" onClick="{{toggleWait}}" style="{{waitStyle}}">Show waiting</button>
+          </div>
+          <sc-if value="{{showBig}}" hint-placeholder-val="{{ true }}">
+            <div role="img" aria-label="{{bigLabel}}" style="position:relative;height:300px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid {{color}};overflow:hidden">
+              <svg viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%">
+                <path d="M0 75H600M0 150H600M0 225H600M100 0V300M200 0V300M300 0V300M400 0V300M500 0V300" stroke="rgba(255,255,255,.06)" stroke-width="1" fill="none"></path>
+                <polygon points="{{bigA}}" fill="{{fillA}}"></polygon>
+                <polyline points="{{bigB}}" fill="none" stroke="{{strokeB}}" stroke-width="2"></polyline>
+                <polygon points="{{bigWait}}" fill="rgba(245,184,61,.35)"></polygon>
+              </svg>
+              <span class="mono" style="position:absolute;right:8px;top:6px;color:#a4acc0">{{bigMax}}</span>
+              <sc-if value="{{waitShown}}" hint-placeholder-val="{{ true }}"><span class="mono" style="position:absolute;left:8px;bottom:6px;color:#F5B83D">▬ time spent waiting</span></sc-if>
+            </div>
+          </sc-if>
+          <sc-if value="{{showCores}}" hint-placeholder-val="{{ false }}">
+            <div role="img" aria-label="Each of the 16 logical processors" style="height:300px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px">
+              <sc-for list="{{cores}}" as="k" hint-placeholder-count="16"><div style="position:relative;border-radius:8px;background:rgba(0,0,0,.25);border:1px solid rgba(102,169,234,.4);overflow:hidden"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%"><polygon points="{{k.spark}}" fill="rgba(102,169,234,.45)"></polygon></svg><span class="mono" style="position:absolute;left:5px;top:3px;color:#c9d0e2">{{k.label}}</span></div></sc-for>
+            </div>
+          </sc-if>
+          <div style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px">
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px">
+              <sc-for list="{{stats}}" as="s" hint-placeholder-count="6"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#a4acc0">{{s.k}}</span><span class="big" style="{{s.style}}">{{s.v}}</span></div></sc-for>
+            </div>
+            <div style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;font-size:12.5px;align-content:start">
+              <sc-for list="{{facts}}" as="f" hint-placeholder-count="7"><span style="color:#a4acc0">{{f.k}}</span><span>{{f.v}}</span></sc-for>
+            </div>
+          </div>
+          <span class="mono" style="color:#a4acc0">{{source}}</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <span class="mono" style="color:#a4acc0;margin-right:4px">Simulate</span>
+    <sc-for list="{{sims}}" as="s" hint-placeholder-count="6"><button class="sim" aria-pressed="{{s.on}}" onClick="{{s.press}}" style="{{s.style}}">{{s.label}}</button></sc-for>
+  </div>
+  <div role="status" class="mono" style="color:#a4acc0;height:14px;margin-top:-8px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>Every device, its own graph</strong><span>Each disk, each network link and each GPU gets a place in the rail, as Windows shows them, so a slow USB drive is not hidden inside an average.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>Busy and waiting, together</strong><span>The large graph draws how busy the device is and, in amber, how long work waited for it. A disk at 30 % with work waiting is the slow one, not the CPU at 90 %.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>The facts a person asks for</strong><span>Model, speed, cores and caches, memory speed, the disk’s kind and size, the link’s address, the battery’s health: what support asks for, in one place to copy.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Devices come and go</strong><span>A drive plugged in joins the rail; a link that drops stays, greyed, saying when it left, so a missing network is visible rather than gone.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>From one second to an hour</strong><span>60 s for what is happening now, 10 minutes and 1 hour for what just happened: a spike that is already over is still on the graph.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>Read from the kernel</strong><span>/proc/stat, /proc/meminfo, /proc/diskstats, the links’ counters, DRM client stats, the battery through UPower, and pressure from /proc/pressure: no daemon of its own.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1320}}'>
+const RANGES = [['60 s', 1, '60 seconds'], ['10 min', 10, '10 minutes'], ['1 h', 60, '1 hour']];
+const wave = (t, seed, amp) => 1 + (amp || 0.2) * Math.sin(t * 0.8 + seed) + 0.08 * Math.sin(t * 2.1 + seed * 3);
+const pctS = (x) => Math.round(x) + ' %';
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    // Each simulation keeps when it started and stopped, so the graphs draw the past as it was.
+    this.state = { t: 0, dev: 'cpu', range: 0, cores: false, wait: true, periods: {}, status: 'Sampling every second while the window is in front' };
+  }
+  since(st, key, tt) { const p = (st.periods[key] || []).find(([a, b]) => tt >= a && (b == null || tt < b)); return p ? p[0] : null; }
+  now(st) { return ['build', 'usb', 'cable', 'charger', 'call'].reduce((o, k) => Object.assign(o, { [k]: this.since(st, k, st.t) != null }), {}); }
+  componentDidMount() { this.timer = setInterval(() => this.setState({ t: this.state.t + 1 }), 1000); }
+  componentWillUnmount() { clearInterval(this.timer); }
+  // Each device's value at a moment, and how much work waited for it then (pressure).
+  sample(id, tt, st) {
+    const on = (k) => this.since(st, k, tt) != null;
+    const build = on('build'), copy = on('usb');
+    if (id === 'cpu') { const v = (build ? 92 : 7) * wave(tt, 1, build ? 0.05 : 0.4); return { v: Math.min(100, v), w: build ? 31 * wave(tt, 2, 0.2) : 0.5 }; }
+    if (id === 'mem') { const used = 7.4 + (build ? 2.4 : 0); return { v: used / 16 * 100, w: build ? 3 : 0, used }; }
+    if (id === 'nvme') { const v = (build ? 34 : 2) * wave(tt, 4, 0.5) + (copy ? 18 : 0); return { v: Math.min(100, v), w: build ? 9 : 0 }; }
+    if (id === 'usb') { return { v: copy ? 96 * wave(tt, 5, 0.03) : 0, w: copy ? 41 * wave(tt, 6, 0.2) : 0 }; }
+    if (id === 'wifi') { const v = (on('cable') ? 3 : 0.4) * wave(tt, 7, 0.6); return { v, w: 0 }; }
+    if (id === 'eth') { return { v: on('cable') ? 0 : 6 * wave(tt, 8, 0.5), w: 0 }; }
+    if (id === 'gpu') { return { v: (build ? 6 : 12) * wave(tt, 9, 0.3), w: 0 }; }
+    if (id === 'battery') { const c = this.since(st, 'charger', tt); return { v: c != null ? 78 + Math.min(20, (tt - c) * 0.05) : 78, w: 0 }; }
+    return { v: 0, w: 0 };
+  }
+  devices(st) {
+    const s = this.now(st);
+    const list = [
+      { id: 'cpu', name: 'CPU', color: '#66A9EA' },
+      { id: 'mem', name: 'Memory', color: '#B48CFF' },
+      { id: 'nvme', name: 'Disk 0 (NVMe)', color: '#7fd69b' }
+    ];
+    if (s.usb) list.push({ id: 'usb', name: 'Disk 1 (USB)', color: '#7fd69b' });
+    list.push({ id: 'wifi', name: 'Wi‑Fi', color: '#F5A23D' }, { id: 'eth', name: 'Ethernet', color: '#F5A23D' }, { id: 'gpu', name: 'GPU 0', color: '#FF7DB0' }, { id: 'battery', name: 'Battery', color: '#2FBF5B' });
+    return list;
+  }
+  detail(id, st, now) {
+    const s = this.now(st);
+    const up = 2 * 3600 + 51 * 60 + st.t;
+    const upS = Math.floor(up / 86400) + ':' + String(Math.floor(up % 86400 / 3600)).padStart(2, '0') + ':' + String(Math.floor(up % 3600 / 60)).padStart(2, '0') + ':' + String(up % 60).padStart(2, '0');
+    if (id === 'cpu') return {
+      title: 'CPU', model: 'Intel Core i7-1360P', max: '100 %', sub: pctS(now.v) + ' · ' + (s.build ? '4.21' : '1.12') + ' GHz',
+      stats: [['Utilisation', pctS(now.v)], ['Speed', (s.build ? '4.21' : '1.12') + ' GHz'], ['Waiting', pctS(now.w), now.w > 10], ['Processes', String(s.build ? 241 : 234)], ['Threads', String(s.build ? 1290 : 1236)], ['Up for', upS]],
+      facts: [['Base speed', '2.20 GHz'], ['Cores', '12 (4 performance, 8 efficient)'], ['Logical processors', '16'], ['Virtualisation', 'Enabled (KVM)'], ['L1 cache', '1.1 MB'], ['L2 cache', '9.0 MB'], ['L3 cache', '18.0 MB']],
+      source: '/proc/stat every second · waiting from /proc/pressure/cpu (some, 10 s)'
+    };
+    if (id === 'mem') return {
+      title: 'Memory', model: '16 GB LPDDR5', max: '16 GB', sub: now.used.toFixed(1) + ' / 16 GB (' + pctS(now.v) + ')',
+      stats: [['In use', now.used.toFixed(1) + ' GB'], ['Available', (16 - now.used).toFixed(1) + ' GB'], ['Waiting', pctS(now.w), now.w > 10], ['Cached', (4.1 - (s.build ? 1.2 : 0)).toFixed(1) + ' GB'], ['Swap used', '0 MB'], ['Compressed', '0 MB']],
+      facts: [['Speed', '5200 MT/s'], ['Slots used', 'Soldered'], ['Reserved for hardware', '412 MB'], ['Swap', '8 GB, zram'], ['Out-of-memory killer', 'systemd-oomd, pressure 60 %']],
+      source: '/proc/meminfo · waiting from /proc/pressure/memory'
+    };
+    if (id === 'nvme') return {
+      title: 'Disk 0 (NVMe)', model: 'Samsung PM9B1 · 1 TB', max: '100 %', sub: 'SSD · ' + pctS(now.v),
+      stats: [['Active time', pctS(now.v)], ['Read', (s.build ? 8.4 : 0.6).toFixed(1) + ' MB/s'], ['Written', (s.build ? 22.1 : 1.3).toFixed(1) + ' MB/s'], ['Waiting', pctS(now.w), now.w > 10], ['Response', (s.build ? 1.9 : 0.3).toFixed(1) + ' ms'], ['Free', '612 GB']],
+      facts: [['Kind', 'NVMe SSD'], ['Capacity', '1 TB'], ['Partitions', 'ESP, /usr A and B, /home (encrypted)'], ['Holds the system', 'Yes'], ['Encryption', 'LUKS2, TPM-sealed']],
+      source: '/proc/diskstats · waiting from /proc/pressure/io'
+    };
+    if (id === 'usb') return {
+      title: 'Disk 1 (USB)', model: 'USB stick · 64 GB', max: '100 %', sub: 'USB 3 · ' + pctS(now.v),
+      stats: [['Active time', pctS(now.v)], ['Read', '0.0 MB/s'], ['Written', '118 MB/s'], ['Waiting', pctS(now.w), now.w > 10], ['Response', '14.2 ms'], ['Free', '31 GB']],
+      facts: [['Kind', 'USB flash drive'], ['Capacity', '64 GB'], ['File system', 'exFAT'], ['Plugged in', 'Just now'], ['Holds the system', 'No']],
+      source: '/proc/diskstats · the copy from Acervo is what fills it'
+    };
+    if (id === 'wifi') return {
+      title: 'Wi‑Fi', model: 'Intel Wi‑Fi 6E AX211', max: '100 Mb/s', sub: (s.cable ? 'Main link' : 'Connected') + ' · ' + (now.v * 1.2).toFixed(1) + ' Mb/s',
+      stats: [['Received', (now.v * 1.1).toFixed(1) + ' Mb/s'], ['Sent', (now.v * 0.12).toFixed(1) + ' Mb/s'], ['Signal', 'Excellent'], ['Link speed', '866 Mb/s'], ['Network', 'casa-5G'], ['Band', '5 GHz']],
+      facts: [['IPv4', '192.168.1.23'], ['IPv6', 'fd00::23'], ['Gateway', '192.168.1.1'], ['DNS', 'systemd-resolved'], ['Managed by', 'systemd-networkd']],
+      source: 'the link’s counters in /sys/class/net, every second'
+    };
+    if (id === 'eth') return {
+      title: 'Ethernet', model: 'USB-C dock · Realtek RTL8153', max: '1 Gb/s', sub: s.cable ? 'Disconnected' : 'Connected · ' + now.v.toFixed(1) + ' Mb/s',
+      stats: [['Received', s.cable ? '—' : (now.v * 0.9).toFixed(1) + ' Mb/s'], ['Sent', s.cable ? '—' : (now.v * 0.1).toFixed(1) + ' Mb/s'], ['Link speed', s.cable ? '—' : '1 Gb/s'], ['State', s.cable ? 'No cable' : 'Up'], ['Address', s.cable ? '—' : '192.168.1.41'], ['Since', s.cable ? 'Left at 11:32' : '08:40']],
+      facts: [['Kind', 'Wired, through the dock'], ['Priority', 'Before Wi‑Fi when connected'], ['Managed by', 'systemd-networkd']],
+      offline: s.cable ? 'The cable came out at 11:32. Traffic moved to Wi‑Fi; Ethernet stays here, greyed, until it comes back.' : '',
+      source: 'the link’s counters in /sys/class/net, every second'
+    };
+    if (id === 'gpu') return {
+      title: 'GPU 0', model: 'Intel Iris Xe (xe driver)', max: '100 %', sub: pctS(now.v) + ' · Render',
+      stats: [['Render', pctS(now.v)], ['Video', s.call ? '18 %' : '0 %'], ['Memory used', '1.2 GB'], ['Shared memory', '8.0 GB'], ['Apps using it', '5'], ['Temperature', '52 °C']],
+      facts: [['Driver', 'xe, Mesa 26.3'], ['API', 'OpenGL ES 3.2, Vulkan 1.4'], ['Display', '2880 × 1800, 120 Hz'], ['Counted by', 'DRM client usage stats']],
+      source: 'drm-engine-* in /proc/<pid>/fdinfo, summed per device'
+    };
+    return {
+      title: 'Battery', model: 'Built-in · 72 Wh', max: '100 %', sub: (s.charger ? 'Charging · ' : 'On battery · ') + pctS(now.v),
+      stats: [['Charge', pctS(now.v)], [s.charger ? 'Full in' : 'Time left', s.charger ? '1 h 05 min' : (s.build ? '1 h 50 min' : '3 h 40 min')], ['Drawing', s.charger ? '−45 W' : (s.build ? '31.5 W' : '9.8 W')], ['Health', '94 %'], ['Cycles', '212'], ['Charge limit', '80 %']],
+      facts: [['Design capacity', '72 Wh'], ['Full now', '67.7 Wh'], ['Read through', 'UPower']],
+      source: 'UPower, which reads the battery’s own counters'
+    };
+  }
+  renderVals() {
+    const st = this.state;
+    const s = this.now(st);
+    const step = RANGES[st.range][1];
+    const devs = this.devices(st);
+    const dev = devs.find((d) => d.id === st.dev) ? st.dev : 'cpu';
+    const series = (id) => Array.from({ length: 60 }, (_, i) => this.sample(id, st.t - (59 - i) * step, st));
+    const pts = (vals, w, h, max) => vals.map((v, i) => (i * w / (vals.length - 1)).toFixed(1) + ',' + (h - Math.min(1, v / max) * (h - 4)).toFixed(1)).join(' ');
+    const area = (vals, w, h, max) => '0,' + h + ' ' + pts(vals, w, h, max) + ' ' + w + ',' + h;
+    const cur = series(dev);
+    const now = cur[cur.length - 1];
+    const d = this.detail(dev, st, now);
+    const color = devs.find((x) => x.id === dev).color;
+    const max = dev === 'wifi' ? 10 : dev === 'eth' ? 10 : 100;
+    return {
+      uptime: 'Up for ' + Math.floor((2 * 3600 + 51 * 60 + st.t) / 3600) + ' h ' + Math.floor((2 * 3600 + 51 * 60 + st.t) % 3600 / 60) + ' min',
+      ranges: RANGES.map((r, i) => ({ label: r[0], checked: st.range === i ? 'true' : 'false', style: st.range === i ? 'background:#1F6FD1;color:#fff' : 'background:transparent;color:#eef1f8', pick: () => this.setState({ range: i }) })),
+      devices: devs.map((x) => {
+        const ser = series(x.id);
+        const n = ser[ser.length - 1];
+        const off = x.id === 'eth' && s.cable;
+        const dd = this.detail(x.id, st, n);
+        return {
+          name: x.name, sub: x.id === 'cpu' ? 'Intel Core i7-1360P' : x.id === 'mem' ? '16 GB' : x.id === 'nvme' ? 'SSD · 1 TB' : x.id === 'usb' ? 'USB 3 · 64 GB' : x.id === 'wifi' ? 'casa-5G' : x.id === 'eth' ? 'Dock' : x.id === 'gpu' ? 'Intel Iris Xe' : 'Built-in',
+          val: off ? 'Disconnected' : dd.sub, valColor: off ? '#F5B83D' : '#c9d0e2',
+          color: x.color, fill: off ? 'rgba(255,255,255,.08)' : x.color + '88',
+          spark: area(ser.map((y) => y.v), 100, 40, x.id === 'wifi' || x.id === 'eth' ? 10 : 100),
+          current: dev === x.id ? 'page' : 'false',
+          style: (dev === x.id ? 'background:rgba(31,111,209,.25);' : '') + (off ? 'opacity:.55' : ''),
+          pick: () => this.setState({ dev: x.id, cores: false, status: x.name + ' selected' })
+        };
+      }),
+      title: d.title, model: d.model,
+      offline: !!d.offline, offlineText: d.offline || '',
+      graphAxis: (dev === 'cpu' ? '% Utilisation' : dev === 'mem' ? 'Memory in use' : dev === 'wifi' || dev === 'eth' ? 'Throughput' : dev === 'battery' ? 'Charge' : 'Active time') + ' · last ' + RANGES[st.range][2],
+      canCores: dev === 'cpu', coresStr: st.cores ? 'true' : 'false', coresStyle: st.cores ? 'background:#1F6FD1;color:#fff' : 'background:rgba(255,255,255,.08);color:#eef1f8',
+      toggleCores: () => this.setState({ cores: !st.cores }),
+      waitStr: st.wait ? 'true' : 'false', waitStyle: st.wait ? 'background:rgba(245,184,61,.25);color:#F5B83D' : 'background:rgba(255,255,255,.08);color:#eef1f8',
+      toggleWait: () => this.setState({ wait: !st.wait }),
+      showBig: !(dev === 'cpu' && st.cores), showCores: dev === 'cpu' && st.cores,
+      color, fillA: color + '55', strokeB: color,
+      bigA: area(cur.map((y) => y.v), 600, 300, max), bigB: pts(cur.map((y) => y.v), 600, 300, max),
+      bigWait: st.wait ? area(cur.map((y) => y.w), 600, 300, 100) : '0,300 600,300',
+      waitShown: st.wait,
+      bigMax: d.max, bigLabel: d.title + ', ' + d.sub,
+      cores: Array.from({ length: 16 }, (_, k) => ({ label: String(k), spark: area(Array.from({ length: 30 }, (_, i) => Math.min(100, (s.build ? 88 : 6) * wave(st.t - 29 + i, k * 1.7, s.build ? 0.12 : 0.6))), 100, 100, 100) })),
+      stats: d.stats.map((x) => ({ k: x[0], v: x[1], style: x[2] ? 'color:#F5B83D' : '' })),
+      facts: d.facts.map((x) => ({ k: x[0], v: x[1] })),
+      source: d.source,
+      sims: [['Start a build', 'build'], ['Plug in a USB drive and copy', 'usb'], ['Pull the network cable', 'cable'], ['Plug in the charger', 'charger'], ['Join a video call', 'call']].map(([label, key]) => ({
+        label, on: s[key] ? 'true' : 'false', style: s[key] ? 'background:#1F6FD1;border-color:#1F6FD1' : '',
+        press: () => this.setState({ periods: Object.assign({}, st.periods, { [key]: s[key] ? (st.periods[key] || []).map(([a, b]) => b == null ? [a, st.t] : [a, b]) : (st.periods[key] || []).concat([[st.t, null]]) }), dev: key === 'usb' && !s.usb ? 'usb' : key === 'usb' && s.usb && dev === 'usb' ? 'nvme' : key === 'cable' ? 'eth' : dev, status: label + (s[key] ? ' · undone' : '') })
+      })).concat([{ label: '1 minute passes', on: 'false', style: '', press: () => this.setState({ t: st.t + 60, status: 'One minute later' }) }]),
+      status: st.status
+    };
+  }
+}
+</script>
+</body>
+</html>

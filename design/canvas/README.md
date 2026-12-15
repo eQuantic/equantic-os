@@ -2,8 +2,10 @@
 
 This folder is a versioned replica of the Claude Design canvas where the
 eQuanticOS desktop UI and its design system, eQuantic Glass, are designed:
-[eQuanticOS — window chrome proposal v1](https://claude.ai/artifact/8F2znNyrB86ju5rByLcHxJ)
-(artifact `3aa59d16-f5bc-4397-9a42-cd0aaca6b26f`).
+[eQuanticOS design canvas](https://claude.ai/artifact/UVRknkyp1EtuaL89STAv8F)
+(artifact `de9ed33e-f191-453d-8057-c2883f2fb640`). It moved there on
+2026-12-15, whole and unchanged but for the asset URLs below; the first
+canvas stays in the account where it was started.
 
 The canvas is where the design is drawn and tried; this folder is where it is
 kept, reviewed and diffed. The files under `project/` are byte-for-byte the
@@ -14,7 +16,7 @@ canvas's own files at the version named in `MANIFEST.sha256`.
 | Path | What it holds |
 |---|---|
 | `project/canvas.json` | The canvas index: pages, board positions and sizes, notes |
-| `project/*.dc.html` | One file per board (artboard), 60 in all |
+| `project/*.dc.html` | One file per board (artboard), 65 in all |
 | `assets/` | The eQuantic symbols the boards use |
 | `tests/` | Headless checks for every interactive board, and `run.js` to run them |
 | `MANIFEST.sha256` | The canvas version this replica was taken from, and a hash per file |
@@ -23,8 +25,8 @@ The boards use the symbols through the canvas's asset URLs:
 
 | URL in the boards | File |
 |---|---|
-| `/_blob/450307cfb3ec6f66202838ea08c10540` | `assets/logo-white-symbol.svg` |
-| `/_blob/e326abf97df0190bcaf944bd73e46804` | `assets/logo-symbol.svg` |
+| `/_blob/62fef1ac718720f6ceec4b9fcd474b1a` | `assets/logo-white-symbol.svg` |
+| `/_blob/529489f972cd89e33e9623086d0caa5d` | `assets/logo-symbol.svg` |
 
 Boards are design-canvas artboards (`<x-dc>` markup with a small logic class),
 not standalone pages: their runtime comes from the canvas. Open them in the
@@ -68,26 +70,31 @@ canvas to see and use them.
 | Shell | 37 · Administrator prompt | `project/AdminPrompt.dc.html` | yes |
 | Shell | 38 · App permissions | `project/AppPermissions.dc.html` | yes |
 | Shell | 39 · Permissions · variants and research | `project/PermsResearch.dc.html` |  |
-| Native apps | Calculator · working app | `project/Calculator.dc.html` | yes |
-| Native apps | Calculator · variants | `project/CalculatorVariants.dc.html` |  |
-| Native apps | Calculator · research | `project/CalculatorResearch.dc.html` |  |
-| Native apps | Clock · working app | `project/Clock.dc.html` | yes |
-| Native apps | Clock · variants | `project/ClockVariants.dc.html` |  |
-| Native apps | Clock · research | `project/ClockResearch.dc.html` |  |
-| Native apps | Calendar · working app | `project/Calendar.dc.html` | yes |
-| Native apps | Calendar · variants | `project/CalendarVariants.dc.html` |  |
-| Native apps | Calendar · research | `project/CalendarResearch.dc.html` |  |
-| Native apps | Settings · working app | `project/Settings.dc.html` | yes |
-| Native apps | Settings · variants | `project/SettingsVariants.dc.html` |  |
-| Native apps | Settings · research | `project/SettingsResearch.dc.html` |  |
-| Native apps | Acervo · working app | `project/Acervo.dc.html` | yes |
-| Native apps | Acervo · variants | `project/AcervoVariants.dc.html` |  |
-| Native apps | Acervo · research | `project/AcervoResearch.dc.html` |  |
-| Native apps | Acervo · a folder open | `project/AcervoFolder.dc.html` | yes |
-| Native apps | Acervo · views and menus | `project/AcervoViews.dc.html` |  |
-| Native apps | Terminal · working app | `project/Terminal.dc.html` | yes |
-| Native apps | Terminal · variants | `project/TerminalVariants.dc.html` |  |
-| Native apps | Terminal · research | `project/TerminalResearch.dc.html` |  |
+| App · Acervo | Acervo · working app | `project/Acervo.dc.html` | yes |
+| App · Acervo | Acervo · variants | `project/AcervoVariants.dc.html` |  |
+| App · Acervo | Acervo · research | `project/AcervoResearch.dc.html` |  |
+| App · Acervo | Acervo · a folder open | `project/AcervoFolder.dc.html` | yes |
+| App · Acervo | Acervo · views and menus | `project/AcervoViews.dc.html` |  |
+| App · Calculator | Calculator · working app | `project/Calculator.dc.html` | yes |
+| App · Calculator | Calculator · variants | `project/CalculatorVariants.dc.html` |  |
+| App · Calculator | Calculator · research | `project/CalculatorResearch.dc.html` |  |
+| App · Calendar | Calendar · working app | `project/Calendar.dc.html` | yes |
+| App · Calendar | Calendar · variants | `project/CalendarVariants.dc.html` |  |
+| App · Calendar | Calendar · research | `project/CalendarResearch.dc.html` |  |
+| App · Clock | Clock · working app | `project/Clock.dc.html` | yes |
+| App · Clock | Clock · variants | `project/ClockVariants.dc.html` |  |
+| App · Clock | Clock · research | `project/ClockResearch.dc.html` |  |
+| App · Settings | Settings · working app | `project/Settings.dc.html` | yes |
+| App · Settings | Settings · variants | `project/SettingsVariants.dc.html` |  |
+| App · Settings | Settings · research | `project/SettingsResearch.dc.html` |  |
+| App · System Monitor | System Monitor · Apps | `project/MonitorApps.dc.html` | yes |
+| App · System Monitor | System Monitor · Performance | `project/MonitorPerformance.dc.html` | yes |
+| App · System Monitor | System Monitor · History and startup | `project/MonitorHistory.dc.html` | yes |
+| App · System Monitor | System Monitor · variants | `project/MonitorVariants.dc.html` |  |
+| App · System Monitor | System Monitor · research | `project/MonitorResearch.dc.html` |  |
+| App · Terminal | Terminal · working app | `project/Terminal.dc.html` | yes |
+| App · Terminal | Terminal · variants | `project/TerminalVariants.dc.html` |  |
+| App · Terminal | Terminal · research | `project/TerminalResearch.dc.html` |  |
 | Install & developer | 16 · Installer · Everyday or Development | `project/Installer.dc.html` | yes |
 | Install & developer | 17 · Developer panel | `project/DevCentre.dc.html` | yes |
 | Install & developer | 18 · What Development adds | `project/DevProfile.dc.html` |  |
@@ -95,7 +102,7 @@ canvas to see and use them.
 | Research | 04 · Sampling: how other systems do it | `project/Sampling.dc.html` |  |
 | Research | 05 · Theory and decisions | `project/Theory.dc.html` |  |
 
-The decision log (D1 to D51) is on `project/Theory.dc.html`; each research
+The decision log (D1 to D55) is on `project/Theory.dc.html`; each research
 board carries the sources and the decisions of its area.
 
 ## Checking the replica
@@ -106,6 +113,7 @@ node design/canvas/tests/run.js
 
 It first checks every file against `MANIFEST.sha256`, then that no board's markup
 glues one attribute to the next (a stray quote the browser drops without a word),
+then that every asset URL a board uses is one listed above,
 then runs the checks of each interactive board against the logic in `project/`.
 The stub applies `setState` at once; the runtime batches it inside a handler,
 as React does, so a check of a handler that sets and then reads state runs
@@ -121,7 +129,7 @@ before the work is called done:
 1. Download every file under `project/` from the canvas's live version.
 2. Replace `project/` with them, unchanged.
 3. Rebuild the manifest from `design/canvas`:
-   `{ echo "# artifact 3aa59d16-f5bc-4397-9a42-cd0aaca6b26f version <live version>"; shasum -a 256 project/* assets/*; } > MANIFEST.sha256`
+   `{ echo "# artifact de9ed33e-f191-453d-8057-c2883f2fb640 version <live version>"; shasum -a 256 project/* assets/*; } > MANIFEST.sha256`
 4. Run `node design/canvas/tests/run.js`.
 5. Commit with the canvas version in the message.
 

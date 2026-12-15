@@ -1,0 +1,60 @@
+const fs = require('fs');
+const path = require('path');
+const load = (file) => fs.readFileSync(path.join(__dirname, '..', 'project', file), 'utf8').match(/<script type="text\/x-dc"[^>]*>([\s\S]*?)<\/script>/)[1];
+class DCLogic { constructor(p) { this.props = p; } setState(u) { this.state = Object.assign({}, this.state, u); } }
+const assert = (c, m) => { if (!c) { console.error('FAIL:', m); process.exit(1); } console.log('ok -', m); };
+
+// Performance
+const P = new Function('DCLogic', load('MonitorPerformance.dc.html') + '\nreturn Component;')(DCLogic);
+const p = new P({});
+const pv = () => p.renderVals();
+const psim = (label) => pv().sims.find((s) => s.label === label).press();
+const dev = (name) => pv().devices.find((d) => d.name === name);
+assert(pv().devices.map((d) => d.name).join() === 'CPU,Memory,Disk 0 (NVMe),Wi‑Fi,Ethernet,GPU 0,Battery', 'every device in the rail, each with its graph');
+assert(pv().title === 'CPU' && pv().model === 'Intel Core i7-1360P' && pv().facts.find((f) => f.k === 'Logical processors').v === '16', 'CPU first, with its facts');
+psim('Start a build');
+for (let i = 0; i < 5; i++) p.setState({ t: p.state.t + 1 });
+const ys = pv().bigB.split(' ').map((q) => Number(q.split(',')[1]));
+assert(ys[0] > 250 && ys[ys.length - 1] < 60, 'the graph keeps the quiet minute and rises only where the build started');
+assert(parseInt(pv().stats[0].v, 10) >= 80 && pv().stats.find((s) => s.k === 'Waiting').style.includes('#F5B83D'), 'a build: the CPU busy, and the waiting stat in amber');
+pv().toggleCores();
+assert(pv().showCores && !pv().showBig && pv().cores.length === 16, 'each logical processor on its own graph');
+pv().toggleWait();
+assert(pv().bigWait === '0,300 600,300' && !pv().waitShown, 'the waiting band can be hidden');
+pv().toggleWait();
+psim('Plug in a USB drive and copy');
+assert(dev('Disk 1 (USB)') && pv().title === 'Disk 1 (USB)' && pv().stats.find((s) => s.k === 'Written').v === '118 MB/s', 'a USB drive joins the rail, and opens');
+psim('Plug in a USB drive and copy');
+assert(!dev('Disk 1 (USB)') && pv().title === 'Disk 0 (NVMe)', 'unplugged, it leaves the rail and the view falls back to the system disk');
+psim('Pull the network cable');
+assert(dev('Ethernet').val === 'Disconnected' && dev('Ethernet').style.includes('opacity') && pv().offline && pv().offlineText.startsWith('The cable came out'), 'a pulled cable stays in the rail, greyed, saying when it left');
+pv().ranges[2].pick();
+assert(pv().graphAxis.endsWith('last 1 hour') && pv().ranges[2].checked === 'true', 'the graph can show the last hour');
+const inside = (s, w, h) => s.split(' ').every((q) => { const [x, y] = q.split(',').map(Number); return x >= 0 && x <= w && y >= 0 && y <= h; });
+assert(inside(pv().bigA, 600, 300) && pv().devices.every((d) => inside(d.spark, 100, 40)), 'every graph stays inside its box');
+dev('Battery').pick(); psim('Plug in the charger');
+assert(pv().stats[1].k === 'Full in' && pv().stats.find((s) => s.k === 'Health').v === '94 %', 'the battery says when it is full, and its health');
+
+// History and startup
+const H = new Function('DCLogic', load('MonitorHistory.dc.html') + '\nreturn Component;')(DCLogic);
+const h = new H({});
+const hv = () => h.renderVals();
+assert(hv().tabs.map((t) => t.label).join() === 'History,Startup' && hv().isHistory, 'Everyday profile: History and Startup');
+assert(hv().history.length === 6 && hv().history[0].bars.length === 24 && hv().history[0].cpu === '2 h 34 min', 'today, hour by hour, per app');
+hv().periods[1].pick();
+assert(hv().history[0].bars.length === 7 && hv().history[0].cpu === '14 h 10 min' && hv().barsLabel === 'Each day, Mon–Sun', 'seven days, day by day');
+hv().clearHistory();
+assert(hv().history.length === 0 && hv().historyEmpty, 'Clear history wipes it');
+hv().tabs[1].pick();
+assert(hv().isStartup && hv().loginTime === 'Last login took 8.1 s' && hv().startup[2].impact === 'High' && hv().startup.length === 4, 'startup apps with their measured cost, and the login it adds up to; no Developer panel in Everyday');
+hv().startup[2].toggle();
+assert(hv().loginTime === 'Last login took 6.0 s' && hv().startup[2].impact === 'Off' && h.state.status.includes('about 2.1 s faster'), 'turning one off says how much faster the next login is');
+hv().toggleDev();
+assert(hv().tabs.map((t) => t.label).join() === 'History,Startup,Services,Users' && hv().startup.length === 5, 'the Development profile adds Services, Users and the Developer panel at startup');
+hv().tabs[2].pick();
+assert(hv().isServices && hv().services.find((u) => u.unit === 'docker.service').state === 'failed', 'services with their state, a failed one marked');
+hv().services[0].restart();
+assert(h.state.status.includes('administrator'), 'restarting a service asks for an administrator');
+hv().toggleDev();
+assert(hv().isHistory && hv().tabs.length === 2, 'back to Everyday, the developer views go away');
+console.log('ALL PASS');

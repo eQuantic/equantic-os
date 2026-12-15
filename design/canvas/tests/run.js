@@ -39,7 +39,19 @@ for (const f of fs.readdirSync(path.join(root, 'project')).filter((n) => n.endsW
 }
 console.log('markup: ' + (glued ? glued + ' glued attribute(s)' : 'every attribute apart'));
 
-// 3. Every board check.
+// 3. Every asset URL a board uses is one the README's table lists. Assets are the canvas's own,
+// so a board left on another canvas's URL shows a broken picture, and no other
+// check here would notice.
+const listedUrls = new Set((fs.readFileSync(path.join(root, 'README.md'), 'utf8').match(/^\| `\/_blob\/[0-9a-f]+`/gm) || []).map((row) => row.slice(3, -1)));
+let strays = 0;
+for (const f of fs.readdirSync(path.join(root, 'project')).filter((n) => n.endsWith('.dc.html')).sort()) {
+  for (const url of new Set(fs.readFileSync(path.join(root, 'project', f), 'utf8').match(/\/_blob\/[0-9a-f]+/g) || [])) {
+    if (!listedUrls.has(url)) { console.error('ASSET    project/' + f + ' uses ' + url + ', which the README does not list'); strays++; failed++; }
+  }
+}
+console.log('assets: ' + (strays ? strays + ' unlisted URL(s)' : listedUrls.size + ' listed URLs, every board on them'));
+
+// 4. Every board check.
 const tests = fs.readdirSync(__dirname).filter((f) => f.endsWith('.test.js')).sort();
 let checks = 0;
 for (const t of tests) {

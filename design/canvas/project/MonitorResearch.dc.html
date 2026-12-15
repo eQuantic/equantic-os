@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>System Monitor · research</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:22px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card strong{font-size:14px}.card .src{font-size:11.5px;color:#a4acc0}.card .says{font-size:12.5px;line-height:18px;color:#c9d0e2}.card .so{font-size:12.5px;line-height:18px;color:#66A9EA}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:7px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="width:1440px;height:1840px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">System Monitor · research</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Prior art first, as every design here opens: what upstream already measures, how Fedora and the peers built their monitors, then measurements and decisions D52 to D55.</p>
+  </div>
+
+  <section class="panel" aria-label="Prior art">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Prior art</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:16%">Who</th><th scope="col" style="width:50%">What they provide or do</th><th scope="col">What eQuanticOS takes, or does differently</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" style="font-weight:600">Upstream: systemd</th><td>Desktop apps run as <span class="mono">app-…-&lt;id&gt;.scope</span> units (the Desktop Environments convention); per-unit CPU, memory, IO and IP accounting (<span class="mono">IPAccounting=</span>, eBPF); <span class="mono">CPUWeight=</span>; logind inhibitors; <span class="mono">systemd-analyze</span> times every unit; systemd-oomd ends a unit on memory pressure</td><td>All of it, unchanged: the app rows, the network column, efficiency mode, “keeps awake”, startup cost and the oomd notice come from here. The monitor adds no daemon.</td></tr>
+        <tr><th scope="row" style="font-weight:600">Upstream: Linux</th><td>Pressure stall information in <span class="mono">/proc/pressure</span> and each cgroup (since 4.20); DRM client usage stats in <span class="mono">/proc/&lt;pid&gt;/fdinfo</span> (engine time, memory per region)</td><td>Waiting as a first-class column and line; GPU per app from the driver’s own counters, with shared buffers counted once (drm-client-id).</td></tr>
+        <tr><th scope="row" style="font-weight:600">Fedora</th><td>Workstation ships GNOME’s System Monitor, and has run systemd-oomd by default since Fedora 34</td><td>oomd as Fedora runs it; what it ends is shown, which Fedora’s desktop does not do.</td></tr>
+        <tr><th scope="row" style="font-weight:600">GNOME</th><td>System Monitor lists processes, resources and file systems; Resources (per-app, GPU and NPU, adaptive layout) is being promoted to replace it, and Ubuntu 26.04 already ships it by default; a review measured Resources at about ten times System Monitor’s own use</td><td>Per-app rows and an adaptive layout, as Resources; a budget for the monitor’s own cost, as its critics ask.</td></tr>
+        <tr><th scope="row" style="font-weight:600">KDE</th><td>plasma-systemmonitor on the ksystemstats daemon, pages a person can build</td><td>Fixed views instead of a page builder: the answer before the configuration.</td></tr>
+        <tr><th scope="row" style="font-weight:600">macOS</th><td>Activity Monitor: tabs CPU, Memory, Energy, Disk, Network over one process table; a summary under it; memory pressure in green, yellow and red; Energy Impact, 12-hour power, Preventing Sleep</td><td>The tabs, the summary that follows them, the pressure colours, energy over 12 hours and “keeps awake”.</td></tr>
+        <tr><th scope="row" style="font-weight:600">Windows</th><td>Task Manager: apps apart from background processes; Performance with every device and its graph; App history; Startup apps rated High, Medium or Low; Users, Details, Services; Efficiency mode</td><td>The device rail, app history, startup apps (measured in ms instead of rated), efficiency mode, and services and users for developers.</td></tr>
+        <tr><th scope="row" style="font-weight:600">Mission Center, htop, btop</th><td>Mission Center brings Task Manager’s Performance view to GNOME; htop and btop are the terminal’s monitors</td><td>The idea of a per-device view; developers keep htop and btop in Terminal, the monitor does not replace them.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div style="display:flex;gap:24px">
+    <section class="panel" aria-label="Measurements" style="flex:1">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Measurements</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:38%">Part</th><th scope="col">Value</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" style="font-weight:500">Sampling</th><td>1 s in front, 5 s behind, nothing when closed</td></tr>
+          <tr><th scope="row" style="font-weight:500">Own budget</th><td>Under 1 % of one core at 1 s, measured on the reference machine</td></tr>
+          <tr><th scope="row" style="font-weight:500">Not responding</th><td>5 s without an answer to the compositor’s ping</td></tr>
+          <tr><th scope="row" style="font-weight:500">Out of memory</th><td>Pressure above 60 % for 30 s (systemd-oomd’s defaults)</td></tr>
+          <tr><th scope="row" style="font-weight:500">Efficiency mode</th><td>CPUWeight 100 → 20 on the app’s unit</td></tr>
+          <tr><th scope="row" style="font-weight:500">Startup impact</th><td>High from 1 s, Medium from 300 ms, Low below</td></tr>
+          <tr><th scope="row" style="font-weight:500">History</th><td>Hourly, 7 days, on this computer only</td></tr>
+          <tr><th scope="row" style="font-weight:500">Table rows</th><td>30 px with a pointer, 44 px on touch</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="panel" aria-label="Where each number comes from" style="flex:1.3">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Where each number comes from</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:26%">Column</th><th scope="col" style="width:46%">Source</th><th scope="col">Kind</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" style="font-weight:500">CPU, CPU time</th><td>cpu.stat of the app’s cgroup</td><td>Measured</td></tr>
+          <tr><th scope="row" style="font-weight:500">Memory, swap, peak</th><td>memory.current, memory.swap.current, memory.peak</td><td>Measured</td></tr>
+          <tr><th scope="row" style="font-weight:500">Disk</th><td>io.stat of the cgroup; per device from /proc/diskstats</td><td>Measured</td></tr>
+          <tr><th scope="row" style="font-weight:500">Network</th><td>systemd IP accounting on the app’s unit</td><td>Measured</td></tr>
+          <tr><th scope="row" style="font-weight:500">GPU</th><td>drm-engine-* and drm-resident-* in fdinfo</td><td>Measured</td></tr>
+          <tr><th scope="row" style="font-weight:500">Waiting</th><td>cpu, memory and io .pressure (some, 10 s)</td><td>Measured</td></tr>
+          <tr><th scope="row" style="font-weight:500">Energy per app</th><td>CPU, GPU and wake-ups, scaled to what the battery measured</td><td style="color:#F5B83D">Estimated</td></tr>
+          <tr><th scope="row" style="font-weight:500">Keeps awake</th><td>logind inhibitors held by the app</td><td>Measured</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <section aria-label="Theory" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+    <div class="card"><strong>Slow is waiting</strong><span class="src">Linux pressure stall information, kernel 4.20 (2018)</span><span class="says">PSI counts the time tasks were stalled on CPU, memory or IO. A busy CPU is not slow; work that waits is.</span><span class="so">So waiting is a column, a line under the table and an amber band on every device graph.</span></div>
+    <div class="card"><strong>The limits of patience</strong><span class="src">Nielsen, Usability Engineering, 1993</span><span class="says">0.1 s feels instant, 1 s keeps the flow of thought, 10 s is about the limit of attention.</span><span class="so">So a 1 s refresh, and a stuck window is asked about at 5 s, well before the 10 s limit.</span></div>
+    <div class="card"><strong>The monitor is also a load</strong><span class="src">Reviews of GNOME Resources, 2026</span><span class="says">A monitor that samples a lot and draws a lot shows up in its own table, near the top.</span><span class="so">So a measured budget, slower sampling behind other windows, and nothing at all when closed.</span></div>
+    <div class="card"><strong>An estimate must say so</strong><span class="src">macOS Energy Impact · PowerTOP</span><span class="says">Neither measures one app’s energy: both estimate it from activity, and macOS calls it impact, not watts.</span><span class="so">So the column reads “(est.)”, and the battery’s measured total sits beside it.</span></div>
+  </section>
+
+  <section class="panel" aria-label="Decisions">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Decisions · continue the log on board 05</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:6%">#</th><th scope="col" style="width:52%">Decision</th><th scope="col" style="width:28%">Because</th><th scope="col" style="width:14%">Status</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">D52</th><td>One row per app from its systemd unit, services apart, processes inside; every number from cgroup accounting, IP accounting, DRM client stats and PSI, and energy per app marked as estimated</td><td>Upstream measures it; nothing guessed is shown as measured</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D53</th><td>Apps: tabs that change the columns and a summary that follows them (macOS). Performance: every device in a rail with its graph and facts (Windows). Waiting drawn on both</td><td>The best of both, joined by a click from the summary</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D54</th><td>Close asks; Force quit ends the unit and says what is lost; services ask for an administrator; efficiency mode lowers CPUWeight; not responding at 5 s; Super Alt Escape lists apps to force quit; what oomd ends is announced</td><td>Ending work is the most expensive click here</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D55</th><td>Seven days of history on this computer, with Clear; startup apps with their measured cost; Services and Users with the Development profile; sampling 1 s in front, 5 s behind, none closed</td><td>Useful history, private; the monitor is not the load</td><td style="color:#F5B83D">Proposed</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1840}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

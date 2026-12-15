@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>System Monitor · Apps</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
+.seg{height:28px;padding:0 13px;border:0;border-radius:14px;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.tb{width:32px;height:30px;border:0;border-radius:9px;background:rgba(255,255,255,.08);color:#eef1f8;cursor:pointer;display:flex;align-items:center;justify-content:center;font:600 13px Inter,system-ui,sans-serif}
+.tb:disabled{opacity:.35;cursor:default}
+.th{border:0;background:transparent;color:#a4acc0;font:600 11px Inter,system-ui,sans-serif;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;padding:0;text-align:right;white-space:nowrap}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px 92px 92px 104px;align-items:center;gap:8px;min-height:30px;padding:0 12px;font-size:12.5px;border-radius:7px}
+.cell{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm{display:flex;align-items:center;gap:8px;min-width:0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:left}
+.chev{width:18px;height:18px;border:0;border-radius:5px;background:transparent;color:#a4acc0;cursor:pointer;padding:0;flex:none;font-size:10px}
+.badge{font:600 10.5px Inter,system-ui,sans-serif;padding:1px 7px;border-radius:9px;white-space:nowrap}
+.btn{height:30px;padding:0 13px;border-radius:9px;border:0;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer;background:rgba(255,255,255,.12);color:#fff;white-space:nowrap}
+.sim{height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(255,255,255,.14);background:#141a2c;color:#eef1f8;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.seg:focus-visible,.tb:focus-visible,.th:focus-visible,.nm:focus-visible,.chev:focus-visible,.btn:focus-visible,.sim:focus-visible{outline:2px solid #66A9EA;outline-offset:1px}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1320px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">System Monitor · Apps</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. One row per app, its processes inside. Switch the tabs, sort a column, open a row, then let something go wrong below: a runaway tab, a leak the system ends, an app that stops answering.</p>
+  </div>
+
+  <div style="position:relative;width:1328px;height:820px;border-radius:16px;overflow:hidden;background:#0b1020">
+    <div aria-hidden="true" style="position:absolute;left:-80px;top:120px;width:620px;height:520px;border-radius:50%;background:#1F6FD1;filter:blur(110px);opacity:.38"></div>
+    <section aria-label="System Monitor" style="position:absolute;left:30px;top:24px;width:1268px;height:772px;border-radius:18px;background:#141A2C;border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 90px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden">
+      <div style="height:54px;flex:none;display:flex;align-items:center;gap:12px;padding:0 14px">
+        <div style="display:flex;gap:9px" aria-hidden="true"><span style="width:13px;height:13px;border-radius:4px;background:#FF5A52"></span><span style="width:13px;height:13px;border-radius:4px;background:#F5B83D"></span><span style="width:13px;height:13px;border-radius:4px;background:#2FBF5B"></span></div>
+        <div style="display:flex;flex-direction:column;margin-left:6px;min-width:170px"><strong style="font-size:14px">System Monitor</strong><span class="mono" style="color:#a4acc0">{{subtitle}}</span></div>
+        <nav aria-label="View" style="display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08)">
+          <span class="seg" aria-current="page" style="background:#1F6FD1;color:#fff">Apps</span>
+          <a class="seg" href="MonitorPerformance.dc.html" style="color:#eef1f8">Performance</a>
+          <a class="seg" href="MonitorHistory.dc.html" style="color:#eef1f8">History and startup</a>
+        </nav>
+        <span style="flex:1"></span>
+        <button class="tb" aria-label="Close the selected app" title="Close" onClick="{{closeSel}}" disabled="{{noSel}}">✕</button>
+        <button class="tb" aria-label="Show details" title="Details" aria-pressed="{{detailsStr}}" onClick="{{toggleDetails}}" disabled="{{noSel}}">i</button>
+        <button class="tb" aria-label="Efficiency mode for the selected app" title="Efficiency mode" aria-pressed="{{effStr}}" onClick="{{toggleEff}}" disabled="{{noSel}}" style="{{effBtn}}">❦</button>
+        <input aria-label="Search apps and processes" placeholder="Search" value="{{query}}" onChange="{{setQuery}}" style="width:200px;height:30px;box-sizing:border-box;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#eef1f8;padding:0 10px;font:400 12.5px Inter,system-ui,sans-serif;outline:none">
+      </div>
+      <div role="tablist" aria-label="Resource" style="flex:none;display:flex;gap:2px;margin:0 14px 8px;padding:2px;border-radius:16px;background:rgba(255,255,255,.06);align-self:flex-start">
+        <sc-for list="{{tabs}}" as="t" hint-placeholder-count="6"><button class="seg" role="tab" aria-selected="{{t.selected}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+      </div>
+      <sc-if value="{{bannerShown}}" hint-placeholder-val="{{ false }}">
+        <div role="alert" style="flex:none;margin:0 14px 8px;padding:9px 12px;border-radius:11px;background:rgba(255,90,82,.12);border:1px solid rgba(255,90,82,.45);display:flex;align-items:center;gap:10px;font-size:12.5px">
+          <span style="flex:1;line-height:18px">{{banner}}</span><button class="btn" onClick="{{dismissBanner}}" style="height:26px">OK</button>
+        </div>
+      </sc-if>
+      <div style="flex:1;min-height:0;display:flex;gap:10px;padding:0 14px">
+        <div role="table" aria-label="{{tableLabel}}" onMouseEnter="{{holdOrder}}" onMouseLeave="{{releaseOrder}}" style="flex:1;min-width:0;display:flex;flex-direction:column;border-radius:12px;background:rgba(0,0,0,.18);overflow:hidden">
+          <div class="row" role="row" style="min-height:32px;border-bottom:1px solid rgba(255,255,255,.08);border-radius:0">
+            <button class="th" role="columnheader" aria-sort="{{nameSort}}" onClick="{{sortName}}" style="text-align:left">Name{{nameArrow}}</button>
+            <sc-for list="{{cols}}" as="c" hint-placeholder-count="5"><button class="th" role="columnheader" aria-sort="{{c.sort}}" onClick="{{c.pick}}">{{c.label}}{{c.arrow}}</button></sc-for>
+          </div>
+          <div style="flex:1;min-height:0;overflow:auto;padding:4px 0">
+            <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+              <div role="row" style="padding:8px 12px 4px"><span class="mono" role="rowheader" aria-colspan="6" style="color:#a4acc0;text-transform:uppercase;letter-spacing:.06em">{{g.label}}</span></div>
+              <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="7">
+                <div class="row" role="row" aria-selected="{{r.selected}}" style="{{r.style}}">
+                  <span role="cell" style="display:flex;align-items:center;gap:6px;min-width:0">
+                    <button class="chev" aria-label="{{r.chevLabel}}" aria-expanded="{{r.openStr}}" onClick="{{r.toggle}}">{{r.chev}}</button>
+                    <button class="nm" onClick="{{r.select}}"><span aria-hidden="true" style="{{r.icon}}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{r.name}}</span></button>
+                    <sc-if value="{{r.hung}}" hint-placeholder-val="{{ false }}"><span class="badge" style="background:rgba(255,90,82,.2);color:#FF8A84">Not responding</span></sc-if>
+                    <sc-if value="{{r.eff}}" hint-placeholder-val="{{ false }}"><span class="badge" title="Efficiency mode" style="background:rgba(47,191,91,.18);color:#7fd69b">❦ low priority</span></sc-if>
+                  </span>
+                  <sc-for list="{{r.vals}}" as="v" hint-placeholder-count="5"><span class="cell" role="cell" style="{{v.style}}">{{v.text}}</span></sc-for>
+                </div>
+                <sc-if value="{{r.open}}" hint-placeholder-val="{{ false }}">
+                  <sc-for list="{{r.procs}}" as="p" hint-placeholder-count="3">
+                    <div class="row" role="row" style="min-height:26px;color:#c9d0e2;font-size:12px">
+                      <span role="cell" style="padding-left:52px;display:flex;gap:8px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{p.name}}</span><span class="mono" style="color:#a4acc0">{{p.pid}}</span></span>
+                      <sc-for list="{{p.vals}}" as="v" hint-placeholder-count="5"><span class="cell" role="cell">{{v}}</span></sc-for>
+                    </div>
+                  </sc-for>
+                </sc-if>
+              </sc-for>
+            </sc-for>
+          </div>
+        </div>
+        <sc-if value="{{detailsShown}}" hint-placeholder-val="{{ false }}">
+          <aside aria-label="{{dTitle}}" style="width:290px;flex:none;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:14px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;overflow:auto">
+            <div style="display:flex;align-items:center;gap:10px"><span aria-hidden="true" style="{{dIcon}}"></span><strong style="font-size:15px">{{dTitle}}</strong></div>
+            <span class="mono" style="color:#a4acc0;word-break:break-all">{{dUnit}}</span>
+            <sc-for list="{{dFacts}}" as="f" hint-placeholder-count="6"><div style="display:flex;gap:10px;font-size:12.5px"><span style="flex:1;color:#a4acc0">{{f.k}}</span><span style="text-align:right">{{f.v}}</span></div></sc-for>
+            <span style="flex:1"></span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onClick="{{closeSel}}">Close</button><button class="btn" onClick="{{forceSel}}" style="background:rgba(255,90,82,.2);color:#FF8A84">Force quit…</button></div>
+          </aside>
+        </sc-if>
+      </div>
+      <div style="flex:none;height:150px;margin:10px 14px 14px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.08);display:grid;grid-template-columns:260px minmax(0,1fr) 260px;overflow:hidden">
+        <div style="padding:12px 14px;display:flex;flex-direction:column;gap:6px;border-right:1px solid rgba(255,255,255,.08)"><sc-for list="{{sumLeft}}" as="s" hint-placeholder-count="3"><div style="display:flex;font-size:12.5px"><span style="flex:1">{{s.k}}</span><span style="{{s.style}}">{{s.v}}</span></div></sc-for></div>
+        <a href="MonitorPerformance.dc.html" aria-label="{{graphLabel}}" style="position:relative;display:block;padding:10px 12px;text-decoration:none">
+          <span class="mono" style="position:absolute;left:12px;top:8px;color:#a4acc0;text-transform:uppercase;letter-spacing:.06em">{{graphTitle}}</span>
+          <svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;left:12px;right:12px;top:26px;bottom:10px;width:calc(100% - 24px);height:calc(100% - 36px)">
+            <polygon points="{{graphA}}" fill="{{graphFillA}}"></polygon>
+            <polygon points="{{graphB}}" fill="{{graphFillB}}"></polygon>
+          </svg>
+          <span class="mono" style="position:absolute;right:12px;top:8px;color:#A9CDF3">Open in Performance ›</span>
+        </a>
+        <div style="padding:12px 14px;display:flex;flex-direction:column;gap:6px;border-left:1px solid rgba(255,255,255,.08)"><sc-for list="{{sumRight}}" as="s" hint-placeholder-count="3"><div style="display:flex;font-size:12.5px"><span style="flex:1">{{s.k}}</span><span style="{{s.style}}">{{s.v}}</span></div></sc-for></div>
+      </div>
+
+      <sc-if value="{{confirmShown}}" hint-placeholder-val="{{ false }}">
+        <div aria-hidden="true" style="position:absolute;inset:0;background:rgba(4,7,16,.5)"></div>
+        <div role="alertdialog" aria-modal="true" aria-labelledby="mon-fq" style="position:absolute;left:414px;top:200px;width:440px;border-radius:18px;background:#1a2036;border:1px solid rgba(255,255,255,.18);box-shadow:0 40px 90px rgba(0,0,0,.6);padding:20px 22px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+          <strong id="mon-fq" style="font-size:16px">{{confirmTitle}}</strong>
+          <span style="font-size:13px;line-height:19px;color:#c9d0e2">{{confirmText}}</span>
+          <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" onClick="{{cancelForce}}">Cancel</button><button class="btn" onClick="{{doForce}}" style="background:#FF5A52">Force quit</button></div>
+        </div>
+      </sc-if>
+    </section>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <span class="mono" style="color:#a4acc0;margin-right:4px">Simulate</span>
+    <sc-for list="{{sims}}" as="s" hint-placeholder-count="7"><button class="sim" aria-pressed="{{s.on}}" onClick="{{s.press}}" style="{{s.style}}">{{s.label}}</button></sc-for>
+  </div>
+  <div role="status" class="mono" style="color:#a4acc0;height:14px;margin-top:-8px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>An app is one row</strong><span>Each app runs in its own systemd unit, so its processes add up to one line and open inside it. Services sit apart, as Windows separates background work from apps.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>Tabs change the question</strong><span>CPU, Memory, Energy, Disk, Network and GPU, as macOS does: the same rows, the columns of that resource, and a summary underneath that follows the tab.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Waiting, not only busy</strong><span>The kernel counts the time work waited for CPU, memory or disk (pressure stall information), per app. That is what feels slow, so it is a column and a line in the summary.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Measured, or said to be estimated</strong><span>CPU, memory, disk, network and GPU come from the kernel and systemd. Energy per app has no meter on Linux, so it is an estimate from CPU, GPU and wake-ups, and says so.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>Close first, force with its cost</strong><span>Close asks the app, which can save. Force quit ends the app’s whole unit and says what is lost. System services ask for an administrator first.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>When the system ends an app, it says so</strong><span>If memory runs out, systemd-oomd ends the app growing fastest. The monitor says which app, how big it got and why, instead of the app simply vanishing.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1320}}'>
+const TOTAL_MB = 16384;
+const OOM_LIMIT = 60, OOM_TICKS = 3;
+// Apps and services as the board shows them. procs: [name, pid, % CPU, MB].
+const ROWS = [
+  { id: 'org.mozilla.firefox', name: 'Firefox', color: '#FF7139', kind: 'app', unit: 'app-eqos-org.mozilla.firefox-4c1f.scope', started: '08:52', cpu: 14, threads: 142, wake: 310, mem: 1850, swap: 0, energy: 18, e12: 12, inhibit: '', rd: 0.4, wr: 1.2, tx: 40, rx: 320, gpu: 5, vram: 420, engine: 'Render', uses: 'Camera, microphone',
+    procs: [['firefox', 2114, 5, 520], ['Web Content · meet.example.org', 2391, 6, 610], ['Web Content · Mail', 2402, 2, 380], ['Web Content · Docs', 2433, 1, 240], ['GPU process', 2150, 0, 100]] },
+  { id: 'org.equantic.Terminal', name: 'Terminal', color: '#80B85C', kind: 'app', unit: 'app-eqos-org.equantic.Terminal-91aa.scope', started: '08:40', cpu: 1.5, threads: 12, wake: 20, mem: 180, swap: 0, energy: 2, e12: 6, inhibit: '', rd: 0, wr: 0.1, tx: 0, rx: 0, gpu: 0.4, vram: 40, engine: 'Render', uses: '',
+    procs: [['terminal', 1880, 1, 150], ['zsh', 1902, 0.3, 15], ['zsh', 1990, 0.2, 15]] },
+  { id: 'org.equantic.Acervo', name: 'Acervo', color: '#F5B83D', kind: 'app', unit: 'app-eqos-org.equantic.Acervo-2b70.scope', started: '08:41', cpu: 0.8, threads: 18, wake: 8, mem: 240, swap: 0, energy: 1, e12: 2, inhibit: '', rd: 0.2, wr: 0, tx: 0, rx: 0, gpu: 0.2, vram: 30, engine: 'Render', uses: '',
+    procs: [['acervo', 1700, 0.6, 200], ['thumbnailer', 2777, 0.2, 40]] },
+  { id: 'org.equantic.Music', name: 'Music', color: '#E05BA8', kind: 'app', unit: 'app-eqos-org.equantic.Music-6d02.scope', started: '09:05', cpu: 2.6, threads: 22, wake: 60, mem: 310, swap: 0, energy: 4, e12: 8, inhibit: 'Playing music', rd: 0.3, wr: 0, tx: 0, rx: 12, gpu: 0.3, vram: 20, engine: 'Video', uses: '',
+    procs: [['music', 2001, 2.6, 310]] },
+  { id: 'org.equantic.Calendar', name: 'Calendar', color: '#66A9EA', kind: 'app', unit: 'app-eqos-org.equantic.Calendar-0e5c.scope', started: '08:40', cpu: 0.1, threads: 9, wake: 2, mem: 150, swap: 0, energy: 0.2, e12: 1, inhibit: '', rd: 0, wr: 0, tx: 0.2, rx: 0.4, gpu: 0, vram: 10, engine: '—', uses: '',
+    procs: [['calendar', 1760, 0.1, 150]] },
+  { id: 'org.equantic.Monitor', name: 'System Monitor', color: '#2FBF5B', kind: 'app', unit: 'app-eqos-org.equantic.Monitor-77fe.scope', started: '09:31', cpu: 0.9, threads: 6, wake: 2, mem: 70, swap: 0, energy: 0.6, e12: 0.6, inhibit: '', rd: 0, wr: 0, tx: 0, rx: 0, gpu: 0.3, vram: 16, engine: 'Render', uses: '',
+    procs: [['monitor', 3012, 0.9, 70]] },
+  { id: 'eqos-compositor.service', name: 'Compositor', color: '#5b6b8c', kind: 'service', unit: 'eqos-compositor.service', started: '08:39', cpu: 3.4, threads: 14, wake: 120, mem: 260, swap: 0, energy: 6, e12: 6, inhibit: '', rd: 0, wr: 0, tx: 0, rx: 0, gpu: 8, vram: 380, engine: 'Render', uses: '',
+    procs: [['eqos-compositor', 1650, 3.4, 260]] },
+  { id: 'pipewire.service', name: 'Sound (PipeWire)', color: '#5b6b8c', kind: 'service', unit: 'pipewire.service', started: '08:39', cpu: 0.9, threads: 6, wake: 190, mem: 40, swap: 0, energy: 1.5, e12: 1.5, inhibit: '', rd: 0, wr: 0, tx: 0, rx: 0, gpu: 0, vram: 0, engine: '—', uses: '',
+    procs: [['pipewire', 1666, 0.6, 25], ['wireplumber', 1671, 0.3, 15]] },
+  { id: 'systemd-journald.service', name: 'Journal', color: '#5b6b8c', kind: 'service', unit: 'systemd-journald.service', started: '08:38', cpu: 0.2, threads: 1, wake: 4, mem: 60, swap: 0, energy: 0.2, e12: 0.3, inhibit: '', rd: 0, wr: 0.1, tx: 0, rx: 0, gpu: 0, vram: 0, engine: '—', uses: '',
+    procs: [['systemd-journald', 312, 0.2, 60]] },
+  { id: 'systemd-networkd.service', name: 'Network', color: '#5b6b8c', kind: 'service', unit: 'systemd-networkd.service', started: '08:38', cpu: 0.1, threads: 1, wake: 3, mem: 12, swap: 0, energy: 0.1, e12: 0.1, inhibit: '', rd: 0, wr: 0, tx: 0, rx: 0, gpu: 0, vram: 0, engine: '—', uses: '',
+    procs: [['systemd-networkd', 401, 0.1, 12]] },
+  { id: 'systemd-oomd.service', name: 'Out-of-memory killer', color: '#5b6b8c', kind: 'service', unit: 'systemd-oomd.service', started: '08:38', cpu: 0.1, threads: 1, wake: 1, mem: 8, swap: 0, energy: 0.1, e12: 0.1, inhibit: '', rd: 0, wr: 0, tx: 0, rx: 0, gpu: 0, vram: 0, engine: '—', uses: '',
+    procs: [['systemd-oomd', 455, 0.1, 8]] },
+  { id: 'kernel', name: 'Kernel', color: '#5b6b8c', kind: 'service', unit: 'kernel threads', started: '08:38', cpu: 1.2, threads: 220, wake: 400, mem: 640, swap: 0, energy: 2, e12: 2, inhibit: '', rd: 0.1, wr: 0.3, tx: 0, rx: 0, gpu: 0, vram: 0, engine: '—', uses: '',
+    procs: [['kworker and friends', 2, 1.2, 0]] }
+];
+const TABS = ['CPU', 'Memory', 'Energy', 'Disk', 'Network', 'GPU'];
+const mb = (x) => x >= 1024 ? (x / 1024).toFixed(1) + ' GB' : Math.round(x) + ' MB';
+const kbs = (x) => x >= 1024 ? (x / 1024).toFixed(1) + ' MB/s' : x >= 1 ? Math.round(x) + ' KB/s' : x > 0 ? '<1 KB/s' : '0';
+const mbs = (x) => x >= 0.1 ? x.toFixed(1) + ' MB/s' : x > 0 ? '<0.1 MB/s' : '0';
+const pct = (x) => x.toFixed(1);
+const clock = (s) => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h + ':' + String(m).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+// Columns per tab: label, how to read a row's value, how to show it.
+const COLS = {
+  CPU: [['% CPU', (r) => r.cpu, pct], ['CPU time', (r) => r.cpuTime, clock], ['Threads', (r) => r.threads, String], ['Wake-ups', (r) => r.wake, String], ['Waiting', (r) => r.waitCpu, (x) => x.toFixed(0) + ' %']],
+  Memory: [['Memory', (r) => r.mem, mb], ['Swap', (r) => r.swap, mb], ['Peak', (r) => r.peak, mb], ['Processes', (r) => r.procs.length, String], ['Waiting', (r) => r.waitMem, (x) => x.toFixed(0) + ' %']],
+  Energy: [['Impact (est.)', (r) => r.energy, (x) => x.toFixed(1)], ['12 h (est.)', (r) => r.e12, (x) => x.toFixed(1)], ['Wake-ups', (r) => r.wake, String], ['GPU', (r) => r.gpu, pct], ['Keeps awake', (r) => r.inhibit ? 1 : 0, (x, r) => r.inhibit ? 'Yes' : 'No']],
+  Disk: [['Read', (r) => r.rd, mbs], ['Written', (r) => r.wr, mbs], ['Read total', (r) => r.rdT, mb], ['Written total', (r) => r.wrT, mb], ['Waiting', (r) => r.waitIo, (x) => x.toFixed(0) + ' %']],
+  Network: [['Sent', (r) => r.tx, kbs], ['Received', (r) => r.rx, kbs], ['Sent total', (r) => r.txT, mb], ['Received total', (r) => r.rxT, mb], ['Connections', (r) => r.conns, String]],
+  GPU: [['% GPU', (r) => r.gpu, pct], ['GPU time', (r) => r.gpuTime, clock], ['GPU memory', (r) => r.vram, mb], ['Engine', (r) => r.engine === '—' ? 0 : 1, (x, r) => r.engine], ['Processes', (r) => r.procs.length, String]]
+};
+const wave = (t, seed) => 1 + 0.18 * Math.sin(t * 0.9 + seed) + 0.07 * Math.sin(t * 2.3 + seed * 2);
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { t: 0, tab: 'CPU', sort: { key: 0, dir: -1 }, sel: null, details: false, open: {}, query: '', eff: {}, gone: {}, hung: {}, sims: {}, leak: 0, oomTicks: 0, banner: '', confirm: null, status: 'Sampling every second while the window is in front' };
+    // The last 60 seconds, one sample a second: the summary draws what happened, not the present repeated.
+    this.state.samples = Array.from({ length: 60 }, (_, i) => this.sampleOf(Object.assign({}, this.state, { t: i - 59 })));
+  }
+  sampleOf(st) {
+    const rows = this.live(st);
+    const sum = (k) => rows.reduce((a, r) => a + r[k], 0);
+    const cpu = Math.min(100, sum('cpu') / 16);
+    return { cpu, sys: cpu * 0.27, mem: this.memWait(this.used(st)), energy: sum('energy'), rd: sum('rd'), wr: sum('wr'), rx: sum('rx'), tx: sum('tx'), gpu: sum('gpu') };
+  }
+  componentDidMount() { this.timer = setInterval(() => this.setState(this.step(this.state)), 1000); }
+  componentWillUnmount() { clearInterval(this.timer); }
+  // One second of the system: returns the next state from the one given, so it never reads state it set.
+  step(st) {
+    const next = { t: st.t + 1 };
+    if (st.sims.leak && !st.gone['org.equantic.Music']) {
+      next.leak = st.leak + 900;
+      const used = this.used(Object.assign({}, st, next));
+      const wait = this.memWait(used);
+      next.oomTicks = wait >= OOM_LIMIT ? st.oomTicks + 1 : 0;
+      if (next.oomTicks >= OOM_TICKS) {
+        const size = mb(310 + next.leak);
+        Object.assign(next, { gone: Object.assign({}, st.gone, { 'org.equantic.Music': 'oom' }), sims: Object.assign({}, st.sims, { leak: false }), oomTicks: 0, sel: st.sel === 'org.equantic.Music' ? null : st.sel,
+          banner: 'The system ended Music: memory ran out. Memory pressure stayed above ' + OOM_LIMIT + ' % for 30 s (3 s in this demo), and Music was the app growing fastest, at ' + size + '. Nothing else was touched.',
+          status: 'systemd-oomd ended app-eqos-org.equantic.Music-6d02.scope' });
+        next.leak = 0;
+      }
+    }
+    next.samples = (st.samples || []).slice(-59).concat([this.sampleOf(Object.assign({}, st, next))]);
+    return next;
+  }
+  live(st) {
+    const t = st.t, s = st.sims;
+    return ROWS.filter((r) => !st.gone[r.id]).map((r, i) => {
+      const k = wave(t, i);
+      const x = Object.assign({}, r, { cpu: r.cpu * k, wake: Math.round(r.wake * k), mem: r.mem, procs: r.procs.map((p) => p.slice()), rx: r.rx * k, tx: r.tx * k, rd: r.rd * k, wr: r.wr * k, gpu: r.gpu * k, energy: r.energy * k });
+      if (r.id === 'org.mozilla.firefox' && s.runaway) { x.cpu = 382 * (st.eff[r.id] ? 0.35 : 1) * (0.97 + 0.03 * k); x.wake = 2100; x.energy = 96; x.procs[3][2] = x.cpu - 9; x.threads = 160; }
+      if (r.id === 'org.mozilla.firefox' && s.download) { x.rx = 48000 * k; x.wr = 46 * k; x.energy += 6; }
+      if (r.id === 'org.equantic.Music' && st.leak) { x.mem = r.mem + st.leak; x.procs[0][3] = x.mem; x.swap = Math.max(0, st.leak - 9000) / 2; }
+      if (r.id === 'org.equantic.Terminal' && s.build) { x.cpu = 1140 * (0.95 + 0.05 * k); x.mem = 2600; x.threads = 64; x.wake = 800; x.energy = 120; x.wr = 22 * k; x.rd = 8 * k; x.procs = x.procs.concat([['forge build mesa', 4100, 2, 90], ['cc1plus', 4188, 190, 410], ['cc1plus', 4190, 188, 420], ['cc1plus', 4193, 191, 380], ['cc1plus', 4197, 186, 400], ['cc1plus', 4201, 190, 450], ['cc1plus', 4204, 189, 430]]); }
+      if (st.eff[r.id] && !s.runaway) x.cpu = x.cpu * 0.6;
+      x.cpuTime = r.cpu * 60 * 47 + t * r.cpu / 100 + (r.id === 'org.mozilla.firefox' ? 900 : 0);
+      x.peak = Math.max(x.mem, r.mem * 1.2);
+      x.rdT = r.rd * 3000 + t * x.rd; x.wrT = r.wr * 3000 + t * x.wr;
+      x.txT = r.tx * 2 + t * x.tx / 1024; x.rxT = r.rx * 3 + t * x.rx / 1024;
+      x.gpuTime = r.gpu * 60 * 40; x.conns = r.kind === 'app' ? Math.round((r.tx + r.rx) / 30) : 0;
+      return x;
+    });
+  }
+  used(st) { return ROWS.filter((r) => !st.gone[r.id]).reduce((a, r) => a + r.mem, 0) + 2900 + (st.leak || 0) + (st.sims.build ? 2420 : 0); }
+  memWait(used) { const f = used / TOTAL_MB; return f < 0.85 ? 0 : Math.min(100, (f - 0.85) / 0.15 * 100); }
+  cpuWait(st) { return st.sims.build ? (st.eff['org.equantic.Terminal'] ? 9 : 38) : st.sims.runaway ? (st.eff['org.mozilla.firefox'] ? 4 : 22) : 1; }
+  confirmFor(r) {
+    const n = r.procs.length;
+    return { id: r.id, title: 'Force quit ' + r.name + '?', text: r.name + '’s unit stops at once: ' + n + ' process' + (n === 1 ? '' : 'es') + ' end without saving. ' + (r.id === 'org.equantic.Acervo' ? 'A copy in progress to “Backup” stops half way; its files stay where they were.' : 'Unsaved work in its windows is lost.') };
+  }
+  close(st) {
+    const r = ROWS.find((x) => x.id === st.sel);
+    if (!r) return;
+    if (r.kind === 'service') { this.setState({ status: 'Stopping a system service asks for an administrator’s password (the prompt on board 37)' }); return; }
+    if (st.hung[r.id]) { this.setState({ status: r.name + ' is not responding, so it cannot answer a close request: Force quit ends it' }); return; }
+    this.setState({ gone: Object.assign({}, st.gone, { [r.id]: 'closed' }), sel: null, details: false, status: 'Asked ' + r.name + ' to close: it saved and quit' });
+  }
+  renderVals() {
+    const st = this.state;
+    const rows = this.live(st);
+    const cols = COLS[st.tab];
+    const q = st.query.trim().toLowerCase();
+    const match = (r) => !q || r.name.toLowerCase().includes(q) || r.id.toLowerCase().includes(q) || r.procs.some((p) => p[0].toLowerCase().includes(q));
+    const cmp = (a, b) => {
+      const va = st.sort.key === 'name' ? a.name.toLowerCase() : cols[st.sort.key][1](a);
+      const vb = st.sort.key === 'name' ? b.name.toLowerCase() : cols[st.sort.key][1](b);
+      return ((va < vb ? -1 : va > vb ? 1 : 0) * st.sort.dir) || a.name.localeCompare(b.name);
+    };
+    const sel = rows.find((r) => r.id === st.sel) || null;
+    const used = this.used(st);
+    const memWait = this.memWait(used);
+    const cpuAll = Math.min(100, rows.reduce((a, r) => a + r.cpu, 0) / 16);
+    const view = (r) => {
+      const memW = r.kind === 'app' && r.id === 'org.equantic.Music' && st.leak ? memWait : memWait / 4;
+      // An app never waits more than the system does.
+      const rr = Object.assign({}, r, { waitCpu: r.cpu > 50 ? this.cpuWait(st) : r.cpu > 5 ? Math.min(2, this.cpuWait(st)) : 0, waitMem: memW, waitIo: r.wr > 10 ? 6 : 0 });
+      const hot = (i) => {
+        const v = cols[i][1](rr);
+        return i === 0 && (st.tab === 'CPU' ? v > 90 : st.tab === 'Memory' ? v > 4000 : st.tab === 'Energy' ? v > 50 : false);
+      };
+      return {
+        name: r.name, hung: !!st.hung[r.id], eff: !!st.eff[r.id], open: !!st.open[r.id], openStr: st.open[r.id] ? 'true' : 'false',
+        chev: st.open[r.id] ? '▾' : '▸', chevLabel: (st.open[r.id] ? 'Hide ' : 'Show ') + r.name + '’s processes',
+        selected: st.sel === r.id ? 'true' : 'false',
+        style: st.sel === r.id ? 'background:rgba(31,111,209,.28)' : st.hung[r.id] ? 'background:rgba(255,90,82,.07)' : '',
+        icon: 'width:16px;height:16px;border-radius:5px;flex:none;background:' + r.color,
+        vals: cols.map((c, i) => ({ text: c[2](c[1](rr), rr), style: hot(i) ? 'color:#FF8A84;font-weight:600' : '' })),
+        procs: r.procs.map((p) => ({ name: p[0], pid: p[1], vals: st.tab === 'Memory' ? [mb(p[3]), '', '', '', ''] : st.tab === 'CPU' ? [pct(p[2]), '', '', '', ''] : ['', '', '', '', ''] })),
+        toggle: () => this.setState({ open: Object.assign({}, st.open, { [r.id]: !st.open[r.id] }) }),
+        select: () => this.setState({ sel: r.id, status: r.name + ' · ' + r.unit })
+      };
+    };
+    // While the pointer is over the table the order holds, so a row never moves under a click.
+    const held = st.held;
+    const order = (list) => held ? list.sort((a, b) => (held.indexOf(a.id) + 1 || 999) - (held.indexOf(b.id) + 1 || 999)) : list.sort(cmp);
+    const group = (kind, label) => {
+      const list = order(rows.filter((r) => r.kind === kind && match(r)));
+      return { label: label + ' · ' + list.length, rows: list.map(view), n: list.length };
+    };
+    const groups = [group('app', 'Apps'), group('service', 'System services')].filter((g) => g.n);
+    const arrow = (k) => st.sort.key === k ? (st.sort.dir < 0 ? ' ↓' : ' ↑') : '';
+    const sortBy = (k) => () => this.setState({ sort: { key: k, dir: st.sort.key === k ? -st.sort.dir : (k === 'name' ? 1 : -1) } });
+    // The summary under the table follows the tab, as macOS's does.
+    const smp = st.samples;
+    const hist = (f) => smp.map(f);
+    const nice = (v, floor) => [floor, 10, 25, 50, 100, 200, 500, 1000, 5000, 10000, 50000, 100000].find((n) => n >= floor && n >= v * 1.15) || v * 1.2;
+    const poly = (vals, max) => '0,120 ' + vals.map((v, i) => (i * 600 / 59).toFixed(1) + ',' + (120 - Math.min(1, v / max) * 116).toFixed(1)).join(' ') + ' 600,120';
+    const sum = {
+      CPU: { left: [['System', (cpuAll * 0.27).toFixed(2) + ' %', 'color:#FF8A84'], ['User', (cpuAll * 0.73).toFixed(2) + ' %', 'color:#66A9EA'], ['Idle', (100 - cpuAll).toFixed(2) + ' %', '']],
+        right: [['Threads', String(rows.reduce((a, r) => a + r.threads, 0)), ''], ['Processes', String(rows.reduce((a, r) => a + r.procs.length, 0) + 214), ''], ['Waiting for CPU', this.cpuWait(st) + ' %', this.cpuWait(st) > 10 ? 'color:#F5B83D' : '']],
+        title: 'CPU load', a: hist((x) => x.cpu), b: hist((x) => x.sys), max: nice(Math.max(...smp.map((x) => x.cpu)), 10), unit: ' %', fa: 'rgba(102,169,234,.55)', fb: 'rgba(255,90,82,.6)' },
+      Memory: { left: [['Physical memory', '16.0 GB', ''], ['Used', mb(used), memWait > 0 ? 'color:#F5B83D' : ''], ['Cached', mb(Math.max(0, TOTAL_MB - used) * 0.6), '']],
+        right: [['Swap used', mb(Math.max(0, (st.leak || 0) - 9000) / 2), ''], ['Pressure', memWait < 1 ? 'Low' : memWait < OOM_LIMIT ? 'Rising' : 'High', memWait < 1 ? 'color:#7fd69b' : memWait < OOM_LIMIT ? 'color:#F5B83D' : 'color:#FF8A84'], ['Waiting for memory', memWait.toFixed(0) + ' %', memWait > 0 ? 'color:#F5B83D' : '']],
+        title: 'Memory pressure', a: hist((x) => Math.max(4, x.mem)), b: hist(() => 0), max: 100, unit: ' %', fa: memWait < 1 ? 'rgba(47,191,91,.55)' : memWait < OOM_LIMIT ? 'rgba(245,184,61,.6)' : 'rgba(255,90,82,.65)', fb: 'transparent' },
+      Energy: { left: [['Battery', '78 %', ''], ['Time left', st.sims.build ? '1 h 50 min' : '3 h 40 min', ''], ['Drawing now', (st.sims.build ? 31.5 : st.sims.runaway ? 22.4 : 9.8) + ' W', '']],
+        right: [['Measured by', 'the battery', ''], ['Per app', 'estimated', 'color:#F5B83D'], ['Keeping it awake', rows.filter((r) => r.inhibit).map((r) => r.name).join(', ') || 'Nothing', '']],
+        title: 'Energy impact', a: hist((x) => x.energy), b: hist(() => 0), max: nice(Math.max(...smp.map((x) => x.energy)), 50), unit: '', fa: 'rgba(47,191,91,.5)', fb: 'transparent' },
+      Disk: { left: [['Reads/s', Math.round(rows.reduce((a, r) => a + r.rd, 0) * 40) + '', ''], ['Writes/s', Math.round(rows.reduce((a, r) => a + r.wr, 0) * 30) + '', ''], ['Waiting for disk', (st.sims.download || st.sims.build ? 6 : 0) + ' %', '']],
+        right: [['Data read', mbs(rows.reduce((a, r) => a + r.rd, 0)), 'color:#66A9EA'], ['Data written', mbs(rows.reduce((a, r) => a + r.wr, 0)), 'color:#FF8A84'], ['Disk', 'NVMe SSD, 1 TB', '']],
+        title: 'Data read and written', a: hist((x) => x.rd), b: hist((x) => x.wr), max: nice(Math.max(...smp.map((x) => Math.max(x.rd, x.wr))), 10), unit: ' MB/s', fa: 'rgba(102,169,234,.55)', fb: 'rgba(255,90,82,.5)' },
+      Network: { left: [['Received', kbs(rows.reduce((a, r) => a + r.rx, 0)), 'color:#66A9EA'], ['Sent', kbs(rows.reduce((a, r) => a + r.tx, 0)), 'color:#FF8A84'], ['Link', 'Wi‑Fi, 866 Mb/s', '']],
+        right: [['Received total', mb(rows.reduce((a, r) => a + r.rxT, 0)), ''], ['Sent total', mb(rows.reduce((a, r) => a + r.txT, 0)), ''], ['Counted by', 'systemd IP accounting', '']],
+        title: 'Network', a: hist((x) => x.rx), b: hist((x) => x.tx), max: nice(Math.max(...smp.map((x) => Math.max(x.rx, x.tx))), 1000), unit: ' KB/s', fa: 'rgba(102,169,234,.55)', fb: 'rgba(255,90,82,.5)' },
+      GPU: { left: [['GPU', 'Intel Iris Xe', ''], ['Busy', pct(rows.reduce((a, r) => a + r.gpu, 0)) + ' %', ''], ['Memory used', mb(rows.reduce((a, r) => a + r.vram, 0)), '']],
+        right: [['Driver', 'xe, Mesa 26.3', ''], ['Counted by', 'DRM client stats', ''], ['Engines', 'Render, video', '']],
+        title: 'GPU busy', a: hist((x) => x.gpu), b: hist(() => 0), max: nice(Math.max(...smp.map((x) => x.gpu)), 25), unit: ' %', fa: 'rgba(102,169,234,.55)', fb: 'transparent' }
+    }[st.tab];
+    const sims = [
+      ['A tab runs away', 'runaway'], ['Music leaks memory', 'leak'], ['Acervo stops responding', 'hang'], ['Big download', 'download'], ['Build in Terminal', 'build']
+    ].map(([label, key]) => {
+      const on = key === 'hang' ? !!st.hung['org.equantic.Acervo'] : !!st.sims[key];
+      return { label, on: on ? 'true' : 'false', style: on ? 'background:#1F6FD1;border-color:#1F6FD1' : '', press: () => {
+        if (key === 'hang') { this.setState({ hung: Object.assign({}, st.hung, { 'org.equantic.Acervo': !st.hung['org.equantic.Acervo'] }), status: st.hung['org.equantic.Acervo'] ? 'Acervo answers again' : 'Acervo stopped answering the compositor’s pings: marked Not responding' }); return; }
+        if (key === 'leak' && st.gone['org.equantic.Music']) { this.setState({ status: 'Music is not running' }); return; }
+        this.setState({ sims: Object.assign({}, st.sims, { [key]: !st.sims[key] }), leak: key === 'leak' && st.sims.leak ? 0 : st.leak, status: label + (st.sims[key] ? ' · stopped' : ' · started') });
+      } };
+    }).concat([
+      { label: '10 seconds pass', on: 'false', style: '', press: () => { let s = st; for (let i = 0; i < 10; i++) s = Object.assign({}, s, this.step(s)); this.setState(s); } },
+      { label: 'Reset', on: 'false', style: '', press: () => this.setState({ gone: {}, hung: {}, sims: {}, leak: 0, oomTicks: 0, eff: {}, banner: '', sel: null, details: false, confirm: null, status: 'Back to a quiet afternoon' }) }
+    ]);
+    const conf = st.confirm;
+    const dFacts = sel ? [
+      ['Kind', sel.kind === 'app' ? 'App' : 'System service'], ['Started', sel.started], ['Processes', String(sel.procs.length)], ['CPU', pct(sel.cpu) + ' %'], ['Memory', mb(sel.mem)],
+      ['Energy impact', sel.energy.toFixed(1) + ' (estimated)'], ['Keeps the computer awake', sel.inhibit || 'No'], ['Using now', sel.uses || 'Nothing private']
+    ].map(([k, v]) => ({ k, v })) : [];
+    return {
+      subtitle: rows.filter((r) => r.kind === 'app').length + ' apps · ' + rows.filter((r) => r.kind === 'service').length + ' services',
+      tabs: TABS.map((t) => ({ label: t, selected: st.tab === t ? 'true' : 'false', style: st.tab === t ? 'background:#1F6FD1;color:#fff' : 'background:transparent;color:#eef1f8', pick: () => this.setState({ tab: t, sort: { key: 0, dir: -1 } }) })),
+      tableLabel: 'Apps by ' + st.tab,
+      nameSort: st.sort.key === 'name' ? (st.sort.dir < 0 ? 'descending' : 'ascending') : 'none', nameArrow: arrow('name'), sortName: sortBy('name'),
+      cols: cols.map((c, i) => ({ label: c[0], arrow: arrow(i), sort: st.sort.key === i ? (st.sort.dir < 0 ? 'descending' : 'ascending') : 'none', pick: sortBy(i) })),
+      groups,
+      query: st.query, setQuery: (e) => this.setState({ query: e.target.value }),
+      noSel: !sel,
+      detailsStr: st.details ? 'true' : 'false', toggleDetails: () => this.setState({ details: !st.details }),
+      effStr: sel && st.eff[sel.id] ? 'true' : 'false',
+      effBtn: sel && st.eff[sel.id] ? 'background:rgba(47,191,91,.25);color:#7fd69b' : '',
+      toggleEff: () => { if (!sel) return; const on = !st.eff[sel.id]; this.setState({ eff: Object.assign({}, st.eff, { [sel.id]: on }), status: sel.name + (on ? ' runs at low priority: its unit’s CPUWeight goes from 100 to 20, so others go first' : ' back to normal priority') }); },
+      closeSel: () => this.close(st),
+      forceSel: () => { if (!sel) return; if (sel.kind === 'service') { this.setState({ status: 'Stopping a system service asks for an administrator’s password (the prompt on board 37)' }); return; } this.setState({ confirm: this.confirmFor(sel) }); },
+      confirmShown: !!conf, confirmTitle: conf ? conf.title : '', confirmText: conf ? conf.text : '',
+      cancelForce: () => this.setState({ confirm: null, status: 'Nothing was ended' }),
+      doForce: () => { if (!conf) return; const r = ROWS.find((x) => x.id === conf.id); this.setState({ confirm: null, gone: Object.assign({}, st.gone, { [conf.id]: 'forced' }), hung: Object.assign({}, st.hung, { [conf.id]: false }), sel: null, details: false, status: 'Force quit ' + r.name + ': ' + r.unit + ' stopped, ' + r.procs.length + ' process' + (r.procs.length === 1 ? '' : 'es') + ' ended' }); },
+      detailsShown: !!sel && st.details,
+      dTitle: sel ? sel.name : '', dUnit: sel ? sel.unit : '', dIcon: sel ? 'width:22px;height:22px;border-radius:7px;background:' + sel.color : '',
+      dFacts,
+      bannerShown: !!st.banner, banner: st.banner, dismissBanner: () => this.setState({ banner: '' }),
+      sumLeft: sum.left.map(([k, v, style]) => ({ k, v, style })), sumRight: sum.right.map(([k, v, style]) => ({ k, v, style })),
+      graphTitle: sum.title + ' · scale 0–' + sum.max + sum.unit, graphLabel: sum.title + ', last 60 seconds: open in Performance',
+      graphA: poly(sum.a, sum.max), graphB: poly(sum.b, sum.max), graphFillA: sum.fa, graphFillB: sum.fb,
+      holdOrder: () => this.setState({ held: rows.slice().sort(cmp).map((r) => r.id) }),
+      releaseOrder: () => this.setState({ held: null }),
+      sims, status: st.status
+    };
+  }
+}
+</script>
+</body>
+</html>
