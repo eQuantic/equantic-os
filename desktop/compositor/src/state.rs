@@ -6,6 +6,7 @@ use crate::{
     frame::{self, BAR, Control, Frame},
     marks,
     screen::Screen,
+    shape::{Clipped, Shaders},
     text,
     topbar::{self, TopBar},
 };
@@ -14,13 +15,12 @@ use smithay::{
     backend::renderer::{
         ImportDma,
         element::{
-            AsRenderElements, Kind,
+            Kind,
             memory::{MemoryRenderBuffer, MemoryRenderBufferRenderElement},
             render_elements,
-            solid::SolidColorRenderElement,
-            surface::WaylandSurfaceRenderElement,
+            surface::{WaylandSurfaceRenderElement, render_elements_from_surface_tree},
         },
-        gles::GlesRenderer,
+        gles::{GlesRenderer, element::PixelShaderElement},
     },
     desktop::{PopupManager, Space, Window, WindowSurfaceType},
     input::{Seat, SeatState, keyboard::XkbConfig},
@@ -33,7 +33,7 @@ use smithay::{
             protocol::wl_surface::WlSurface,
         },
     },
-    utils::{Logical, Point, Rectangle, SERIAL_COUNTER, Scale, Serial},
+    utils::{Logical, Point, Rectangle, SERIAL_COUNTER, Serial},
     wayland::{
         compositor::{CompositorClientState, CompositorState, with_states},
         dmabuf::{DmabufFeedbackBuilder, DmabufGlobal, DmabufState},
@@ -52,13 +52,16 @@ use std::{
 };
 
 render_elements! {
-    /// What a frame is made of, front to back: the pointer, then each window from the top down (its
-    /// surfaces, then its frame), then what is drawn on the desktop itself (the label). Pictures the
-    /// compositor draws (the pointer, text, bars) are Memory; a frame's edges are Solid.
+    /// What a frame is made of, front to back: the pointer and the top bar, then each window from
+    /// the top down (its popups, its surfaces, its bar, its edge, its shadow), then what is drawn on
+    /// the desktop itself (the label). Pictures the compositor draws (the pointer, text, bars) are
+    /// Memory; a framed window's surfaces are Clipped to its corners; its edge and shadow are
+    /// Shaders.
     pub FrameElement<=GlesRenderer>;
     Memory=MemoryRenderBufferRenderElement<GlesRenderer>,
     Surface=WaylandSurfaceRenderElement<GlesRenderer>,
-    Solid=SolidColorRenderElement,
+    Clipped=Clipped,
+    Shader=PixelShaderElement,
 }
 
 /// The label on the desktop: the system's name, in the interface's typeface.
@@ -98,6 +101,8 @@ pub struct State {
     pub screen: Screen,
     pointer_image: MemoryRenderBuffer,
     fonts: Text,
+    /// What draws a framed window's shape: its corners, its edge and its shadow.
+    shaders: Shaders,
     /// The label on the desktop, and where it is.
     label: text::Label,
     label_at: Point<i32, Logical>,
@@ -176,7 +181,7 @@ impl State {
     pub fn new(
         event_loop: &mut EventLoop<'static, State>,
         display: Display<State>,
-        screen: Screen,
+        mut screen: Screen,
         socket_name: &str,
     ) -> Result<Self, Box<dyn Error>> {
         let dh = display.handle();
@@ -200,6 +205,7 @@ impl State {
             .map_err(|e| format!("keyboard: no keymap ({e:?}); is xkeyboard-config installed?"))?;
         seat.add_pointer();
 
+        let shaders = Shaders::compile(&mut screen.renderer).map_err(|e| format!("shaders: {e}"))?;
         let mut fonts = Text::new(text::FONTS);
         let style = Style { family: "Inter", weight: eqos_chrome::text::Weight::SEMIBOLD, size: 20.0, rgb: [0xff; 3], tabular: false };
         let label = text::label(&mut fonts, LABEL, style);
@@ -239,6 +245,7 @@ impl State {
             screen,
             pointer_image: cursor::arrow(),
             fonts,
+            shaders,
             label_at,
             label,
             compositor_state,
@@ -326,16 +333,28 @@ impl State {
         let mut elements = vec![FrameElement::Memory(cursor), FrameElement::Memory(top_bar)];
         for window in self.space.elements().rev() {
             let Some(loc) = self.space.element_location(window) else { continue };
+            let Some(toplevel) = window.toplevel() else { continue };
+            let surface = toplevel.wl_surface();
             let geometry = window.geometry();
-            let surfaces = window.render_elements::<WaylandSurfaceRenderElement<GlesRenderer>>(
-                renderer,
-                (loc - geometry.loc).to_physical(1),
-                Scale::from(1.0),
-                1.0,
-            );
-            elements.extend(surfaces.into_iter().map(FrameElement::Surface));
-            let Some(frame) = window.toplevel().and_then(|t| self.frames.get(t.wl_surface())) else { continue };
+            let origin = (loc - geometry.loc).to_physical(1);
+            // Its popups, above all of it, and never cut: a menu may reach past the window.
+            for (popup, offset) in PopupManager::popups_for_surface(surface) {
+                let at = origin + (geometry.loc + offset - popup.geometry().loc).to_physical(1);
+                let popups = render_elements_from_surface_tree(renderer, popup.wl_surface(), at, 1.0, 1.0, Kind::Unspecified);
+                elements.extend(popups.into_iter().map(FrameElement::Surface));
+            }
+            let surfaces: Vec<WaylandSurfaceRenderElement<GlesRenderer>> =
+                render_elements_from_surface_tree(renderer, surface, origin, 1.0, 1.0, Kind::Unspecified);
             let content = Rectangle::new(loc, geometry.size);
+            let frame = self.frames.get(surface);
+            if frame.is_some() && !frame::maximised(toplevel) {
+                let (clip, radius) = frame::clip(content);
+                let clip = clip.to_physical(1);
+                elements.extend(surfaces.into_iter().map(|s| FrameElement::Clipped(Clipped::new(s, &self.shaders, clip, radius))));
+            } else {
+                elements.extend(surfaces.into_iter().map(FrameElement::Surface));
+            }
+            let Some(frame) = frame else { continue };
             elements.push(FrameElement::Memory(MemoryRenderBufferRenderElement::from_buffer(
                 renderer,
                 frame::bar_rect(content).loc.to_f64().to_physical(1.0),
@@ -345,14 +364,8 @@ impl State {
                 None,
                 Kind::Unspecified,
             )?));
-            for (edge, at) in frame.edges.iter().zip(Frame::edge_places(content)) {
-                elements.push(FrameElement::Solid(SolidColorRenderElement::from_buffer(
-                    edge,
-                    at.to_physical(1),
-                    1.0,
-                    1.0,
-                    Kind::Unspecified,
-                )));
+            for painted in [&frame.edge, &frame.shadow].into_iter().flatten() {
+                elements.push(FrameElement::Shader(painted.element().clone()));
             }
         }
         elements.push(FrameElement::Memory(label));
@@ -400,6 +413,7 @@ impl State {
             if !self.placed.contains(surface) || !frame::wanted(toplevel) {
                 continue;
             }
+            let Some(loc) = self.space.element_location(&window) else { continue };
             let size = window.geometry().size;
             let look = bar::Look {
                 width: size.w + 2 * frame::EDGE,
@@ -409,7 +423,8 @@ impl State {
                 pressed: self.pressed.as_ref().filter(|(s, _)| s == surface).map(|(_, c)| *c),
                 maximised: frame::maximised(toplevel),
             };
-            self.frames.entry(surface.clone()).or_insert_with(Frame::new).update(look, size, &mut self.fonts);
+            let content = Rectangle::new(loc, size);
+            self.frames.entry(surface.clone()).or_insert_with(Frame::new).update(look, content, &mut self.fonts, &self.shaders);
             framed.insert(surface.clone());
         }
         self.frames.retain(|surface, _| framed.contains(surface));
@@ -584,8 +599,9 @@ impl State {
         self.request_redraw();
     }
 
-    /// What is under `pos`: windows from the top down, each window's bar before its content, so a
-    /// position on a bar is never a window's below it.
+    /// What is under `pos`: windows from the top down, each window's popups first, then its bar,
+    /// then its content, so a position on a bar is never a window's below it. A framed window is hit
+    /// only on its shape: a corner cut away is the desktop's, or the window's below.
     pub fn hit(&self, pos: Point<f64, Logical>) -> Option<Hit> {
         if pos.y < f64::from(topbar::HEIGHT) {
             return Some(Hit::TopBar);
@@ -597,17 +613,29 @@ impl State {
             }
             let Some(loc) = self.space.element_location(window) else { continue };
             let geometry = window.geometry();
+            let origin = (loc - geometry.loc).to_f64();
+            let client = |kind| {
+                window
+                    .surface_under(pos - origin, kind | WindowSurfaceType::SUBSURFACE)
+                    .map(|(surface, at)| Hit::Client(window.clone(), surface, at.to_f64() + origin))
+            };
+            if let Some(hit) = client(WindowSurfaceType::POPUP) {
+                return Some(hit);
+            }
             if self.frames.contains_key(toplevel.wl_surface()) {
-                let bar = frame::bar_rect(Rectangle::new(loc, geometry.size));
+                let content = Rectangle::new(loc, geometry.size);
+                if !frame::on_shape(content, frame::maximised(toplevel), pos) {
+                    continue;
+                }
+                let bar = frame::bar_rect(content);
                 if bar.to_f64().contains(pos) {
                     let at = pos - bar.loc.to_f64();
                     let control = bar::control_at(at.x.floor() as i32, at.y.floor() as i32);
                     return Some(Hit::Bar(window.clone(), control));
                 }
             }
-            let origin = (loc - geometry.loc).to_f64();
-            if let Some((surface, at)) = window.surface_under(pos - origin, WindowSurfaceType::ALL) {
-                return Some(Hit::Client(window.clone(), surface, at.to_f64() + origin));
+            if let Some(hit) = client(WindowSurfaceType::TOPLEVEL) {
+                return Some(hit);
             }
         }
         None
