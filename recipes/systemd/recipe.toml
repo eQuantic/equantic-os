@@ -1,13 +1,15 @@
 name = "systemd"
 version = "262.2"
-depends = ["glibc", "util-linux", "zlib", "xz", "openssl", "curl"]
+depends = ["glibc", "util-linux", "zlib", "xz", "openssl", "curl", "linux-pam"]
 # Every optional feature is off unless named here; each daemon comes back
-# when the image is ready for it (logind needs D-Bus, networkd a network...).
+# when the image is ready for it (networkd needed a network, logind D-Bus).
 # systemd-boot, its UKI stub and ukify are on: the disk images boot with them.
 # systemd-sysupdate is on (it needs importd, hence curl, openssl, zlib, xz):
 # it installs new versions into the /usr slots.
 # networkd and resolved bring the network up for it; no fallback DNS servers
 # are built in (-Ddns-servers=), so lookups go only where DHCP says.
+# logind runs on the bus dbus-broker provides; PAM is how a unit with PAMName=
+# (the compositor's) gets a logind session, through pam_systemd.
 build = '''
 meson setup build --cross-file "$MESON_CROSS_FILE" \
     --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var \
@@ -23,7 +25,8 @@ meson setup build --cross-file "$MESON_CROSS_FILE" \
     -Dtests=false -Dinstall-tests=false \
     -Dtranslations=false \
     -Dsshconfdir=no -Dsshdconfdir=no \
-    -Dlogind=false -Dtimesyncd=false \
+    -Dlogind=true -Dpam=enabled -Dpamconfdir=/usr/lib/pam.d -Dpamlibdir=/usr/lib/security \
+    -Dtimesyncd=false \
     -Dnetworkd=true -Dresolve=true -Dnss-resolve=enabled -Dnss-myhostname=true \
     -Ddns-servers= \
     -Dhostnamed=false -Dmachined=false -Dmountfsd=false -Dnsresourced=false \
@@ -36,6 +39,13 @@ meson setup build --cross-file "$MESON_CROSS_FILE" \
     -Dsbat-distro-url=https://equantic.tech
 meson compile -C build -j "$JOBS"
 DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+
+# systemd --user's stack asks pam_unix for the account's expiry; pam_unix
+# comes with passwords and the login, so until then the account step permits.
+user_stack="$DESTDIR/usr/lib/pam.d/systemd-user"
+grep -qx 'account  required   pam_unix.so no_pass_expiry' "$user_stack"
+sed -i 's/^account  required   pam_unix.so no_pass_expiry$/account  required   pam_permit.so/' "$user_stack"
+if grep -q pam_unix "$user_stack"; then exit 1; fi
 
 test -x "$DESTDIR/usr/lib/systemd/systemd"
 test -x "$DESTDIR/usr/bin/systemctl"
@@ -51,6 +61,11 @@ test -x "$DESTDIR/usr/lib/systemd/systemd-networkd"
 test -e "$DESTDIR/usr/lib/libnss_resolve.so.2"
 test -x "$DESTDIR/usr/lib/systemd/systemd-bless-boot"
 test -f "$DESTDIR/usr/lib/systemd/system/systemd-boot-check-no-failures.service"
+# logind, and pam_systemd where Linux-PAM looks for modules.
+test -x "$DESTDIR/usr/lib/systemd/systemd-logind"
+test -x "$DESTDIR/usr/bin/loginctl"
+test -f "$DESTDIR/usr/lib/security/pam_systemd.so"
+grep -q '^#define HAVE_PAM 1' build/config.h
 '''
 
 # GitHub's archive of the v262.2 tag. systemd publishes no tarball checksum;

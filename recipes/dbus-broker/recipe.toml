@@ -1,0 +1,62 @@
+name = "dbus-broker"
+version = "37"
+depends = ["glibc", "expat", "systemd"]
+# The D-Bus message bus, the system's and each user's. dbus-broker ships its
+# service units; what distributions take from the reference dbus package, the
+# bus configuration, the dbus.socket units and the dbus user, are the files
+# beside this recipe. Its helper libraries (c-util) come inside the tarball as
+# Meson subprojects.
+build = '''
+# dbus-broker takes its unit and catalog directories from systemd's pkg-config
+# file. pkgconf prefixes every path variable with the sysroot; pkg-config's own
+# rules prefix only -I and -L, so with them the directories come out as
+# systemd's own, /usr/lib/systemd/...
+export PKG_CONFIG_FDO_SYSROOT_RULES=1
+meson setup build --cross-file "$MESON_CROSS_FILE" \
+    --prefix=/usr --libdir=lib --buildtype=release \
+    -Dlauncher=true -Ddocs=false -Dtests=false -Dlinux-4-17=true \
+    -Daudit=false -Dapparmor=false -Dselinux=false
+meson compile -C build -j "$JOBS"
+DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+
+units="$DESTDIR/usr/lib/systemd"
+install -Dm644 "$FILES/system.conf" "$DESTDIR/usr/share/dbus-1/system.conf"
+install -Dm644 "$FILES/session.conf" "$DESTDIR/usr/share/dbus-1/session.conf"
+install -d "$DESTDIR/usr/share/dbus-1/system.d" "$DESTDIR/usr/share/dbus-1/session.d"
+install -Dm644 "$FILES/dbus.socket" "$units/system/dbus.socket"
+install -Dm644 "$FILES/dbus-user.socket" "$units/user/dbus.socket"
+install -Dm644 "$FILES/sysusers.conf" "$DESTDIR/usr/lib/sysusers.d/dbus.conf"
+# Enabled as the units' [Install] sections would: the bus is dbus.service, and
+# its socket listens from early boot (and from each user manager's start).
+ln -s dbus-broker.service "$units/system/dbus.service"
+ln -s dbus-broker.service "$units/user/dbus.service"
+install -d "$units/system/sockets.target.wants" "$units/user/sockets.target.wants"
+ln -s ../dbus.socket "$units/system/sockets.target.wants/dbus.socket"
+ln -s ../dbus.socket "$units/user/sockets.target.wants/dbus.socket"
+
+# Fail loudly: the broker and its launcher, for x86-64, the launcher reading
+# XML with our expat, and both units where systemd looks for them (a sysroot
+# prefix leaking from pkg-config would put them elsewhere).
+for f in dbus-broker dbus-broker-launch; do
+    file "$DESTDIR/usr/bin/$f" | grep -q 'x86-64'
+done
+readelf -d "$DESTDIR/usr/bin/dbus-broker-launch" > needed.txt
+grep -q 'Shared library: \[libexpat.so.1\]' needed.txt
+grep -q 'Shared library: \[libsystemd.so.0\]' needed.txt
+if [ -e "$DESTDIR$SYSROOT" ]; then echo "installed under the sysroot's path" >&2; exit 1; fi
+test -f "$units/system/dbus-broker.service"
+test -f "$units/user/dbus-broker.service"
+grep -q '^ExecStart=/usr/bin/dbus-broker-launch --scope system' "$units/system/dbus-broker.service"
+# Both buses start services on demand from the standard service directories.
+grep -q '<standard_system_servicedirs/>' "$DESTDIR/usr/share/dbus-1/system.conf"
+grep -q '<standard_session_servicedirs/>' "$DESTDIR/usr/share/dbus-1/session.conf"
+'''
+
+# The release asset on GitHub. Its sha256 is the digest GitHub records for it
+# and the one in the release's own dbus-broker-37.tar.xz.sha256sum, and its
+# detached signature (dbus-broker-37.tar.xz.asc) verified in the toolbox as a
+# good signature by David Rheinsberg, dbus-broker's maintainer (key
+# BE5FBC8C9C1C9F60A4F0AEAE7A4F3A09EBDEFF26).
+[source]
+url = "https://github.com/bus1/dbus-broker/releases/download/v37/dbus-broker-37.tar.xz"
+sha256 = "f819a8db8795fa08c767612e3823fd594694a0990f2543ecf35d6a1a6bf2ab5b"

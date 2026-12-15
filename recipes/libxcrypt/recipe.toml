@@ -1,0 +1,34 @@
+name = "libxcrypt"
+version = "4.5.2"
+depends = ["glibc"]
+# Password hashing, libcrypt: glibc no longer ships it, and Fedora, Debian and
+# Arch all take it from libxcrypt. Linux-PAM will not build without it, and
+# pam_unix will hash passwords with it when the login comes (#8). Built with
+# its strong hashes and glibc's, and without the old libcrypt.so.1 interface,
+# which only binaries linked against glibc's own libcrypt would need.
+build = '''
+. "$TOOLCHAIN_ENV"
+./configure $HOST_ARGS --build="$(gcc -dumpmachine)" \
+    --disable-static --disable-werror \
+    --enable-hashes=strong,glibc --enable-obsolete-api=no
+make -j"$JOBS"
+make install DESTDIR="$DESTDIR"
+find "$DESTDIR" -name '*.la' -delete
+rm -rf "$DESTDIR/usr/share"
+
+# Fail loudly: the library for x86-64, with its header and pkg-config file
+# where Linux-PAM's build looks for them.
+file -L "$DESTDIR/usr/lib/libcrypt.so.2" | grep -q 'x86-64'
+test -e "$DESTDIR/usr/include/crypt.h"
+test -e "$DESTDIR/usr/lib/pkgconfig/libxcrypt.pc"
+'''
+
+# The release asset on GitHub. Its sha256 is the digest GitHub records for it
+# and the one in the release's own libxcrypt-4.5.2.tar.xz.sha256sum, and its
+# detached signature (libxcrypt-4.5.2.tar.xz.asc) verified in the toolbox as a
+# good signature by Björn Esser, libxcrypt's maintainer (key
+# 678CE3FEE430311596DB8C16F52E98007594C21D), with his key taken both from the
+# release (libxcrypt-gpgkey.asc) and from his GitHub account.
+[source]
+url = "https://github.com/besser82/libxcrypt/releases/download/v4.5.2/libxcrypt-4.5.2.tar.xz"
+sha256 = "71513a31c01a428bccd5367a32fd95f115d6dac50fb5b60c779d5c7942aec071"

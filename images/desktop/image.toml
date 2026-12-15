@@ -1,11 +1,13 @@
 name = "desktop"
 kernel = "linux"
-# Grows into the desktop. For now: the base system, the compositor and what
-# it needs at run time (Mesa for drawing, input, keymaps, seat), and the
-# probe clients its test drives it with: one drawing in software (wl_shm), one
-# handing over a dma-buf (linux-dmabuf), one drawing with OpenGL ES (EGL).
+# Grows into the desktop. For now: the base system with its bus, the
+# compositor and what it needs at run time (Mesa for drawing, input, keymaps,
+# its logind session through PAM), and the probe clients its test drives it
+# with: one drawing in software (wl_shm), one handing over a dma-buf
+# (linux-dmabuf), one drawing with OpenGL ES (EGL).
 packages = [
     "filesystem", "glibc", "gcc-runtime", "util-linux", "busybox", "systemd",
+    "expat", "dbus-broker", "linux-pam",
     "zlib", "libdrm", "libffi", "wayland", "llvm", "mesa", "font-inter",
     "libevdev", "mtdev", "libinput", "libxkbcommon", "xkeyboard-config", "seatd",
     "eqos-desktop", "eqos-probes",
@@ -15,13 +17,15 @@ cmdline = "console=ttyS0 panic=-1"
 strip_dev = true
 
 [test]
-# The end of EQUANTICOS_BOOT_OK's line: the click reached the GL client, the
-# dma-buf client received the close its frame's control sent, the software
-# client was maximised and restored, and the GL client drew with llvmpipe.
+# The end of EQUANTICOS_BOOT_OK's line: the compositor runs in a logind
+# session on seat0 and VT 1, of type wayland and active, whose user bus
+# answers; the click reached the GL client, the dma-buf client received the
+# close its frame's control sent, the software client was maximised and
+# restored, and the GL client drew with llvmpipe.
 # boot-check reports these once the clients have said so, so the check does
 # not depend on whether the clients' lines or the compositor's reach the
 # console first.
-pass = "desktop=click-received close=received maximise=restored gl=llvmpipe"
+pass = "seat=seat0 vt=1 type=wayland session-state=active userbus=answers desktop=click-received close=received maximise=restored gl=llvmpipe"
 fail = [
     "EQUANTICOS_BOOT_FAIL", "EQUANTICOS_CLIENT_FAIL", "EQUANTICOS_GL_FAIL", "EQUANTICOS_DMABUF_FAIL",
     "panicked at",

@@ -1,19 +1,25 @@
 name = "seatd"
 version = "0.9.3"
-depends = ["glibc"]
-# libseat hands the compositor its display and input devices. The builtin
-# backend runs seatd inside the compositor when it runs as root; logind takes
-# over once there is a D-Bus.
+depends = ["glibc", "systemd"]
+# libseat hands the compositor its display and input devices, through logind
+# only: the compositor runs in a logind session, and with no other backend
+# built, one that cannot reach logind fails instead of opening the devices
+# itself. seatd, the daemon, is not built.
 build = '''
 meson setup build --cross-file "$MESON_CROSS_FILE" \
     --prefix=/usr --libdir=lib --buildtype=release \
-    -Dlibseat-logind=disabled -Dlibseat-seatd=enabled -Dlibseat-builtin=enabled \
+    -Dlibseat-logind=systemd -Dlibseat-seatd=disabled -Dlibseat-builtin=disabled \
     -Dserver=disabled -Dexamples=disabled -Dman-pages=disabled
 meson compile -C build -j "$JOBS"
 DESTDIR="$DESTDIR" meson install -C build --no-rebuild
 
 test -e "$DESTDIR/usr/lib/libseat.so.1"
-test -e "$DESTDIR/usr/lib/pkgconfig/libseat.pc"
+pc="$DESTDIR/usr/lib/pkgconfig/libseat.pc"
+grep -qx 'have_logind=true' "$pc"
+grep -qx 'have_seatd=false' "$pc"
+grep -qx 'have_builtin=false' "$pc"
+readelf -d "$DESTDIR/usr/lib/libseat.so.1" > needed.txt
+grep -q 'Shared library: \[libsystemd.so.0\]' needed.txt
 '''
 
 # The tag is not signed. 0.9.3 is the same commit (daa8196e10b1) on sr.ht and

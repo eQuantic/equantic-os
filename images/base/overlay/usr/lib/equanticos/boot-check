@@ -30,6 +30,19 @@ if [ -e /etc/equanticos/expect-disk ]; then
     facts=" usr=$usr_fs:$usr_slot root=$root_fs loader=$loader"
 fi
 
+# Every image with systemd has a system bus, and logind on it.
+bus="$(systemctl is-active dbus-broker.service)"
+logind="$(systemctl is-active systemd-logind.service)"
+[ "$bus" = active ] || problems="$problems bus-${bus:-unknown}"
+[ "$logind" = active ] || problems="$problems logind-${logind:-unknown}"
+# The bus starts services on demand: it knows their names, logind's at least.
+activatable=no
+if busctl list --activatable --no-legend 2>/dev/null | grep -q '^org.freedesktop.login1 '; then
+    activatable=yes
+fi
+[ "$activatable" = yes ] || problems="$problems bus-activation"
+facts="$facts bus=$bus logind=$logind activatable=$activatable"
+
 if [ -e /etc/equanticos/expect-network ]; then
     # DHCP finishes on its own time, after the boot; give it a moment.
     address=""
@@ -50,11 +63,35 @@ if [ -e /etc/equanticos/expect-desktop ] && grep -qw equanticos.test=1 /proc/cmd
     # frame, and the test then works the frames: it closes the dma-buf window
     # through its close control, and maximises the software window and
     # restores it with a double-click on its bar.
-    session="XDG_RUNTIME_DIR=/run/equanticos-desktop WAYLAND_DISPLAY=wayland-0"
+    #
+    # The compositor runs in a logind session, opened by its unit, and names
+    # it in its first line, which also reaches a file in the session's runtime
+    # directory; logind says where that session is. The session's user bus,
+    # run by its user manager, must answer too.
+    runtime=/run/user/0
+    marks="$runtime/marks"
+    id="$(sed -n 's/^EQUANTICOS_COMPOSITOR_READY .* session=\([^ ]*\).*/\1/p' "$marks" 2>/dev/null)"
+    seat=none vt=none type=none sstate=none
+    if [ -n "$id" ] && [ "$id" != none ]; then
+        seat="$(loginctl show-session "$id" -p Seat --value)"
+        vt="$(loginctl show-session "$id" -p VTNr --value)"
+        type="$(loginctl show-session "$id" -p Type --value)"
+        sstate="$(loginctl show-session "$id" -p State --value)"
+    fi
+    [ "$seat $vt $type $sstate" = "seat0 1 wayland active" ] || problems="$problems session"
+    userbus=none
+    if env XDG_RUNTIME_DIR=$runtime busctl --user call org.freedesktop.DBus /org/freedesktop/DBus \
+        org.freedesktop.DBus GetId >/dev/null 2>&1; then
+        userbus=answers
+    fi
+    [ "$userbus" = answers ] || problems="$problems user-bus"
+    facts="$facts session=${id:-none} seat=$seat vt=$vt type=$type session-state=$sstate userbus=$userbus"
+
+    client_env="XDG_RUNTIME_DIR=$runtime WAYLAND_DISPLAY=wayland-0"
     # Starts a client in the background and waits for its line, in order, so
     # the windows stack as the test expects.
     start_probe() {
-        env $session "$1" $2 >"/run/equanticos-$3.log" 2>&1 &
+        env $client_env "$1" $2 >"/run/equanticos-$3.log" 2>&1 &
         for _ in $(seq 20); do
             grep -q "$4" "/run/equanticos-$3.log" 2>/dev/null && return 0
             sleep 1
@@ -68,7 +105,7 @@ if [ -e /etc/equanticos/expect-desktop ] && grep -qw equanticos.test=1 /proc/cmd
     # The GL client's lines go through a file, so the renderer it drew with
     # can be reported below; they reach the console once it exits.
     gl_log=/run/equanticos-probe-gl.log
-    if env $session /usr/lib/equanticos/probe-gl >"$gl_log" 2>&1; then
+    if env $client_env /usr/lib/equanticos/probe-gl >"$gl_log" 2>&1; then
         desktop=click-received
     else
         desktop=no-click
@@ -91,7 +128,7 @@ if [ -e /etc/equanticos/expect-desktop ] && grep -qw equanticos.test=1 /proc/cmd
     maximise=none
     for _ in $(seq 60); do
         if grep -q '^EQUANTICOS_CLIENT_RESIZED size=640x400$' /run/equanticos-probe-client.log &&
-            grep -q '^EQUANTICOS_WINDOW_RESTORED app_id=eqos-probe-client ' /run/equanticos-desktop/marks; then
+            grep -q '^EQUANTICOS_WINDOW_RESTORED app_id=eqos-probe-client ' "$marks"; then
             maximise=restored
             break
         fi

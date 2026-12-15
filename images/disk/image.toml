@@ -7,7 +7,7 @@ packages = [
     "filesystem", "glibc", "gcc-runtime", "util-linux",
     "zlib", "xz", "openssl", "curl", "ca-certificates",
     "libgpg-error", "libgcrypt", "libassuan", "libksba", "npth", "gnupg",
-    "busybox", "systemd",
+    "busybox", "systemd", "expat", "dbus-broker",
 ]
 overlays = ["base/overlay", "disk/overlay"]
 # Each UKI mounts its own /usr slot: booting another UKI is switching version.
