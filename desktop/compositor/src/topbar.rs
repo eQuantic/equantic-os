@@ -30,6 +30,8 @@ unsafe extern "C" {
 /// The bar's picture, redrawn when what it shows changes.
 pub struct TopBar {
     look: Option<Look>,
+    /// The clock's text, formatted when the timer fires rather than on every frame.
+    pub clock: String,
     pub buffer: MemoryRenderBuffer,
     symbol: Symbol,
     /// The name each app_id's desktop entry gives, read once.
@@ -38,7 +40,13 @@ pub struct TopBar {
 
 impl TopBar {
     pub fn new() -> Self {
-        TopBar { look: None, buffer: MemoryRenderBuffer::default(), symbol: Symbol::new(), names: HashMap::new() }
+        TopBar {
+            look: None,
+            clock: clock_now(),
+            buffer: MemoryRenderBuffer::default(),
+            symbol: Symbol::new(),
+            names: HashMap::new(),
+        }
     }
 
     /// Brings the picture up to `look`.
@@ -73,11 +81,34 @@ fn desktop_entry_name(app_id: &str) -> Option<String> {
             in_entry = line == "[Desktop Entry]";
         } else if in_entry {
             if let Some(name) = line.strip_prefix("Name=") {
-                return Some(name.trim().to_string()).filter(|n| !n.is_empty());
+                return Some(unescape(name.trim())).filter(|n| !n.is_empty());
             }
         }
     }
     None
+}
+
+/// A desktop entry's string, its escapes undone as the Desktop Entry Specification lists them:
+/// `\s`, `\n`, `\t`, `\r` and `\\`. A line break or a tab becomes a space: the bar has one line.
+fn unescape(value: &str) -> String {
+    let mut out = String::with_capacity(value.len());
+    let mut chars = value.chars();
+    while let Some(c) = chars.next() {
+        if c != '\\' {
+            out.push(c);
+            continue;
+        }
+        match chars.next() {
+            Some('s' | 'n' | 't' | 'r') => out.push(' '),
+            Some('\\') => out.push('\\'),
+            Some(other) => {
+                out.push('\\');
+                out.push(other);
+            }
+            None => out.push('\\'),
+        }
+    }
+    out
 }
 
 /// The clock's text for now, in the system's time zone.
@@ -111,7 +142,7 @@ pub fn watch_clock(handle: &LoopHandle<'static, State>) -> Result<(), Box<dyn Er
         if let Err(e) = arm(fd.as_fd()) {
             tracing::warn!("clock timer: {e}");
         }
-        state.request_redraw();
+        state.refresh_clock();
         Ok(PostAction::Continue)
     })?;
     Ok(())

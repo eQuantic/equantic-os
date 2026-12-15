@@ -372,6 +372,12 @@ impl State {
         Ok(())
     }
 
+    /// Formats the clock again: the minute turned, or the wall clock was set.
+    pub fn refresh_clock(&mut self) {
+        self.top_bar.clock = topbar::clock_now();
+        self.request_redraw();
+    }
+
     /// Brings the top bar up to the active window and the clock.
     fn update_top_bar(&mut self) {
         let focus = self.seat.get_keyboard().and_then(|k| k.current_focus());
@@ -379,7 +385,7 @@ impl State {
             Some(surface) => self.top_bar.app_name(&app_id(&surface), &title(&surface)),
             None => String::new(),
         };
-        let look = topbar::Look { width: self.screen.mode.size.w, app, clock: topbar::clock_now() };
+        let look = topbar::Look { width: self.screen.mode.size.w, app, clock: self.top_bar.clock.clone() };
         self.top_bar.update(look, &mut self.fonts);
     }
 
@@ -421,7 +427,7 @@ impl State {
                 }
                 let geometry = Rectangle::new(self.space.element_location(w)?, w.geometry().size);
                 let report = Report {
-                    app_id: app_id(&surface),
+                    app_id: marks::clean(&app_id(&surface)),
                     geometry,
                     buffer: self.buffer_kinds.get(&surface).copied().unwrap_or("none"),
                     decoration: if frame::wanted(toplevel) { "server" } else { "client" },
@@ -470,7 +476,7 @@ impl State {
         }
         if shown.top.is_some() && shown.top != self.reported_top {
             if let Some((app, clock)) = &shown.top {
-                marks::mark(&format!("EQUANTICOS_TOPBAR app=\"{app}\" clock=\"{clock}\""));
+                marks::mark(&format!("EQUANTICOS_TOPBAR app=\"{}\" clock=\"{clock}\"", marks::clean(app)));
             }
             self.reported_top = shown.top;
         }
