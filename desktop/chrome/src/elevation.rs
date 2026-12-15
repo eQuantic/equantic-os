@@ -73,6 +73,7 @@ impl Elevation {
     /// box-shadow is.
     pub fn alpha(&self, shape: [f32; 4], radius: f32, x: f32, y: f32) -> f32 {
         let [sx, sy, w, h] = shape;
+        let radius = radius.min(w / 2.0).min(h / 2.0);
         let fallen = [sx, sy + self.offset, w, h];
         let outside = 1.0 - picture::rounded_rect(sx, sy, sx + w, sy + h, [radius; 4])(x, y);
         self.opacity * blurred(fallen, radius, self.sigma(), x, y) * outside

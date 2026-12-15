@@ -624,7 +624,8 @@ impl State {
             }
             if self.frames.contains_key(toplevel.wl_surface()) {
                 let content = Rectangle::new(loc, geometry.size);
-                if !frame::on_shape(content, frame::maximised(toplevel), pos) {
+                // The shape is the target where it is drawn cut: a maximised window is not.
+                if !frame::maximised(toplevel) && !frame::on_shape(content, pos) {
                     continue;
                 }
                 let bar = frame::bar_rect(content);

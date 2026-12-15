@@ -7,10 +7,11 @@ precision highp float;
 precision mediump float;
 #endif
 
-// The signed distance from p to a rectangle (x, y, width, height) with corners of radius r:
-// negative inside.
+// The signed distance from p to a rectangle (x, y, width, height) with corners of radius r, no
+// more than half its width or height: negative inside.
 float rounded_distance(vec2 p, vec4 rect, float r) {
     vec2 half_size = rect.zw * 0.5;
+    r = min(r, min(half_size.x, half_size.y));
     vec2 q = abs(p - rect.xy - half_size) - half_size + r;
     return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
 }

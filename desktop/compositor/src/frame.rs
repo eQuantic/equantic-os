@@ -53,11 +53,11 @@ pub fn radius(maximised: bool) -> i32 {
     if maximised { 0 } else { bar::RADIUS }
 }
 
-/// Whether `pos` is on a framed window's shape, for its content at `content`: in its rectangle and
-/// not in a corner cut away.
-pub fn on_shape(content: Rectangle<i32, Logical>, maximised: bool, pos: Point<f64, Logical>) -> bool {
+/// Whether `pos` is on a framed, unmaximised window's shape, for its content at `content`: in its
+/// rectangle and not in a corner cut away.
+pub fn on_shape(content: Rectangle<i32, Logical>, pos: Point<f64, Logical>) -> bool {
     let outer = outer_rect(content).to_f64();
-    let r = f64::from(radius(maximised));
+    let r = f64::from(bar::RADIUS).min(outer.size.w / 2.0).min(outer.size.h / 2.0);
     if !outer.contains(pos) {
         return false;
     }
@@ -73,7 +73,8 @@ pub fn on_shape(content: Rectangle<i32, Logical>, maximised: bool, pos: Point<f6
 /// content's rectangle with the corners of the shape inside the edge, concentric with the outside.
 /// It starts the radius above the content, under the bar, so that only its bottom corners cut.
 pub fn clip(content: Rectangle<i32, Logical>) -> (Rectangle<i32, Logical>, i32) {
-    let r = bar::RADIUS - EDGE;
+    // No more than half the content's width: a narrower window is round at the bottom, not faded.
+    let r = (bar::RADIUS - EDGE).min(content.size.w / 2);
     let clip = Rectangle::new((content.loc.x, content.loc.y - r).into(), (content.size.w, content.size.h + r).into());
     (clip, r)
 }
