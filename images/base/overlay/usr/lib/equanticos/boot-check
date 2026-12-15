@@ -156,9 +156,11 @@ if [ "$state" = running ] && [ -z "$problems" ]; then
 else
     # The failed units in their own words, so the failure can be fixed without a rerun. Before the
     # verdict: a test stops reading the console at the verdict's line.
+    # One read of the list, so the units listed and the journals printed are the same ones.
+    failed="$(systemctl --failed --no-legend --plain --no-pager)"
     echo "failed units:"
-    systemctl --failed --no-legend --plain --no-pager
-    for unit in $(systemctl --failed --no-legend --plain --no-pager | cut -d' ' -f1); do
+    echo "$failed"
+    for unit in $(echo "$failed" | cut -d' ' -f1); do
         echo "--- $unit"
         journalctl -b -u "$unit" --no-pager -o short-monotonic | tail -n 30
     done

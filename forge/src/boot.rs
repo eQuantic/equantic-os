@@ -133,14 +133,16 @@ pub fn test(image: &Assembled, spec: &TestSpec) -> Result<()> {
         steps: &spec.display,
         screen: Screen::new(&socket, &image.dir().join("screen.ppm")),
     });
-    watch(
+    let result = watch(
         qemu(image, &boot)?,
         &image.dir().join("boot.log"),
         std::slice::from_ref(&spec.pass),
         &spec.fail,
         spec.timeout_secs,
         display,
-    )
+    );
+    let _ = std::fs::remove_file(&socket);
+    result
 }
 
 /// Several boots in one QEMU run (the guest reboots itself), on a scratch
