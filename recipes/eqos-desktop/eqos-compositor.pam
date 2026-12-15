@@ -1,0 +1,8 @@
+# The compositor's session. Its unit starts it as root, so nobody is
+# authenticated here: root is allowed, and only root. pam_systemd registers a
+# logind session of type wayland on the unit's VT; without it the compositor
+# does not start.
+auth     required  pam_rootok.so
+account  required  pam_permit.so
+session  required  pam_loginuid.so
+session  required  pam_systemd.so class=user type=wayland

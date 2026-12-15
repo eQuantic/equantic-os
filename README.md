@@ -71,9 +71,9 @@ refuses a package that ships any of them as a real directory.
 | Image | PID 1 | Its test passes when |
 |---|---|---|
 | `minimal` | a busybox shell script | `/init` runs glibc itself |
-| `base` | systemd | `systemctl is-system-running --wait` says `running`: no unit failed |
+| `base` | systemd | `systemctl is-system-running --wait` says `running`: no unit failed, and the system bus (dbus-broker) and logind are up |
 | `disk` | systemd, from a GPT disk via UEFI | as `base`, plus `/usr` is erofs from a usr slot, root is ext4, systemd-boot booted it and DHCP gave an address; then its update scenarios |
-| `desktop` | systemd | as `base`, plus the compositor draws with OpenGL ES and shows three clients' windows (wl_shm, linux-dmabuf, EGL), the pointer the test moves, and passes the test's click to the EGL client, each read back from the screen |
+| `desktop` | systemd | as `base`, plus the compositor draws with OpenGL ES and shows three clients' windows (wl_shm, linux-dmabuf, EGL) in its frames, the pointer the test moves, passes the test's click to the EGL client, and moves, closes, maximises and restores windows through their bars, each read back from the screen |
 
 `base` masks two things for now: `getty.target` (there is no `agetty` yet; a
 root shell on the serial console stands in, outside test boots) and
@@ -115,9 +115,10 @@ free slot, never over the running version, and the UKI into the ESP with
 three tries (`equanticos_0.2+3-0.efi`).
 
 - systemd-boot boots the newest entry with tries left, spending one per boot.
-- `equanticos-health-check.service` decides whether a boot is good: no failed
-  units. `boot-complete.target` requires it, and systemd-bless-boot then drops
-  the counter (`equanticos_0.2.efi`): the version is kept.
+- systemd's own `systemd-boot-check-no-failures.service` decides whether a
+  boot is good: no failed units. `boot-complete.target` requires it, and
+  systemd-bless-boot then drops the counter (`equanticos_0.2.efi`): the
+  version is kept.
 - A version whose boots never complete runs out of tries
   (`equanticos_0.2+0-3.efi`) and systemd-boot goes back to the previous one.
 
@@ -133,9 +134,7 @@ SMBIOS, so the image under test is the one that ships.
 | `untrusted-signature` | a manifest signed by a key the image does not trust is refused before any download; slot B stays `_empty` |
 | `corrupt-download` | a /usr image changed after signing fails its checksum; nothing gets a UKI, and slot B keeps the "partial" type that nothing mounts |
 
-The health check is ours because systemd's own
-(`systemd-boot-check-no-failures`) asks over D-Bus, which arrives with the
-desktop. No unit is enabled unless a preset names it: systemd ships no closing
+No unit is enabled unless a preset names it: systemd ships no closing
 `disable *`, and without `99-equanticos-default.preset` the first boot would
 enable everything, automatic update and reboot timers included.
 
@@ -155,7 +154,17 @@ The desktop is `eqos-compositor`, eQuanticOS's own Wayland compositor, in
 Rust on Smithay (`desktop/compositor`, built by `recipes/eqos-desktop`). It
 drives the display through KMS and draws with OpenGL ES through Mesa's GBM and
 EGL (Smithay's `DrmCompositor` and `GlesRenderer`), reads input through
-libinput, keymaps through xkbcommon, and gets its devices from libseat.
+libinput, keymaps through xkbcommon, and gets its devices from logind through
+libseat, built with the logind backend only.
+
+Every image that boots systemd has a system bus, run by dbus-broker (with
+expat for its launcher's configuration), and logind on it; the disk image's
+initrd has none. The compositor runs in a
+logind session of type `wayland` on seat0 and VT 1: its unit names a PAM
+service (`PAMName=eqos-compositor`), and Linux-PAM's `pam_systemd` registers
+the session before the compositor starts. Linux-PAM is built without
+`pam_unix` (nobody logs in with a password yet), and its build takes libcrypt
+from libxcrypt, which glibc no longer ships.
 
 Mesa is built with llvmpipe, on LLVM built from source (`recipes/llvm`): on a
 display no GPU driver claims (QEMU's virtio-gpu), GBM falls back to
@@ -170,13 +179,23 @@ Inter (`recipes/font-inter`), the typeface the design system names for the
 interface, and the compositor's first text is a label, "eQuanticOS", at the
 bottom left of the desktop.
 
+A window whose client asks for it through xdg-decoration gets the system's
+frame: the compact titlebar of the design canvas (boards 02 and 03), with the
+title in Inter centred on the window and close, minimise and maximise on the
+left, drawn by `desktop/chrome` (pictures painted on the CPU, tested on the
+build machine). Dragging the bar moves the window, a double-click or the
+maximise control fills the screen and restores it, and close asks the client
+to close. Minimise is drawn disabled until the dock exists. A client that does
+not ask draws its own frame, as the protocol says.
+
 Clients draw in software (wl_shm), hand over dma-bufs (linux-dmabuf, which
 the compositor imports into OpenGL ES), or draw with EGL through Mesa's
 Wayland platform (libwayland 1.26). In QEMU, Mesa's EGL clients fall back to
 software and send wl_shm buffers; dma-bufs are proved by a client that
 allocates one itself. It runs as
 `eqos-compositor.service` (`Type=notify`: ready once its first frame is on the
-screen), with its socket at `/run/equanticos-desktop/wayland-0`.
+screen), with its socket in the session's runtime directory,
+`/run/user/0/wayland-0`.
 
 The `desktop` test requires the compositor to report `renderer=gles:`, and the
 label drawn in Inter with its region matching `images/desktop/golden/label.ppm`
@@ -184,11 +203,16 @@ label drawn in Inter with its region matching `images/desktop/golden/label.ppm`
 drives it like a person would. `boot-check` starts three Wayland clients, each
 window centred on top of the one before: `probe-client` (wl_shm, 640x400
 green), `probe-dmabuf` (linux-dmabuf, 480x300 lime) and `probe-gl` (EGL and
-OpenGL ES, 320x200 blue), which waits for a click. forge reads the screen back through QMP's `screendump`
-and checks the desktop and the window, moves the pointer through QEMU's
-virtio tablet and checks the arrow under it, clicks, and the click must reach
-the GL client (`[[test.display]]` in `images/desktop/image.toml`). The last
-screenshot stays in `out/images/desktop/`.
+OpenGL ES, 320x200 blue), which waits for a click. Each asks for the
+compositor's frame. forge reads the screen back through QMP's `screendump` and
+checks the desktop, the windows and their bars (two more reference pictures,
+the active bar and an inactive one), moves the pointer through QEMU's virtio
+tablet and checks the arrow under it, drags the GL window by its bar, clicks,
+and the click must reach the GL client. It then closes the dma-buf window
+through its close control, maximises the software window and restores it with
+a double-click on its bar, and `boot-check` must report that each client
+received what it was sent (`[[test.display]]` in `images/desktop/image.toml`).
+The last screenshot stays in `out/images/desktop/`.
 
 Recipes can build from this repository instead of a download (`local =
 "desktop"`); Rust builds cross-compile against the target's standard library,
@@ -244,4 +268,11 @@ of them ships in the image.
 
 - Milestone 7b: Mesa draws with llvmpipe, on LLVM 23 built from source.
 
-Next: the shell.
+- Milestone 8a: windows get the system's frame: a titlebar whose controls
+  close, maximise and restore, and which moves the window.
+
+- Milestone 8b: a system bus and logind on every image with systemd; the
+  compositor runs in a logind session, and systemd's own health check blesses
+  a boot.
+
+Next: the rest of the shell (the top bar, the dock, the launcher).

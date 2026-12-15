@@ -17,6 +17,9 @@ test -e "$DESTDIR/usr/lib/pkgconfig/libinput.pc"
 # Device quirks: without them libinput still runs, but treats hardware it
 # knows to be odd as if it were not.
 test -d "$DESTDIR/usr/share/libinput"
+# And ours: QEMU's virtio tablet is virtual, so its buttons are not debounced.
+install -Dm644 "$FILES/30-vendor-qemu-virtio.quirks" "$DESTDIR/usr/share/libinput/30-vendor-qemu-virtio.quirks"
+grep -qx 'AttrIsVirtual=1' "$DESTDIR/usr/share/libinput/30-vendor-qemu-virtio.quirks"
 '''
 
 # libinput releases are signed git tags, not tarballs. The tag 1.32.0

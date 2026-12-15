@@ -8,6 +8,13 @@ use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+/// How many moves a drag is sent as.
+const DRAG_STEPS: u32 = 10;
+/// A click is held and spaced as a hand would: libinput takes a press and a release closer than
+/// 25 ms for a bouncing switch and drops them, so a double-click sent at once arrives as one click.
+const CLICK_HOLD: Duration = Duration::from_millis(50);
+const CLICK_GAP: Duration = Duration::from_millis(150);
+
 pub struct Screen {
     socket: PathBuf,
     dump: PathBuf,
@@ -28,7 +35,7 @@ impl Screen {
         }
     }
 
-    /// Runs one step: checks its pixels, then moves the pointer and clicks.
+    /// Runs one step: checks its pixels, then moves the pointer, drags and clicks.
     /// Returns what was done, for the test's output.
     pub fn step(&mut self, step: &DisplayStep) -> Result<String> {
         let mut done = Vec::new();
@@ -38,21 +45,23 @@ impl Screen {
         if let Some(golden) = &step.golden {
             done.push(self.compare(golden, step.tolerance)?);
         }
-        if let Some([fx, fy]) = step.pointer {
-            if !(0.0..1.0).contains(&fx) || !(0.0..1.0).contains(&fy) {
-                bail!("pointer position {:?} must be fractions in [0, 1)", [fx, fy]);
+        if let Some(at) = step.pointer {
+            self.move_pointer(at)?;
+            done.push(format!("pointer to {},{}", at[0], at[1]));
+        }
+        if let Some(to) = step.drag_to {
+            let Some(from) = step.pointer else {
+                bail!("drag_to needs pointer: the drag starts where the pointer is moved to");
+            };
+            self.button("left", true)?;
+            // In steps, so the guest sees motion with the button down, as a hand would make it.
+            for i in 1..=DRAG_STEPS {
+                let t = f64::from(i) / f64::from(DRAG_STEPS);
+                self.move_pointer([from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t])?;
+                std::thread::sleep(Duration::from_millis(20));
             }
-            // QEMU's absolute axes run from 0 to 0x7fff across the screen.
-            let axis = |f: f64| (f * f64::from(0x7fff)).round() as u32;
-            self.command(
-                "input-send-event",
-                &format!(
-                    r#"{{"events":[{{"type":"abs","data":{{"axis":"x","value":{}}}}},{{"type":"abs","data":{{"axis":"y","value":{}}}}}]}}"#,
-                    axis(fx),
-                    axis(fy)
-                ),
-            )?;
-            done.push(format!("pointer to {fx},{fy}"));
+            self.button("left", false)?;
+            done.push(format!("drag to {},{}", to[0], to[1]));
         }
         if let Some(button) = step.click {
             let name = match button {
@@ -60,18 +69,52 @@ impl Screen {
                 Button::Right => "right",
                 Button::Middle => "middle",
             };
-            for down in [true, false] {
-                self.command(
-                    "input-send-event",
-                    &format!(r#"{{"events":[{{"type":"btn","data":{{"down":{down},"button":"{name}"}}}}]}}"#),
-                )?;
+            if step.clicks == 0 {
+                bail!("clicks must be 1 or more");
             }
-            done.push(format!("{name} click"));
+            for i in 0..step.clicks {
+                if i > 0 {
+                    std::thread::sleep(CLICK_GAP);
+                }
+                self.button(name, true)?;
+                std::thread::sleep(CLICK_HOLD);
+                self.button(name, false)?;
+            }
+            done.push(match step.clicks {
+                1 => format!("{name} click"),
+                2 => format!("{name} double-click"),
+                n => format!("{n} {name} clicks"),
+            });
         }
         if done.is_empty() {
             done.push("seen".into());
         }
         Ok(done.join(", "))
+    }
+
+    /// Moves the pointer to `at`, fractions of the screen.
+    fn move_pointer(&self, [fx, fy]: [f64; 2]) -> Result<()> {
+        if !(0.0..1.0).contains(&fx) || !(0.0..1.0).contains(&fy) {
+            bail!("pointer position {:?} must be fractions in [0, 1)", [fx, fy]);
+        }
+        // QEMU's absolute axes run from 0 to 0x7fff across the screen.
+        let axis = |f: f64| (f * f64::from(0x7fff)).round() as u32;
+        self.command(
+            "input-send-event",
+            &format!(
+                r#"{{"events":[{{"type":"abs","data":{{"axis":"x","value":{}}}}},{{"type":"abs","data":{{"axis":"y","value":{}}}}}]}}"#,
+                axis(fx),
+                axis(fy)
+            ),
+        )
+    }
+
+    /// Presses or releases a pointer button.
+    fn button(&self, name: &str, down: bool) -> Result<()> {
+        self.command(
+            "input-send-event",
+            &format!(r#"{{"events":[{{"type":"btn","data":{{"down":{down},"button":"{name}"}}}}]}}"#),
+        )
     }
 
     /// Passes when every pixel in `step` matches. The guest has just said it

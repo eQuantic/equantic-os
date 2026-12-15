@@ -1,15 +1,21 @@
-//! eqos-probe-client: proves that a Wayland client can show a window and
-//! receive a click.
+//! eqos-probe-client: proves that a Wayland client can show a window, framed
+//! by the compositor, and receive a click.
 //!
 //! Opens one 640x400 window filled with a known colour through wl_shm and
-//! xdg-shell, then waits for a pointer button press on it. Prints
+//! xdg-shell, asks the compositor for its frame through xdg-decoration, then
+//! waits for a pointer button press on it. Prints
 //!
 //!   EQUANTICOS_CLIENT_SHOWN size=640x400
 //!   EQUANTICOS_CLIENT_CLICK button=272 x=320 y=200
 //!
 //! and exits 0 on the press, or prints EQUANTICOS_CLIENT_FAIL and exits 1.
-//! With `--stay` it only shows the window and stays until it is killed, for a
-//! test that clicks on another window.
+//! With `--stay` it only shows the window and stays until it is killed or
+//! closed, for a test that clicks on another window.
+//!
+//! When the compositor asks for another size (maximised, then restored), it
+//! redraws at that size and prints EQUANTICOS_CLIENT_RESIZED size=WxH. When
+//! the compositor asks it to close, it prints EQUANTICOS_CLIENT_CLOSED and
+//! exits 0.
 //! The colour is part of the boot test's contract (images/desktop/image.toml).
 
 use std::{
@@ -25,7 +31,10 @@ use wayland_client::{
         wl_buffer, wl_compositor, wl_pointer, wl_registry, wl_seat, wl_shm, wl_shm_pool, wl_surface,
     },
 };
-use wayland_protocols::xdg::shell::client::{xdg_surface, xdg_toplevel, xdg_wm_base};
+use wayland_protocols::xdg::{
+    decoration::zv1::client::{zxdg_decoration_manager_v1, zxdg_toplevel_decoration_v1},
+    shell::client::{xdg_surface, xdg_toplevel, xdg_wm_base},
+};
 
 const WIDTH: i32 = 640;
 const HEIGHT: i32 = 400;
@@ -35,8 +44,12 @@ const COLOUR: u32 = 0xff80b85c;
 const PATIENCE: Duration = Duration::from_secs(120);
 
 struct Probe {
+    /// A configure arrived and was acked: the client commits in answer.
     configured: bool,
-    shown: bool,
+    /// The size the last configure asked for; 0 leaves it to the client.
+    asked: (i32, i32),
+    /// The size drawn, once the window is shown.
+    shown: Option<(i32, i32)>,
     pointer: (f64, f64),
     clicked: Option<u32>,
     closed: bool,
@@ -66,6 +79,8 @@ fn main() {
     let shm: wl_shm::WlShm = globals.bind(&qh, 1..=1, ()).unwrap_or_else(|_| fail("no wl_shm"));
     let wm_base: xdg_wm_base::XdgWmBase = globals.bind(&qh, 1..=6, ()).unwrap_or_else(|_| fail("no xdg_wm_base"));
     let seat: wl_seat::WlSeat = globals.bind(&qh, 1..=7, ()).unwrap_or_else(|_| fail("no wl_seat"));
+    let decorations: zxdg_decoration_manager_v1::ZxdgDecorationManagerV1 =
+        globals.bind(&qh, 1..=1, ()).unwrap_or_else(|_| fail("no zxdg_decoration_manager_v1"));
     let _pointer = seat.get_pointer(&qh, ());
 
     let surface = compositor.create_surface(&qh, ());
@@ -73,12 +88,15 @@ fn main() {
     let toplevel = xdg.get_toplevel(&qh, ());
     toplevel.set_title("eQuanticOS probe".into());
     toplevel.set_app_id("eqos-probe-client".into());
+    // The compositor draws the frame: the window is the content only.
+    let decoration = decorations.get_toplevel_decoration(&toplevel, &qh, ());
+    decoration.set_mode(zxdg_toplevel_decoration_v1::Mode::ServerSide);
     surface.commit();
 
-    let buffer = make_buffer(&shm, &qh);
     let mut probe = Probe {
         configured: false,
-        shown: false,
+        asked: (0, 0),
+        shown: None,
         pointer: (0.0, 0.0),
         clicked: None,
         closed: false,
@@ -87,14 +105,25 @@ fn main() {
     loop {
         queue.blocking_dispatch(&mut probe).unwrap_or_else(|e| fail(&format!("dispatch: {e}")));
         if probe.closed {
-            fail("window closed");
+            println!("EQUANTICOS_CLIENT_CLOSED");
+            return;
         }
-        if probe.configured && !probe.shown {
-            surface.attach(Some(&buffer), 0, 0);
-            surface.damage_buffer(0, 0, WIDTH, HEIGHT);
+        if probe.configured {
+            probe.configured = false;
+            let size = match probe.asked {
+                (w, h) if w > 0 && h > 0 => (w, h),
+                _ => (WIDTH, HEIGHT),
+            };
+            if probe.shown != Some(size) {
+                let buffer = make_buffer(&shm, &qh, size);
+                surface.attach(Some(&buffer), 0, 0);
+                surface.damage_buffer(0, 0, size.0, size.1);
+                let what = if probe.shown.is_none() { "SHOWN" } else { "RESIZED" };
+                println!("EQUANTICOS_CLIENT_{what} size={}x{}", size.0, size.1);
+                probe.shown = Some(size);
+            }
+            // The acked state (a size, maximised, activated) takes effect with this commit.
             surface.commit();
-            probe.shown = true;
-            println!("EQUANTICOS_CLIENT_SHOWN size={WIDTH}x{HEIGHT}");
         }
         if let Some(button) = probe.clicked.take().filter(|_| !stay) {
             let (x, y) = probe.pointer;
@@ -104,8 +133,9 @@ fn main() {
     }
 }
 
-/// One shm buffer filled with COLOUR, in a file that is unlinked at once.
-fn make_buffer(shm: &wl_shm::WlShm, qh: &QueueHandle<Probe>) -> wl_buffer::WlBuffer {
+/// One shm buffer of `width` x `height` filled with COLOUR, in a file that is
+/// unlinked at once.
+fn make_buffer(shm: &wl_shm::WlShm, qh: &QueueHandle<Probe>, (width, height): (i32, i32)) -> wl_buffer::WlBuffer {
     let dir = std::env::var_os("XDG_RUNTIME_DIR").unwrap_or_else(|| fail("XDG_RUNTIME_DIR is not set"));
     let path = std::path::Path::new(&dir).join(format!("eqos-probe-{}", std::process::id()));
     let mut file = File::options()
@@ -115,12 +145,12 @@ fn make_buffer(shm: &wl_shm::WlShm, qh: &QueueHandle<Probe>) -> wl_buffer::WlBuf
         .open(&path)
         .unwrap_or_else(|e| fail(&format!("shm file: {e}")));
     let _ = std::fs::remove_file(&path);
-    let pixels: Vec<u8> = std::iter::repeat_n(COLOUR.to_le_bytes(), (WIDTH * HEIGHT) as usize)
+    let pixels: Vec<u8> = std::iter::repeat_n(COLOUR.to_le_bytes(), (width * height) as usize)
         .flatten()
         .collect();
     file.write_all(&pixels).unwrap_or_else(|e| fail(&format!("shm write: {e}")));
     let pool = shm.create_pool(file.as_fd(), pixels.len() as i32, qh, ());
-    let buffer = pool.create_buffer(0, WIDTH, HEIGHT, WIDTH * 4, wl_shm::Format::Argb8888, qh, ());
+    let buffer = pool.create_buffer(0, width, height, width * 4, wl_shm::Format::Argb8888, qh, ());
     pool.destroy();
     buffer
 }
@@ -148,8 +178,10 @@ impl Dispatch<xdg_surface::XdgSurface, ()> for Probe {
 
 impl Dispatch<xdg_toplevel::XdgToplevel, ()> for Probe {
     fn event(probe: &mut Self, _: &xdg_toplevel::XdgToplevel, event: xdg_toplevel::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {
-        if let xdg_toplevel::Event::Close = event {
-            probe.closed = true;
+        match event {
+            xdg_toplevel::Event::Configure { width, height, .. } => probe.asked = (width, height),
+            xdg_toplevel::Event::Close => probe.closed = true,
+            _ => {}
         }
     }
 }
@@ -181,5 +213,7 @@ ignore_events!(
     wl_shm::WlShm,
     wl_shm_pool::WlShmPool,
     wl_buffer::WlBuffer,
-    wl_seat::WlSeat
+    wl_seat::WlSeat,
+    zxdg_decoration_manager_v1::ZxdgDecorationManagerV1,
+    zxdg_toplevel_decoration_v1::ZxdgToplevelDecorationV1
 );

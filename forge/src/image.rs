@@ -115,6 +115,12 @@ pub struct DisplayStep {
     pub pointer: Option<[f64; 2]>,
     /// After the check and the move: press and release this button.
     pub click: Option<Button>,
+    /// How many times to press and release `click`, one after the other: 2 is a double-click.
+    #[serde(default = "default_clicks")]
+    pub clicks: u8,
+    /// After the move: press the left button, move the pointer to this point (fractions of the
+    /// screen, like `pointer`) in steps, and release it.
+    pub drag_to: Option<[f64; 2]>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -139,6 +145,10 @@ pub enum Button {
 
 fn default_tolerance() -> u8 {
     8
+}
+
+fn default_clicks() -> u8 {
+    1
 }
 
 #[derive(Debug, Deserialize)]
@@ -729,5 +739,17 @@ mod tests {
         let error = check_machine(&tree).err().map(|e| e.to_string()).unwrap_or_default();
         fs::remove_dir_all(&tree).unwrap();
         assert!(error.contains("usr/lib/llvm-native/bin/llvm-config (e_machine 183)"), "{error}");
+    }
+
+    #[test]
+    fn a_display_step_reads_a_drag_and_a_double_click() {
+        let step: DisplayStep = toml::from_str(
+            "wait = \"READY\"\npointer = [0.5, 0.25]\ndrag_to = [0.75, 0.5]\nclick = \"left\"\nclicks = 2\n",
+        )
+        .unwrap();
+        assert_eq!(step.drag_to, Some([0.75, 0.5]));
+        assert_eq!(step.clicks, 2);
+        let plain: DisplayStep = toml::from_str("wait = \"READY\"\nclick = \"left\"\n").unwrap();
+        assert_eq!((plain.drag_to, plain.clicks), (None, 1));
     }
 }

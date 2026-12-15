@@ -1,7 +1,10 @@
 //! What the compositor tells the system: readiness to systemd, and, in test
 //! boots only, one line per fact the boot test checks.
 
+use std::fs::OpenOptions;
+use std::io::Write;
 use std::os::unix::net::UnixDatagram;
+use std::path::Path;
 use std::sync::OnceLock;
 
 /// True when the kernel command line has `equanticos.test`.
@@ -14,10 +17,18 @@ fn testing() -> bool {
     })
 }
 
-/// A fact for the boot test, on stdout (the console). Silent outside tests.
+/// A fact for the boot test, on stdout (the console), and in `marks` in the runtime directory, where
+/// `boot-check` can read what the screen has shown: it cannot read the console. Silent outside
+/// tests.
 pub fn mark(line: &str) {
     if testing() {
         println!("{line}");
+        if let Some(dir) = std::env::var_os("XDG_RUNTIME_DIR") {
+            let file = OpenOptions::new().create(true).append(true).open(Path::new(&dir).join("marks"));
+            if let Err(e) = file.and_then(|mut f| writeln!(f, "{line}")) {
+                tracing::warn!("marks: {e}");
+            }
+        }
     }
 }
 

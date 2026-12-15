@@ -9,4 +9,5 @@ publish.workspace = true
 
 [dependencies]
 wayland-client = "0.31"
-wayland-protocols = { version = "0.32", features = ["client"] }
+# "unstable" holds xdg-decoration, through which the window asks the compositor for its frame.
+wayland-protocols = { version = "0.32", features = ["client", "unstable"] }

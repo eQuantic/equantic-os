@@ -8,8 +8,9 @@
  *   EQUANTICOS_GL_SHOWN renderer=<GL_RENDERER> linux-dmabuf=<yes|no> alpha=<bits> visual=<fourcc> drawn=#rrggbbaa
  *   EQUANTICOS_GL_CLICK button=272 x=160 y=100
  *
- * and exits 0 on the press, or prints EQUANTICOS_GL_FAIL and exits 1. The
- * colour is part of the boot test's contract (images/desktop/image.toml).
+ * and exits 0 on the press, or prints EQUANTICOS_GL_FAIL and exits 1. It asks
+ * the compositor for its frame through xdg-decoration. The colour is part of
+ * the boot test's contract (images/desktop/image.toml).
  * alpha and visual describe the EGL config it drew with (visual is the DRM
  * fourcc of the buffers the compositor gets), and drawn is the pixel read
  * back from the middle of the window before the swap: what the client drew,
@@ -25,6 +26,7 @@
 #include <unistd.h>
 #include <wayland-client.h>
 #include <wayland-egl.h>
+#include "xdg-decoration-unstable-v1-client-protocol.h"
 #include "xdg-shell-client-protocol.h"
 
 #define WIDTH 320
@@ -38,6 +40,7 @@
 
 static struct wl_compositor *compositor;
 static struct xdg_wm_base *wm_base;
+static struct zxdg_decoration_manager_v1 *decorations;
 static struct wl_seat *seat;
 static int has_dmabuf;
 static int configured, clicked, closed;
@@ -127,6 +130,8 @@ static void reg_global(void *data, struct wl_registry *reg, uint32_t name, const
         seat = wl_registry_bind(reg, name, &wl_seat_interface, 1);
     else if (!strcmp(iface, "zwp_linux_dmabuf_v1"))
         has_dmabuf = 1;
+    else if (!strcmp(iface, zxdg_decoration_manager_v1_interface.name))
+        decorations = wl_registry_bind(reg, name, &zxdg_decoration_manager_v1_interface, 1);
 }
 static void reg_remove(void *data, struct wl_registry *reg, uint32_t name)
 {
@@ -157,6 +162,12 @@ int main(void)
     xdg_toplevel_add_listener(top, &top_listener, NULL);
     xdg_toplevel_set_title(top, "eQuanticOS GL probe");
     xdg_toplevel_set_app_id(top, "eqos-probe-gl");
+    /* The compositor draws the frame: the window is the content only. */
+    if (!decorations)
+        fail("no zxdg_decoration_manager_v1");
+    struct zxdg_toplevel_decoration_v1 *decoration =
+        zxdg_decoration_manager_v1_get_toplevel_decoration(decorations, top);
+    zxdg_toplevel_decoration_v1_set_mode(decoration, ZXDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE);
     wl_surface_commit(surface);
     while (!configured)
         if (wl_display_dispatch(display) < 0)

@@ -27,7 +27,19 @@ for (const f of fs.readdirSync(path.join(root, 'project'))) {
 }
 console.log('manifest: ' + manifest.length + ' files checked');
 
-// 2. Every board check.
+// 2. Every board's markup keeps its attributes apart. A stray quote glues the
+// rest of a tag to an attribute and the browser drops it without a word (a
+// prompt lost its position and background this way), and no board check sees it.
+let glued = 0;
+for (const f of fs.readdirSync(path.join(root, 'project')).filter((n) => n.endsWith('.dc.html')).sort()) {
+  const markup = fs.readFileSync(path.join(root, 'project', f), 'utf8').split('<script type="text/x-dc"')[0];
+  for (const tag of markup.match(/<[a-zA-Z][^<>]*>/g) || []) {
+    if (/=\s*"[^"]*"(?=[^\s>\/])/.test(tag)) { console.error('GLUED    project/' + f + ': ' + tag.slice(0, 120)); glued++; failed++; }
+  }
+}
+console.log('markup: ' + (glued ? glued + ' glued attribute(s)' : 'every attribute apart'));
+
+// 3. Every board check.
 const tests = fs.readdirSync(__dirname).filter((f) => f.endsWith('.test.js')).sort();
 let checks = 0;
 for (const t of tests) {

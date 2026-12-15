@@ -2,7 +2,8 @@ name = "eqos-desktop"
 version = "0.1.0"
 depends = ["glibc", "gcc-runtime", "systemd", "mesa", "libinput", "libxkbcommon", "seatd"]
 # eQuanticOS's own desktop programs, from desktop/ in this repository: the
-# compositor and the probe client the boot test drives it with. Crates come
+# compositor, its unit and PAM service, and the probe client the boot test
+# drives it with. Crates come
 # from crates.io as Cargo.lock pins them, each checked against its sha256.
 local = "desktop"
 build = '''
@@ -12,6 +13,11 @@ bin="$CARGO_TARGET_DIR/$CARGO_BUILD_TARGET/release"
 install -Dm755 "$bin/eqos-compositor" "$DESTDIR/usr/bin/eqos-compositor"
 install -Dm755 "$bin/eqos-probe-client" "$DESTDIR/usr/lib/equanticos/probe-client"
 install -Dm644 "$FILES/eqos-compositor.service" "$DESTDIR/usr/lib/systemd/system/eqos-compositor.service"
+# The PAM service its unit opens the session with, where Linux-PAM reads vendor
+# stacks.
+install -Dm644 "$FILES/eqos-compositor.pam" "$DESTDIR/usr/lib/pam.d/eqos-compositor"
+grep -q '^session  required  pam_systemd.so ' "$DESTDIR/usr/lib/pam.d/eqos-compositor"
+grep -qx 'PAMName=eqos-compositor' "$DESTDIR/usr/lib/systemd/system/eqos-compositor.service"
 $STRIP "$DESTDIR/usr/bin/eqos-compositor" "$DESTDIR/usr/lib/equanticos/probe-client"
 
 # Fail loudly: x86_64 binaries, loading our dynamic loader and linked against
