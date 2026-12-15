@@ -159,7 +159,7 @@ else
     # One read of the list, so the units listed and the journals printed are the same ones.
     failed="$(systemctl --failed --no-legend --plain --no-pager)"
     echo "failed units:"
-    echo "$failed"
+    echo "${failed:-none}"
     for unit in $(echo "$failed" | cut -d' ' -f1); do
         echo "--- $unit"
         journalctl -b -u "$unit" --no-pager -o short-monotonic | tail -n 30

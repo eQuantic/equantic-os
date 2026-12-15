@@ -162,10 +162,25 @@ def sizes(numbers: list) -> dict:
     return found
 
 
+_fetched = False
+
+
+def fetch_main():
+    """Fetches main into this clone, once a run, so the history read from it is the repository's."""
+    global _fetched
+    if not _fetched:
+        subprocess.run(["git", "fetch", "--quiet", "origin", "main"], capture_output=True)
+        _fetched = True
+
+
 def first_day(ref: str = "origin/main") -> dt.date | None:
     """The day of the first commit on main, from this clone's history, fetched first: the project's
-    first day. None outside a clone of the repository."""
-    subprocess.run(["git", "fetch", "--quiet", "origin", "main"], capture_output=True)
+    first day. None outside a clone of the repository, and in a shallow one, whose oldest commit is
+    not the first: the calendar would then drop every sprint before it."""
+    fetch_main()
+    shallow = subprocess.run(["git", "rev-parse", "--is-shallow-repository"], capture_output=True, text=True)
+    if shallow.returncode or shallow.stdout.strip() != "false":
+        return None
     log = subprocess.run(["git", "log", "--first-parent", "--reverse", "--format=%cd", "--date=short", ref],
                          capture_output=True, text=True, encoding="utf-8")
     first = log.stdout.split("\n", 1)[0].strip() if log.returncode == 0 else ""
@@ -176,7 +191,7 @@ def lines_on_main(ref: str = "origin/main") -> dict:
     """The lines a person wrote on main each day, from this clone's history: every change main took,
     as a direct commit or a merged pull request, on the day it landed, the files a tool writes left
     out. The clone's main is fetched first, so the history is the repository's."""
-    subprocess.run(["git", "fetch", "--quiet", "origin", "main"], capture_output=True)
+    fetch_main()
     log = subprocess.run(["git", "log", "--first-parent", "--diff-merges=first-parent", "--numstat",
                           "--format=@%cd", "--date=short", ref], capture_output=True, text=True,
                          encoding="utf-8")
