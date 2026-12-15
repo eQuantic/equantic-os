@@ -51,7 +51,7 @@ The rules:
   then `git sparse-checkout set <folder>`) in a temporary directory outside this tree: the host disk
   is case-insensitive, and the kernel's tree has names that differ only by case.
 
-The links name each project's default branch, so a file can move. They were checked on 2026-12-14.
+The links name each project's default branch, so a file can move. They were checked on 2026-12-15.
 When one breaks, fix it here in the same change that found it.
 
 ## The projects
@@ -677,8 +677,9 @@ system chooses and ships its fonts. Here:
 
 Who starts a user's session and who owns the devices (the GPU, the input) while it is in front, how
 a greeter hands over to the session, how PAM is configured and by whom, how a lock screen cannot be
-bypassed, and which D-Bus carries it all. Here: nothing yet; the desktop image runs one session from
-boot, through seatd ([Graphics](https://github.com/eQuantic/equantic-os/wiki/Graphics#the-compositor)).
+bypassed, and which D-Bus carries it all. Here: the compositor runs in a logind session opened
+through PAM, takes its devices through libseat's logind backend, over dbus-broker's system bus; there
+is no greeter or lock screen yet ([Graphics](https://github.com/eQuantic/equantic-os/wiki/Graphics#the-compositor)).
 
 - Upstream: logind hands a device to the session in front and pauses it on a switch, in
   [`logind-session-device.c`](https://github.com/systemd/systemd/blob/main/src/login/logind-session-device.c)
