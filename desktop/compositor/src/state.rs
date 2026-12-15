@@ -129,7 +129,7 @@ pub struct State {
     resize_pointers: HashMap<Direction, (MemoryRenderBuffer, Point<i32, Logical>)>,
     /// The grip the pointer is over, and its window's surface; and the line lighting it up.
     grip_hover: Option<(WlSurface, Edges)>,
-    grip_light: Option<Painted>,
+    grip_light: Option<(Painted, WlSurface)>,
     /// The windows being resized.
     pub resizing: HashMap<WlSurface, Resizing>,
     /// What is under the pointer must be found again: windows changed under it.
@@ -323,11 +323,11 @@ impl State {
     /// Runs after every batch of events: draws a frame if one is due, and
     /// sends clients what they were told.
     pub fn after_dispatch(&mut self) {
-        // A drag's sizes go to the client once a batch of input, not once a motion event: a mouse
-        // reporting at 1000 Hz would otherwise ask for sizes faster than any client draws them.
         if std::mem::take(&mut self.hover_stale) {
             self.refresh_hover();
         }
+        // A drag's sizes go to the client once a batch of input, not once a motion event: a mouse
+        // reporting at 1000 Hz would otherwise ask for sizes faster than any client draws them.
         let resized: Vec<WlSurface> = self.resizing.iter().filter(|(_, r)| r.held).map(|(s, _)| s.clone()).collect();
         for surface in resized {
             if let Some(toplevel) = self.window_for(&surface).and_then(|w| w.toplevel().cloned()) {
@@ -393,10 +393,6 @@ impl State {
             Kind::Unspecified,
         )?;
         let mut elements = vec![FrameElement::Memory(cursor), FrameElement::Memory(top_bar)];
-        // A lit grip, above every window: it is the window on top there.
-        if let Some(light) = &self.grip_light {
-            elements.push(FrameElement::Shader(light.element().clone()));
-        }
         for window in self.space.elements().rev() {
             let Some(loc) = self.space.element_location(window) else { continue };
             let Some(toplevel) = window.toplevel() else { continue };
@@ -408,6 +404,10 @@ impl State {
                 let at = origin + (geometry.loc + offset - popup.geometry().loc).to_physical(1);
                 let popups = render_elements_from_surface_tree(renderer, popup.wl_surface(), at, 1.0, 1.0, Kind::Unspecified);
                 elements.extend(popups.into_iter().map(FrameElement::Surface));
+            }
+            // Its lit grip, over its content and bar, and under any window above it.
+            if let Some((light, _)) = self.grip_light.as_ref().filter(|(_, lit)| lit == surface) {
+                elements.push(FrameElement::Shader(light.element().clone()));
             }
             let surfaces: Vec<WaylandSurfaceRenderElement<GlesRenderer>> =
                 render_elements_from_surface_tree(renderer, surface, origin, 1.0, 1.0, Kind::Unspecified);
@@ -738,7 +738,10 @@ impl State {
     pub fn update_hover(&mut self, pos: Point<f64, Logical>) {
         let (hover, grip) = match self.hit(pos) {
             Some(Hit::Bar(window, Some(_))) => (window.toplevel().map(|t| t.wl_surface().clone()), None),
-            Some(Hit::Grip(window, edges)) => (None, window.toplevel().map(|t| (t.wl_surface().clone(), edges))),
+            // A grip shows only when the pointer is free: not while a window is dragged or a control held.
+            Some(Hit::Grip(window, edges)) if self.moving.is_none() && self.pressed.is_none() => {
+                (None, window.toplevel().map(|t| (t.wl_surface().clone(), edges)))
+            }
             _ => (None, None),
         };
         if hover != self.hover || grip != self.grip_hover {
@@ -755,9 +758,9 @@ impl State {
             let window = self.window_for(&surface)?;
             let loc = self.space.element_location(&window)?;
             let framed = self.frames.contains_key(&surface) && !window.toplevel().is_some_and(frame::maximised);
-            framed.then(|| (frame::outer_rect(Rectangle::new(loc, window.geometry().size)), edges))
+            framed.then(|| (frame::outer_rect(Rectangle::new(loc, window.geometry().size)), edges, surface))
         });
-        let Some((outer, edges)) = found else {
+        let Some((outer, edges, surface)) = found else {
             self.grip_light = None;
             return;
         };
@@ -765,7 +768,9 @@ impl State {
         let area = Rectangle::new((x, y).into(), (w, h).into());
         let grown = Rectangle::new((outer.loc.x - 1, outer.loc.y - 1).into(), (outer.size.w + 2, outer.size.h + 2).into());
         let colour = GRIP_COLOUR.premultiplied();
-        shape::ring(&mut self.grip_light, &self.shaders, area, grown, frame::radius(false) + 1, GRIP_LINE, colour);
+        let mut slot = self.grip_light.take().filter(|(_, lit)| lit == &surface).map(|(painted, _)| painted);
+        shape::ring(&mut slot, &self.shaders, area, grown, frame::radius(false) + 1, GRIP_LINE, colour);
+        self.grip_light = slot.map(|painted| (painted, surface));
     }
 
     /// Starts resizing `window` by `edges`, unless it is maximised: answers whether it did.

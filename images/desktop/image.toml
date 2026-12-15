@@ -200,9 +200,10 @@ pixels = [
     { at = [0.0, 0.0], offset = [0, 799], rgb = "#80b85c" },     # the bottom corners
     { at = [0.0, 0.0], offset = [1279, 799], rgb = "#80b85c" },
 ]
-# A maximised window has no grips: at its right edge the pointer stays the
-# arrow, which draws nothing left of its hotspot, where a ↔ would be white.
-pointer = [0.99921875, 0.5]
+# A maximised window has no grips: at its right edge (the pointer stops at
+# x=1279, inside where the band would be) the pointer stays the arrow, which
+# draws nothing left of its hotspot, where a ↔ would be white.
+pointer = [0.9999, 0.5]
 
 [[test.display]]
 wait = "EQUANTICOS_POINTER x=1279 y=400"
