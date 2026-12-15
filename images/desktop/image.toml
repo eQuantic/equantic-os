@@ -134,15 +134,16 @@ pointer = [0.327, 0.33]
 click = "left"
 
 # The software window is left, active. A press in its bar's top-left corner,
-# outside the curve, is the desktop's: no window is active, and the top bar
-# names none.
+# at 321,200, inside its rectangle (from 319,198) but outside the curve (14 px
+# from the corner's centre at 331,210, radius 12), is the desktop's: no window
+# is active, and the top bar names none.
 [[test.display]]
 wait = "EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-dmabuf"
 pixels = [
     { at = [0.34, 0.37], rgb = "#80b85c" },  # the software window, where the dma-buf one was
     { at = [0.66, 0.66], rgb = "#80b85c" },
 ]
-pointer = [0.2492, 0.2475]
+pointer = [0.2508, 0.25]
 click = "left"
 
 # Not active, the window casts e1 again beside it. Then maximise it through its

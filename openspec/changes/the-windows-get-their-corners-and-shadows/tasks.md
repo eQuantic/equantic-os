@@ -11,6 +11,8 @@
 - [x] 2.2 The frame: the edge and the shadow kept as pixel shader elements, the shadow by activity, none when maximised; the content cut without its corners in the opaque regions. Verify: the desktop test's pixels at the corners, beside, under and on the bar, and its reference picture of a corner
 - [x] 2.3 The hit test on the shape, popups first. Verify: a click in a cut corner reaches the desktop (`EQUANTICOS_TOPBAR app=""`), and the step never runs with the shape test taken out
 
+- [x] 2.4 forge: a screen check whose screenshot cannot be taken after a mismatch fails with the mismatch. Verify: unit tests of the retries, and the desktop test with the content uncut names the corners' pixels in its last step
+
 ## 3. Documentation and the rest
 
 - [x] 3.1 Every image's `./eqos test` passes: minimal, base, desktop, disk

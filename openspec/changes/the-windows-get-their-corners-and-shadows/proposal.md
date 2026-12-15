@@ -34,7 +34,10 @@ Parts reached:
   surfaces), the frame's shape, the hit test;
 - eqos-chrome (`desktop/chrome`): the elevation tokens and the model of a rounded rectangle's
   Gaussian shadow the shader is held to; the bar's radius made public;
-- the desktop image's test and its reference pictures.
+- the desktop image's test and its reference pictures;
+- forge's screen steps: a check still failing when the guest powers off says which pixels were
+  wrong, where it said only that QMP's socket was gone. The last step reads the screen while
+  `boot-check` ends the boot, so a wrong shadow there failed with the socket's error alone.
 
 No source is added.
 
