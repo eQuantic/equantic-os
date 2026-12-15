@@ -73,7 +73,7 @@ refuses a package that ships any of them as a real directory.
 | `minimal` | a busybox shell script | `/init` runs glibc itself |
 | `base` | systemd | `systemctl is-system-running --wait` says `running`: no unit failed, and the system bus (dbus-broker) and logind are up |
 | `disk` | systemd, from a GPT disk via UEFI | as `base`, plus `/usr` is erofs from a usr slot, root is ext4, systemd-boot booted it and DHCP gave an address; then its update scenarios |
-| `desktop` | systemd | as `base`, plus the compositor draws with OpenGL ES and shows three clients' windows (wl_shm, linux-dmabuf, EGL) in its frames, the pointer the test moves, passes the test's click to the EGL client, and moves, closes, maximises and restores windows through their bars, each read back from the screen |
+| `desktop` | systemd | as `base`, plus the compositor draws with OpenGL ES and shows three clients' windows (wl_shm, linux-dmabuf, EGL) in its frames, with their rounded corners and shadows, the pointer the test moves, passes the test's click to the EGL client, and moves, closes, maximises and restores windows through their bars, each read back from the screen |
 
 `base` masks two things for now: `getty.target` (there is no `agetty` yet; a
 root shell on the serial console stands in, outside test boots) and
@@ -185,8 +185,11 @@ title in Inter centred on the window and close, minimise and maximise on the
 left, drawn by `desktop/chrome` (pictures painted on the CPU, tested on the
 build machine). Dragging the bar moves the window, a double-click or the
 maximise control fills the screen and restores it, and close asks the client
-to close. Minimise is drawn disabled until the dock exists. A client that does
-not ask draws its own frame, as the protocol says.
+to close. Minimise is drawn disabled until the dock exists. A framed window has
+12 px corners all round, its content cut to them on the GPU, and casts the
+design's shadow, deeper when it is active; maximised, it meets the screen with
+square corners and no shadow. A client that does not ask draws its own frame,
+as the protocol says.
 
 The compositor draws the top bar of the design canvas (board 07) across the top
 of the screen, above every window: the eQuantic symbol, the active app's name
@@ -282,5 +285,7 @@ of them ships in the image.
   a boot.
 
 - Milestone 8c: the top bar: the eQuantic symbol, the active app and the clock.
+
+- Milestone 8d: windows get rounded corners and the design's shadows.
 
 Next: the rest of the shell (the dock, the launcher, the glass).
