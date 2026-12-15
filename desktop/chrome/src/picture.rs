@@ -74,6 +74,13 @@ impl Picture {
         }
     }
 
+    /// `colour` over the pixel at (x, y), at `coverage`; nothing outside the picture.
+    pub fn paint_pixel(&mut self, x: i32, y: i32, colour: Colour, coverage: f32) {
+        if x >= 0 && y >= 0 && x < self.width && y < self.height {
+            self.blend(x, y, colour, coverage.clamp(0.0, 1.0));
+        }
+    }
+
     /// `colour` over the pixel at (x, y), at `coverage`.
     fn blend(&mut self, x: i32, y: i32, colour: Colour, coverage: f32) {
         let a = colour.a * coverage;
