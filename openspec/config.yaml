@@ -30,6 +30,8 @@ rules:
     - "A capability gets its spec when a change first touches it, not before"
     - "State behaviour as observable requirements, each with a scenario a test boot, a recipe check or a script can execute"
   design:
+    - "Open with a Prior art section, starting from docs/PRIOR-ART.md: what the upstream project already provides, how Fedora solves it, and how Fedora, Debian, Ubuntu and the peers that page names for the area built it, each linked to its documentation and its source; then what this design does better or differently, and why"
+    - "Take only the idea from prior art, never code: eQuanticOS is MIT and most of what distributions ship is GPL, so no patch, script or unit file is copied in"
     - "Prefer what the upstream project already provides (systemd, Mesa, Smithay) to a mechanism of our own, and say why when we own a piece anyway"
     - "An instrument that fails beats one that warns: a recipe check that fails the build, a marker the test requires"
   tasks:

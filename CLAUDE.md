@@ -11,6 +11,8 @@ working agreement (Workflow, below, the same text as in `AGENTS.md`) and the com
   from a first build to how updates, rollbacks and the compositor work. Its Roadmap is the plan; the
   [board](https://github.com/orgs/eQuantic/projects/18) is the work.
 - `openspec/specs/`: what each capability must do, one spec per capability.
+- `docs/PRIOR-ART.md`: how upstream, Fedora, Debian, Ubuntu and the closest peers built each area,
+  in their documentation and their source; a design starts there.
 - `GOVERNANCE.md` and `SECURITY.md`: who decides, and how a vulnerability is reported.
 
 ## Rules of the build
@@ -32,6 +34,15 @@ working agreement (Workflow, below, the same text as in `AGENTS.md`) and the com
   APFS volume: anything with case-sensitive names stays inside the toolbox's tmpfs or inside a tarball.
 - Builds cross-compile from the host's architecture to `x86_64-linux-gnu`. Never assume the build
   machine can run target binaries.
+- **Ask what upstream already offers, then how Fedora solves it, then read how they all built it.**
+  Before a design settles a mechanism, it asks first what the upstream project already provides
+  (systemd, Mesa, Smithay, the UAPI group's specifications) and takes it unless the design says why
+  not. Then it asks how Fedora, the reference distribution, solves it, and reads how Fedora, Debian
+  and Ubuntu, and the peers named for that area, built it, in their documentation AND their source,
+  listed area by area in `docs/PRIOR-ART.md`. The design opens with a Prior art section: what each
+  does, why, and what eQuanticOS does better or differently. Only the idea is taken, never code:
+  eQuanticOS is MIT and most of what these distributions ship is GPL, so a `.spec`'s configure flags
+  are a fact we may use, while a patch, a script or a unit file copied in brings another licence.
 
 ## Workflow
 
