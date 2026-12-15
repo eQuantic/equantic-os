@@ -5,8 +5,8 @@
 import datetime as dt
 import unittest
 
-from roadmap_model import (NO_EPIC, Forecast, Issue, PullRequest, Sprint, calendar, changes, idle, incomplete,
-                           lacks, lines_by_day, pool, ranking, real_start,
+from roadmap_model import (NO_EPIC, Forecast, Issue, PullRequest, Sprint, calendar, calendar_changes, changes, idle,
+                           incomplete, lacks, lines_by_day, pool, ranking, real_start,
                            sprint_changes, sprint_load, sprint_of, sprinted, unread, delivered_points, done_below, forecast, link,
                            monte_carlo, pace, plan, points_for, progressing, queues, scope, simulate, size, work,
                            written)
@@ -273,6 +273,37 @@ class SprintTests(unittest.TestCase):
         self.assertEqual([(s.title, s.start, s.id) for s in found[:3]],
                          [("Sprint 1", day(69), None), ("Sprint 2", day(55), None), ("Sprint 3", day(41), "a")])
         self.assertTrue(found[0].holds(day(60)))
+
+    def test_a_board_older_than_the_project_loses_the_sprints_before_it(self):
+        # The board's sprints began ten sprints before the project's first day, day 20: the sprint
+        # holding that day is Sprint 1, keeping its id, so the issues in it stay where they are.
+        held = [Sprint(f"Sprint {k + 1}", day(160) + dt.timedelta(days=14 * k), id=f"s{k}") for k in range(12)]
+        found = calendar(held, TODAY, since=day(20))
+        self.assertEqual([(s.title, s.id) for s in found], [("Sprint 1", "s10"), ("Sprint 2", "s11")])
+        self.assertTrue(found[0].holds(day(20)))
+
+    def test_a_sprint_holding_an_issue_is_never_taken_away(self):
+        # `since` comes too late, as a repository's creation can: the sprint holding work stays, and so
+        # do the ones after it.
+        held = [Sprint(f"Sprint {k + 1}", day(160) + dt.timedelta(days=14 * k), id=f"s{k}") for k in range(12)]
+        found = calendar(held, TODAY, since=day(20), holding=frozenset({"s8"}))
+        self.assertEqual([s.id for s in found], ["s8", "s9", "s10", "s11"])
+        self.assertEqual(found[0].title, "Sprint 1")
+
+    def test_a_board_wholly_before_the_project_is_carried_on_on_its_grid(self):
+        held = [Sprint("Sprint 1", day(200), id="a")]
+        found = calendar(held, TODAY, since=day(20))
+        self.assertEqual(found[0].title, "Sprint 1")
+        self.assertTrue(found[0].holds(day(20)))
+        self.assertEqual((found[0].start - held[0].start).days % 14, 0)
+        self.assertIsNone(found[0].id)
+
+    def test_the_calendar_names_what_is_renamed_added_and_taken_away(self):
+        held = [Sprint("Sprint 1", day(41), id="a"), Sprint("Sprint 2", day(27), id="b")]
+        wanted = [Sprint("Sprint 1", day(27), id="b"), Sprint("Sprint 2", day(13))]
+        self.assertEqual(calendar_changes(held, wanted),
+                         ["Sprint 2 → Sprint 1", f"Sprint 2 from {day(13)}", f"Sprint 1 from {day(41)} taken away"])
+        self.assertEqual(calendar_changes(held, held), [])
 
     def test_a_sprint_holds_what_closed_in_it_and_what_the_plan_ends_in_it(self):
         sprints = sprints_from(13, 3)

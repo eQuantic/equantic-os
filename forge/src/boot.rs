@@ -115,7 +115,12 @@ pub fn run(image: &Assembled) -> Result<()> {
 /// console and the machine then powers off.
 pub fn test(image: &Assembled, spec: &TestSpec) -> Result<()> {
     println!("  test    {}", spec.cmdline);
-    let socket = image.dir().join("qmp.sock");
+    // The QMP socket lives in the toolbox's own /tmp, not beside the image: out/ is the host's
+    // folder, and a socket left there by a boot that was cut short (the container stopped with
+    // it) cannot be removed through the mount, so QEMU would refuse to start ("Failed to unlink
+    // socket ... Operation not supported"). Each container has its own /tmp, so two worktrees
+    // testing the same image do not share one either.
+    let socket = std::env::temp_dir().join(format!("forge-qmp-{}.sock", std::process::id()));
     let _ = std::fs::remove_file(&socket);
     let boot = Boot {
         extra: &spec.cmdline,
@@ -128,14 +133,16 @@ pub fn test(image: &Assembled, spec: &TestSpec) -> Result<()> {
         steps: &spec.display,
         screen: Screen::new(&socket, &image.dir().join("screen.ppm")),
     });
-    watch(
+    let result = watch(
         qemu(image, &boot)?,
         &image.dir().join("boot.log"),
         std::slice::from_ref(&spec.pass),
         &spec.fail,
         spec.timeout_secs,
         display,
-    )
+    );
+    let _ = std::fs::remove_file(&socket);
+    result
 }
 
 /// Several boots in one QEMU run (the guest reboots itself), on a scratch

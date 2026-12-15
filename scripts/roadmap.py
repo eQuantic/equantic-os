@@ -35,8 +35,9 @@ import math
 from collections import defaultdict
 
 import roadmap_board as board
-from roadmap_model import (NO_EPIC, POINTS, TYPES, calendar, changes, cost_of, done_below, finish, forecast, idle,
-                           incomplete, inflow, monte_carlo, percentile, plan, scope, sprint_changes, sprint_load)
+from roadmap_model import (NO_EPIC, POINTS, TYPES, calendar, calendar_changes, changes, cost_of, done_below, finish,
+                           forecast, idle, incomplete, inflow, monte_carlo, percentile, plan, scope, sprint_changes,
+                           sprint_load)
 
 
 def when(fc, days) -> str:
@@ -48,10 +49,8 @@ def numbers(issues: list) -> str:
 
 
 def renamed(meta: dict, sprints: list) -> list:
-    """What the board's sprints must become: a sprint renamed, or one it does not have yet."""
-    held = {s.id: s.title for s in board.sprints(meta)}
-    return [f"{held[s.id]} → {s.title}" if s.id else f"{s.title} from {s.start}"
-            for s in sprints if s.id is None or held[s.id] != s.title]
+    """What the board's sprints must become: a sprint renamed, one it does not have yet, or one taken away."""
+    return calendar_changes(board.sprints(meta), sprints)
 
 
 def show(found: list, calendar_changes: list):
@@ -173,7 +172,10 @@ def main():
     fc = forecast(issues, milestones, today)
     # The sprints reach as far as the plan does.
     ends = [fc.day(end) for _, end in fc.span.values() if end is not None] if fc else []
-    sprints = calendar(board.sprints(meta), max([today] + ends), board.day(meta["repository"]["createdAt"]))
+    # The project began with its first commit on main, before the repository was created where it lives.
+    since = board.first_day() or board.day(meta["repository"]["createdAt"])
+    holding = frozenset(i.sprint_id for i in issues.values() if i.sprint_id)
+    sprints = calendar(board.sprints(meta), max([today] + ends), since, holding)
     calendar_changes = renamed(meta, sprints)
     if fc is None:
         # What happened still reaches the board: the points, the statuses, the real dates and the sprints
