@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>System Monitor · History and startup</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#66A9EA}a:hover{color:#A9CDF3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
+.seg{height:28px;padding:0 13px;border:0;border-radius:14px;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.sw{width:38px;height:22px;border-radius:11px;border:0;padding:3px;cursor:pointer;display:flex;flex:none}
+.sw span{width:16px;height:16px;border-radius:50%;background:#fff}
+.btn{height:28px;padding:0 12px;border-radius:8px;border:0;font:600 12px Inter,system-ui,sans-serif;cursor:pointer;background:rgba(255,255,255,.12);color:#fff;white-space:nowrap}
+.sim{height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(255,255,255,.14);background:#141a2c;color:#eef1f8;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.tr{display:grid;align-items:center;gap:10px;min-height:38px;padding:0 12px;font-size:12.5px;border-bottom:1px solid rgba(255,255,255,.06)}
+.th{min-height:30px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.seg:focus-visible,.sw:focus-visible,.btn:focus-visible,.sim:focus-visible{outline:2px solid #66A9EA;outline-offset:1px}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1320px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">System Monitor · History and startup</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. What each app used today and this week, what starts with the session and what it costs, and, in the Development profile, services and users.</p>
+  </div>
+
+  <div style="position:relative;width:1328px;height:820px;border-radius:16px;overflow:hidden;background:#0b1020">
+    <div aria-hidden="true" style="position:absolute;left:-60px;top:200px;width:560px;height:520px;border-radius:50%;background:#2FBF5B;filter:blur(120px);opacity:.18"></div>
+    <section aria-label="System Monitor" style="position:absolute;left:30px;top:24px;width:1268px;height:772px;border-radius:18px;background:#141A2C;border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 90px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden">
+      <div style="height:54px;flex:none;display:flex;align-items:center;gap:12px;padding:0 14px">
+        <div style="display:flex;gap:9px" aria-hidden="true"><span style="width:13px;height:13px;border-radius:4px;background:#FF5A52"></span><span style="width:13px;height:13px;border-radius:4px;background:#F5B83D"></span><span style="width:13px;height:13px;border-radius:4px;background:#2FBF5B"></span></div>
+        <div style="display:flex;flex-direction:column;margin-left:6px;min-width:170px"><strong style="font-size:14px">System Monitor</strong><span class="mono" style="color:#a4acc0">{{subtitle}}</span></div>
+        <nav aria-label="View" style="display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08)">
+          <a class="seg" href="MonitorApps.dc.html" style="color:#eef1f8">Apps</a>
+          <a class="seg" href="MonitorPerformance.dc.html" style="color:#eef1f8">Performance</a>
+          <span class="seg" aria-current="page" style="background:#1F6FD1;color:#fff">History and startup</span>
+        </nav>
+        <span style="flex:1"></span>
+        <span style="font-size:12.5px;color:#c9d0e2">Development profile</span>
+        <button class="sw" role="switch" aria-checked="{{devStr}}" aria-label="Development profile" onClick="{{toggleDev}}" style="{{devSw}}"><span></span></button>
+      </div>
+      <div role="tablist" aria-label="Section" style="flex:none;display:flex;gap:2px;margin:0 14px 10px;padding:2px;border-radius:16px;background:rgba(255,255,255,.06);align-self:flex-start">
+        <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><button class="seg" role="tab" aria-selected="{{t.selected}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+      </div>
+
+      <sc-if value="{{isHistory}}" hint-placeholder-val="{{ true }}">
+        <div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:0 14px 14px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div role="radiogroup" aria-label="Period" style="display:flex;gap:2px;padding:2px;border-radius:15px;background:rgba(255,255,255,.08)"><sc-for list="{{periods}}" as="p" hint-placeholder-count="2"><button class="seg" role="radio" aria-checked="{{p.checked}}" onClick="{{p.pick}}" style="{{p.style}}">{{p.label}}</button></sc-for></div>
+            <span style="flex:1;font-size:12.5px;color:#a4acc0">{{histNote}}</span>
+            <button class="btn" onClick="{{clearHistory}}">Clear history</button>
+          </div>
+          <div role="table" aria-label="{{histLabel}}" style="flex:1;min-height:0;border-radius:12px;background:rgba(0,0,0,.18);overflow:auto">
+            <div class="tr th" role="row" style="grid-template-columns:minmax(0,1fr) 300px 110px 110px 110px 110px"><span role="columnheader">App</span><span role="columnheader">{{barsLabel}}</span><span role="columnheader" class="num">CPU time</span><span role="columnheader" class="num">Energy (est.)</span><span role="columnheader" class="num">Network</span><span role="columnheader" class="num">Written</span></div>
+            <sc-for list="{{history}}" as="h" hint-placeholder-count="6">
+              <div class="tr" role="row" style="grid-template-columns:minmax(0,1fr) 300px 110px 110px 110px 110px">
+                <span role="cell" style="display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="{{h.icon}}"></span>{{h.name}}</span>
+                <span role="cell" aria-label="{{h.barsLabel}}" style="display:flex;align-items:flex-end;gap:2px;height:26px"><sc-for list="{{h.bars}}" as="b" hint-placeholder-count="24"><span style="{{b}}"></span></sc-for></span>
+                <span role="cell" class="num">{{h.cpu}}</span><span role="cell" class="num">{{h.energy}}</span><span role="cell" class="num">{{h.net}}</span><span role="cell" class="num">{{h.disk}}</span>
+              </div>
+            </sc-for>
+            <sc-if value="{{historyEmpty}}" hint-placeholder-val="{{ false }}"><div style="padding:40px;text-align:center;color:#a4acc0;font-size:13px">History cleared. It starts again from now, and never leaves this computer.</div></sc-if>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isStartup}}" hint-placeholder-val="{{ false }}">
+        <div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:0 14px 14px">
+          <div style="display:flex;gap:24px;align-items:baseline;padding:4px 2px"><span style="font-size:22px;font-weight:600">{{loginTime}}</span><span style="font-size:12.5px;color:#c9d0e2">{{loginNote}}</span></div>
+          <div role="table" aria-label="Apps that start with the session" style="flex:1;min-height:0;border-radius:12px;background:rgba(0,0,0,.18);overflow:auto">
+            <div class="tr th" role="row" style="grid-template-columns:minmax(0,1fr) 220px 120px 110px 70px"><span role="columnheader">Starts with the session</span><span role="columnheader">From</span><span role="columnheader" class="num">Measured</span><span role="columnheader">Impact</span><span role="columnheader">On</span></div>
+            <sc-for list="{{startup}}" as="s" hint-placeholder-count="6">
+              <div class="tr" role="row" style="grid-template-columns:minmax(0,1fr) 220px 120px 110px 70px">
+                <span role="cell" style="display:flex;flex-direction:column;gap:1px"><span>{{s.name}}</span><span class="mono" style="color:#a4acc0">{{s.unit}}</span></span>
+                <span role="cell" style="color:#c9d0e2">{{s.from}}</span>
+                <span role="cell" class="num">{{s.ms}}</span>
+                <span role="cell"><span style="{{s.impactStyle}}">{{s.impact}}</span></span>
+                <span role="cell"><button class="sw" role="switch" aria-checked="{{s.onStr}}" aria-label="{{s.aria}}" onClick="{{s.toggle}}" style="{{s.sw}}"><span></span></button></span>
+              </div>
+            </sc-for>
+          </div>
+          <span class="mono" style="color:#a4acc0">Measured by systemd at the last login (systemd-analyze, per unit) · an autostart entry runs as app-…@autostart.service</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isServices}}" hint-placeholder-val="{{ false }}">
+        <div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:0 14px 14px">
+          <div role="table" aria-label="System services" style="flex:1;min-height:0;border-radius:12px;background:rgba(0,0,0,.18);overflow:auto">
+            <div class="tr th" role="row" style="grid-template-columns:minmax(0,1fr) 110px 100px 100px 110px 120px"><span role="columnheader">Unit</span><span role="columnheader">State</span><span role="columnheader" class="num">CPU</span><span role="columnheader" class="num">Memory</span><span role="columnheader" class="num">Restarts</span><span role="columnheader"></span></div>
+            <sc-for list="{{services}}" as="u" hint-placeholder-count="8">
+              <div class="tr" role="row" style="grid-template-columns:minmax(0,1fr) 110px 100px 100px 110px 120px">
+                <span role="cell" style="display:flex;flex-direction:column;gap:1px"><span class="mono" style="font-size:12px;color:#eef1f8">{{u.unit}}</span><span style="font-size:11.5px;color:#a4acc0">{{u.desc}}</span></span>
+                <span role="cell" style="{{u.stateStyle}}">{{u.state}}</span>
+                <span role="cell" class="num">{{u.cpu}}</span><span role="cell" class="num">{{u.mem}}</span><span role="cell" class="num">{{u.restarts}}</span>
+                <span role="cell"><button class="btn" onClick="{{u.restart}}">Restart…</button></span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isUsers}}" hint-placeholder-val="{{ false }}">
+        <div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:0 14px 14px">
+          <div role="table" aria-label="Users" style="border-radius:12px;background:rgba(0,0,0,.18)">
+            <div class="tr th" role="row" style="grid-template-columns:minmax(0,1fr) 200px 110px 110px 110px"><span role="columnheader">User</span><span role="columnheader">Session</span><span role="columnheader" class="num">Apps</span><span role="columnheader" class="num">CPU</span><span role="columnheader" class="num">Memory</span></div>
+            <sc-for list="{{users}}" as="u" hint-placeholder-count="2">
+              <div class="tr" role="row" style="grid-template-columns:minmax(0,1fr) 200px 110px 110px 110px"><span role="cell">{{u.name}}</span><span role="cell" style="color:#c9d0e2">{{u.session}}</span><span role="cell" class="num">{{u.apps}}</span><span role="cell" class="num">{{u.cpu}}</span><span role="cell" class="num">{{u.mem}}</span></div>
+            </sc-for>
+          </div>
+          <span class="mono" style="color:#a4acc0">Sessions from systemd-logind · each user’s use is their user-UID.slice</span>
+        </div>
+      </sc-if>
+    </section>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <span class="mono" style="color:#a4acc0;margin-right:4px">Simulate</span>
+    <sc-for list="{{sims}}" as="s" hint-placeholder-count="3"><button class="sim" onClick="{{s.press}}">{{s.label}}</button></sc-for>
+  </div>
+  <div role="status" class="mono" style="color:#a4acc0;height:14px;margin-top:-8px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>What drained the battery today</strong><span>Each app’s CPU time, energy, network and writes over 24 hours or 7 days, hour by hour, as Windows’ app history and macOS’s 12-hour power do. It stays on this computer, and Clear history wipes it.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>Startup, measured, not guessed</strong><span>Windows rates startup apps High, Medium or Low. Here systemd already times every unit at login, so each app shows the milliseconds it cost, and turning it off says how much faster the next login is.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>More for developers, not for everyone</strong><span>Services and Users appear with the Development profile: every unit with its state and restarts, and each user’s slice. Restarting a service asks for an administrator.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1320}}'>
+// Per app: hourly CPU minutes for the last 24 h, and its totals for today and for 7 days.
+const HIST = [
+  { name: 'Firefox', color: '#FF7139', hours: [0, 0, 0, 0, 0, 0, 0, 0, 6, 14, 18, 22, 9, 4, 16, 24, 20, 11, 7, 3, 0, 0, 0, 0], day: ['2 h 34 min', '31 %', '1.9 GB', '420 MB'], week: ['14 h 10 min', '29 %', '11.2 GB', '2.4 GB'] },
+  { name: 'Terminal', color: '#80B85C', hours: [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 30, 34, 2, 1, 3, 2, 1, 1, 0, 0, 0, 0, 0, 0], day: ['1 h 22 min', '24 %', '12 MB', '3.1 GB'], week: ['5 h 40 min', '21 %', '80 MB', '19 GB'] },
+  { name: 'Music', color: '#E05BA8', hours: [0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0], day: ['18 min', '9 %', '240 MB', '0 MB'], week: ['2 h 05 min', '11 %', '1.4 GB', '0 MB'] },
+  { name: 'Compositor', color: '#5b6b8c', hours: [0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 4, 4, 3, 2, 3, 4, 3, 3, 2, 1, 0, 0, 0, 0], day: ['42 min', '12 %', '0 MB', '0 MB'], week: ['4 h 12 min', '13 %', '0 MB', '0 MB'] },
+  { name: 'Acervo', color: '#F5B83D', hours: [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 1, 1, 6, 1, 1, 0, 0, 0, 0, 0, 0, 0], day: ['16 min', '4 %', '0 MB', '6.8 GB'], week: ['1 h 02 min', '4 %', '0 MB', '22 GB'] },
+  { name: 'Calendar', color: '#66A9EA', hours: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], day: ['1 min', '0.3 %', '4 MB', '0 MB'], week: ['9 min', '0.4 %', '31 MB', '0 MB'] }
+];
+const STARTUP = [
+  { name: 'Music', unit: 'app-org.equantic.Music@autostart.service', from: 'Music’s own setting', ms: 1240 },
+  { name: 'Calendar reminders', unit: 'app-org.equantic.Calendar@autostart.service', from: 'Calendar', ms: 380 },
+  { name: 'Cloud sync (example)', unit: 'app-org.example.Sync@autostart.service', from: '~/.config/autostart', ms: 2060 },
+  { name: 'Clipboard history', unit: 'app-org.equantic.Clipboard@autostart.service', from: 'Settings › Keyboard', ms: 90 },
+  { name: 'Developer panel', unit: 'eqos-devpanel.service', from: 'Development profile', ms: 610 }
+];
+const SERVICES = [
+  ['eqos-compositor.service', 'The compositor and the shell', 'running', '3.4 %', '260 MB', 0],
+  ['systemd-journald.service', 'The journal', 'running', '0.2 %', '60 MB', 0],
+  ['systemd-networkd.service', 'Network links', 'running', '0.1 %', '12 MB', 1],
+  ['systemd-resolved.service', 'Name resolution', 'running', '0.1 %', '14 MB', 0],
+  ['systemd-oomd.service', 'Out-of-memory killer', 'running', '0.1 %', '8 MB', 0],
+  ['systemd-logind.service', 'Logins and seats', 'running', '0.0 %', '9 MB', 0],
+  ['dbus-broker.service', 'D-Bus', 'running', '0.2 %', '8 MB', 0],
+  ['systemd-sysupdate.timer', 'Image updates, daily', 'waiting', '—', '—', 0],
+  ['docker.service', 'Containers (Development)', 'failed', '—', '—', 3]
+];
+const LOGIN_BASE = 4300;
+const impactOf = (ms) => ms >= 1000 ? ['High', 'background:rgba(255,90,82,.18);color:#FF8A84'] : ms >= 300 ? ['Medium', 'background:rgba(245,184,61,.18);color:#F5B83D'] : ['Low', 'background:rgba(47,191,91,.18);color:#7fd69b'];
+const sec = (ms) => (ms / 1000).toFixed(1) + ' s';
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'History', period: 'day', dev: false, cleared: false, off: {}, failed: { 'docker.service': true }, status: 'History kept on this computer only' };
+  }
+  renderVals() {
+    const st = this.state;
+    const tabs = ['History', 'Startup'].concat(st.dev ? ['Services', 'Users'] : []);
+    const tab = tabs.includes(st.tab) ? st.tab : 'History';
+    const on = STARTUP.filter((s) => !st.off[s.name]);
+    const loginMs = LOGIN_BASE + on.reduce((a, s) => a + s.ms, 0);
+    const maxH = Math.max(...HIST.map((h) => Math.max(...h.hours)));
+    return {
+      subtitle: tab === 'History' ? (st.period === 'day' ? 'Last 24 hours' : 'Last 7 days') : tab === 'Startup' ? on.length + ' of ' + STARTUP.length + ' start with the session' : tab === 'Services' ? SERVICES.length + ' units' : '2 sessions',
+      devStr: st.dev ? 'true' : 'false', devSw: 'background:' + (st.dev ? '#1F6FD1' : 'rgba(255,255,255,.22)') + ';justify-content:' + (st.dev ? 'flex-end' : 'flex-start'),
+      toggleDev: () => this.setState({ dev: !st.dev, tab: st.dev && (st.tab === 'Services' || st.tab === 'Users') ? 'History' : st.tab, status: st.dev ? 'Everyday profile: Services and Users hidden' : 'Development profile: Services and Users shown' }),
+      tabs: tabs.map((t) => ({ label: t, selected: tab === t ? 'true' : 'false', style: tab === t ? 'background:#1F6FD1;color:#fff' : 'background:transparent;color:#eef1f8', pick: () => this.setState({ tab: t }) })),
+      isHistory: tab === 'History', isStartup: tab === 'Startup', isServices: tab === 'Services', isUsers: tab === 'Users',
+      periods: [['day', 'Today'], ['week', '7 days']].map(([id, label]) => ({ label, checked: st.period === id ? 'true' : 'false', style: st.period === id ? 'background:#1F6FD1;color:#fff' : 'background:transparent;color:#eef1f8', pick: () => this.setState({ period: id }) })),
+      histNote: 'Energy per app is estimated from CPU, GPU and wake-ups; the battery measured 41 Wh used today.',
+      histLabel: 'Use per app, ' + (st.period === 'day' ? 'today' : 'last 7 days'),
+      barsLabel: st.period === 'day' ? 'Each hour, 00–23' : 'Each day, Mon–Sun',
+      history: st.cleared ? [] : HIST.map((h) => {
+        const bars = st.period === 'day' ? h.hours : [0.7, 1.1, 0.9, 1.3, 1, 0.4, 0.6].map((f) => h.hours.reduce((a, b) => a + b, 0) * f / 7);
+        const m = st.period === 'day' ? maxH : Math.max(...HIST.map((x) => x.hours.reduce((a, b) => a + b, 0) * 1.3 / 7));
+        const tot = st.period === 'day' ? h.day : h.week;
+        return {
+          name: h.name, icon: 'width:16px;height:16px;border-radius:5px;flex:none;background:' + h.color,
+          bars: bars.map((v) => 'flex:1;border-radius:2px;background:' + h.color + ';opacity:' + (v ? 0.85 : 0.15) + ';height:' + Math.max(2, Math.round(v / m * 26)) + 'px'),
+          barsLabel: h.name + ' was busiest at ' + (st.period === 'day' ? h.hours.indexOf(Math.max(...h.hours)) + ':00' : 'Thursday'),
+          cpu: tot[0], energy: tot[1], net: tot[2], disk: tot[3]
+        };
+      }),
+      historyEmpty: st.cleared,
+      clearHistory: () => this.setState({ cleared: true, status: 'History cleared on this computer; it starts again from now' }),
+      loginTime: 'Last login took ' + sec(loginMs),
+      loginNote: sec(LOGIN_BASE) + ' for the system and the shell, ' + sec(loginMs - LOGIN_BASE) + ' for ' + on.length + ' startup app' + (on.length === 1 ? '' : 's'),
+      startup: STARTUP.map((s) => {
+        const off = !!st.off[s.name];
+        const [impact, impactStyle] = impactOf(s.ms);
+        return {
+          name: s.name, unit: s.unit, from: s.from, ms: off ? '—' : s.ms + ' ms', impact: off ? 'Off' : impact,
+          impactStyle: 'font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:9px;' + (off ? 'background:rgba(255,255,255,.08);color:#a4acc0' : impactStyle),
+          onStr: off ? 'false' : 'true', aria: s.name + ' starts with the session',
+          sw: 'background:' + (off ? 'rgba(255,255,255,.22)' : '#1F6FD1') + ';justify-content:' + (off ? 'flex-start' : 'flex-end'),
+          toggle: () => this.setState({ off: Object.assign({}, st.off, { [s.name]: !off }), status: s.name + (off ? ' starts with the session again' : ' no longer starts with the session: the next login is about ' + sec(s.ms) + ' faster') })
+        };
+      }),
+      services: SERVICES.map(([unit, desc, state, cpu, mem, restarts]) => {
+        const failed = !!st.failed[unit];
+        const s = failed ? 'failed' : state;
+        return {
+          unit, desc, state: s, cpu, mem, restarts: String(restarts),
+          stateStyle: s === 'failed' ? 'color:#FF8A84;font-weight:600' : s === 'running' ? 'color:#7fd69b' : 'color:#c9d0e2',
+          restart: () => this.setState({ status: 'Restarting ' + unit + ' asks for an administrator’s password (the prompt on board 37)' })
+        };
+      }),
+      users: [
+        { name: 'Ana Lima (you)', session: 'Graphical, seat0', apps: '6', cpu: '22 %', mem: '7.1 GB' },
+        { name: 'Rui Costa', session: 'Locked, switched away', apps: '2', cpu: '0.4 %', mem: '640 MB' }
+      ],
+      sims: [
+        { label: 'Open Startup', press: () => this.setState({ tab: 'Startup' }) },
+        { label: 'Turn the Development profile on', press: () => this.setState({ dev: true, tab: 'Services', status: 'Development profile: Services and Users shown' }) },
+        { label: 'Reset', press: () => this.setState({ tab: 'History', period: 'day', dev: false, cleared: false, off: {}, status: 'History kept on this computer only' }) }
+      ],
+      status: st.status
+    };
+  }
+}
+</script>
+</body>
+</html>

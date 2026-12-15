@@ -5,44 +5,44 @@
     "Acervo.dc.html": {
       "h": 1160,
       "is_interactive": true,
-      "page": "apps",
+      "page": "app-acervo",
       "title": "Acervo · working app",
       "w": 1440,
       "x": 0,
-      "y": 7420
+      "y": 0
     },
     "AcervoFolder.dc.html": {
       "h": 1180,
       "is_interactive": true,
-      "page": "apps",
+      "page": "app-acervo",
       "title": "Acervo · a folder open",
       "w": 1440,
       "x": 4560,
-      "y": 7420
+      "y": 0
     },
     "AcervoResearch.dc.html": {
       "h": 1480,
-      "page": "apps",
+      "page": "app-acervo",
       "title": "Acervo · research",
       "w": 1440,
       "x": 3040,
-      "y": 7420
+      "y": 0
     },
     "AcervoVariants.dc.html": {
       "h": 1260,
-      "page": "apps",
+      "page": "app-acervo",
       "title": "Acervo · variants",
       "w": 1440,
       "x": 1520,
-      "y": 7420
+      "y": 0
     },
     "AcervoViews.dc.html": {
       "h": 1940,
-      "page": "apps",
+      "page": "app-acervo",
       "title": "Acervo · views and menus",
       "w": 1440,
       "x": 6080,
-      "y": 7420
+      "y": 0
     },
     "Appbar.dc.html": {
       "h": 1360,
@@ -56,7 +56,7 @@
     "Calculator.dc.html": {
       "h": 840,
       "is_interactive": true,
-      "page": "apps",
+      "page": "app-calculator",
       "title": "Calculator · working app",
       "w": 1440,
       "x": 0,
@@ -64,7 +64,7 @@
     },
     "CalculatorResearch.dc.html": {
       "h": 1340,
-      "page": "apps",
+      "page": "app-calculator",
       "title": "Calculator · research",
       "w": 1440,
       "x": 3040,
@@ -72,7 +72,7 @@
     },
     "CalculatorVariants.dc.html": {
       "h": 1380,
-      "page": "apps",
+      "page": "app-calculator",
       "title": "Calculator · variants",
       "w": 1440,
       "x": 1520,
@@ -81,52 +81,52 @@
     "Calendar.dc.html": {
       "h": 1140,
       "is_interactive": true,
-      "page": "apps",
+      "page": "app-calendar",
       "title": "Calendar · working app",
       "w": 1440,
       "x": 0,
-      "y": 3580
+      "y": 0
     },
     "CalendarResearch.dc.html": {
       "h": 1480,
-      "page": "apps",
+      "page": "app-calendar",
       "title": "Calendar · research",
       "w": 1440,
       "x": 3040,
-      "y": 3580
+      "y": 0
     },
     "CalendarVariants.dc.html": {
       "h": 1360,
-      "page": "apps",
+      "page": "app-calendar",
       "title": "Calendar · variants",
       "w": 1440,
       "x": 1520,
-      "y": 3580
+      "y": 0
     },
     "Clock.dc.html": {
       "h": 900,
       "is_interactive": true,
-      "page": "apps",
+      "page": "app-clock",
       "title": "Clock · working app",
       "w": 1440,
       "x": 0,
-      "y": 1780
+      "y": 0
     },
     "ClockResearch.dc.html": {
       "h": 1400,
-      "page": "apps",
+      "page": "app-clock",
       "title": "Clock · research",
       "w": 1440,
       "x": 3040,
-      "y": 1780
+      "y": 0
     },
     "ClockVariants.dc.html": {
       "h": 1360,
-      "page": "apps",
+      "page": "app-clock",
       "title": "Clock · variants",
       "w": 1440,
       "x": 1520,
-      "y": 1780
+      "y": 0
     },
     "Controls.dc.html": {
       "h": 900,
@@ -181,27 +181,27 @@
     "Settings.dc.html": {
       "h": 1140,
       "is_interactive": true,
-      "page": "apps",
+      "page": "app-settings",
       "title": "Settings · working app",
       "w": 1440,
       "x": 0,
-      "y": 5460
+      "y": 0
     },
     "SettingsResearch.dc.html": {
       "h": 1560,
-      "page": "apps",
+      "page": "app-settings",
       "title": "Settings · research",
       "w": 1440,
       "x": 3040,
-      "y": 5460
+      "y": 0
     },
     "SettingsVariants.dc.html": {
       "h": 1340,
-      "page": "apps",
+      "page": "app-settings",
       "title": "Settings · variants",
       "w": 1440,
       "x": 1520,
-      "y": 5460
+      "y": 0
     },
     "ShellControl.dc.html": {
       "h": 1180,
@@ -258,27 +258,27 @@
     "Terminal.dc.html": {
       "h": 1160,
       "is_interactive": true,
-      "page": "apps",
+      "page": "app-terminal",
       "title": "Terminal · working app",
       "w": 1440,
       "x": 0,
-      "y": 9680
+      "y": 0
     },
     "TerminalResearch.dc.html": {
       "h": 1640,
-      "page": "apps",
+      "page": "app-terminal",
       "title": "Terminal · research",
       "w": 1440,
       "x": 3040,
-      "y": 9680
+      "y": 0
     },
     "TerminalVariants.dc.html": {
       "h": 1260,
-      "page": "apps",
+      "page": "app-terminal",
       "title": "Terminal · variants",
       "w": 1440,
       "x": 1520,
-      "y": 9680
+      "y": 0
     },
     "Theory.dc.html": {
       "h": 1320,
@@ -510,6 +510,49 @@
       "x": 3040,
       "y": 12720,
       "page": "shell"
+    },
+    "MonitorApps.dc.html": {
+      "h": 1320,
+      "title": "System Monitor · Apps",
+      "w": 1440,
+      "x": 0,
+      "y": 0,
+      "page": "app-system-monitor",
+      "is_interactive": true
+    },
+    "MonitorPerformance.dc.html": {
+      "h": 1320,
+      "title": "System Monitor · Performance",
+      "w": 1440,
+      "x": 1520,
+      "y": 0,
+      "page": "app-system-monitor",
+      "is_interactive": true
+    },
+    "MonitorHistory.dc.html": {
+      "h": 1320,
+      "title": "System Monitor · History and startup",
+      "w": 1440,
+      "x": 3040,
+      "y": 0,
+      "page": "app-system-monitor",
+      "is_interactive": true
+    },
+    "MonitorVariants.dc.html": {
+      "h": 1000,
+      "title": "System Monitor · variants",
+      "w": 1440,
+      "x": 0,
+      "y": 1720,
+      "page": "app-system-monitor"
+    },
+    "MonitorResearch.dc.html": {
+      "h": 1840,
+      "title": "System Monitor · research",
+      "w": 1440,
+      "x": 1520,
+      "y": 1720,
+      "page": "app-system-monitor"
     }
   },
   "createdOnFiles": {
@@ -524,9 +567,9 @@
   "notes": {
     "n1": {
       "fill": "blue",
-      "page": "apps",
+      "page": "app-acervo",
       "size": "m",
-      "text": "Native apps\n\nDone, first pass: Calculator, Clock, Calendar, Settings, Acervo (files), Terminal.\n\nAlready seen in the scenes: Browser.\n\nEach app gets its own row of artboards here: working app, variants, research.",
+      "text": "Apps\n\nEach app has its own page, App · <name>, so the pages sort together and each app has room for as many rows as it needs: the working app first, then variants, research and any detail.\n\nPages so far: Acervo, Calculator, Calendar, Clock, Settings, System Monitor, Terminal.\n\nAlready seen in the scenes: Browser.",
       "w": 420,
       "x": -500,
       "y": 0
@@ -551,11 +594,11 @@
     },
     "t10": {
       "kind": "title1",
-      "maxW": 9040,
-      "page": "shell",
-      "text": "Shell · bars and system surfaces",
+      "maxW": 4480,
+      "text": "System Monitor",
       "x": 0,
-      "y": -300
+      "y": -300,
+      "page": "app-system-monitor"
     },
     "t2": {
       "kind": "title1",
@@ -576,7 +619,7 @@
     "t4": {
       "kind": "title1",
       "maxW": 4480,
-      "page": "apps",
+      "page": "app-calculator",
       "text": "Calculator",
       "x": 0,
       "y": -300
@@ -584,50 +627,50 @@
     "t5": {
       "kind": "title1",
       "maxW": 4480,
-      "page": "apps",
+      "page": "app-clock",
       "text": "Clock",
       "x": 0,
-      "y": 1480
+      "y": -300
     },
     "t6": {
       "kind": "title1",
       "maxW": 4480,
-      "page": "apps",
+      "page": "app-calendar",
       "text": "Calendar",
       "x": 0,
-      "y": 3280
+      "y": -300
     },
     "t7": {
       "kind": "title1",
       "maxW": 4480,
-      "page": "apps",
+      "page": "app-settings",
       "text": "Settings",
       "x": 0,
-      "y": 5160
+      "y": -300
     },
     "t8": {
       "kind": "title1",
       "maxW": 7520,
-      "page": "apps",
+      "page": "app-acervo",
       "text": "Acervo · files",
       "x": 0,
-      "y": 7120
+      "y": -300
     },
     "t9": {
       "kind": "title1",
       "maxW": 4480,
-      "page": "apps",
+      "page": "app-terminal",
       "text": "Terminal",
       "x": 0,
-      "y": 9440
+      "y": -300
     },
     "t11": {
       "kind": "title1",
-      "maxW": 5960,
-      "text": "Install · Everyday or Development",
+      "maxW": 2960,
+      "text": "Variants and research",
       "x": 0,
-      "y": -300,
-      "page": "install"
+      "y": 1420,
+      "page": "app-system-monitor"
     },
     "n3": {
       "x": -500,
@@ -747,7 +790,12 @@
     "KeyRemapResearch.dc.html",
     "AdminPrompt.dc.html",
     "AppPermissions.dc.html",
-    "PermsResearch.dc.html"
+    "PermsResearch.dc.html",
+    "MonitorApps.dc.html",
+    "MonitorPerformance.dc.html",
+    "MonitorHistory.dc.html",
+    "MonitorVariants.dc.html",
+    "MonitorResearch.dc.html"
   ],
   "pages": [
     {
@@ -763,8 +811,32 @@
       "name": "Shell"
     },
     {
-      "id": "apps",
-      "name": "Native apps"
+      "id": "app-acervo",
+      "name": "App · Acervo"
+    },
+    {
+      "id": "app-calculator",
+      "name": "App · Calculator"
+    },
+    {
+      "id": "app-calendar",
+      "name": "App · Calendar"
+    },
+    {
+      "id": "app-clock",
+      "name": "App · Clock"
+    },
+    {
+      "id": "app-settings",
+      "name": "App · Settings"
+    },
+    {
+      "id": "app-system-monitor",
+      "name": "App · System Monitor"
+    },
+    {
+      "id": "app-terminal",
+      "name": "App · Terminal"
     },
     {
       "id": "install",
