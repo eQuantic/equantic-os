@@ -44,7 +44,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
       </div>
 
       <div style="{{barStyle}}">
-        <img src="/_blob/450307cfb3ec6f66202838ea08c10540" alt="System menu" width="22" height="22" style="{{symbolStyle}}">
+        <img src="/_blob/62fef1ac718720f6ceec4b9fcd474b1a" alt="System menu" width="22" height="22" style="{{symbolStyle}}">
         <strong style="font-weight:600">Terminal</strong><span>Shell</span><span>Edit</span><span>View</span><span>Window</span>
         <span style="flex:1"></span>
         <sc-if value="{{dnd}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" aria-label="Do Not Disturb is on"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" fill="{{barInk}}"/></svg></sc-if>
@@ -113,7 +113,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 
       <nav aria-label="Dock" onClick="{{stop}}" style="{{dockStyle}}">
         <sc-for list="{{dock}}" as="d" hint-placeholder-count="5">
-          <button class="dkb" aria-label="{{d.label}}" aria-pressed="{{d.pressed}}" onClick="{{d.press}}" style="{{d.style}}"><sc-if value="{{d.isSymbol}}" hint-placeholder-val="{{ false }}"><img src="/_blob/450307cfb3ec6f66202838ea08c10540" alt="" width="34" height="34" style="display:block"></sc-if><sc-if value="{{d.isGlyph}}" hint-placeholder-val="{{ true }}"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="{{d.glyph}}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if><span style="{{d.dot}}"></span></button>
+          <button class="dkb" aria-label="{{d.label}}" aria-pressed="{{d.pressed}}" onClick="{{d.press}}" style="{{d.style}}"><sc-if value="{{d.isSymbol}}" hint-placeholder-val="{{ false }}"><img src="/_blob/62fef1ac718720f6ceec4b9fcd474b1a" alt="" width="34" height="34" style="display:block"></sc-if><sc-if value="{{d.isGlyph}}" hint-placeholder-val="{{ true }}"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="{{d.glyph}}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if><span style="{{d.dot}}"></span></button>
         </sc-for>
       </nav>
     </div>

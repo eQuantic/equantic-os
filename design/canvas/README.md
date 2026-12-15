@@ -2,8 +2,10 @@
 
 This folder is a versioned replica of the Claude Design canvas where the
 eQuanticOS desktop UI and its design system, eQuantic Glass, are designed:
-[eQuanticOS — window chrome proposal v1](https://claude.ai/artifact/8F2znNyrB86ju5rByLcHxJ)
-(artifact `3aa59d16-f5bc-4397-9a42-cd0aaca6b26f`).
+[eQuanticOS design canvas](https://claude.ai/artifact/UVRknkyp1EtuaL89STAv8F)
+(artifact `de9ed33e-f191-453d-8057-c2883f2fb640`). It moved there on
+2026-12-15, whole and unchanged but for the asset URLs below; the first
+canvas stays in the account where it was started.
 
 The canvas is where the design is drawn and tried; this folder is where it is
 kept, reviewed and diffed. The files under `project/` are byte-for-byte the
@@ -23,8 +25,8 @@ The boards use the symbols through the canvas's asset URLs:
 
 | URL in the boards | File |
 |---|---|
-| `/_blob/450307cfb3ec6f66202838ea08c10540` | `assets/logo-white-symbol.svg` |
-| `/_blob/e326abf97df0190bcaf944bd73e46804` | `assets/logo-symbol.svg` |
+| `/_blob/62fef1ac718720f6ceec4b9fcd474b1a` | `assets/logo-white-symbol.svg` |
+| `/_blob/529489f972cd89e33e9623086d0caa5d` | `assets/logo-symbol.svg` |
 
 Boards are design-canvas artboards (`<x-dc>` markup with a small logic class),
 not standalone pages: their runtime comes from the canvas. Open them in the
@@ -121,7 +123,7 @@ before the work is called done:
 1. Download every file under `project/` from the canvas's live version.
 2. Replace `project/` with them, unchanged.
 3. Rebuild the manifest from `design/canvas`:
-   `{ echo "# artifact 3aa59d16-f5bc-4397-9a42-cd0aaca6b26f version <live version>"; shasum -a 256 project/* assets/*; } > MANIFEST.sha256`
+   `{ echo "# artifact de9ed33e-f191-453d-8057-c2883f2fb640 version <live version>"; shasum -a 256 project/* assets/*; } > MANIFEST.sha256`
 4. Run `node design/canvas/tests/run.js`.
 5. Commit with the canvas version in the message.
 
