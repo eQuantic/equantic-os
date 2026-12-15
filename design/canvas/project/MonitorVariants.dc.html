@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>System Monitor · variants</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:22px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;min-width:0}
+.scr{position:relative;height:360px;border-radius:14px;overflow:hidden;background:#0b1020;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px}
+.sheet{border-radius:14px;background:rgba(28,34,54,.96);border:1px solid rgba(255,255,255,.16);padding:14px;display:flex;flex-direction:column;gap:9px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.cap{font-size:12.5px;line-height:18px;color:#c9d0e2}
+.b{height:26px;padding:0 11px;border-radius:7px;font:500 12px Inter,system-ui,sans-serif;display:inline-flex;align-items:center;white-space:nowrap;background:rgba(255,255,255,.08);color:#eef1f8}
+.b.p{background:#1F6FD1}.b.r{background:#FF5A52}
+.li{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;font-size:12.5px}
+</style>
+</helmet>
+<div style="width:1440px;height:1000px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">System Monitor · variants</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">An app that stops answering, quitting one without opening the monitor, the monitor on a narrow touch screen, and light mode.</p>
+  </div>
+
+  <section class="panel" aria-label="Variants">
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr">
+          <div style="position:absolute;left:14px;right:14px;top:14px;height:200px;border-radius:12px;background:#141A2C;border:1px solid rgba(255,255,255,.12);filter:saturate(.3);opacity:.6"><span class="mono" style="position:absolute;left:12px;top:10px">Acervo · dimmed while it does not answer</span></div>
+          <div class="sheet" style="position:absolute;left:24px;right:24px;top:96px">
+            <strong style="font-size:13.5px">Acervo is not responding</strong>
+            <span class="cap" style="font-size:12px">It has not answered for 5 seconds. It may still be working: a copy to “Backup” is running.</span>
+            <div style="display:flex;gap:6px;justify-content:flex-end"><span class="b">Wait</span><span class="b r">Force quit</span></div>
+          </div>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">Not responding.</strong> The compositor pings each window; after 5 s without an answer it dims the window and asks, once. Wait keeps asking later; Force quit ends the app’s unit, as in the monitor.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr">
+          <div class="sheet">
+            <strong style="font-size:13.5px">Force quit</strong>
+            <span class="mono">Super Alt Escape · works even when the shell is busy</span>
+            <span class="li" style="background:rgba(31,111,209,.28)"><i style="width:14px;height:14px;border-radius:4px;background:#F5B83D;display:block"></i><span style="flex:1">Acervo</span><span style="font-size:11px;color:#FF8A84">Not responding</span></span>
+            <span class="li"><i style="width:14px;height:14px;border-radius:4px;background:#FF7139;display:block"></i><span style="flex:1">Firefox</span><span class="mono">1.8 GB</span></span>
+            <span class="li"><i style="width:14px;height:14px;border-radius:4px;background:#80B85C;display:block"></i><span style="flex:1">Terminal</span><span class="mono">180 MB</span></span>
+            <span class="li"><i style="width:14px;height:14px;border-radius:4px;background:#E05BA8;display:block"></i><span style="flex:1">Music</span><span class="mono">310 MB</span></span>
+            <div style="display:flex;gap:6px;justify-content:flex-end"><span class="b">Open System Monitor</span><span class="b r">Force quit</span></div>
+          </div>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">Force quit, from anywhere.</strong> A short list of apps only, the stuck one first, drawn by the compositor so it opens when nothing else does. The full monitor is one button away.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr" style="align-items:center">
+          <div style="width:230px;height:330px;border-radius:22px;background:#141A2C;border:1px solid rgba(255,255,255,.14);padding:12px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;gap:4px;padding:2px;border-radius:14px;background:rgba(255,255,255,.08)"><span class="b p" style="flex:1;justify-content:center;border-radius:12px">CPU</span><span class="b" style="flex:1;justify-content:center;border-radius:12px;background:transparent">Memory</span><span class="b" style="flex:1;justify-content:center;border-radius:12px;background:transparent">More</span></div>
+            <span class="li" style="min-height:44px;box-sizing:border-box;background:rgba(255,255,255,.05)"><i style="width:18px;height:18px;border-radius:5px;background:#FF7139;display:block"></i><span style="flex:1">Firefox</span><span>14 %</span></span>
+            <span class="li" style="min-height:44px;box-sizing:border-box;background:rgba(255,255,255,.05)"><i style="width:18px;height:18px;border-radius:5px;background:#5b6b8c;display:block"></i><span style="flex:1">Compositor</span><span>3 %</span></span>
+            <span class="li" style="min-height:44px;box-sizing:border-box;background:rgba(255,255,255,.05)"><i style="width:18px;height:18px;border-radius:5px;background:#E05BA8;display:block"></i><span style="flex:1">Music</span><span>3 %</span></span>
+            <span style="flex:1"></span>
+            <span class="mono" style="text-align:center">swipe a row left: Close · Force quit</span>
+          </div>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">Narrow and touch.</strong> One value per row, the resource in a three-way switch, rows 44 px tall, and the actions on a swipe, so the monitor fits a tablet held upright.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="scr" style="background:#dfe6f3">
+          <div style="border-radius:12px;background:rgba(255,255,255,.94);border:1px solid rgba(14,19,36,.12);padding:12px;color:#0e1324;display:flex;flex-direction:column;gap:6px">
+            <div style="display:flex;gap:4px;padding:2px;border-radius:14px;background:rgba(14,19,36,.06);align-self:flex-start"><span class="b p" style="border-radius:12px;color:#fff">CPU</span><span class="b" style="border-radius:12px;background:transparent;color:#0e1324">Memory</span><span class="b" style="border-radius:12px;background:transparent;color:#0e1324">Energy</span></div>
+            <span class="li" style="background:rgba(31,111,209,.14)"><span style="flex:1">Firefox</span><span>14.0</span></span>
+            <span class="li"><span style="flex:1">Music</span><span>2.6</span></span>
+            <span class="li"><span style="flex:1">Terminal</span><span>1.8</span></span>
+            <div style="height:70px;border-radius:9px;background:rgba(14,19,36,.05);position:relative;overflow:hidden"><span style="position:absolute;left:0;right:0;bottom:0;height:34%;background:rgba(31,111,209,.35)"></span><span style="position:absolute;left:0;right:0;bottom:0;height:12%;background:rgba(220,60,50,.5)"></span></div>
+          </div>
+        </div>
+        <span class="cap"><strong style="color:#eef1f8">Light mode.</strong> White glass, ink text; the graphs keep their hues at a darker step, so user and system time stay apart on white.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="In the top bar">
+    <h2 style="margin:0;font-size:17px;font-weight:600">When something is wrong, the top bar says so first</h2>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px">
+      <div style="display:flex;flex-direction:column;gap:8px"><div style="height:34px;border-radius:10px;background:rgba(10,14,28,.8);display:flex;align-items:center;gap:10px;padding:0 12px;font-size:12.5px"><span style="flex:1"></span><span style="padding:3px 10px;border-radius:12px;background:rgba(245,184,61,.2);color:#F5B83D">Memory is running low</span><span>21:40</span></div><span class="cap">Memory pressure stays high for 10 s: a mark in the top bar opens the monitor on the Memory tab, sorted by size, before anything has to be ended.</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px"><div style="height:34px;border-radius:10px;background:rgba(10,14,28,.8);display:flex;align-items:center;gap:10px;padding:0 12px;font-size:12.5px"><span style="flex:1"></span><span style="padding:3px 10px;border-radius:12px;background:rgba(255,90,82,.2);color:#FF8A84">Music was ended</span><span>21:41</span></div><span class="cap">After systemd-oomd ends an app, one notification says which, how big it had grown and why, with Open the monitor. It does not hide in the journal.</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px"><div style="height:34px;border-radius:10px;background:rgba(10,14,28,.8);display:flex;align-items:center;gap:10px;padding:0 12px;font-size:12.5px"><span style="flex:1"></span><span style="padding:3px 10px;border-radius:12px;background:rgba(255,255,255,.12)">Firefox is using a lot of energy</span><span>21:42</span></div><span class="cap">An app over 80 on energy impact for 5 minutes on battery: a quiet line in the battery menu, with Efficiency mode one click away. Never a pop-up.</span></div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -16,7 +16,7 @@ canvas's own files at the version named in `MANIFEST.sha256`.
 | Path | What it holds |
 |---|---|
 | `project/canvas.json` | The canvas index: pages, board positions and sizes, notes |
-| `project/*.dc.html` | One file per board (artboard), 60 in all |
+| `project/*.dc.html` | One file per board (artboard), 65 in all |
 | `assets/` | The eQuantic symbols the boards use |
 | `tests/` | Headless checks for every interactive board, and `run.js` to run them |
 | `MANIFEST.sha256` | The canvas version this replica was taken from, and a hash per file |
@@ -70,26 +70,31 @@ canvas to see and use them.
 | Shell | 37 · Administrator prompt | `project/AdminPrompt.dc.html` | yes |
 | Shell | 38 · App permissions | `project/AppPermissions.dc.html` | yes |
 | Shell | 39 · Permissions · variants and research | `project/PermsResearch.dc.html` |  |
-| Native apps | Calculator · working app | `project/Calculator.dc.html` | yes |
-| Native apps | Calculator · variants | `project/CalculatorVariants.dc.html` |  |
-| Native apps | Calculator · research | `project/CalculatorResearch.dc.html` |  |
-| Native apps | Clock · working app | `project/Clock.dc.html` | yes |
-| Native apps | Clock · variants | `project/ClockVariants.dc.html` |  |
-| Native apps | Clock · research | `project/ClockResearch.dc.html` |  |
-| Native apps | Calendar · working app | `project/Calendar.dc.html` | yes |
-| Native apps | Calendar · variants | `project/CalendarVariants.dc.html` |  |
-| Native apps | Calendar · research | `project/CalendarResearch.dc.html` |  |
-| Native apps | Settings · working app | `project/Settings.dc.html` | yes |
-| Native apps | Settings · variants | `project/SettingsVariants.dc.html` |  |
-| Native apps | Settings · research | `project/SettingsResearch.dc.html` |  |
-| Native apps | Acervo · working app | `project/Acervo.dc.html` | yes |
-| Native apps | Acervo · variants | `project/AcervoVariants.dc.html` |  |
-| Native apps | Acervo · research | `project/AcervoResearch.dc.html` |  |
-| Native apps | Acervo · a folder open | `project/AcervoFolder.dc.html` | yes |
-| Native apps | Acervo · views and menus | `project/AcervoViews.dc.html` |  |
-| Native apps | Terminal · working app | `project/Terminal.dc.html` | yes |
-| Native apps | Terminal · variants | `project/TerminalVariants.dc.html` |  |
-| Native apps | Terminal · research | `project/TerminalResearch.dc.html` |  |
+| App · Acervo | Acervo · working app | `project/Acervo.dc.html` | yes |
+| App · Acervo | Acervo · variants | `project/AcervoVariants.dc.html` |  |
+| App · Acervo | Acervo · research | `project/AcervoResearch.dc.html` |  |
+| App · Acervo | Acervo · a folder open | `project/AcervoFolder.dc.html` | yes |
+| App · Acervo | Acervo · views and menus | `project/AcervoViews.dc.html` |  |
+| App · Calculator | Calculator · working app | `project/Calculator.dc.html` | yes |
+| App · Calculator | Calculator · variants | `project/CalculatorVariants.dc.html` |  |
+| App · Calculator | Calculator · research | `project/CalculatorResearch.dc.html` |  |
+| App · Calendar | Calendar · working app | `project/Calendar.dc.html` | yes |
+| App · Calendar | Calendar · variants | `project/CalendarVariants.dc.html` |  |
+| App · Calendar | Calendar · research | `project/CalendarResearch.dc.html` |  |
+| App · Clock | Clock · working app | `project/Clock.dc.html` | yes |
+| App · Clock | Clock · variants | `project/ClockVariants.dc.html` |  |
+| App · Clock | Clock · research | `project/ClockResearch.dc.html` |  |
+| App · Settings | Settings · working app | `project/Settings.dc.html` | yes |
+| App · Settings | Settings · variants | `project/SettingsVariants.dc.html` |  |
+| App · Settings | Settings · research | `project/SettingsResearch.dc.html` |  |
+| App · System Monitor | System Monitor · Apps | `project/MonitorApps.dc.html` | yes |
+| App · System Monitor | System Monitor · Performance | `project/MonitorPerformance.dc.html` | yes |
+| App · System Monitor | System Monitor · History and startup | `project/MonitorHistory.dc.html` | yes |
+| App · System Monitor | System Monitor · variants | `project/MonitorVariants.dc.html` |  |
+| App · System Monitor | System Monitor · research | `project/MonitorResearch.dc.html` |  |
+| App · Terminal | Terminal · working app | `project/Terminal.dc.html` | yes |
+| App · Terminal | Terminal · variants | `project/TerminalVariants.dc.html` |  |
+| App · Terminal | Terminal · research | `project/TerminalResearch.dc.html` |  |
 | Install & developer | 16 · Installer · Everyday or Development | `project/Installer.dc.html` | yes |
 | Install & developer | 17 · Developer panel | `project/DevCentre.dc.html` | yes |
 | Install & developer | 18 · What Development adds | `project/DevProfile.dc.html` |  |
@@ -97,7 +102,7 @@ canvas to see and use them.
 | Research | 04 · Sampling: how other systems do it | `project/Sampling.dc.html` |  |
 | Research | 05 · Theory and decisions | `project/Theory.dc.html` |  |
 
-The decision log (D1 to D51) is on `project/Theory.dc.html`; each research
+The decision log (D1 to D55) is on `project/Theory.dc.html`; each research
 board carries the sources and the decisions of its area.
 
 ## Checking the replica
