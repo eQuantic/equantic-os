@@ -30,6 +30,9 @@ a new recipe to an image that proves it.
   the build; a test checks facts the image reports, not exit codes.
 - **Every source pinned and verified**, with a comment saying how its sha256 was checked.
 - **Documentation moves with the change**: the wiki, in all five languages it is written in.
+- **A design opens with its prior art**: what the upstream project already provides, how Fedora
+  solves it, and how Fedora, Debian, Ubuntu and the closest peers built it, starting from
+  [docs/PRIOR-ART.md](docs/PRIOR-ART.md). The idea is taken, never the code.
 
 [CLAUDE.md](CLAUDE.md) states the rules at length, and its Workflow section (the same text as
 [AGENTS.md](AGENTS.md)) is the working agreement for people and agents alike: branches, commits,

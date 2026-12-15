@@ -42,6 +42,7 @@ stored by their build keys, so a worktree reuses everything already built.
 | `images/<name>/overlay/` | files copied over the image's root filesystem |
 | `forge/` | the build tool |
 | `toolbox/` | the build container |
+| `docs/PRIOR-ART.md` | how upstream, Fedora, Debian, Ubuntu and the closest peers built each area, where a design starts |
 | `out/` | downloads, packages, logs and images (not committed) |
 
 ## How a build works
