@@ -188,6 +188,12 @@ maximise control fills the screen and restores it, and close asks the client
 to close. Minimise is drawn disabled until the dock exists. A client that does
 not ask draws its own frame, as the protocol says.
 
+The compositor draws the top bar of the design canvas (board 07) across the top
+of the screen, above every window: the eQuantic symbol, the active app's name
+(its desktop entry's `Name`, or the window's title) and the clock in the
+system's time zone, updated as the minute turns. Windows are placed, maximised
+and dragged in the area below it. The bar is solid until the glass comes.
+
 Clients draw in software (wl_shm), hand over dma-bufs (linux-dmabuf, which
 the compositor imports into OpenGL ES), or draw with EGL through Mesa's
 Wayland platform (libwayland 1.26). In QEMU, Mesa's EGL clients fall back to
@@ -275,4 +281,6 @@ of them ships in the image.
   compositor runs in a logind session, and systemd's own health check blesses
   a boot.
 
-Next: the rest of the shell (the top bar, the dock, the launcher).
+- Milestone 8c: the top bar: the eQuantic symbol, the active app and the clock.
+
+Next: the rest of the shell (the dock, the launcher, the glass).
