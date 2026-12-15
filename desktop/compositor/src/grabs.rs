@@ -3,6 +3,8 @@
 //!
 //! - `Move` drags a window by its bar, or for a client that asked with `xdg_toplevel.move`.
 //! - `Press` holds a control pressed, and acts on release over the same control.
+//! - `Resize` resizes a window by a side or a corner, from its grips or for a client that asked with
+//!   `xdg_toplevel.resize`.
 
 use crate::{frame::Control, state::State};
 use smithay::{
@@ -165,5 +167,62 @@ impl PointerGrab<State> for Press {
     fn unset(&mut self, data: &mut State) {
         data.pressed = None;
         data.request_redraw();
+    }
+}
+
+/// A window resized by a side or a corner: its size follows the pointer by the distance it moved
+/// from the press, and the side across stays where it was (`State::resize_to`, `State::lay_out`).
+pub struct Resize {
+    pub start: GrabStartData<State>,
+    pub window: Window,
+}
+
+impl PointerGrab<State> for Resize {
+    fn motion(
+        &mut self,
+        data: &mut State,
+        handle: &mut PointerInnerHandle<'_, State>,
+        _focus: Option<(WlSurface, Point<f64, Logical>)>,
+        event: &MotionEvent,
+    ) {
+        // No client gets the pointer while a window is resized.
+        handle.motion(data, None, event);
+        let delta = event.location - self.start.location;
+        data.resize_to(&self.window, delta.to_i32_round());
+    }
+
+    fn relative_motion(
+        &mut self,
+        data: &mut State,
+        handle: &mut PointerInnerHandle<'_, State>,
+        _focus: Option<(WlSurface, Point<f64, Logical>)>,
+        event: &RelativeMotionEvent,
+    ) {
+        handle.relative_motion(data, None, event);
+    }
+
+    fn button(&mut self, data: &mut State, handle: &mut PointerInnerHandle<'_, State>, event: &ButtonEvent) {
+        handle.button(data, event);
+        if handle.current_pressed().is_empty() {
+            handle.unset_grab(self, data, event.serial, event.time, true);
+        }
+    }
+
+    fn axis(&mut self, data: &mut State, handle: &mut PointerInnerHandle<'_, State>, details: AxisFrame) {
+        handle.axis(data, details)
+    }
+
+    fn frame(&mut self, data: &mut State, handle: &mut PointerInnerHandle<'_, State>) {
+        handle.frame(data);
+    }
+
+    pass_gestures!();
+
+    fn start_data(&self) -> &GrabStartData<State> {
+        &self.start
+    }
+
+    fn unset(&mut self, data: &mut State) {
+        data.resize_released(&self.window);
     }
 }

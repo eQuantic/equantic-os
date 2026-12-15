@@ -3,7 +3,7 @@
 
 use crate::{
     frame,
-    grabs::{Move, Press},
+    grabs::{Move, Press, Resize},
     state::{Hit, State},
 };
 use smithay::{
@@ -127,6 +127,14 @@ impl State {
             // The top bar keeps the keyboard where it is: its menus act on the active app.
             Some(Hit::TopBar) => {}
             None => self.focus_window(None, serial),
+            // A grip resizes the window it frames, raised and given the keyboard first.
+            Some(Hit::Grip(window, edges)) => {
+                self.focus_window(Some(&window), serial);
+                if button == BTN_LEFT && self.start_resize(&window, edges) {
+                    let start = GrabStartData { focus: None, button, location };
+                    pointer.set_grab(self, Resize { start, window }, serial, Focus::Clear);
+                }
+            }
             Some(Hit::Bar(window, control)) => {
                 self.focus_window(Some(&window), serial);
                 // The bar answers the left button only; the others raise and focus the window.

@@ -1,9 +1,13 @@
-//! The pointer, drawn by the compositor until clients set their own.
+//! The pointer, drawn by the compositor until clients set their own: the arrow, and over a window's
+//! grips the double-headed arrow of the way it resizes.
 
+use crate::text;
+use eqos_chrome::{grip::Direction, pointer};
 use smithay::{
     backend::{allocator::Fourcc, renderer::element::memory::MemoryRenderBuffer},
-    utils::Transform,
+    utils::{Logical, Point, Transform},
 };
+use std::collections::HashMap;
 
 const WIDTH: i32 = 12;
 const HEIGHT: i32 = 19;
@@ -44,4 +48,15 @@ pub fn arrow() -> MemoryRenderBuffer {
         }
     }
     MemoryRenderBuffer::from_slice(&pixels, Fourcc::Argb8888, (WIDTH, HEIGHT), 1, Transform::Normal, None)
+}
+
+/// The pointers over a window's grips, one for each way it resizes, with their hotspots.
+pub fn resize_pointers() -> HashMap<Direction, (MemoryRenderBuffer, Point<i32, Logical>)> {
+    [Direction::Horizontal, Direction::Vertical, Direction::Falling, Direction::Rising]
+        .into_iter()
+        .map(|direction| {
+            let (picture, (x, y)) = pointer::resize(direction);
+            (direction, (text::buffer(&picture), (x, y).into()))
+        })
+        .collect()
 }
