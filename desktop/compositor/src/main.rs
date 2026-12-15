@@ -11,6 +11,7 @@ mod handlers;
 mod input;
 mod marks;
 mod screen;
+mod shape;
 mod state;
 mod text;
 mod topbar;

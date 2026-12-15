@@ -13,8 +13,10 @@ use cosmic_text::Weight;
 pub const HEIGHT: i32 = 32;
 /// The width of the edge drawn around a framed window.
 pub const EDGE: i32 = 1;
-/// The radius of the bar's top corners.
-const CORNER: f32 = 12.0;
+/// The radius of a framed window's corners, the bar's top ones and the window's bottom ones: the
+/// compact bar's (the Titlebar board's "Compact 32", 12 px), from the outside of its edge.
+pub const RADIUS: i32 = 12;
+const CORNER: f32 = RADIUS as f32;
 
 /// A control's square, and its corners' radius.
 const CONTROL: i32 = 14;
