@@ -14,6 +14,10 @@ const DRAG_STEPS: u32 = 10;
 /// 25 ms for a bouncing switch and drops them, so a double-click sent at once arrives as one click.
 const CLICK_HOLD: Duration = Duration::from_millis(50);
 const CLICK_GAP: Duration = Duration::from_millis(150);
+/// A check is tried on this many screenshots, this far apart, before it fails: the guest has just
+/// said it drew, and the host side may lag a frame behind.
+const TRIES: usize = 10;
+const PAUSE: Duration = Duration::from_millis(500);
 
 pub struct Screen {
     socket: PathBuf,
@@ -117,27 +121,18 @@ impl Screen {
         )
     }
 
-    /// Passes when every pixel in `step` matches. The guest has just said it
-    /// drew; the host side may lag a frame behind, so a mismatch is retried
-    /// for a few seconds before it fails.
+    /// Passes when every pixel in `step` matches, retried as `retry` says.
     fn expect(&mut self, spec: &DisplayStep) -> Result<String> {
-        let mut last = String::new();
-        for _ in 0..10 {
-            let picture = self.capture()?;
-            let wrong = mismatches(&picture, spec)?;
-            if wrong.is_empty() {
-                return Ok(format!(
-                    "{}x{}, {} pixels as expected ({})",
-                    picture.width,
-                    picture.height,
-                    spec.pixels.len(),
-                    self.dump.display()
-                ));
-            }
-            last = wrong.join("; ");
-            std::thread::sleep(Duration::from_millis(500));
-        }
-        bail!("the screen does not show what it should: {last} (screenshot: {})", self.dump.display())
+        let dump = self.dump.display().to_string();
+        let outcome = retry(TRIES, PAUSE, || self.capture(), |picture| {
+            let wrong = mismatches(picture, spec)?;
+            Ok(if wrong.is_empty() {
+                Ok(format!("{}x{}, {} pixels as expected ({dump})", picture.width, picture.height, spec.pixels.len()))
+            } else {
+                Err(wrong.join("; "))
+            })
+        })?;
+        outcome.or_else(|last| bail!("the screen does not show what it should: {last} (screenshot: {dump})"))
     }
 
     /// Passes when the region matches its reference picture, every pixel within the tolerance in
@@ -162,20 +157,19 @@ impl Screen {
         if (expected.width, expected.height) != (w, h) {
             bail!("{} is {}x{}, the region is {w}x{h}", golden.file, expected.width, expected.height);
         }
-        let mut last = String::new();
-        for _ in 0..10 {
-            let region = crop(&self.capture()?, x, y, w, h)?;
+        let dump = self.dump.display().to_string();
+        let outcome = retry(TRIES, PAUSE, || self.capture(), |picture| {
+            let region = crop(picture, x, y, w, h)?;
             let differing: Vec<usize> = (0..w * h)
                 .filter(|i| {
                     (0..3).any(|c| region.rgb[i * 3 + c].abs_diff(expected.rgb[i * 3 + c]) > tolerance)
                 })
                 .collect();
-            if differing.is_empty() {
-                return Ok(format!("{w}x{h} at {x},{y} as {}", golden.file));
-            }
-            let first = differing[0];
+            let Some(&first) = differing.first() else {
+                return Ok(Ok(format!("{w}x{h} at {x},{y} as {}", golden.file)));
+            };
             let px = |p: &Picture| format!("#{:02x}{:02x}{:02x}", p.rgb[first * 3], p.rgb[first * 3 + 1], p.rgb[first * 3 + 2]);
-            last = format!(
+            Ok(Err(format!(
                 "{} of {} pixels differ from {} (the first at {},{}: {} where the reference has {})",
                 differing.len(),
                 w * h,
@@ -184,10 +178,9 @@ impl Screen {
                 y + first / w,
                 px(&region),
                 px(&expected)
-            );
-            std::thread::sleep(Duration::from_millis(500));
-        }
-        bail!("{last} (screenshot: {})", self.dump.display())
+            )))
+        })?;
+        outcome.or_else(|last| bail!("{last} (screenshot: {dump})"))
     }
 
     fn capture(&mut self) -> Result<Picture> {
@@ -214,6 +207,45 @@ impl Screen {
         writeln!(writer, r#"{{"execute":"{name}","arguments":{arguments}}}"#)?;
         read_reply(&mut reader, name, "\"return\"")
     }
+}
+
+/// Runs `check` on screenshots from `capture`, up to `tries` of them `pause` apart, until it passes
+/// (`Ok(Ok(done))`); after the last, its failure (`Ok(Err(why))`). The failure is the last
+/// screenshot's, and the first one's too when that said something else: while a step waits for the
+/// screen to come right, the guest may finish its boot and power off, and the screen go black, so
+/// the first is often the one that shows what went wrong. A screenshot that cannot be taken once
+/// the check has failed (QEMU's socket gone with the guest) ends the tries with that failure, and
+/// the screenshot's error after it.
+fn retry<T>(
+    tries: usize,
+    pause: Duration,
+    mut capture: impl FnMut() -> Result<Picture>,
+    mut check: impl FnMut(&Picture) -> Result<std::result::Result<T, String>>,
+) -> Result<std::result::Result<T, String>> {
+    let mut first: Option<String> = None;
+    let mut last: Option<String> = None;
+    let why = |first: Option<String>, last: Option<String>| match (first, last) {
+        (Some(first), Some(last)) if first != last => format!("{first}; on the last screenshot: {last}"),
+        (first, last) => last.or(first).unwrap_or_default(),
+    };
+    for _ in 0..tries {
+        let picture = match capture() {
+            Ok(picture) => picture,
+            Err(e) if first.is_some() => {
+                return Ok(Err(format!("{}; then no screenshot could be taken: {e:#}", why(first, last))));
+            }
+            Err(e) => return Err(e),
+        };
+        match check(&picture)? {
+            Ok(done) => return Ok(Ok(done)),
+            Err(wrong) => {
+                first.get_or_insert_with(|| wrong.clone());
+                last = Some(wrong);
+            }
+        }
+        std::thread::sleep(pause);
+    }
+    Ok(Err(why(first, last)))
 }
 
 /// Reads lines until one contains `want`, skipping asynchronous events.
@@ -335,6 +367,58 @@ mod tests {
     fn numbered() -> Picture {
         let rgb = (0..12u8).flat_map(|i| [i, i, i]).collect();
         Picture { width: 4, height: 3, rgb }
+    }
+
+    /// A check that fails on every screenshot, saying so.
+    fn never(_: &Picture) -> Result<std::result::Result<(), String>> {
+        Ok(Err("(1,1) is #000000, expected #ffffff".into()))
+    }
+
+    #[test]
+    fn a_check_passes_on_a_later_screenshot() {
+        let mut shown = 0;
+        let outcome = retry(3, Duration::ZERO, || Ok(numbered()), |_| {
+            shown += 1;
+            Ok(if shown < 2 { Err("not yet".into()) } else { Ok(shown) })
+        });
+        assert_eq!(outcome.unwrap(), Ok(2));
+    }
+
+    #[test]
+    fn a_check_fails_with_its_last_mismatch() {
+        let outcome = retry(3, Duration::ZERO, || Ok(numbered()), never).unwrap();
+        assert_eq!(outcome, Err("(1,1) is #000000, expected #ffffff".into()));
+    }
+
+    #[test]
+    fn a_guest_gone_while_a_check_waits_fails_with_the_mismatch() {
+        // The first screenshot shows the wrong pixel; by the second, QEMU has exited.
+        let mut taken = 0;
+        let capture = || {
+            taken += 1;
+            if taken == 1 { Ok(numbered()) } else { Err(anyhow::anyhow!("connect to QMP: No such file or directory")) }
+        };
+        let why = retry(3, Duration::ZERO, capture, never).unwrap().unwrap_err();
+        assert!(why.starts_with("(1,1) is #000000, expected #ffffff; then"), "{why}");
+        assert!(why.contains("No such file or directory"), "{why}");
+    }
+
+    #[test]
+    fn a_failure_names_the_first_screenshot_when_the_last_differs() {
+        // Right after the marker the screen is wrong; then the guest powers off and it goes black.
+        let mut shown = 0;
+        let check = |_: &Picture| -> Result<std::result::Result<(), String>> {
+            shown += 1;
+            Ok(Err(if shown == 1 { "(5,5) is #80b85c, expected #0c1c31" } else { "(5,5) is #000000, expected #0c1c31" }.into()))
+        };
+        let why = retry(3, Duration::ZERO, || Ok(numbered()), check).unwrap().unwrap_err();
+        assert_eq!(why, "(5,5) is #80b85c, expected #0c1c31; on the last screenshot: (5,5) is #000000, expected #0c1c31");
+    }
+
+    #[test]
+    fn a_screenshot_that_never_came_is_the_error() {
+        let outcome = retry(3, Duration::ZERO, || Err(anyhow::anyhow!("connect to QMP")), never);
+        assert!(outcome.is_err());
     }
 
     #[test]
