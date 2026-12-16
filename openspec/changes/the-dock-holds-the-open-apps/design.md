@@ -105,14 +105,16 @@ source.
 The dock is drawn by the compositor, above every window and below the pointer. It is centred across
 the screen, 14 px above its bottom edge. Like the top bar, it is a picture on the CPU (eqos-chrome),
 redrawn only when what it shows changes: its tiles, the tile under the pointer, or the tile held down.
-With no app open, it is not drawn.
+With no app open, it is not drawn. A window's popups (its menus) are drawn and reached above the
+dock, since a menu may open past its window into the dock's band.
 
 ## 2. What it holds
 
 The dock holds one tile per app with a placed window, the minimised ones included.
 
-- **An app** is a window's app_id, recorded when the window is placed. A window with no app_id is an
-  app of its own.
+- **An app** is a window's app_id, recorded when the window is placed and again when its client
+  changes it. A window with no app_id is an app of its own, and its tile's colour is chosen by the
+  window rather than its title, so that it keeps it.
 - **Order.** A new app's tile goes after the others, and it leaves when the app's last window closes.
 - **Name.** It is the `Name` of `/usr/share/applications/<app_id>.desktop`, or else the title of the
   app's front window. `apps.rs` holds this lookup, cached per app_id, for the top bar and the dock
@@ -153,7 +155,8 @@ The dock holds one tile per app with a placed window, the minimised ones include
 - **Minimising** takes the window out of the space and keeps it in a list with its content's place.
   The window's `activated` state is cleared, since the space only clears it for the windows it holds.
   A window being dragged or resized is not minimised.
-- **Focus.** If the window held the keyboard, the window then on top takes it, or none does.
+- **Focus.** If the window held the keyboard, the window then on top takes it, or none does. With no
+  window focused, none is given the keyboard.
 - **While minimised,** the window keeps committing. Its commits are taken (`Window::on_commit`) but not
   laid out, and it gets no frame callbacks.
 - **Coming back.** A click on its app's tile maps the window back at its place, on top, then lays it

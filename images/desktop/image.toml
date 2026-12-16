@@ -107,7 +107,8 @@ pointer = [0.05, 0.55]
 # The dock holds the three apps, in the order they opened, each named by its
 # desktop entry: 3 tiles make it 196 px wide, centred, from x=542, its top at
 # y=714. Under each tile, the running dot: 80 % of #eef1f8 over the dock's
-# #232838. Then the pointer rests on the dma-buf app's tile, the middle one.
+# #232838. Then the pointer rests on the dma-buf app's tile, the middle one,
+# low in its target, so that the arrow falls below the picture held next.
 [[test.display]]
 wait = 'EQUANTICOS_DOCK apps="Software Probe, DMA-BUF Probe, GL Probe"'
 golden = { at = [542, 714], size = [196, 72], file = "images/desktop/golden/dock.ppm" }
@@ -118,13 +119,13 @@ pixels = [
     { at = [0.0, 0.0], offset = [640, 720], rgb = "#232838" },  # above the tile at rest
 ]
 tolerance = 2
-pointer = [0.5, 0.9375]
+pointer = [0.5, 0.98]
 
 # The tile under the pointer has risen 6 px, its dot with it, and its name
 # shows above it in a label. A click brings the app's window forward.
 [[test.display]]
-wait = "EQUANTICOS_POINTER x=640 y=750"
-golden = { at = [542, 672], size = [196, 114], file = "images/desktop/golden/dock-hover.ppm" }
+wait = "EQUANTICOS_POINTER x=640 y=784"
+golden = { at = [542, 672], size = [196, 110], file = "images/desktop/golden/dock-hover.ppm" }
 click = "left"
 
 # The dma-buf window is in front, over the GL one, and has the keyboard. Then

@@ -245,6 +245,10 @@ impl XdgShellHandler for State {
         self.request_redraw();
     }
 
+    fn app_id_changed(&mut self, surface: ToplevelSurface) {
+        self.window_app_changed(surface.wl_surface());
+    }
+
     fn toplevel_destroyed(&mut self, surface: ToplevelSurface) {
         self.window_closed(surface.wl_surface());
     }

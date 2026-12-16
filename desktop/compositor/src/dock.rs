@@ -5,7 +5,7 @@ use crate::text;
 use eqos_chrome::{Text, dock};
 use smithay::{
     backend::renderer::element::memory::MemoryRenderBuffer,
-    reexports::wayland_server::protocol::wl_surface::WlSurface,
+    reexports::wayland_server::{Resource, protocol::wl_surface::WlSurface},
     utils::{Logical, Point, Rectangle, Size},
 };
 
@@ -27,6 +27,15 @@ impl AppKey {
     /// The app a window belongs to.
     pub fn of(app_id: &str, surface: &WlSurface) -> Self {
         if app_id.is_empty() { AppKey::Window(surface.clone()) } else { AppKey::Id(app_id.to_string()) }
+    }
+
+    /// What the tile's colour is chosen by: the app_id, or, for a window that names no app, the
+    /// window itself, which keeps its colour while it lives whatever its title becomes.
+    pub fn colour_seed(&self) -> String {
+        match self {
+            AppKey::Id(id) => id.clone(),
+            AppKey::Window(surface) => format!("window:{}", surface.id().protocol_id()),
+        }
     }
 }
 

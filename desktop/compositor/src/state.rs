@@ -59,8 +59,9 @@ use std::{
 };
 
 render_elements! {
-    /// What a frame is made of, front to back: the pointer, the top bar and the dock, then each window from
-    /// the top down (its popups, its surfaces, its bar, its edge, its shadow), then what is drawn on
+    /// What a frame is made of, front to back: the pointer, the top bar, every window's popups and
+    /// the dock, then each window from the top down (its surfaces, its bar, its edge, its shadow),
+    /// then what is drawn on
     /// the desktop itself (the label). Pictures the compositor draws (the pointer, text, bars) are
     /// Memory; a framed window's surfaces are Clipped to its corners; its edge and shadow are
     /// Shaders.
@@ -427,6 +428,19 @@ impl State {
             Kind::Unspecified,
         )?;
         let mut elements = vec![FrameElement::Memory(cursor), FrameElement::Memory(top_bar)];
+        // Every window's popups, above the dock and every window, and never cut: a menu may reach past
+        // its window, into the dock's band. A window's popups are open while it is in front.
+        for window in self.space.elements().rev() {
+            let Some(loc) = self.space.element_location(window) else { continue };
+            let Some(toplevel) = window.toplevel() else { continue };
+            let geometry = window.geometry();
+            let origin = (loc - geometry.loc).to_physical(1);
+            for (popup, offset) in PopupManager::popups_for_surface(toplevel.wl_surface()) {
+                let at = origin + (geometry.loc + offset - popup.geometry().loc).to_physical(1);
+                let popups = render_elements_from_surface_tree(renderer, popup.wl_surface(), at, 1.0, 1.0, Kind::Unspecified);
+                elements.extend(popups.into_iter().map(FrameElement::Surface));
+            }
+        }
         // The dock, above every window, and the label naming the tile under the pointer above it.
         if let Some(rect) = dock_rect {
             if let Some((buffer, at)) = self.dock.label(rect) {
@@ -456,12 +470,6 @@ impl State {
             let surface = toplevel.wl_surface();
             let geometry = window.geometry();
             let origin = (loc - geometry.loc).to_physical(1);
-            // Its popups, above all of it, and never cut: a menu may reach past the window.
-            for (popup, offset) in PopupManager::popups_for_surface(surface) {
-                let at = origin + (geometry.loc + offset - popup.geometry().loc).to_physical(1);
-                let popups = render_elements_from_surface_tree(renderer, popup.wl_surface(), at, 1.0, 1.0, Kind::Unspecified);
-                elements.extend(popups.into_iter().map(FrameElement::Surface));
-            }
             // Its lit grip, over its content and bar, and under any window above it.
             if let Some((light, _)) = self.grip_light.as_ref().filter(|(_, lit)| lit == surface) {
                 elements.push(FrameElement::Shader(light.element().clone()));
@@ -536,7 +544,7 @@ impl State {
             let Some(surface) = window.toplevel().map(|t| t.wl_surface().clone()) else { continue };
             let (id, title) = (app_id(&surface), title(&surface));
             let name = self.apps.name(&id, &title);
-            let colour = dock::colour_for(if id.is_empty() { &title } else { &id });
+            let colour = dock::colour_for(&key.colour_seed());
             tiles.push(dock::Tile { name, colour, running: true });
         }
         let pressed = self.dock_pressed.as_ref().and_then(|key| self.dock.apps.iter().position(|k| k == key));
@@ -779,33 +787,37 @@ impl State {
         self.request_redraw();
     }
 
-    /// What is under `pos`: windows from the top down, each window's popups first, then its bar,
-    /// then its content, so a position on a bar is never a window's below it. A framed window is hit
-    /// only on its shape: a corner cut away is the desktop's, or the window's below.
+    /// What is under `pos`: the top bar, then every window's popups, then the dock, then windows
+    /// from the top down, each window's bar before its content, so a position on a bar is never a
+    /// window's below it. A framed window is hit only on its shape: a corner cut away is the
+    /// desktop's, or the window's below.
     pub fn hit(&self, pos: Point<f64, Logical>) -> Option<Hit> {
         if pos.y < f64::from(topbar::HEIGHT) {
             return Some(Hit::TopBar);
+        }
+        let placed = || {
+            self.space.elements().rev().filter_map(|window| {
+                let toplevel = window.toplevel().filter(|t| self.placed.contains(t.wl_surface()))?;
+                let loc = self.space.element_location(window)?;
+                Some((window, toplevel, loc))
+            })
+        };
+        let client = |window: &Window, loc: Point<i32, Logical>, kind| {
+            let origin = (loc - window.geometry().loc).to_f64();
+            window
+                .surface_under(pos - origin, kind | WindowSurfaceType::SUBSURFACE)
+                .map(|(surface, at)| Hit::Client(window.clone(), surface, at.to_f64() + origin))
+        };
+        // Popups first, as they are drawn: above the dock and every window.
+        if let Some(hit) = placed().find_map(|(window, _, loc)| client(window, loc, WindowSurfaceType::POPUP)) {
+            return Some(hit);
         }
         if let Some(rect) = self.dock_rect().filter(|r| r.to_f64().contains(pos)) {
             let at = pos - rect.loc.to_f64();
             return Some(Hit::Dock(dock::tile_at(self.dock.apps.len(), at.x.floor() as i32, at.y.floor() as i32)));
         }
-        for window in self.space.elements().rev() {
-            let Some(toplevel) = window.toplevel() else { continue };
-            if !self.placed.contains(toplevel.wl_surface()) {
-                continue;
-            }
-            let Some(loc) = self.space.element_location(window) else { continue };
+        for (window, toplevel, loc) in placed() {
             let geometry = window.geometry();
-            let origin = (loc - geometry.loc).to_f64();
-            let client = |kind| {
-                window
-                    .surface_under(pos - origin, kind | WindowSurfaceType::SUBSURFACE)
-                    .map(|(surface, at)| Hit::Client(window.clone(), surface, at.to_f64() + origin))
-            };
-            if let Some(hit) = client(WindowSurfaceType::POPUP) {
-                return Some(hit);
-            }
             if self.frames.contains_key(toplevel.wl_surface()) {
                 let content = Rectangle::new(loc, geometry.size);
                 let maximised = frame::maximised(toplevel);
@@ -828,7 +840,7 @@ impl State {
                     return Some(Hit::Bar(window.clone(), control));
                 }
             }
-            if let Some(hit) = client(WindowSurfaceType::TOPLEVEL) {
+            if let Some(hit) = client(window, loc, WindowSurfaceType::TOPLEVEL) {
                 return Some(hit);
             }
         }
@@ -912,8 +924,9 @@ impl State {
         }
         self.minimised.push((window.clone(), loc));
         self.hover_stale = true;
+        // Only the window that held the keyboard hands it on: with none focused, none is.
         let focus = self.seat.get_keyboard().and_then(|k| k.current_focus());
-        if focus.as_ref().is_none_or(|f| f == &surface) {
+        if focus.as_ref() == Some(&surface) {
             let top = self.top_window();
             self.focus_window(top.as_ref(), SERIAL_COUNTER.next_serial());
         }
@@ -929,6 +942,33 @@ impl State {
         self.lay_out(&window);
         self.hover_stale = true;
         self.request_redraw();
+    }
+
+    /// A placed window's client changed its app_id: the window moves to the new app's tile, which
+    /// joins the dock if it is new, and the old app leaves it if that was its last window.
+    pub fn window_app_changed(&mut self, surface: &WlSurface) {
+        let Some(old) = self.window_apps.get(surface).cloned() else { return };
+        let key = AppKey::of(&app_id(surface), surface);
+        if key == old {
+            return;
+        }
+        self.window_apps.insert(surface.clone(), key.clone());
+        if !self.dock.apps.contains(&key) {
+            self.dock.apps.push(key);
+        }
+        self.forget_app_if_empty(&old);
+        self.hover_stale = true;
+        self.request_redraw();
+    }
+
+    /// Takes an app out of the dock when no window belongs to it any more.
+    fn forget_app_if_empty(&mut self, key: &AppKey) {
+        if !self.window_apps.values().any(|k| k == key) {
+            self.dock.apps.retain(|k| k != key);
+            if self.dock_pressed.as_ref() == Some(key) {
+                self.dock_pressed = None;
+            }
+        }
     }
 
     /// Brings the window of `surface` back if it is minimised, raised and given the keyboard.
@@ -1197,12 +1237,7 @@ impl State {
         }
         self.minimised.retain(|(w, _)| w.toplevel().is_some_and(|t| t.wl_surface() != surface));
         if let Some(key) = self.window_apps.remove(surface) {
-            if !self.window_apps.values().any(|k| k == &key) {
-                self.dock.apps.retain(|k| k != &key);
-                if self.dock_pressed.as_ref() == Some(&key) {
-                    self.dock_pressed = None;
-                }
-            }
+            self.forget_app_if_empty(&key);
         }
         self.placed.remove(surface);
         self.frames.remove(surface);
