@@ -29,6 +29,8 @@ pub struct Screen {
     /// guest that went on to power off went black, the last what a passing check passed on.
     first: Option<Picture>,
     last: Option<Picture>,
+    /// How many steps have run: the number of the next step's picture.
+    steps: usize,
 }
 
 /// A screenshot: width, height and RGB bytes, row by row.
@@ -47,20 +49,25 @@ impl Screen {
             evidence: None,
             first: None,
             last: None,
+            steps: 0,
         }
     }
 
     /// Keeps a picture of each of the test's `total` steps in `dir`, marked, and a page of them.
-    pub fn keeping_evidence(mut self, dir: &Path, total: usize) -> Result<Self> {
-        self.evidence = Some(Evidence::new(dir, total)?);
-        Ok(self)
+    /// A folder that cannot be made is said, and the test runs without them: its verdict is the
+    /// boot's.
+    pub fn keeping_evidence(mut self, dir: &Path, total: usize) -> Self {
+        match Evidence::new(dir, total) {
+            Ok(evidence) => self.evidence = Some(evidence),
+            Err(e) => println!("  warning: the screen steps' pictures will not be kept: {e:#}"),
+        }
+        self
     }
 
     /// Runs one step: checks its pixels, then moves the pointer, drags and clicks.
     /// Returns what was done, for the test's output.
     pub fn step(&mut self, step: &DisplayStep) -> Result<String> {
-        self.first = None;
-        self.last = None;
+        self.steps += 1;
         let mut done = Vec::new();
         let checked = self.check(step, &mut done);
         // The picture is kept whether the step passed or not: a failure is when it is wanted most.
@@ -119,12 +126,16 @@ impl Screen {
         Ok(done.join(", "))
     }
 
-    /// A step's checks: its pixels, then its reference picture.
+    /// A step's checks: its pixels, then its reference picture. Each starts its own first and last
+    /// screenshot, so a failing check's picture is its own first, not one the check before it took.
     fn check(&mut self, step: &DisplayStep, done: &mut Vec<String>) -> Result<()> {
+        self.first = None;
+        self.last = None;
         if !step.pixels.is_empty() {
             done.push(self.expect(step)?);
         }
         if let Some(golden) = &step.golden {
+            self.first = None;
             done.push(self.compare(golden, step.tolerance)?);
         }
         Ok(())
@@ -146,7 +157,15 @@ impl Screen {
         let mut marks = Vec::new();
         let mut checks = Vec::new();
         for pixel in &step.pixels {
-            let Ok((x, y)) = place(&picture, pixel) else { continue };
+            let Ok((x, y)) = place(&picture, pixel) else {
+                checks.push(Check {
+                    what: format!("pixel {:?} + {:?}", pixel.at, pixel.offset),
+                    expected: pixel.rgb.clone(),
+                    found: "off the screen".into(),
+                    held: false,
+                });
+                continue;
+            };
             let want = parse_rgb(&pixel.rgb)?;
             let got = picture.at(x, y);
             let held = got.iter().zip(want).all(|(g, w)| g.abs_diff(w) <= step.tolerance);
@@ -158,7 +177,9 @@ impl Screen {
                 held,
             });
         }
-        if let Some(golden) = &step.golden {
+        // The reference picture is checked after the pixels, so it ran unless the pixels failed.
+        let golden_ran = failure.is_none() || step.pixels.is_empty() || !done.is_empty();
+        if let Some(golden) = step.golden.as_ref().filter(|_| golden_ran) {
             let [x, y] = golden.at.map(|v| v as usize);
             let [w, h] = golden.size.map(|v| v as usize);
             let differing = differing_from(&picture, golden, step.tolerance).unwrap_or(usize::MAX);
@@ -181,7 +202,7 @@ impl Screen {
             None => done.join(", "),
         };
         if let Some(evidence) = &mut self.evidence {
-            evidence.record(&step.wait, picture.width, picture.height, &picture.rgb, &marks, checks, &outcome, failure.is_none())?;
+            evidence.record(self.steps, &step.wait, picture.width, picture.height, &picture.rgb, &marks, checks, &outcome, failure.is_none())?;
         }
         Ok(())
     }

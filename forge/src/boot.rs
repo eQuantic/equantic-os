@@ -136,7 +136,7 @@ pub fn test(image: &Assembled, spec: &TestSpec) -> Result<()> {
         false => Some(DisplayCheck {
             steps: &spec.display,
             screen: Screen::new(&socket, &image.dir().join("screen.ppm"))
-                .keeping_evidence(&screens, spec.display.len())?,
+                .keeping_evidence(&screens, spec.display.len()),
         }),
     };
     let result = watch(
@@ -148,9 +148,10 @@ pub fn test(image: &Assembled, spec: &TestSpec) -> Result<()> {
         display,
     );
     let _ = std::fs::remove_file(&socket);
-    if !spec.display.is_empty() {
-        // As the person at the host finds it: from the repository, which the toolbox runs in.
-        let index = screens.join("index.html");
+    // As the person at the host finds it: from the repository, which the toolbox runs in. Only when a
+    // step wrote it: a boot that failed before its first screen step has none.
+    let index = screens.join("index.html");
+    if index.exists() {
         let shown = std::env::current_dir().ok().and_then(|here| index.strip_prefix(here).ok().map(Path::to_path_buf));
         println!("  screens {}", shown.unwrap_or(index).display());
     }

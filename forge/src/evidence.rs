@@ -61,11 +61,12 @@ impl Evidence {
         self.dir.join("index.html")
     }
 
-    /// Records the next step: `rgb` is the screen it found (`width` by `height`), `marks` what it
-    /// checked, `outcome` what it did or why it failed.
+    /// Records step `n` (from 1): `rgb` is the screen it found (`width` by `height`), `marks` what
+    /// it checked, `outcome` what it did or why it failed.
     #[allow(clippy::too_many_arguments)]
     pub fn record(
         &mut self,
+        n: usize,
         wait: &str,
         width: usize,
         height: usize,
@@ -75,7 +76,6 @@ impl Evidence {
         outcome: &str,
         passed: bool,
     ) -> Result<()> {
-        let n = self.entries.len() + 1;
         let image = format!("{n:02}.png");
         let mut marked = rgb.to_vec();
         for mark in marks {
@@ -331,14 +331,17 @@ mod tests {
     #[test]
     fn the_page_lists_each_step_and_escapes_what_it_quotes() {
         let dir = std::env::temp_dir().join(format!("forge-evidence-{}", std::process::id()));
-        let mut evidence = Evidence::new(&dir, 2).unwrap();
+        let mut evidence = Evidence::new(&dir, 3).unwrap();
         let rgb = vec![0u8; 4 * 4 * 3];
         let check = Check { what: "pixel (1,1)".into(), expected: "#ffffff".into(), found: "#000000".into(), held: false };
         evidence
-            .record("EQUANTICOS_TOPBAR app=\"<x>\"", 4, 4, &rgb, &[Mark::Pixel { x: 1, y: 1, held: false }], vec![check], "wrong", false)
+            .record(1, "EQUANTICOS_TOPBAR app=\"<x>\"", 4, 4, &rgb, &[Mark::Pixel { x: 1, y: 1, held: false }], vec![check], "wrong", false)
             .unwrap();
+        // A step whose picture was not kept leaves its number unused: the next is still its own.
+        evidence.record(3, "EQUANTICOS_DONE", 4, 4, &rgb, &[], Vec::new(), "seen", true).unwrap();
         let page = std::fs::read_to_string(evidence.index()).unwrap();
-        assert!(page.contains("screen 1/2"));
+        assert!(page.contains("screen 1/3"));
+        assert!(page.contains("screen 3/3") && dir.join("03.png").exists() && !dir.join("02.png").exists());
         assert!(page.contains("app=&quot;&lt;x&gt;&quot;"), "{page}");
         assert!(page.contains("<img src=\"01.png\""));
         assert!(page.contains("class=\"fail\">wrong"));
