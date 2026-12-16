@@ -64,9 +64,12 @@ impl Screen {
         let mut done = Vec::new();
         let checked = self.check(step, &mut done);
         // The picture is kept whether the step passed or not: a failure is when it is wanted most.
+        // One that cannot be written is said, and the test goes on: its verdict is the boot's.
         if self.evidence.is_some() {
             let failure = checked.as_ref().err().map(|e| format!("{e:#}"));
-            self.keep(step, &done, failure.as_deref())?;
+            if let Err(e) = self.keep(step, &done, failure.as_deref()) {
+                println!("  warning: this step's picture was not kept: {e:#}");
+            }
         }
         checked?;
         if let Some(at) = step.pointer {

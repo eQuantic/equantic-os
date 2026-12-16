@@ -149,7 +149,10 @@ pub fn test(image: &Assembled, spec: &TestSpec) -> Result<()> {
     );
     let _ = std::fs::remove_file(&socket);
     if !spec.display.is_empty() {
-        println!("  screens {}", screens.join("index.html").display());
+        // As the person at the host finds it: from the repository, which the toolbox runs in.
+        let index = screens.join("index.html");
+        let shown = std::env::current_dir().ok().and_then(|here| index.strip_prefix(here).ok().map(Path::to_path_buf));
+        println!("  screens {}", shown.unwrap_or(index).display());
     }
     result
 }
