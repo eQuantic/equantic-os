@@ -18,6 +18,10 @@ install -Dm644 "$FILES/eqos-compositor.service" "$DESTDIR/usr/lib/systemd/system
 install -Dm644 "$FILES/eqos-compositor.pam" "$DESTDIR/usr/lib/pam.d/eqos-compositor"
 grep -q '^session  required  pam_systemd.so ' "$DESTDIR/usr/lib/pam.d/eqos-compositor"
 grep -qx 'PAMName=eqos-compositor' "$DESTDIR/usr/lib/systemd/system/eqos-compositor.service"
+# The probe client's desktop entry, matched by its app_id: the top bar and the
+# dock name it from there.
+install -Dm644 "$FILES/eqos-probe-client.desktop" "$DESTDIR/usr/share/applications/eqos-probe-client.desktop"
+grep -qx 'Name=Software Probe' "$DESTDIR/usr/share/applications/eqos-probe-client.desktop"
 $STRIP "$DESTDIR/usr/bin/eqos-compositor" "$DESTDIR/usr/lib/equanticos/probe-client"
 
 # Fail loudly: x86_64 binaries, loading our dynamic loader and linked against

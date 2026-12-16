@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=DMA-BUF Probe
+Comment=Hands over a dma-buf for the desktop's boot test
+Exec=/usr/lib/equanticos/probe-dmabuf
+NoDisplay=true

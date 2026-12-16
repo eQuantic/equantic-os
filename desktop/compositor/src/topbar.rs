@@ -11,16 +11,12 @@ use smithay::{
     reexports::calloop::{Interest, LoopHandle, Mode, PostAction, generic::Generic},
 };
 use std::{
-    collections::HashMap,
     error::Error,
     io,
     os::fd::{AsFd, AsRawFd, BorrowedFd, FromRawFd, OwnedFd},
 };
 
 pub use topbar::{HEIGHT, Look};
-
-/// Where desktop entries are.
-const APPLICATIONS: &str = "/usr/share/applications";
 
 unsafe extern "C" {
     /// glibc's: reads the time zone again, so a new /etc/localtime is followed.
@@ -34,8 +30,6 @@ pub struct TopBar {
     pub clock: String,
     pub buffer: MemoryRenderBuffer,
     symbol: Symbol,
-    /// The name each app_id's desktop entry gives, read once.
-    names: HashMap<String, Option<String>>,
 }
 
 impl TopBar {
@@ -45,7 +39,6 @@ impl TopBar {
             clock: clock_now(),
             buffer: MemoryRenderBuffer::default(),
             symbol: Symbol::new(),
-            names: HashMap::new(),
         }
     }
 
@@ -61,54 +54,6 @@ impl TopBar {
     pub fn look(&self) -> Option<&Look> {
         self.look.as_ref()
     }
-
-    /// An app's name: its desktop entry's `Name`, or else the window's title.
-    pub fn app_name(&mut self, app_id: &str, title: &str) -> String {
-        let entry = self.names.entry(app_id.to_string()).or_insert_with(|| desktop_entry_name(app_id));
-        entry.clone().unwrap_or_else(|| title.to_string())
-    }
-}
-
-/// The `Name` of the `[Desktop Entry]` group of the app's desktop entry, when it has one.
-fn desktop_entry_name(app_id: &str) -> Option<String> {
-    if app_id.is_empty() || app_id.contains('/') {
-        return None;
-    }
-    let text = std::fs::read_to_string(format!("{APPLICATIONS}/{app_id}.desktop")).ok()?;
-    let mut in_entry = false;
-    for line in text.lines().map(str::trim) {
-        if line.starts_with('[') {
-            in_entry = line == "[Desktop Entry]";
-        } else if in_entry {
-            if let Some(name) = line.strip_prefix("Name=") {
-                return Some(unescape(name.trim())).filter(|n| !n.is_empty());
-            }
-        }
-    }
-    None
-}
-
-/// A desktop entry's string, its escapes undone as the Desktop Entry Specification lists them:
-/// `\s`, `\n`, `\t`, `\r` and `\\`. A line break or a tab becomes a space: the bar has one line.
-fn unescape(value: &str) -> String {
-    let mut out = String::with_capacity(value.len());
-    let mut chars = value.chars();
-    while let Some(c) = chars.next() {
-        if c != '\\' {
-            out.push(c);
-            continue;
-        }
-        match chars.next() {
-            Some('s' | 'n' | 't' | 'r') => out.push(' '),
-            Some('\\') => out.push('\\'),
-            Some(other) => {
-                out.push('\\');
-                out.push(other);
-            }
-            None => out.push('\\'),
-        }
-    }
-    out
 }
 
 /// The clock's text for now, in the system's time zone.

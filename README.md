@@ -184,8 +184,8 @@ frame: the compact titlebar of the design canvas (boards 02 and 03), with the
 title in Inter centred on the window and close, minimise and maximise on the
 left, drawn by `desktop/chrome` (pictures painted on the CPU, tested on the
 build machine). Dragging the bar moves the window, a double-click or the
-maximise control fills the screen and restores it, and close asks the client
-to close. Minimise is drawn disabled until the dock exists. A framed window has
+maximise control fills the work area and restores it, minimise sends it to its
+app's tile in the dock, and close asks the client to close. A framed window has
 12 px corners all round, its content cut to them on the GPU, and casts the
 design's shadow, deeper when it is active; maximised, it meets the screen with
 square corners and no shadow. Its sides and corners are grips, lit when the
@@ -196,8 +196,16 @@ protocol says.
 The compositor draws the top bar of the design canvas (board 07) across the top
 of the screen, above every window: the eQuantic symbol, the active app's name
 (its desktop entry's `Name`, or the window's title) and the clock in the
-system's time zone, updated as the minute turns. Windows are placed, maximised
-and dragged in the area below it. The bar is solid until the glass comes.
+system's time zone, updated as the minute turns. The bar is solid until the
+glass comes.
+
+Along the bottom, above every window, the compositor draws the dock of the
+same board: one tile per open app, in the order the apps opened, with the
+first letter of its name until apps ship icons and a dot because it runs. The
+tile under the pointer rises with its name above it; a click brings the app's
+front window forward, minimised or not. Windows are placed and maximised in
+the work area between the top bar and the dock's reserve, and dragged below
+the top bar.
 
 Clients draw in software (wl_shm), hand over dma-bufs (linux-dmabuf, which
 the compositor imports into OpenGL ES), or draw with EGL through Mesa's
@@ -219,9 +227,11 @@ compositor's frame. forge reads the screen back through QMP's `screendump` and
 checks the desktop, the windows and their bars (two more reference pictures,
 the active bar and an inactive one), moves the pointer through QEMU's virtio
 tablet and checks the arrow under it, drags the GL window by its bar, clicks,
-and the click must reach the GL client. It then closes the dma-buf window
-through its close control, maximises the software window and restores it with
-a double-click on its bar, and `boot-check` must report that each client
+and the click must reach the GL client. It reads the dock with its three apps,
+switches between two of them from it, closes the dma-buf window through its
+close control, minimises the software window and brings it back from its tile,
+maximises it and restores it with a double-click on its bar, and `boot-check`
+must report that each client
 received what it was sent (`[[test.display]]` in `images/desktop/image.toml`).
 The last screenshot stays in `out/images/desktop/`.
 
@@ -292,4 +302,7 @@ of them ships in the image.
 
 - Milestone 8e: windows are resized from their edges and corners.
 
-Next: the rest of the shell (the dock, the launcher, the glass).
+- Milestone 8f: the dock holds the open apps, brings one forward on a click,
+  and takes minimised windows.
+
+Next: the rest of the shell (the launcher, the glass).

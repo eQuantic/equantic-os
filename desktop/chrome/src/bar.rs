@@ -59,12 +59,6 @@ impl Control {
         }
     }
 
-    /// Whether pressing it does anything. Minimise waits for the dock: a minimised window needs a
-    /// place to come back from.
-    pub fn enabled(self) -> bool {
-        self != Control::Minimise
-    }
-
     /// Its colour on an active window: red, amber and green.
     fn fill(self) -> Colour {
         match self {
@@ -168,16 +162,6 @@ pub fn draw(look: &Look, text: &mut Text) -> Picture {
         let (x, y) = control.origin();
         let (x, y) = (x as f32, y as f32);
         let square = picture::rounded_rect(x, y, x + CONTROL as f32, y + CONTROL as f32, [CONTROL_RADIUS; 4]);
-        if !control.enabled() {
-            // A control the window cannot use is an outline, never hidden, so the cluster keeps its
-            // shape.
-            let hole = picture::rounded_rect(x + 1.0, y + 1.0, x + CONTROL as f32 - 1.0, y + CONTROL as f32 - 1.0, [
-                CONTROL_RADIUS - 1.0;
-                4
-            ]);
-            bar.paint(NEUTRAL, picture::minus(&square, &hole));
-            continue;
-        }
         let mut fill = if lit { control.fill() } else { NEUTRAL };
         if look.pressed == Some(control) {
             fill = fill.dimmed(PRESSED);
@@ -254,14 +238,9 @@ mod tests {
     }
 
     #[test]
-    fn minimise_is_an_outline_until_the_dock() {
+    fn minimise_is_amber_now_that_the_dock_holds_minimised_windows() {
         let bar = draw(&look(true), &mut no_text());
-        let (x, y) = Control::Minimise.origin();
-        let middle = bar.pixel(x + CONTROL / 2, y + CONTROL / 2);
-        let background = bar.pixel(x + CONTROL + 4, y + CONTROL / 2);
-        assert_eq!(middle, background, "nothing drawn inside the outline");
-        assert_ne!(bar.pixel(x, y + CONTROL / 2), background, "the outline is drawn");
-        assert!(!Control::Minimise.enabled());
+        assert_eq!(centre(&bar, Control::Minimise), [0xf5, 0xb8, 0x3d]);
     }
 
     #[test]

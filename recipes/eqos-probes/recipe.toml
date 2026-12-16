@@ -27,8 +27,10 @@ for probe in probe-gl probe-dmabuf; do
     install -Dm755 "$probe" "$DESTDIR/usr/lib/equanticos/$probe"
     file "$DESTDIR/usr/lib/equanticos/$probe" | grep -q 'x86-64'
 done
-# probe-gl's desktop entry, matched by its app_id: the top bar names the app
-# from it, and the test reads that name back.
+# The probes' desktop entries, matched by their app_ids: the top bar and the
+# dock name the apps from them, and the test reads those names back.
 install -Dm644 "$FILES/eqos-probe-gl.desktop" "$DESTDIR/usr/share/applications/eqos-probe-gl.desktop"
 grep -qx 'Name=GL Probe' "$DESTDIR/usr/share/applications/eqos-probe-gl.desktop"
+install -Dm644 "$FILES/eqos-probe-dmabuf.desktop" "$DESTDIR/usr/share/applications/eqos-probe-dmabuf.desktop"
+grep -qx 'Name=DMA-BUF Probe' "$DESTDIR/usr/share/applications/eqos-probe-dmabuf.desktop"
 '''

@@ -77,11 +77,15 @@ impl CompositorHandler for State {
             while let Some(parent) = get_parent(&root) {
                 root = parent;
             }
+            // A minimised window keeps committing: it is kept up to date, and laid out when it
+            // comes back.
+            let minimised = self.minimised_window(&root);
             let window = self
                 .space
                 .elements()
                 .find(|w| w.toplevel().is_some_and(|t| t.wl_surface() == &root))
-                .cloned();
+                .cloned()
+                .or_else(|| minimised.clone());
             if let Some(window) = window {
                 window.on_commit();
                 if &root == surface {
@@ -97,8 +101,10 @@ impl CompositorHandler for State {
                         }
                     }
                 }
-                self.place_if_new(&window);
-                self.lay_out(&window);
+                if minimised.is_none() {
+                    self.place_if_new(&window);
+                    self.lay_out(&window);
+                }
             }
         }
         self.popups.commit(surface);
@@ -206,7 +212,10 @@ impl XdgShellHandler for State {
         }
     }
 
+    /// A minimised window asked to be maximised comes back first: the request is for a window the
+    /// user is to see.
     fn maximize_request(&mut self, surface: ToplevelSurface) {
+        self.bring_back(surface.wl_surface());
         match self.window_for(surface.wl_surface()) {
             Some(window) => self.maximise(&window),
             // Not placed yet: the state goes out with the first configure, and the window is laid
@@ -218,8 +227,17 @@ impl XdgShellHandler for State {
     }
 
     fn unmaximize_request(&mut self, surface: ToplevelSurface) {
+        self.bring_back(surface.wl_surface());
         if let Some(window) = self.window_for(surface.wl_surface()) {
             self.restore(&window);
+        }
+    }
+
+    /// A client asks for its window to be minimised (`xdg_toplevel.set_minimized`): done as the
+    /// titlebar's control does it. The protocol tells the client nothing back.
+    fn minimize_request(&mut self, surface: ToplevelSurface) {
+        if let Some(window) = self.window_for(surface.wl_surface()) {
+            self.minimise(&window);
         }
     }
 

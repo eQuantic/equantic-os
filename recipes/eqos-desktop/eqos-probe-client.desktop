@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Software Probe
+Comment=Draws in software for the desktop's boot test
+Exec=/usr/lib/equanticos/probe-client
+NoDisplay=true

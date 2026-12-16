@@ -2,7 +2,9 @@
 //! the frame loop that ties them together.
 
 use crate::{
+    apps::Apps,
     cursor,
+    dock::{self, AppKey, Dock},
     frame::{self, BAR, Control, Frame},
     marks,
     screen::Screen,
@@ -57,7 +59,7 @@ use std::{
 };
 
 render_elements! {
-    /// What a frame is made of, front to back: the pointer and the top bar, then each window from
+    /// What a frame is made of, front to back: the pointer, the top bar and the dock, then each window from
     /// the top down (its popups, its surfaces, its bar, its edge, its shadow), then what is drawn on
     /// the desktop itself (the label). Pictures the compositor draws (the pointer, text, bars) are
     /// Memory; a framed window's surfaces are Clipped to its corners; its edge and shadow are
@@ -87,6 +89,8 @@ pub enum Hit {
     Bar(Window, Option<Control>),
     /// The top bar.
     TopBar,
+    /// The dock, and the tile whose target is there.
+    Dock(Option<usize>),
     /// A client's surface, and where the surface's origin is.
     Client(Window, WlSurface, Point<f64, Logical>),
     /// A framed window's grip: the band of a side, or a corner's L, and the sides it moves.
@@ -180,6 +184,18 @@ pub struct State {
     /// The top bar, and what was last reported of it: the app's name and the clock.
     top_bar: TopBar,
     reported_top: Option<(String, String)>,
+    /// What apps are called.
+    apps: Apps,
+    /// The dock, and what was last reported of it: its apps' names.
+    dock: Dock,
+    reported_dock: Option<Vec<String>>,
+    /// The tile the pointer is over, and the app whose tile the button is down on.
+    dock_hover: Option<usize>,
+    pub dock_pressed: Option<AppKey>,
+    /// The app each placed window belongs to, as it was when the window was placed.
+    window_apps: HashMap<WlSurface, AppKey>,
+    /// Minimised windows, out of the space, each with where its content was: the newest last.
+    minimised: Vec<(Window, Point<i32, Logical>)>,
     /// Pointer motion from input since the last reported position.
     pub pointer_moved: bool,
     ready: bool,
@@ -193,6 +209,7 @@ struct Report {
     buffer: &'static str,
     decoration: &'static str,
     maximised: bool,
+    minimised: bool,
 }
 
 impl Report {
@@ -209,6 +226,8 @@ struct Shown {
     pointer: Option<Point<i32, Logical>>,
     /// The top bar's app name and clock.
     top: Option<(String, String)>,
+    /// The names of the dock's apps.
+    dock: Option<Vec<String>>,
 }
 
 impl State {
@@ -220,7 +239,13 @@ impl State {
     ) -> Result<Self, Box<dyn Error>> {
         let dh = display.handle();
         let compositor_state = CompositorState::new::<Self>(&dh);
-        let xdg_shell_state = XdgShellState::new::<Self>(&dh);
+        // What a window can be asked for: maximised and minimised. Smithay's default also offers full
+        // screen and a window menu, which the compositor does not do yet, and a client hides what is
+        // not offered (xdg_toplevel.wm_capabilities).
+        let xdg_shell_state = XdgShellState::new_with_capabilities::<Self>(
+            &dh,
+            [xdg_toplevel::WmCapabilities::Maximize, xdg_toplevel::WmCapabilities::Minimize],
+        );
         // xdg-decoration: a client can ask the compositor to draw its frame.
         let xdg_decoration_state = XdgDecorationState::new::<Self>(&dh);
         let shm_state = ShmState::new::<Self>(&dh, vec![]);
@@ -311,6 +336,13 @@ impl State {
             reported: HashMap::new(),
             top_bar: TopBar::new(),
             reported_top: None,
+            apps: Apps::default(),
+            dock: Dock::new(),
+            reported_dock: None,
+            dock_hover: None,
+            dock_pressed: None,
+            window_apps: HashMap::new(),
+            minimised: Vec::new(),
             pointer_moved: false,
             ready: false,
         })
@@ -348,6 +380,7 @@ impl State {
         self.redraw = false;
         self.update_frames();
         self.update_top_bar();
+        self.update_dock();
         // The grip being dragged, or else the one the pointer is over.
         let grip = self
             .resizing
@@ -358,6 +391,7 @@ impl State {
         self.update_grip_light(grip.clone());
         let pointer = self.seat.get_pointer().expect("added in new");
         let location = pointer.current_location();
+        let dock_rect = self.dock_rect();
         let renderer = &mut self.screen.renderer;
         let (image, hotspot) = match grip.and_then(|(_, edges)| self.resize_pointers.get(&edges.direction())) {
             Some((buffer, hotspot)) => (buffer, *hotspot),
@@ -393,6 +427,29 @@ impl State {
             Kind::Unspecified,
         )?;
         let mut elements = vec![FrameElement::Memory(cursor), FrameElement::Memory(top_bar)];
+        // The dock, above every window, and the label naming the tile under the pointer above it.
+        if let Some(rect) = dock_rect {
+            if let Some((buffer, at)) = self.dock.label(rect) {
+                elements.push(FrameElement::Memory(MemoryRenderBufferRenderElement::from_buffer(
+                    renderer,
+                    at.to_f64().to_physical(1.0),
+                    buffer,
+                    None,
+                    None,
+                    None,
+                    Kind::Unspecified,
+                )?));
+            }
+            elements.push(FrameElement::Memory(MemoryRenderBufferRenderElement::from_buffer(
+                renderer,
+                rect.loc.to_f64().to_physical(1.0),
+                &self.dock.buffer,
+                None,
+                None,
+                None,
+                Kind::Unspecified,
+            )?));
+        }
         for window in self.space.elements().rev() {
             let Some(loc) = self.space.element_location(window) else { continue };
             let Some(toplevel) = window.toplevel() else { continue };
@@ -439,8 +496,9 @@ impl State {
         let pointer = self.pointer_moved.then(|| location.to_i32_round());
         self.pointer_moved = false;
         let top = self.top_bar.look().map(|l| (l.app.clone(), l.clock.clone()));
+        let dock = self.dock.look().map(|l| l.tiles.iter().map(|t| t.name.clone()).collect());
         let held = self.moving.iter().cloned().chain(self.resizing.iter().filter(|(_, r)| r.held).map(|(s, _)| s.clone()));
-        let shown = Shown { windows: self.snapshot(), held: held.collect(), pointer, top };
+        let shown = Shown { windows: self.snapshot(), held: held.collect(), pointer, top, dock };
         if self.screen.draw(&elements, DESKTOP)? {
             self.in_flight = Some(shown);
         } else {
@@ -462,11 +520,44 @@ impl State {
     fn update_top_bar(&mut self) {
         let focus = self.seat.get_keyboard().and_then(|k| k.current_focus());
         let app = match focus.filter(|s| self.placed.contains(s)) {
-            Some(surface) => self.top_bar.app_name(&app_id(&surface), &title(&surface)),
+            Some(surface) => self.apps.name(&app_id(&surface), &title(&surface)),
             None => String::new(),
         };
         let look = topbar::Look { width: self.screen.mode.size.w, app, clock: self.top_bar.clock.clone() };
         self.top_bar.update(look, &mut self.fonts);
+    }
+
+    /// Brings the dock up to the open apps, the tile under the pointer and the one held down. A tile
+    /// is named by the app's desktop entry, or else by the title of its window on top.
+    fn update_dock(&mut self) {
+        let mut tiles = Vec::with_capacity(self.dock.apps.len());
+        for key in self.dock.apps.clone() {
+            let Some(window) = self.front_window(&key) else { continue };
+            let Some(surface) = window.toplevel().map(|t| t.wl_surface().clone()) else { continue };
+            let (id, title) = (app_id(&surface), title(&surface));
+            let name = self.apps.name(&id, &title);
+            let colour = dock::colour_for(if id.is_empty() { &title } else { &id });
+            tiles.push(dock::Tile { name, colour, running: true });
+        }
+        let pressed = self.dock_pressed.as_ref().and_then(|key| self.dock.apps.iter().position(|k| k == key));
+        let look = dock::Look { tiles, hover: self.dock_hover, pressed };
+        self.dock.update(look, &mut self.fonts);
+    }
+
+    /// Where the dock is on the screen: none while it has no tiles.
+    fn dock_rect(&self) -> Option<Rectangle<i32, Logical>> {
+        dock::rect(self.screen.mode.size.to_logical(1), self.dock.apps.len())
+    }
+
+    /// An app's window in front: its window highest in the stack, or else the one minimised last.
+    fn front_window(&self, key: &AppKey) -> Option<Window> {
+        let belongs = |w: &Window| w.toplevel().is_some_and(|t| self.window_apps.get(t.wl_surface()) == Some(key));
+        self.space
+            .elements()
+            .rev()
+            .find(|w| belongs(w))
+            .or_else(|| self.minimised.iter().rev().map(|(w, _)| w).find(|w| belongs(w)))
+            .cloned()
     }
 
     /// Brings every frame up to its window: a frame for each placed window that wants one.
@@ -497,23 +588,25 @@ impl State {
         self.frames.retain(|surface, _| framed.contains(surface));
     }
 
-    /// Every placed window, as the screen will show it.
+    /// Every placed window, as the screen will show it: in the space, or minimised where it was.
     fn snapshot(&self) -> Vec<(WlSurface, Report)> {
-        self.space
-            .elements()
-            .filter_map(|w| {
+        let shown = self.space.elements().filter_map(|w| Some((w, self.space.element_location(w)?, false)));
+        let minimised = self.minimised.iter().map(|(w, loc)| (w, *loc, true));
+        shown
+            .chain(minimised)
+            .filter_map(|(w, loc, minimised)| {
                 let toplevel = w.toplevel()?;
                 let surface = toplevel.wl_surface().clone();
                 if !self.placed.contains(&surface) {
                     return None;
                 }
-                let geometry = Rectangle::new(self.space.element_location(w)?, w.geometry().size);
                 let report = Report {
                     app_id: marks::clean(&app_id(&surface)),
-                    geometry,
+                    geometry: Rectangle::new(loc, w.geometry().size),
                     buffer: self.buffer_kinds.get(&surface).copied().unwrap_or("none"),
                     decoration: if frame::wanted(toplevel) { "server" } else { "client" },
                     maximised: frame::maximised(toplevel),
+                    minimised,
                 };
                 Some((surface, report))
             })
@@ -540,6 +633,9 @@ impl State {
                 }
                 // Its place or size is reported once, when the drag ends.
                 Some(_) if shown.held.contains(&surface) => continue,
+                Some(before) if before.minimised != now.minimised => {
+                    if now.minimised { "MINIMISED" } else { "UNMINIMISED" }
+                }
                 Some(before) if before.maximised != now.maximised => {
                     if now.maximised { "MAXIMISED" } else { "RESTORED" }
                 }
@@ -561,6 +657,13 @@ impl State {
                 marks::mark(&format!("EQUANTICOS_TOPBAR app=\"{}\" clock=\"{clock}\"", marks::clean(app)));
             }
             self.reported_top = shown.top;
+        }
+        if shown.dock.is_some() && shown.dock != self.reported_dock {
+            if let Some(names) = &shown.dock {
+                let names: Vec<String> = names.iter().map(|n| marks::clean(n)).collect();
+                marks::mark(&format!("EQUANTICOS_DOCK apps=\"{}\"", names.join(", ")));
+            }
+            self.reported_dock = shown.dock;
         }
         if let Some(p) = shown.pointer {
             marks::mark(&format!("EQUANTICOS_POINTER x={} y={}", p.x, p.y));
@@ -612,8 +715,9 @@ impl State {
         let _ = self.display.flush_clients();
     }
 
-    /// Places a window the first time it has a size: the framed window, bar included, centred on the
-    /// screen, raised, and given the keyboard.
+    /// Places a window the first time it has a size: the framed window, bar included, centred in the
+    /// work area, raised, and given the keyboard. Its app gets a tile in the dock, after the others,
+    /// unless it has one.
     pub fn place_if_new(&mut self, window: &Window) {
         let Some(toplevel) = window.toplevel() else { return };
         let surface = toplevel.wl_surface().clone();
@@ -622,18 +726,27 @@ impl State {
             return;
         }
         self.space.map_element(window.clone(), self.centred(window), true);
+        let key = AppKey::of(&app_id(&surface), &surface);
+        if !self.dock.apps.contains(&key) {
+            self.dock.apps.push(key.clone());
+            // The dock grew under a pointer that may be on it.
+            self.hover_stale = true;
+        }
+        self.window_apps.insert(surface.clone(), key);
         self.placed.insert(surface);
         self.focus_window(Some(window), SERIAL_COUNTER.next_serial());
     }
 
-    /// The screen less the top bar: where windows are placed, maximised and dragged.
+    /// The work area: the screen below the top bar and above the dock's reserve. Windows are placed
+    /// in it and maximised to it.
     fn screen_area(&self) -> Rectangle<i32, Logical> {
         let screen = self.screen.mode.size;
-        Rectangle::new((0, topbar::HEIGHT).into(), (screen.w, screen.h - topbar::HEIGHT).into())
+        let height = screen.h - topbar::HEIGHT - dock::RESERVED;
+        Rectangle::new((0, topbar::HEIGHT).into(), (screen.w, height).into())
     }
 
-    /// Where `window`'s content goes for the framed window, bar included, to be centred in the
-    /// screen's area below the top bar, with its own bar in that area.
+    /// Where `window`'s content goes for the framed window, bar included, to be centred in the work
+    /// area, with its own bar in that area.
     fn centred(&self, window: &Window) -> Point<i32, Logical> {
         let size = window.geometry().size;
         let top = if window.toplevel().is_some_and(frame::wanted) { BAR } else { 0 };
@@ -672,6 +785,10 @@ impl State {
     pub fn hit(&self, pos: Point<f64, Logical>) -> Option<Hit> {
         if pos.y < f64::from(topbar::HEIGHT) {
             return Some(Hit::TopBar);
+        }
+        if let Some(rect) = self.dock_rect().filter(|r| r.to_f64().contains(pos)) {
+            let at = pos - rect.loc.to_f64();
+            return Some(Hit::Dock(dock::tile_at(self.dock.apps.len(), at.x.floor() as i32, at.y.floor() as i32)));
         }
         for window in self.space.elements().rev() {
             let Some(toplevel) = window.toplevel() else { continue };
@@ -722,7 +839,7 @@ impl State {
     pub fn surface_under(&self, pos: Point<f64, Logical>) -> Option<(WlSurface, Point<f64, Logical>)> {
         match self.hit(pos)? {
             Hit::Client(_, surface, origin) => Some((surface, origin)),
-            Hit::Bar(..) | Hit::TopBar | Hit::Grip(..) => None,
+            Hit::Bar(..) | Hit::TopBar | Hit::Dock(_) | Hit::Grip(..) => None,
         }
     }
 
@@ -734,21 +851,102 @@ impl State {
         }
     }
 
-    /// Notes which window's controls the pointer is over, whose glyphs then show.
+    /// Notes which window's controls the pointer is over, whose glyphs then show, the grip it is
+    /// on, and the dock's tile under it, which rises.
     pub fn update_hover(&mut self, pos: Point<f64, Logical>) {
-        let (hover, grip) = match self.hit(pos) {
-            Some(Hit::Bar(window, Some(_))) => (window.toplevel().map(|t| t.wl_surface().clone()), None),
+        let (hover, grip, tile) = match self.hit(pos) {
+            Some(Hit::Bar(window, Some(_))) => (window.toplevel().map(|t| t.wl_surface().clone()), None, None),
             // A grip shows only when the pointer is free: not while a window is dragged or a control held.
             Some(Hit::Grip(window, edges)) if self.moving.is_none() && self.pressed.is_none() => {
-                (None, window.toplevel().map(|t| (t.wl_surface().clone(), edges)))
+                (None, window.toplevel().map(|t| (t.wl_surface().clone(), edges)), None)
             }
-            _ => (None, None),
+            // A tile rises under a free pointer, or under the one holding it down.
+            Some(Hit::Dock(tile)) if self.moving.is_none() && self.pressed.is_none() && self.resizing.values().all(|r| !r.held) => {
+                (None, None, tile)
+            }
+            _ => (None, None, None),
         };
-        if hover != self.hover || grip != self.grip_hover {
+        if hover != self.hover || grip != self.grip_hover || tile != self.dock_hover {
             self.hover = hover;
             self.grip_hover = grip;
+            self.dock_hover = tile;
             self.request_redraw();
         }
+    }
+
+    /// The app of the dock's tile `i`.
+    pub fn dock_app(&self, i: usize) -> Option<AppKey> {
+        self.dock.apps.get(i).cloned()
+    }
+
+    /// The app whose tile's target is under `pos`.
+    pub fn dock_app_under(&self, pos: Point<f64, Logical>) -> Option<AppKey> {
+        match self.hit(pos)? {
+            Hit::Dock(Some(i)) => self.dock_app(i),
+            _ => None,
+        }
+    }
+
+    /// A click on an app's tile: its window in front is raised and given the keyboard, brought back
+    /// first if it was minimised.
+    pub fn activate_app(&mut self, key: &AppKey) {
+        let Some(window) = self.front_window(key) else { return };
+        self.unminimise(&window);
+        self.focus_window(Some(&window), SERIAL_COUNTER.next_serial());
+    }
+
+    /// Takes `window` off the screen: out of the space, its tile kept in the dock to bring it back.
+    /// The keyboard goes to the window then on top. A window held by a drag or a resize stays.
+    pub fn minimise(&mut self, window: &Window) {
+        let Some(toplevel) = window.toplevel() else { return };
+        let surface = toplevel.wl_surface().clone();
+        let held = self.moving.as_ref() == Some(&surface) || self.resizing.contains_key(&surface);
+        let Some(loc) = self.space.element_location(window).filter(|_| self.placed.contains(&surface) && !held) else {
+            return;
+        };
+        self.space.unmap_elem(window);
+        // The space deactivates only the windows it holds: this one is told itself.
+        window.set_activated(false);
+        if toplevel.is_initial_configure_sent() {
+            toplevel.send_pending_configure();
+        }
+        self.minimised.push((window.clone(), loc));
+        self.hover_stale = true;
+        let focus = self.seat.get_keyboard().and_then(|k| k.current_focus());
+        if focus.as_ref().is_none_or(|f| f == &surface) {
+            let top = self.top_window();
+            self.focus_window(top.as_ref(), SERIAL_COUNTER.next_serial());
+        }
+        self.request_redraw();
+    }
+
+    /// Brings a minimised window back where it was, on top, laid out as its client's state now says:
+    /// it may have been maximised or restored while it was away. Nothing for a window not minimised.
+    pub fn unminimise(&mut self, window: &Window) {
+        let Some(i) = self.minimised.iter().position(|(w, _)| w == window) else { return };
+        let (window, loc) = self.minimised.remove(i);
+        self.space.map_element(window.clone(), loc, false);
+        self.lay_out(&window);
+        self.hover_stale = true;
+        self.request_redraw();
+    }
+
+    /// Brings the window of `surface` back if it is minimised, raised and given the keyboard.
+    pub fn bring_back(&mut self, surface: &WlSurface) {
+        if let Some(window) = self.minimised_window(surface) {
+            self.unminimise(&window);
+            self.focus_window(Some(&window), SERIAL_COUNTER.next_serial());
+        }
+    }
+
+    /// The minimised window whose toplevel surface is `surface`.
+    pub fn minimised_window(&self, surface: &WlSurface) -> Option<Window> {
+        self.minimised.iter().map(|(w, _)| w).find(|w| w.toplevel().is_some_and(|t| t.wl_surface() == surface)).cloned()
+    }
+
+    /// The placed window on top of the stack.
+    fn top_window(&self) -> Option<Window> {
+        self.space.elements().rev().find(|w| w.toplevel().is_some_and(|t| self.placed.contains(t.wl_surface()))).cloned()
     }
 
     /// Lights up `grip`, the sides of a framed window: a ring over its frame's edge, drawn only within
@@ -881,8 +1079,7 @@ impl State {
         match control {
             Control::Close => toplevel.send_close(),
             Control::Maximise => self.toggle_maximise(window),
-            // Waits for the dock (Control::enabled).
-            Control::Minimise => {}
+            Control::Minimise => self.minimise(window),
         }
     }
 
@@ -992,10 +1189,20 @@ impl State {
     }
 
     /// A window went away: forgets it, and when it held the keyboard, the window on top takes it.
+    /// When it was its app's last, the app leaves the dock.
     pub fn window_closed(&mut self, surface: &WlSurface) {
         let window = self.space.elements().find(|w| w.toplevel().is_some_and(|t| t.wl_surface() == surface)).cloned();
         if let Some(window) = window {
             self.space.unmap_elem(&window);
+        }
+        self.minimised.retain(|(w, _)| w.toplevel().is_some_and(|t| t.wl_surface() != surface));
+        if let Some(key) = self.window_apps.remove(surface) {
+            if !self.window_apps.values().any(|k| k == &key) {
+                self.dock.apps.retain(|k| k != &key);
+                if self.dock_pressed.as_ref() == Some(&key) {
+                    self.dock_pressed = None;
+                }
+            }
         }
         self.placed.remove(surface);
         self.frames.remove(surface);
@@ -1006,12 +1213,7 @@ impl State {
         self.refresh_hover();
         let focus = self.seat.get_keyboard().and_then(|k| k.current_focus());
         if focus.as_ref().is_none_or(|f| f == surface || !f.is_alive()) {
-            let top = self
-                .space
-                .elements()
-                .rev()
-                .find(|w| w.toplevel().is_some_and(|t| self.placed.contains(t.wl_surface())))
-                .cloned();
+            let top = self.top_window();
             self.focus_window(top.as_ref(), SERIAL_COUNTER.next_serial());
         }
         self.request_redraw();
