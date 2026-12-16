@@ -16,7 +16,7 @@ canvas's own files at the version named in `MANIFEST.sha256`.
 | Path | What it holds |
 |---|---|
 | `project/canvas.json` | The canvas index: pages, board positions and sizes, notes |
-| `project/*.dc.html` | One file per board (artboard), 65 in all |
+| `project/*.dc.html` | One file per board (artboard), 71 in all |
 | `assets/` | The eQuantic symbols the boards use |
 | `tests/` | Headless checks for every interactive board, and `run.js` to run them |
 | `MANIFEST.sha256` | The canvas version this replica was taken from, and a hash per file |
@@ -39,6 +39,12 @@ canvas to see and use them.
 | Design system | 00 · eQuantic Glass foundations | `project/Foundations.dc.html` |  |
 | Design system | 08 · Light mode | `project/LightMode.dc.html` |  |
 | Design system | 06 · Touch density | `project/Touch.dc.html` |  |
+| Design system | 40 · Components · controls | `project/ComponentsControls.dc.html` | yes |
+| Design system | 41 · Components · surfaces | `project/ComponentsSurfaces.dc.html` | yes |
+| Design system | 42 · Components · inventory and research | `project/ComponentsInventory.dc.html` |  |
+| Design system | 43 · Icons · apps | `project/IconsApps.dc.html` | yes |
+| Design system | 44 · Icons · symbols and cursors | `project/IconsSymbols.dc.html` | yes |
+| Design system | 45 · Icons · research | `project/IconsResearch.dc.html` |  |
 | Windows | 01 · Desktop scene | `project/Main.dc.html` |  |
 | Windows | 02 · Titlebar anatomy | `project/Titlebar.dc.html` |  |
 | Windows | 03 · Window controls | `project/Controls.dc.html` | yes |
@@ -102,7 +108,7 @@ canvas to see and use them.
 | Research | 04 · Sampling: how other systems do it | `project/Sampling.dc.html` |  |
 | Research | 05 · Theory and decisions | `project/Theory.dc.html` |  |
 
-The decision log (D1 to D55) is on `project/Theory.dc.html`; each research
+The decision log (D1 to D63) is on `project/Theory.dc.html`; each research
 board carries the sources and the decisions of its area.
 
 ## Checking the replica

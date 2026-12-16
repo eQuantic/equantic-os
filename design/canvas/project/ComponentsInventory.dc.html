@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Components · inventory and research</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:22px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card strong{font-size:14px}.card .src{font-size:11.5px;color:#a4acc0}.card .says{font-size:12.5px;line-height:18px;color:#c9d0e2}.card .so{font-size:12.5px;line-height:18px;color:#66A9EA}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:7px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.bad{color:#FF8A84}.good{color:#7fd69b}
+</style>
+</helmet>
+<div style="width:1440px;height:1780px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Components · inventory and research</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">What the boards drew on their own, measured from their files, the one spec each control takes, where each board moves, what others ship, and decisions D56 to D59.</p>
+  </div>
+
+  <section class="panel" aria-label="What the boards drew">
+    <h2 style="margin:0;font-size:17px;font-weight:600">What the boards drew · measured from the 65 board files on 2026-12-16</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:13%">Control</th><th scope="col" style="width:9%">Variants</th><th scope="col" style="width:48%">Sizes found (boards using each)</th><th scope="col">The spec</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" style="font-weight:600">Switch</th><td class="bad">6</td><td>40 × 24 (7: Settings, Control centre, Notifications, Installer, Key remapping, Key events, Notification settings) · 34 × 20 Developer panel · 36 × 22 App permissions · 38 × 22 System Monitor · 44 × 26 Clock</td><td class="good">40 × 24, touch 52 × 32</td></tr>
+        <tr><th scope="row" style="font-weight:600">Button</th><td class="bad">16</td><td>Heights 22, 24, 26, 28, 30, 32, 34, 36 and 40, radii 6 to 18: 28 r 8 (4), 30 r 9 (2), 32 r 16 (2), 36 r 18 (2), 24 r 7 (2), and eleven used once</td><td class="good">24 · 32 · 40, radius ÷ 4; touch 36 · 44 · 52</td></tr>
+        <tr><th scope="row" style="font-weight:600">Segmented</th><td class="bad">13</td><td>28 r 14 (7) · 26 r 13 (4) · 26 r 7 (3) · 32 r 16 (2) · 18, 22, 34, 56 and others once</td><td class="good">capsule 32, items 28 r 14; touch 44, items 40</td></tr>
+        <tr><th scope="row" style="font-weight:600">Text field</th><td class="bad">7</td><td>32 r 9 (3) · 40 r 20 (2) · 38 r 10 (2) · 26, 30, 44 and 48 once</td><td class="good">32 r 8, touch 44 r 11; lock and login keep their 40 capsule as a scene field</td></tr>
+        <tr><th scope="row" style="font-weight:600">Checkbox, slider</th><td>1 · 0</td><td>One checkbox, drawn by hand; sliders drawn as bars in each board</td><td class="good">18 r 5 · track 4, thumb 18</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div style="display:flex;gap:24px">
+    <section class="panel" aria-label="Contrast fixed" style="flex:1">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Contrast the spec fixes</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:46%">Edge</th><th scope="col">On the boards</th><th scope="col">Spec</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" style="font-weight:500">Switch, off track</th><td class="bad">white 22 % · 2.0 : 1</td><td class="good">white 36 % · 3.3 : 1</td></tr>
+          <tr><th scope="row" style="font-weight:500">Text field border</th><td class="bad">white 16 % · 1.7 : 1</td><td class="good">white 36 % · 3.3 : 1</td></tr>
+          <tr><th scope="row" style="font-weight:500">Light mode, both</th><td class="bad">ink 22–30 % · 1.6–2.0 : 1</td><td class="good">ink 48 % · 3.3 : 1</td></tr>
+          <tr><th scope="row" style="font-weight:500">Destructive button</th><td class="bad">white on #FF5A52 · 3.1 : 1</td><td class="good">white on #C8322B · 5.3 : 1</td></tr>
+          <tr><th scope="row" style="font-weight:500">Primary button</th><td class="good">white on #1F6FD1 · 4.9 : 1</td><td class="good">kept</td></tr>
+        </tbody>
+      </table>
+      <span class="mono">WCAG 2.2 · 1.4.11 asks 3 : 1 for a control’s edges; 1.4.3 asks 4.5 : 1 for its words</span>
+    </section>
+    <section class="panel" aria-label="Where the boards move" style="flex:1.2">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Where the boards move</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:30%">Board</th><th scope="col">Changes when it is next opened</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" style="font-weight:500">Developer panel</th><td>switch 34 × 20 → 40 × 24; buttons 26 → 24</td></tr>
+          <tr><th scope="row" style="font-weight:500">App permissions</th><td>switch 36 × 22 → 40 × 24; buttons 32 r 9 → 32 r 8</td></tr>
+          <tr><th scope="row" style="font-weight:500">System Monitor</th><td>switch 38 × 22 → 40 × 24; buttons 28–30 → 32</td></tr>
+          <tr><th scope="row" style="font-weight:500">Clock</th><td>switch 44 × 26 → 40 × 24 (touch 52 × 32)</td></tr>
+          <tr><th scope="row" style="font-weight:500">Every board</th><td>off tracks and field borders to 3 : 1; destructive buttons to #C8322B</td></tr>
+          <tr><th scope="row" style="font-weight:500">Lock screen, login</th><td>keep their 40 capsule field and 32 capsule buttons: a scene, not a form</td></tr>
+        </tbody>
+      </table>
+      <span class="mono">Boards move to the spec when they are next worked on, each in its own change, so a review sees one board at a time.</span>
+    </section>
+  </div>
+
+  <section class="panel" aria-label="Prior art">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Prior art</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:16%">Who</th><th scope="col" style="width:50%">What they ship</th><th scope="col">What eQuanticOS takes, or does differently</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" style="font-weight:600">GNOME · libadwaita</th><td>The widgets GNOME apps use, with style classes for kinds (suggested-action, destructive-action, flat, pill), switch rows, toasts with an action, banners, and the HIG’s rule to prefer undo over confirmation</td><td>Kinds as classes, toasts with Undo, banners; undo before asking</td></tr>
+        <tr><th scope="row" style="font-weight:600">KDE · Kirigami, Breeze</th><td>Controls for desktop and touch from one set, with a mobile form factor</td><td>One control, two densities</td></tr>
+        <tr><th scope="row" style="font-weight:600">Microsoft · Fluent 2</th><td>Button sizes small 24, medium 32, large 40, and a single focus treatment</td><td>The same three heights; one focus ring</td></tr>
+        <tr><th scope="row" style="font-weight:600">Apple · HIG</th><td>Destructive buttons never default in an alert; 44 pt touch targets</td><td>Destructive never default; 44 px touch</td></tr>
+        <tr><th scope="row" style="font-weight:600">Google · Material 3</th><td>48 dp minimum touch target around smaller visuals</td><td>Small buttons keep a 44 px hit area on touch</td></tr>
+        <tr><th scope="row" style="font-weight:600">W3C · WAI-ARIA APG</th><td>Keyboard behaviour for menus, tabs, sliders, switches, radio groups, dialogs</td><td>Every control’s keys come from the patterns</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section aria-label="Theory" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+    <div class="card"><strong>Edges must be seen</strong><span class="src">WCAG 2.2 · 1.4.11 Non-text Contrast</span><span class="says">The parts that identify a control and its state need 3 : 1 against what is next to them.</span><span class="so">So off tracks and field borders were raised from 2.0 and 1.7 to 3.3 : 1.</span></div>
+    <div class="card"><strong>Undo beats Are you sure</strong><span class="src">Raskin, The Humane Interface, 2000 · GNOME HIG</span><span class="says">Confirmations become habit and are clicked through; a reliable undo protects without interrupting.</span><span class="so">So the Trash and most actions undo, and only the irreversible asks.</span></div>
+    <div class="card"><strong>Consistency is learned once</strong><span class="src">Nielsen, heuristic 4, 1994</span><span class="says">People should not wonder whether different words, situations or actions mean the same thing.</span><span class="so">So one size and look per control across every app and the shell.</span></div>
+    <div class="card"><strong>Target size</strong><span class="src">WCAG 2.2 · 2.5.8 (24 px) and 2.5.5 (44 px)</span><span class="says">24 px is the minimum, 44 px the enhanced level.</span><span class="so">So 24 px at least with a pointer, 44 px on touch.</span></div>
+  </section>
+
+  <section class="panel" aria-label="Decisions">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Decisions · continue the log on board 05</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:6%">#</th><th scope="col" style="width:52%">Decision</th><th scope="col" style="width:28%">Because</th><th scope="col" style="width:14%">Status</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">D56</th><td>One spec per control: heights 24, 32, 40 (touch 36, 44, 52), radius a quarter of the height, capsules for segmented controls and toolbar groups with items inset 2 px</td><td>49 variants found on the boards</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D57</th><td>Every control edge 3 : 1 (white 36 %, ink 48 %); destructive #C8322B; primary #1F6FD1; one focus ring, 2 px at 2 px</td><td>WCAG 1.4.11; the close red fails as a fill</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D58</th><td>Keys from the WAI-ARIA patterns for every control; menus keep their shape with disabled items dimmed</td><td>Nothing learned twice</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D59</th><td>Undo before asking: the Trash and most actions undo through an 8 s toast; only the irreversible asks, with the destructive button never the default</td><td>Raskin; GNOME HIG</td><td style="color:#F5B83D">Proposed</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1780}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
