@@ -3,9 +3,10 @@
 
 use crate::{
     frame,
-    grabs::Move,
+    grabs::{Move, Resize},
     state::{ClientState, State},
 };
+use eqos_chrome::grip::Edges;
 use smithay::{
     backend::{
         allocator::dmabuf::Dmabuf,
@@ -166,6 +167,43 @@ impl XdgShellHandler for State {
         let Some(origin) = self.space.element_location(&window) else { return };
         self.moving = Some(surface.wl_surface().clone());
         pointer.set_grab(self, Move { start, window, origin }, serial, Focus::Clear);
+    }
+
+    /// A client that draws its own frame asks to be resized by a side or a corner: honoured as a move
+    /// is, when the press it names is the one the pointer holds and it was on this window.
+    fn resize_request(
+        &mut self,
+        surface: ToplevelSurface,
+        seat: wl_seat::WlSeat,
+        serial: Serial,
+        edges: xdg_toplevel::ResizeEdge,
+    ) {
+        let Some(seat) = Seat::<State>::from_resource(&seat) else { return };
+        let Some(pointer) = seat.get_pointer() else { return };
+        let Some(start) = pointer.grab_start_data().filter(|_| pointer.has_grab(serial)) else { return };
+        let on_this_window = start.focus.as_ref().is_some_and(|(focus, _)| {
+            let mut root = focus.clone();
+            while let Some(parent) = get_parent(&root) {
+                root = parent;
+            }
+            &root == surface.wl_surface()
+        });
+        let Some(window) = self.window_for(surface.wl_surface()) else { return };
+        use xdg_toplevel::ResizeEdge as E;
+        let edges = match edges {
+            E::Top => Edges::TOP,
+            E::Bottom => Edges::BOTTOM,
+            E::Left => Edges::LEFT,
+            E::Right => Edges::RIGHT,
+            E::TopLeft => Edges::TOP.and(Edges::LEFT),
+            E::TopRight => Edges::TOP.and(Edges::RIGHT),
+            E::BottomLeft => Edges::BOTTOM.and(Edges::LEFT),
+            E::BottomRight => Edges::BOTTOM.and(Edges::RIGHT),
+            _ => return,
+        };
+        if on_this_window && self.start_resize(&window, edges) {
+            pointer.set_grab(self, Resize { start, window }, serial, Focus::Clear);
+        }
     }
 
     fn maximize_request(&mut self, surface: ToplevelSurface) {

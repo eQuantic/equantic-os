@@ -126,7 +126,21 @@ pub fn edge(
     colour: [f32; 4],
 ) {
     let area = Rectangle::new((outer.loc.x, outer.loc.y + bar).into(), (outer.size.w, outer.size.h - bar).into());
-    let window = Rectangle::new((0, -bar).into(), outer.size);
+    ring(slot, shaders, area, outer, radius, width, colour);
+}
+
+/// A ring `width` wide just inside the rounded rectangle `shape` (with corners of `radius`), drawn
+/// only within `area`, in `colour` (premultiplied). Both are on the screen.
+pub fn ring(
+    slot: &mut Option<Painted>,
+    shaders: &Shaders,
+    area: Rectangle<i32, Logical>,
+    shape: Rectangle<i32, Logical>,
+    radius: i32,
+    width: i32,
+    colour: [f32; 4],
+) {
+    let window = Rectangle::new(shape.loc - area.loc, shape.size);
     let look = Look::Edge { window: rect(window), radius: radius as f32, width: width as f32, colour };
     match slot {
         Some(painted) => painted.update(area, look),

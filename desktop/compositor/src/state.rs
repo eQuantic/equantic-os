@@ -6,11 +6,15 @@ use crate::{
     frame::{self, BAR, Control, Frame},
     marks,
     screen::Screen,
-    shape::{Clipped, Shaders},
+    shape::{self, Clipped, Painted, Shaders},
     text,
     topbar::{self, TopBar},
 };
-use eqos_chrome::{Text, bar, text::Style};
+use eqos_chrome::{
+    Colour, Text, bar,
+    grip::{self, Direction, Edges},
+    text::Style,
+};
 use smithay::{
     backend::renderer::{
         ImportDma,
@@ -36,6 +40,7 @@ use smithay::{
     utils::{Logical, Point, Rectangle, SERIAL_COUNTER, Serial},
     wayland::{
         compositor::{CompositorClientState, CompositorState, with_states},
+        shell::xdg::SurfaceCachedState,
         dmabuf::{DmabufFeedbackBuilder, DmabufGlobal, DmabufState},
         output::OutputManagerState,
         selection::data_device::DataDeviceState,
@@ -84,7 +89,27 @@ pub enum Hit {
     TopBar,
     /// A client's surface, and where the surface's origin is.
     Client(Window, WlSurface, Point<f64, Logical>),
+    /// A framed window's grip: the band of a side, or a corner's L, and the sides it moves.
+    Grip(Window, Edges),
 }
+
+/// A window being resized: the sides moved, and its content where the drag began.
+pub struct Resizing {
+    pub edges: Edges,
+    pub initial: Rectangle<i32, Logical>,
+    /// The button is down. After it comes up, the window is kept here until its client lets the
+    /// resizing state go, so that its last sizes are laid out like the others.
+    pub held: bool,
+}
+
+/// The smallest a framed window's content is made: room for its bar's three controls and a title,
+/// and a strip of content below.
+const MIN_SIZE: (i32, i32) = (160, 80);
+
+/// The line that lights a grip up: 2 px of accent-300 (Foundations), over the frame's edge and the
+/// pixel outside it.
+const GRIP_LINE: i32 = 2;
+const GRIP_COLOUR: Colour = Colour::rgb(0x66, 0xa9, 0xea);
 
 /// The first press of a possible double-click on a bar.
 struct BarPress {
@@ -100,6 +125,15 @@ pub struct State {
     pub popups: PopupManager,
     pub screen: Screen,
     pointer_image: MemoryRenderBuffer,
+    /// The pointers over a window's grips, by the way they resize, with their hotspots.
+    resize_pointers: HashMap<Direction, (MemoryRenderBuffer, Point<i32, Logical>)>,
+    /// The grip the pointer is over, and its window's surface; and the line lighting it up.
+    grip_hover: Option<(WlSurface, Edges)>,
+    grip_light: Option<(Painted, WlSurface)>,
+    /// The windows being resized.
+    pub resizing: HashMap<WlSurface, Resizing>,
+    /// What is under the pointer must be found again: windows changed under it.
+    hover_stale: bool,
     fonts: Text,
     /// What draws a framed window's shape: its corners, its edge and its shadow.
     shaders: Shaders,
@@ -170,8 +204,8 @@ impl Report {
 
 struct Shown {
     windows: Vec<(WlSurface, Report)>,
-    /// The window being dragged then: its place is reported when the drag ends.
-    moving: Option<WlSurface>,
+    /// The windows being dragged or resized then: their geometry is reported when the drag ends.
+    held: HashSet<WlSurface>,
     pointer: Option<Point<i32, Logical>>,
     /// The top bar's app name and clock.
     top: Option<(String, String)>,
@@ -244,6 +278,11 @@ impl State {
             popups: PopupManager::default(),
             screen,
             pointer_image: cursor::arrow(),
+            resize_pointers: cursor::resize_pointers(),
+            grip_hover: None,
+            grip_light: None,
+            resizing: HashMap::new(),
+            hover_stale: false,
             fonts,
             shaders,
             label_at,
@@ -284,6 +323,17 @@ impl State {
     /// Runs after every batch of events: draws a frame if one is due, and
     /// sends clients what they were told.
     pub fn after_dispatch(&mut self) {
+        if std::mem::take(&mut self.hover_stale) {
+            self.refresh_hover();
+        }
+        // A drag's sizes go to the client once a batch of input, not once a motion event: a mouse
+        // reporting at 1000 Hz would otherwise ask for sizes faster than any client draws them.
+        let resized: Vec<WlSurface> = self.resizing.iter().filter(|(_, r)| r.held).map(|(s, _)| s.clone()).collect();
+        for surface in resized {
+            if let Some(toplevel) = self.window_for(&surface).and_then(|w| w.toplevel().cloned()) {
+                toplevel.send_pending_configure();
+            }
+        }
         if self.redraw && self.screen.can_draw() {
             if let Err(e) = self.draw() {
                 tracing::error!("frame not drawn: {e}");
@@ -298,13 +348,25 @@ impl State {
         self.redraw = false;
         self.update_frames();
         self.update_top_bar();
+        // The grip being dragged, or else the one the pointer is over.
+        let grip = self
+            .resizing
+            .iter()
+            .find(|(_, r)| r.held)
+            .map(|(surface, r)| (surface.clone(), r.edges))
+            .or_else(|| self.grip_hover.clone());
+        self.update_grip_light(grip.clone());
         let pointer = self.seat.get_pointer().expect("added in new");
         let location = pointer.current_location();
         let renderer = &mut self.screen.renderer;
+        let (image, hotspot) = match grip.and_then(|(_, edges)| self.resize_pointers.get(&edges.direction())) {
+            Some((buffer, hotspot)) => (buffer, *hotspot),
+            None => (&self.pointer_image, Point::from((0, 0))),
+        };
         let cursor = MemoryRenderBufferRenderElement::from_buffer(
             renderer,
-            location.to_physical(1.0),
-            &self.pointer_image,
+            (location - hotspot.to_f64()).to_physical(1.0),
+            image,
             None,
             None,
             None,
@@ -343,6 +405,10 @@ impl State {
                 let popups = render_elements_from_surface_tree(renderer, popup.wl_surface(), at, 1.0, 1.0, Kind::Unspecified);
                 elements.extend(popups.into_iter().map(FrameElement::Surface));
             }
+            // Its lit grip, over its content and bar, and under any window above it.
+            if let Some((light, _)) = self.grip_light.as_ref().filter(|(_, lit)| lit == surface) {
+                elements.push(FrameElement::Shader(light.element().clone()));
+            }
             let surfaces: Vec<WaylandSurfaceRenderElement<GlesRenderer>> =
                 render_elements_from_surface_tree(renderer, surface, origin, 1.0, 1.0, Kind::Unspecified);
             let content = Rectangle::new(loc, geometry.size);
@@ -373,7 +439,8 @@ impl State {
         let pointer = self.pointer_moved.then(|| location.to_i32_round());
         self.pointer_moved = false;
         let top = self.top_bar.look().map(|l| (l.app.clone(), l.clock.clone()));
-        let shown = Shown { windows: self.snapshot(), moving: self.moving.clone(), pointer, top };
+        let held = self.moving.iter().cloned().chain(self.resizing.iter().filter(|(_, r)| r.held).map(|(s, _)| s.clone()));
+        let shown = Shown { windows: self.snapshot(), held: held.collect(), pointer, top };
         if self.screen.draw(&elements, DESKTOP)? {
             self.in_flight = Some(shown);
         } else {
@@ -471,8 +538,8 @@ impl State {
                     self.reported.insert(surface, now);
                     continue;
                 }
-                // Its place is reported once, when the drag ends.
-                Some(_) if shown.moving.as_ref() == Some(&surface) => continue,
+                // Its place or size is reported once, when the drag ends.
+                Some(_) if shown.held.contains(&surface) => continue,
                 Some(before) if before.maximised != now.maximised => {
                     if now.maximised { "MAXIMISED" } else { "RESTORED" }
                 }
@@ -624,8 +691,17 @@ impl State {
             }
             if self.frames.contains_key(toplevel.wl_surface()) {
                 let content = Rectangle::new(loc, geometry.size);
+                let maximised = frame::maximised(toplevel);
+                // Its grips first: a side's band reaches outside the frame, over what is under it.
+                if !maximised {
+                    let outer = frame::outer_rect(content);
+                    let rect = [outer.loc.x, outer.loc.y, outer.size.w, outer.size.h];
+                    if let Some(edges) = grip::at(rect, pos.x, pos.y) {
+                        return Some(Hit::Grip(window.clone(), edges));
+                    }
+                }
                 // The shape is the target where it is drawn cut: a maximised window is not.
-                if !frame::maximised(toplevel) && !frame::on_shape(content, pos) {
+                if !maximised && !frame::on_shape(content, pos) {
                     continue;
                 }
                 let bar = frame::bar_rect(content);
@@ -646,7 +722,7 @@ impl State {
     pub fn surface_under(&self, pos: Point<f64, Logical>) -> Option<(WlSurface, Point<f64, Logical>)> {
         match self.hit(pos)? {
             Hit::Client(_, surface, origin) => Some((surface, origin)),
-            Hit::Bar(..) | Hit::TopBar => None,
+            Hit::Bar(..) | Hit::TopBar | Hit::Grip(..) => None,
         }
     }
 
@@ -660,14 +736,111 @@ impl State {
 
     /// Notes which window's controls the pointer is over, whose glyphs then show.
     pub fn update_hover(&mut self, pos: Point<f64, Logical>) {
-        let hover = match self.hit(pos) {
-            Some(Hit::Bar(window, Some(_))) => window.toplevel().map(|t| t.wl_surface().clone()),
-            _ => None,
+        let (hover, grip) = match self.hit(pos) {
+            Some(Hit::Bar(window, Some(_))) => (window.toplevel().map(|t| t.wl_surface().clone()), None),
+            // A grip shows only when the pointer is free: not while a window is dragged or a control held.
+            Some(Hit::Grip(window, edges)) if self.moving.is_none() && self.pressed.is_none() => {
+                (None, window.toplevel().map(|t| (t.wl_surface().clone(), edges)))
+            }
+            _ => (None, None),
         };
-        if hover != self.hover {
+        if hover != self.hover || grip != self.grip_hover {
             self.hover = hover;
+            self.grip_hover = grip;
             self.request_redraw();
         }
+    }
+
+    /// Lights up `grip`, the sides of a framed window: a ring over its frame's edge, drawn only within
+    /// the grip's own band or L, so that it follows the rounded corners.
+    fn update_grip_light(&mut self, grip: Option<(WlSurface, Edges)>) {
+        let found = grip.and_then(|(surface, edges)| {
+            let window = self.window_for(&surface)?;
+            let loc = self.space.element_location(&window)?;
+            let framed = self.frames.contains_key(&surface) && !window.toplevel().is_some_and(frame::maximised);
+            framed.then(|| (frame::outer_rect(Rectangle::new(loc, window.geometry().size)), edges, surface))
+        });
+        let Some((outer, edges, surface)) = found else {
+            self.grip_light = None;
+            return;
+        };
+        let [x, y, w, h] = edges.area([outer.loc.x, outer.loc.y, outer.size.w, outer.size.h]);
+        let area = Rectangle::new((x, y).into(), (w, h).into());
+        let grown = Rectangle::new((outer.loc.x - 1, outer.loc.y - 1).into(), (outer.size.w + 2, outer.size.h + 2).into());
+        let colour = GRIP_COLOUR.premultiplied();
+        let mut slot = self.grip_light.take().filter(|(_, lit)| lit == &surface).map(|(painted, _)| painted);
+        shape::ring(&mut slot, &self.shaders, area, grown, frame::radius(false) + 1, GRIP_LINE, colour);
+        self.grip_light = slot.map(|painted| (painted, surface));
+    }
+
+    /// Starts resizing `window` by `edges`, unless it is maximised: answers whether it did.
+    pub fn start_resize(&mut self, window: &Window, edges: Edges) -> bool {
+        let Some(toplevel) = window.toplevel() else { return false };
+        if frame::maximised(toplevel) {
+            return false;
+        }
+        let Some(loc) = self.space.element_location(window) else { return false };
+        let initial = Rectangle::new(loc, window.geometry().size);
+        self.resizing.insert(toplevel.wl_surface().clone(), Resizing { edges, initial, held: true });
+        self.request_redraw();
+        true
+    }
+
+    /// Sets the size the pointer gives a window being resized, `delta` from the press: within the
+    /// client's limits and the compositor's floor, and with its bar below the top bar. The size goes
+    /// to the client after the batch of input (`after_dispatch`), and the window is laid out when the
+    /// client commits it (`lay_out`).
+    pub fn resize_to(&mut self, window: &Window, delta: Point<i32, Logical>) {
+        let Some(toplevel) = window.toplevel() else { return };
+        let Some(resizing) = self.resizing.get(toplevel.wl_surface()).filter(|r| r.held) else { return };
+        let (edges, initial) = (resizing.edges, resizing.initial);
+        let grow = |near: bool, far: bool, d: i32| if near { -d } else if far { d } else { 0 };
+        let mut w = initial.size.w + grow(edges.left, edges.right, delta.x);
+        let mut h = initial.size.h + grow(edges.top, edges.bottom, delta.y);
+        let (min, max) = with_states(toplevel.wl_surface(), |states| {
+            let mut cached = states.cached_state.get::<SurfaceCachedState>();
+            let current = cached.current();
+            (current.min_size, current.max_size)
+        });
+        let (min_w, min_h) = (min.w.max(MIN_SIZE.0), min.h.max(MIN_SIZE.1));
+        // A maximum of 0 is none.
+        if max.w > 0 {
+            w = w.min(max.w);
+        }
+        if max.h > 0 {
+            h = h.min(max.h);
+        }
+        if edges.top {
+            let top = topbar::HEIGHT + if frame::wanted(toplevel) { BAR } else { 0 };
+            h = h.min((initial.loc.y + initial.size.h - top).max(min_h));
+        }
+        let size = (w.max(min_w), h.max(min_h));
+        toplevel.with_pending_state(|s| {
+            s.states.set(xdg_toplevel::State::Resizing);
+            s.size = Some(size.into());
+        });
+    }
+
+    /// The button came up: the client is told the drag is over, and the window's geometry is
+    /// reported once it shows.
+    pub fn resize_released(&mut self, window: &Window) {
+        let Some(toplevel) = window.toplevel() else { return };
+        let surface = toplevel.wl_surface().clone();
+        if let Some(resizing) = self.resizing.get_mut(&surface) {
+            resizing.held = false;
+        }
+        toplevel.with_pending_state(|s| {
+            s.states.unset(xdg_toplevel::State::Resizing);
+        });
+        let sent = toplevel.is_initial_configure_sent() && toplevel.send_pending_configure().is_some();
+        // A press with no motion asked nothing: there is no commit to wait for.
+        if !sent && !toplevel.current_state().states.contains(xdg_toplevel::State::Resizing) {
+            self.resizing.remove(&surface);
+        }
+        // Called from the grab's end, with the pointer held: what is under it is found again after
+        // the batch (`after_dispatch`), not here, where asking the pointer would wait on itself.
+        self.hover_stale = true;
+        self.request_redraw();
     }
 
     /// True when this press on `window`'s bar is the second of a double-click.
@@ -774,6 +947,24 @@ impl State {
         if !self.placed.contains(&surface) {
             return;
         }
+        // Being resized: the sides not dragged stay where they were, at whatever size the client
+        // committed, until it lets the resizing state go.
+        if let Some(resizing) = self.resizing.get(&surface) {
+            let size = window.geometry().size;
+            let Rectangle { loc, size: before } = resizing.initial;
+            let to = Point::from((
+                if resizing.edges.left { loc.x + before.w - size.w } else { loc.x },
+                if resizing.edges.top { loc.y + before.h - size.h } else { loc.y },
+            ));
+            if self.space.element_location(window) != Some(to) {
+                self.space.map_element(window.clone(), to, false);
+            }
+            if !resizing.held && !toplevel.current_state().states.contains(xdg_toplevel::State::Resizing) {
+                self.resizing.remove(&surface);
+            }
+            self.request_redraw();
+            return;
+        }
         if frame::maximised(toplevel) {
             let area = self.work_area(window);
             if self.space.element_location(window) != Some(area.loc) {
@@ -810,6 +1001,7 @@ impl State {
         self.frames.remove(surface);
         self.restore_to.remove(surface);
         self.laid_out_maximised.remove(surface);
+        self.resizing.remove(surface);
         self.buffer_kinds.remove(surface);
         self.refresh_hover();
         let focus = self.seat.get_keyboard().and_then(|k| k.current_focus());

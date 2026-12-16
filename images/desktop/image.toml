@@ -48,6 +48,8 @@ cmdline = "equanticos.test=1"
 # A window's geometry is its content's, and its 32 px bar sits above it. A
 # framed window has 12 px corners and casts a shadow, deeper when it is active;
 # the test reads both where a single window leaves the desktop plain around it.
+# It is resized from its grips: the software window's right side, then its
+# top-left corner, each out and back.
 
 [[test.display]]
 wait = "socket=wayland-0 renderer=gles:llvmpipe"
@@ -133,27 +135,58 @@ pixels = [
 pointer = [0.327, 0.33]
 click = "left"
 
-# The software window is left, active. A press in its bar's top-left corner,
-# at 321,200, inside its rectangle (from 319,198) but outside the curve (14 px
-# from the corner's centre at 331,210, radius 12), is the desktop's: no window
-# is active, and the top bar names none.
+# The software window is left, active, at 320,230, 640x400; its frame is
+# 319,198, 642x433. The pointer rests 3 px out of its right side, in the side's
+# band: the band lights up as a 2 px accent-300 line along the frame, and the
+# pointer is the double-headed ↔, white along its shaft beside the hotspot.
 [[test.display]]
 wait = "EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-dmabuf"
 pixels = [
     { at = [0.34, 0.37], rgb = "#80b85c" },  # the software window, where the dma-buf one was
     { at = [0.66, 0.66], rgb = "#80b85c" },
 ]
-pointer = [0.2508, 0.25]
-click = "left"
+pointer = [0.753125, 0.5375]
 
-# Not active, the window casts e1 again beside it. Then maximise it through its
-# maximise control.
 [[test.display]]
-wait = 'EQUANTICOS_TOPBAR app="" '
+wait = "EQUANTICOS_POINTER x=964 y=430"
 pixels = [
-    { at = [0.0, 0.0], offset = [309, 430], rgb = "#0d2139" },
+    { at = [0.0, 0.0], offset = [961, 445], rgb = "#66a9ea" },  # the lit side
+    { at = [0.0, 0.0], offset = [961, 300], rgb = "#66a9ea" },
+    { at = [0.0, 0.0], offset = [958, 430], rgb = "#ffffff" },  # the ↔ pointer's shaft
 ]
-tolerance = 2
+# Drag the right side out by 100 px.
+pointer = [0.753125, 0.5375]
+drag_to = [0.83125, 0.5375]
+
+# The window grows to the right, its left side where it was; then back.
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,230,740x400"
+pixels = [
+    { at = [0.0, 0.0], offset = [1050, 430], rgb = "#80b85c" },  # the content, drawn wider
+    { at = [0.0, 0.0], offset = [330, 430], rgb = "#80b85c" },
+]
+pointer = [0.83125, 0.5375]
+drag_to = [0.753125, 0.5375]
+
+# Then the top-left corner, out by (-50, -30): the window grows up and to the
+# left, its right and bottom sides where they were; then back.
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,230,640x400"
+pointer = [0.246875, 0.24375]
+drag_to = [0.2078125, 0.20625]
+
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=270,200,690x430"
+pixels = [
+    { at = [0.0, 0.0], offset = [275, 300], rgb = "#80b85c" },   # the content, reaching left
+    { at = [0.0, 0.0], offset = [955, 625], rgb = "#80b85c" },   # its bottom-right, unmoved
+]
+pointer = [0.2078125, 0.20625]
+drag_to = [0.246875, 0.24375]
+
+# Back at 320,230, 640x400: maximise it through its maximise control.
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,230,640x400"
 pointer = [0.3023, 0.2675]
 click = "left"
 
@@ -166,6 +199,16 @@ pixels = [
     { at = [0.95, 0.95], rgb = "#80b85c" },
     { at = [0.0, 0.0], offset = [0, 799], rgb = "#80b85c" },     # the bottom corners
     { at = [0.0, 0.0], offset = [1279, 799], rgb = "#80b85c" },
+]
+# A maximised window has no grips: at its right edge (the pointer stops at
+# x=1279, inside where the band would be) the pointer stays the arrow, which
+# draws nothing left of its hotspot, where a ↔ would be white.
+pointer = [0.9999, 0.5]
+
+[[test.display]]
+wait = "EQUANTICOS_POINTER x=1279 y=400"
+pixels = [
+    { at = [0.0, 0.0], offset = [1273, 400], rgb = "#80b85c" },
 ]
 pointer = [0.5, 0.055]
 click = "left"
