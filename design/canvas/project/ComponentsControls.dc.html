@@ -67,7 +67,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
         <section class="sec" aria-label="Text fields" style="{{secStyle}}">
           <div style="display:flex;align-items:center"><span class="lbl" style="flex:1;{{subColor}}">Text fields</span><button class="spec" aria-pressed="{{specField}}" onClick="{{showField}}" style="{{specBtnStyle}}">Spec</button></div>
           <label style="display:flex;flex-direction:column;gap:4px;{{textColor}}"><span style="font-size:12px;font-weight:600">Email</span><input aria-invalid="{{emailInvalid}}" aria-describedby="cc-email-help" value="{{email}}" onChange="{{setEmail}}" onBlur="{{blurEmail}}" style="{{emailStyle}}"><span id="cc-email-help" style="{{emailHelpStyle}}">{{emailHelp}}</span></label>
-          <label style="display:flex;flex-direction:column;gap:4px;{{textColor}}"><span style="font-size:12px;font-weight:600">Password</span><span style="position:relative;display:flex"><input type="{{pwType}}" value="{{pw}}" onChange="{{setPw}}" style="{{pwStyle}}"><button class="c" aria-label="{{revealLabel}}" aria-pressed="{{revealStr}}" onClick="{{toggleReveal}}" style="{{revealBtn}}">{{revealText}}</button></span></label>
+          <label style="display:flex;flex-direction:column;gap:4px;{{textColor}}"><span style="font-size:12px;font-weight:600">Password</span><span style="position:relative;display:flex"><input type="{{pwType}}" aria-label="Password" value="{{pw}}" onChange="{{setPw}}" style="{{pwStyle}}"><button class="c" aria-label="{{revealLabel}}" aria-pressed="{{revealStr}}" onClick="{{toggleReveal}}" style="{{revealBtn}}">{{revealText}}</button></span></label>
           <span style="position:relative;display:flex"><input role="searchbox" aria-label="Search" placeholder="Search" value="{{q}}" onChange="{{setQ}}" style="{{searchStyle}}"><sc-if value="{{hasQ}}" hint-placeholder-val="{{ false }}"><button class="c" aria-label="Clear the search" onClick="{{clearQ}}" style="{{clearBtn}}">✕</button></sc-if></span>
         </section>
         <section class="sec" aria-label="Progress and badges" style="{{secStyle}}">
@@ -131,7 +131,7 @@ const validEmail = (s) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s);
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { density: 'pointer', theme: 'dark', shown: 'Rest', spec: 'buttons', sw: true, checks: { a: true, b: false, c: 'mixed' }, radio: 'Auto', seg: 'List', count: 2, vol: 60, email: 'ana@example', emailTouched: true, pw: 'tram28', reveal: false, q: '', prog: 38, busy: '', status: 'Pointer density, dark theme' };
+    this.state = { density: 'pointer', theme: 'dark', shown: 'Rest', spec: 'buttons', sw: true, checks: { a: true, b: false }, radio: 'Auto', seg: 'List', count: 2, vol: 60, email: 'ana@example', emailTouched: true, pw: 'tram28', reveal: false, q: '', prog: 38, busy: '', status: 'Pointer density, dark theme' };
   }
   componentWillUnmount() { clearTimeout(this.busyT); }
   // Moves the keyboard focus once the next render is on screen; the tests read lastFocus.
@@ -185,11 +185,12 @@ class Component extends DCLogic {
       buttonRows: sizes.map((s) => ({ size: s[0] + ' ' + s[1], items: KINDS.map(([label, kind]) => btn(kind, s, label)) })),
       swStr: st.sw ? 'true' : 'false', swTrack: on.track, swThumb: on.thumb, swOffDisabled: off.track + ';opacity:.4;cursor:default', swThumbOff: off.thumb,
       toggleSw: () => this.setState({ sw: !st.sw, status: 'Wi‑Fi ' + (st.sw ? 'off' : 'on') + ', at once: a switch needs no Save' }),
+      // All of them follows the two above it: on, off, or mixed when they differ; toggling it sets both.
       checks: [['a', 'Show hidden files'], ['b', 'Sort folders first'], ['c', 'All of them']].map(([id, label]) => {
-        const v = st.checks[id];
+        const v = id === 'c' ? (st.checks.a && st.checks.b ? true : !st.checks.a && !st.checks.b ? false : 'mixed') : st.checks[id];
         return { label, aria: v === 'mixed' ? 'mixed' : v ? 'true' : 'false', mark: v === 'mixed' ? '–' : v ? '✓' : '',
           box: 'width:' + box + 'px;height:' + box + 'px;box-sizing:border-box;border-radius:' + (touch ? 6 : 5) + 'px;display:inline-flex;align-items:center;justify-content:center;font-size:' + (box - 6) + 'px;color:#fff;' + (v ? 'background:' + PRIMARY + ';border:0' : 'border:1.5px solid ' + t.edge),
-          toggle: () => this.setState({ checks: Object.assign({}, st.checks, { [id]: v === 'mixed' ? true : !v }), status: label + ': ' + (v === 'mixed' ? 'on' : v ? 'off' : 'on') }) };
+          toggle: () => this.setState({ checks: id === 'c' ? { a: v !== true, b: v !== true } : Object.assign({}, st.checks, { [id]: !v }), status: label + ': ' + (v === 'mixed' ? 'on' : v ? 'off' : 'on') }) };
       }),
       radioKey: arrows(APPEARANCE, st.radio, (id) => this.setState({ radio: id, status: 'Appearance: ' + id }), 'cc-radio-'),
       radios: APPEARANCE.map((label) => ({ label, id: 'cc-radio-' + label, tab: st.radio === label ? '0' : '-1', aria: st.radio === label ? 'true' : 'false',

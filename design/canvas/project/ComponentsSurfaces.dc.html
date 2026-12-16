@@ -58,6 +58,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
         </div>
 
         <sc-if value="{{menuShown}}" hint-placeholder-val="{{ false }}">
+          <div aria-hidden="true" onClick="{{closeMenu}}" style="position:absolute;inset:0;z-index:6"></div>
           <div role="menu" tabindex="-1" id="cs-menu" aria-label="{{menuLabel}}" aria-activedescendant="{{activeId}}" onKeyDown="{{menuKey}}" style="{{menuStyle}}">
             <sc-for list="{{menu}}" as="m" hint-placeholder-count="9">
               <sc-if value="{{m.sep}}" hint-placeholder-val="{{ false }}"><div role="separator" style="height:1px;margin:4px 8px;background:rgba(255,255,255,.12)"></div></sc-if>
@@ -74,7 +75,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
           <div role="alertdialog" aria-modal="true" aria-labelledby="cs-dlg-t" aria-describedby="cs-dlg-d" onKeyDown="{{dlgKey}}" style="position:absolute;left:50%;top:150px;transform:translateX(-50%);width:400px;padding:20px 22px;border-radius:18px;background:#1a2036;border:1px solid rgba(255,255,255,.18);box-shadow:0 40px 90px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:10px;box-sizing:border-box">
             <strong id="cs-dlg-t" style="font-size:16px">{{dlgTitle}}</strong>
             <span id="cs-dlg-d" style="font-size:13px;line-height:19px;color:#c9d0e2">{{dlgText}}</span>
-            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:4px"><button class="b" id="cs-dlg-cancel" onClick="{{dlgCancel}}">Cancel</button><button class="b d" onClick="{{dlgDelete}}">Delete for ever</button></div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:4px"><button class="b" id="cs-dlg-cancel" onClick="{{dlgCancel}}">Cancel</button><button class="b d" id="cs-dlg-delete" onClick="{{dlgDelete}}">Delete for ever</button></div>
           </div>
         </sc-if>
 
@@ -128,6 +129,8 @@ const MENU = (f, st) => [
   { id: 'trash', label: 'Move to Trash', keys: 'Delete' },
   { id: 'delete', label: 'Delete for ever…', keys: 'Shift Delete', danger: true }
 ];
+// The board's starting state; Reset goes back to all of it.
+const INITIAL = () => ({ tab: 'Recent', files: FILES.map((f) => f.id), sel: { brief: true }, starred: { brief: true, photo: true }, menuFor: null, active: 0, sub: false, subActive: 0, dialog: null, toast: null, undo: null, toastLeft: 0, tip: false, pop: false, offline: false, spec: 'menu', status: 'Open the menu with ⋯ on a row' });
 const WITH = ['Text Editor', 'Images', 'Choose another app…'];
 const UNDO_S = 8;
 const SPECS = {
@@ -160,7 +163,7 @@ const SPECS = {
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { tab: 'Recent', files: FILES.map((f) => f.id), sel: { brief: true }, starred: { brief: true, photo: true }, menuFor: null, active: 0, sub: false, subActive: 0, dialog: null, toast: null, undo: null, toastLeft: 0, tip: false, pop: false, offline: false, spec: 'menu', status: 'Open the menu with ⋯ on a row' };
+    this.state = INITIAL();
   }
   componentWillUnmount() { clearTimeout(this.tipT); clearInterval(this.toastT); }
   // Moves the keyboard focus once the next render is on screen; the tests read lastFocus.
@@ -188,7 +191,7 @@ class Component extends DCLogic {
   trash(st, f, extra) {
     clearInterval(this.toastT);
     this.toastT = setInterval(() => this.tick(), 1000);
-    this.setState(Object.assign({}, extra, { files: st.files.filter((x) => x !== f.id), undo: { id: f.id, at: st.files.indexOf(f.id) }, toast: f.name + ' moved to the Trash', toastLeft: UNDO_S, spec: 'toast', status: 'Moved to the Trash without asking: Undo for ' + UNDO_S + ' s' }));
+    this.setState(Object.assign({}, extra, { files: st.files.filter((x) => x !== f.id), undo: { id: f.id, at: st.files.indexOf(f.id), before: st.files[st.files.indexOf(f.id) + 1] || null }, toast: f.name + ' moved to the Trash', toastLeft: UNDO_S, spec: 'toast', status: 'Moved to the Trash without asking: Undo for ' + UNDO_S + ' s' }));
     this.focusLater('cs-files');
   }
   tick() { const left = this.state.toastLeft - 1; if (left <= 0) { clearInterval(this.toastT); this.setState({ toast: null, undo: null, toastLeft: 0 }); } else this.setState({ toastLeft: left }); }
@@ -258,6 +261,7 @@ class Component extends DCLogic {
           else if (k.length === 1 && /\S/.test(k)) { const j = WITH.findIndex((w) => w.toLowerCase().startsWith(k.toLowerCase())); if (j >= 0) this.setState({ subActive: j }); }
           return;
         }
+        if (k === 'Tab') return this.setState({ menuFor: null, sub: false, status: 'Menu closed: the focus moved on' });
         if (k === 'ArrowDown') this.setState({ active: this.nextIndex(menu, st.active, 1), sub: false });
         else if (k === 'ArrowUp') this.setState({ active: this.nextIndex(menu, st.active, -1), sub: false });
         else if (k === 'Home') this.setState({ active: this.nextIndex(menu, -1, 1) });
@@ -267,6 +271,7 @@ class Component extends DCLogic {
         else if (k === 'Escape') { this.setState({ menuFor: null, sub: false, status: 'Menu closed; focus back on ⋯' }); this.focusLater('cs-more-' + st.menuFor); }
         else if (k.length === 1 && /\S/.test(k)) { const j = menu.findIndex((m, i) => i > st.active && !m.sep && !m.disabled && m.label.toLowerCase().startsWith(k.toLowerCase())); const j0 = menu.findIndex((m) => !m.sep && !m.disabled && m.label.toLowerCase().startsWith(k.toLowerCase())); if (j >= 0 || j0 >= 0) this.setState({ active: j >= 0 ? j : j0 }); }
       },
+      closeMenu: () => this.setState({ menuFor: null, sub: false, status: 'Menu closed by a click outside it' }),
       subShown: !!st.menuFor && st.sub,
       subStyle: 'position:absolute;right:312px;top:' + (top + 40) + 'px;width:200px;padding:6px;border-radius:14px;background:rgba(28,34,54,.97);border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 32px rgba(0,0,0,.45);z-index:8',
       sub: WITH.map((label, i) => ({ label, id: 'cs-si-' + i, style: st.subActive === i ? 'background:#1F6FD1;color:#fff' : '', hover: () => this.setState({ subActive: i }), act: () => { this.setState({ menuFor: null, sub: false, status: 'Opened with ' + label }); this.focusLater('cs-more-' + st.menuFor); } })),
@@ -276,15 +281,18 @@ class Component extends DCLogic {
       dlgText: 'It skips the Trash and cannot be brought back. Files you only want out of the way can go to the Trash instead.',
       dlgCancel: () => { this.setState({ dialog: null, status: 'Nothing was deleted' }); this.focusLater('cs-more-' + st.dialog); },
       dlgDelete: () => { const f = FILES.find((x) => x.id === st.dialog); this.setState({ dialog: null, files: st.files.filter((x) => x !== f.id), status: f.name + ' deleted for ever' }); this.focusLater('cs-files'); },
-      dlgKey: (e) => { if (e.key === 'Escape' || e.key === 'Enter') { if (e.preventDefault) e.preventDefault(); this.setState({ dialog: null, status: e.key === 'Enter' ? 'Return is Cancel here: nothing was deleted' : 'Nothing was deleted' }); this.focusLater('cs-more-' + st.dialog); } },
+      dlgKey: (e) => {
+        // The alert is modal: Tab and Shift Tab go between its two buttons and never behind it.
+        if (e.key === 'Tab') { if (e.preventDefault) e.preventDefault(); return this.focusLater(e.target && e.target.id === 'cs-dlg-cancel' ? 'cs-dlg-delete' : 'cs-dlg-cancel'); }
+        if (e.key === 'Escape' || e.key === 'Enter') { if (e.preventDefault) e.preventDefault(); this.setState({ dialog: null, status: e.key === 'Enter' ? 'Return is Cancel here: nothing was deleted' : 'Nothing was deleted' }); this.focusLater('cs-more-' + st.dialog); } },
       toastShown: !!st.toast, toast: st.toast || '', toastLeft: st.toastLeft + ' s',
-      undo: () => { if (!st.undo) return; clearInterval(this.toastT); const files = st.files.slice(); files.splice(st.undo.at, 0, st.undo.id); this.setState({ files, toast: null, undo: null, toastLeft: 0, status: 'Back where it was' }); },
+      undo: () => { if (!st.undo) return; clearInterval(this.toastT); const files = st.files.slice(); const next = files.indexOf(st.undo.before); files.splice(next >= 0 ? next : Math.min(st.undo.at, files.length), 0, st.undo.id); this.setState({ files, toast: null, undo: null, toastLeft: 0, status: 'Back where it was' }); },
       specTitle: spec.title, specNote: spec.note, specRows: spec.rows.map(([k, v]) => ({ k, v })), specKeys: 'Keys: ' + spec.keys,
       specPick: Object.keys(SPECS).map((id) => ({ label: SPECS[id].title, on: st.spec === id ? 'true' : 'false', style: st.spec === id ? 'background:#1F6FD1;border-color:#1F6FD1' : '', pick: () => this.setState({ spec: id }) })),
       sims: [
         { label: 'Go offline', press: () => this.setState({ offline: true, spec: 'empty', status: 'Offline: a banner, and Share is dimmed in the menu' }) },
         { label: 'Empty the folder', press: () => this.setState({ files: [], menuFor: null, spec: 'empty', status: 'Empty: what belongs here and one action' }) },
-        { label: 'Reset', press: () => { clearInterval(this.toastT); this.setState({ files: FILES.map((f) => f.id), tab: 'Recent', menuFor: null, dialog: null, toast: null, undo: null, offline: false, starred: { brief: true, photo: true }, status: 'Back to the start' }); } }
+        { label: 'Reset', press: () => { clearInterval(this.toastT); clearTimeout(this.tipT); this.setState(Object.assign(INITIAL(), { status: 'Back to the start' })); } }
       ],
       status: st.status
     };

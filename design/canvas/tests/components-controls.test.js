@@ -65,7 +65,13 @@ assert(v().swStr === 'false' && c.state.status.includes('at once'), 'a switch ac
 const mixed = v().checks.find((k) => k.aria === 'mixed');
 assert(mixed && mixed.mark === '–', 'a checkbox can be mixed');
 mixed.toggle();
-assert(v().checks.find((k) => k.label === 'All of them').aria === 'true', 'mixed becomes checked');
+assert(v().checks.find((k) => k.label === 'All of them').aria === 'true' && v().checks.every((k) => k.aria === 'true'), 'mixed becomes checked, and checks both it stands for');
+v().checks[0].toggle();
+assert(v().checks[2].aria === 'mixed', 'unchecking one makes it mixed again');
+v().checks[1].toggle();
+assert(v().checks[2].aria === 'false', 'and unchecking both unchecks it');
+v().checks[2].toggle();
+assert(v().checks.every((k) => k.aria === 'true'), 'checking it checks both');
 v().radios[1].pick();
 const arrow = (h, k) => h({ key: k, preventDefault: () => {} });
 assert(v().radios.map((r) => r.tab).join() === '-1,0,-1', 'a radio group is one Tab stop: the checked radio');

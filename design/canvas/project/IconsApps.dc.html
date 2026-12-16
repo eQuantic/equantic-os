@@ -28,7 +28,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 
   <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
     <span class="lbl">Behind</span>
-    <div role="radiogroup" aria-label="Background" style="display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08)"><sc-for list="{{grounds}}" as="o" hint-placeholder-count="3"><button class="opt" role="radio" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+    <div role="radiogroup" aria-label="Background" onKeyDown="{{groundKey}}" style="display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08)"><sc-for list="{{grounds}}" as="o" hint-placeholder-count="3"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
     <span class="lbl" style="margin-left:8px">Grid</span>
     <button class="opt" aria-pressed="{{gridStr}}" onClick="{{toggleGrid}}" style="{{gridStyle}}">Show keylines</button>
   </div>
@@ -120,15 +120,26 @@ class Component extends DCLogic {
     super(props);
     this.state = { sel: 'Clock', ground: 'wallpaper', grid: false, fallback: 'Cloud sync', status: 'Thirteen apps, one plate' };
   }
+  // Moves the keyboard focus once the next render is on screen; the tests read lastFocus.
+  focusLater(id) { this.lastFocus = id; if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById(id); if (el) el.focus(); }, 30); }
   renderVals() {
     const st = this.state;
     const a = APPS.find((x) => x.name === st.sel);
+    // A radio group is one Tab stop; the arrows move and select inside it (WAI-ARIA radio group).
+    const arrows = (ids, current, select, prefix) => (e) => {
+      const i = ids.indexOf(current), n = ids.length, k = e.key;
+      const j = k === 'ArrowRight' || k === 'ArrowDown' ? (i + 1) % n : k === 'ArrowLeft' || k === 'ArrowUp' ? (i + n - 1) % n : -1;
+      if (j < 0) return;
+      if (e.preventDefault) e.preventDefault();
+      select(ids[j]); this.focusLater(prefix + ids[j]);
+    };
     const g = GROUNDS[st.ground];
     const name = st.fallback.trim() || 'App';
     const hash = Array.from(name).reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
     const fb = { plate: PALETTE[hash % PALETTE.length] };
     return {
-      grounds: Object.entries(GROUNDS).map(([id, [label]]) => ({ label, checked: st.ground === id ? 'true' : 'false', style: st.ground === id ? 'background:#1F6FD1;color:#fff' : 'background:transparent;color:#eef1f8', pick: () => this.setState({ ground: id }) })),
+      groundKey: arrows(Object.keys(GROUNDS), st.ground, (id) => this.setState({ ground: id }), 'ia-ground-'),
+      grounds: Object.entries(GROUNDS).map(([id, [label]]) => ({ label, id: 'ia-ground-' + id, tab: st.ground === id ? '0' : '-1', checked: st.ground === id ? 'true' : 'false', style: st.ground === id ? 'background:#1F6FD1;color:#fff' : 'background:transparent;color:#eef1f8', pick: () => this.setState({ ground: id }) })),
       gridStr: st.grid ? 'true' : 'false', grid: st.grid, gridStyle: st.grid ? 'background:#1F6FD1;color:#fff' : 'background:rgba(255,255,255,.08);color:#eef1f8',
       toggleGrid: () => this.setState({ grid: !st.grid }),
       groundStyle: 'flex:1;min-width:0;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:18px;' + g[1],

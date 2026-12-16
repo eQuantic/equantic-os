@@ -103,6 +103,10 @@ key('Escape');
 assert(c.lastFocus === 'cs-more-brief', 'Escape gives it back to the row’s ⋯');
 v().files[1].more(); key('End'); key('Enter');
 assert(v().dialogShown && c.lastFocus === 'cs-dlg-cancel', 'the alert takes the focus, on Cancel');
+v().dlgKey({ key: 'Tab', target: { id: 'cs-dlg-cancel' }, preventDefault: () => {} });
+assert(v().dialogShown && c.lastFocus === 'cs-dlg-delete', 'Tab stays in the alert: Cancel to Delete for ever');
+v().dlgKey({ key: 'Tab', target: { id: 'cs-dlg-delete' }, preventDefault: () => {} });
+assert(c.lastFocus === 'cs-dlg-cancel', 'and back to Cancel');
 v().dlgKey({ key: 'Escape', preventDefault: () => {} });
 assert(!v().dialogShown && c.lastFocus === 'cs-more-budget', 'and gives it back when it closes');
 // Tabs: one Tab stop, the arrows move and select.
@@ -116,6 +120,21 @@ assert(v().tabs[1].selected === 'true', 'Home, then Right: Starred');
 v().files[1].more();
 assert(v().files[1].name === 'Lisbon trip.jpg' && v().menuStyle.includes('top:160px'), 'on Starred the menu opens by its shown row');
 key('Escape');
+// Tab or a click outside closes the menu.
+v().files[0].more(); key('Tab');
+assert(!v().menuShown, 'Tab closes the menu');
+v().files[0].more(); v().closeMenu();
+assert(!v().menuShown, 'so does a click outside it');
+// Undo puts a file back before the one that followed it, even after another deletion.
+tabKey('Home');
+v().files[2].more(); key('End'); key('ArrowUp'); key('Enter');
+v().files[0].more(); key('End'); key('Enter'); v().dlgDelete();
+v().undo();
+assert(v().files.map((f) => f.name).join() === 'Budget 2027.ods,Lisbon trip.jpg,Meeting notes.md,Scan 0042.pdf', 'Undo after another deletion: back before Meeting notes');
+// Reset goes back to the whole start.
+v().togglePop(); v().files[3].select();
+v().sims.find((x) => x.label === 'Reset').press();
+assert(!v().popShown && v().files[0].selected === 'true' && v().files.length === 5 && v().specTitle === 'Menu', 'Reset closes the popover and brings back selection and spec');
 // Escape hides a tooltip.
 v().tipOn(); flush();
 v().tipKey({ key: 'Escape' });

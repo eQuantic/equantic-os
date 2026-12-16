@@ -29,9 +29,9 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
   <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
     <input aria-label="Search symbols by name" placeholder="Search names, e.g. edit or volume" value="{{q}}" onChange="{{setQ}}" style="width:280px;height:32px;box-sizing:border-box;border-radius:8px;border:1px solid rgba(255,255,255,.36);background:rgba(255,255,255,.06);color:#eef1f8;padding:0 10px;font:400 13px Inter,system-ui,sans-serif">
     <span class="lbl">Size</span>
-    <div role="radiogroup" aria-label="Size" style="display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08)"><sc-for list="{{sizes}}" as="o" hint-placeholder-count="3"><button class="opt" role="radio" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+    <div role="radiogroup" aria-label="Size" onKeyDown="{{sizeKey}}" style="display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08)"><sc-for list="{{sizes}}" as="o" hint-placeholder-count="3"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
     <span class="lbl" style="margin-left:6px">Theme</span>
-    <div role="radiogroup" aria-label="Theme" style="display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08)"><sc-for list="{{themes}}" as="o" hint-placeholder-count="2"><button class="opt" role="radio" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+    <div role="radiogroup" aria-label="Theme" onKeyDown="{{themeKey}}" style="display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08)"><sc-for list="{{themes}}" as="o" hint-placeholder-count="2"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
     <span class="mono" style="color:#a4acc0;flex:1;text-align:right">{{count}}</span>
   </div>
 
@@ -61,12 +61,12 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 
   <section aria-label="Cursors" style="border-radius:16px;background:#141a2c;border:1px solid rgba(255,255,255,.08);padding:18px;display:flex;flex-direction:column;gap:12px">
     <div style="display:flex;align-items:center;gap:14px"><strong style="font-size:16px;flex:1">Cursors · named as Wayland’s cursor-shape protocol and CSS name them</strong>
-      <div role="radiogroup" aria-label="Cursor size" style="display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08)"><sc-for list="{{csizes}}" as="o" hint-placeholder-count="3"><button class="opt" role="radio" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+      <div role="radiogroup" aria-label="Cursor size" onKeyDown="{{csizeKey}}" style="display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08)"><sc-for list="{{csizes}}" as="o" hint-placeholder-count="3"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
       <button class="opt" aria-pressed="{{hotStr}}" onClick="{{toggleHot}}" style="{{hotStyle}}">Show hotspots</button>
     </div>
     <div style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;padding:14px;border-radius:12px;background:linear-gradient(90deg,#e7ecf5 0 50%,#2a3247 50% 100%)">
       <sc-for list="{{cursors}}" as="c" hint-placeholder-count="20">
-        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 2px">
+        <div title="{{c.use}}" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 2px">
           <svg viewBox="0 0 24 24" width="{{cpx}}" height="{{cpx}}" role="img" aria-label="{{c.name}}"><sc-for list="{{c.parts}}" as="d" hint-placeholder-count="2"><path d="{{d.d}}" fill="{{d.fill}}" stroke="{{d.stroke}}" stroke-width="{{d.sw}}" stroke-linecap="round" stroke-linejoin="round"></path></sc-for><sc-if value="{{hot}}" hint-placeholder-val="{{ false }}"><circle cx="{{c.hx}}" cy="{{c.hy}}" r="1.2" fill="#FF5A52"></circle></sc-if></svg>
           <span class="mono" style="font-size:9.5px;color:{{c.labelColor}};background:{{c.labelBg}};padding:1px 4px;border-radius:4px">{{c.name}}</span>
         </div>
@@ -168,24 +168,41 @@ const CURSORS = [
   ['row-resize', 12, 12, [].concat(lineP('M4 10h16M4 14h16M12 3v4M12 17v4M10 5.5L12 3l2 2.5M10 18.5l2 2.5 2-2.5'))],
   ['zoom-in', 10, 10, [{ d: c(10, 10, 6.5), fill: EDGE, stroke: DARK, sw: 1.6 }, { d: 'M10 7v6M7 10h6', fill: 'none', stroke: DARK, sw: 1.6 }].concat(lineP('M15 15l5.5 5.5'))]
 ].map(([name, hx, hy, parts]) => ({ name, hx, hy, parts }));
-const USE = { 'default': 'Everywhere nothing else applies', 'pointer': 'Links only; buttons keep the default arrow, as on macOS and GNOME', 'text': 'Text you can select or edit', 'wait': 'The app does not answer: nothing can be clicked', 'progress': 'Working, but you can still click', 'ew-resize': 'Window edges, left and right' };
+const SIZES = [[16, '16'], [20, '20'], [24, '24']], THEMES = [['dark', 'Dark'], ['light', 'Light']], CSIZES = [[24, '24 · 100 %'], [32, '32 · 150 %'], [48, '48 · 200 %']];
+// What each cursor is for, shown as the cursor's tooltip.
+const USE = { 'default': 'Everywhere nothing else applies', 'pointer': 'Links only; buttons keep the default arrow, as on macOS and GNOME', 'text': 'Text you can select or edit', 'wait': 'The app does not answer: nothing can be clicked', 'progress': 'Working, but you can still click', 'ew-resize': 'Window edges, left and right',
+  'crosshair': 'Picking a point or a colour', 'help': 'Help mode: the next click explains', 'context-menu': 'A menu opens on click', 'copy': 'A drop copies rather than moves',
+  'not-allowed': 'A drop is refused here', 'grab': 'Something can be dragged', 'grabbing': 'Dragging it', 'move': 'Moving a window or an object',
+  'ns-resize': 'Window edges, top and bottom', 'nwse-resize': 'Window corners, top left and bottom right', 'nesw-resize': 'Window corners, top right and bottom left',
+  'col-resize': 'A column divider', 'row-resize': 'A row divider', 'zoom-in': 'Click to enlarge' };
 
 class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = { q: '', size: 24, theme: 'dark', sel: 'edit-copy', csize: 32, hot: true, status: '' };
   }
+  // Moves the keyboard focus once the next render is on screen; the tests read lastFocus.
+  focusLater(id) { this.lastFocus = id; if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById(id); if (el) el.focus(); }, 30); }
   renderVals() {
     const st = this.state;
     const q = st.q.trim().toLowerCase();
     const list = SYMBOLS.filter((s) => !q || s.name.includes(q) || s.use.toLowerCase().includes(q));
     const sel = SYMBOLS.find((s) => s.name === st.sel) || SYMBOLS[0];
     const dark = st.theme === 'dark';
-    const opt = (items, key) => items.map(([v, label]) => ({ label, checked: st[key] === v ? 'true' : 'false', style: st[key] === v ? 'background:#1F6FD1;color:#fff' : 'background:transparent;color:#eef1f8', pick: () => this.setState({ [key]: v }) }));
+    // A radio group is one Tab stop; the arrows move and select inside it (WAI-ARIA radio group).
+    const arrows = (ids, current, select, prefix) => (e) => {
+      const i = ids.indexOf(current), n = ids.length, k = e.key;
+      const j = k === 'ArrowRight' || k === 'ArrowDown' ? (i + 1) % n : k === 'ArrowLeft' || k === 'ArrowUp' ? (i + n - 1) % n : -1;
+      if (j < 0) return;
+      if (e.preventDefault) e.preventDefault();
+      select(ids[j]); this.focusLater(prefix + ids[j]);
+    };
+    const optKey = (items, key) => arrows(items.map((x) => x[0]), st[key], (v) => this.setState({ [key]: v }), 'is-' + key + '-');
+    const opt = (items, key) => items.map(([v, label]) => ({ label, id: 'is-' + key + '-' + v, tab: st[key] === v ? '0' : '-1', checked: st[key] === v ? 'true' : 'false', style: st[key] === v ? 'background:#1F6FD1;color:#fff' : 'background:transparent;color:#eef1f8', pick: () => this.setState({ [key]: v }) }));
     return {
       q: st.q, setQ: (e) => this.setState({ q: e.target.value }),
-      sizes: opt([[16, '16'], [20, '20'], [24, '24']], 'size'),
-      themes: opt([['dark', 'Dark'], ['light', 'Light']], 'theme'),
+      sizes: opt(SIZES, 'size'), sizeKey: optKey(SIZES, 'size'),
+      themes: opt(THEMES, 'theme'), themeKey: optKey(THEMES, 'theme'),
       count: list.length + ' of ' + SYMBOLS.length + ' symbols · ' + SYMBOLS.filter((s) => s.origin === 'spec').length + ' in the freedesktop specification',
       px: String(st.size),
       gridWrap: 'flex:1;min-width:0;border-radius:16px;padding:12px;background:' + (dark ? '#141a2c' : '#ffffff') + ';color:' + (dark ? '#eef1f8' : '#0E1324'),
@@ -196,7 +213,7 @@ class Component extends DCLogic {
       selName: sel.name, selPaths: sel.paths, selUse: 'Used for: ' + sel.use + '.',
       origin: sel.origin === 'spec' ? 'In the freedesktop Icon Naming Specification' : 'A common extension (GNOME and KDE ship it); not in the specification',
       originStyle: 'font-size:12px;font-weight:600;padding:3px 9px;border-radius:9px;align-self:flex-start;' + (sel.origin === 'spec' ? 'background:rgba(47,191,91,.18);color:#7fd69b' : 'background:rgba(245,184,61,.18);color:#F5B83D'),
-      csizes: opt([[24, '24 · 100 %'], [32, '32 · 150 %'], [48, '48 · 200 %']], 'csize'),
+      csizes: opt(CSIZES, 'csize'), csizeKey: optKey(CSIZES, 'csize'),
       cpx: String(st.csize),
       hot: st.hot, hotStr: st.hot ? 'true' : 'false', hotStyle: st.hot ? 'background:#1F6FD1;color:#fff' : 'background:rgba(255,255,255,.08);color:#eef1f8',
       toggleHot: () => this.setState({ hot: !st.hot }),
