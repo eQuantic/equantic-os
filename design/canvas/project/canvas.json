@@ -281,7 +281,7 @@
       "y": 0
     },
     "Theory.dc.html": {
-      "h": 1320,
+      "h": 2240,
       "page": "research",
       "title": "05 · Theory and decisions",
       "w": 1440,
@@ -553,6 +553,58 @@
       "x": 1520,
       "y": 1720,
       "page": "app-system-monitor"
+    },
+    "ComponentsControls.dc.html": {
+      "h": 1240,
+      "is_interactive": true,
+      "page": "system",
+      "title": "40 · Components · controls",
+      "w": 1440,
+      "x": 0,
+      "y": 2180
+    },
+    "ComponentsSurfaces.dc.html": {
+      "h": 1120,
+      "is_interactive": true,
+      "page": "system",
+      "title": "41 · Components · surfaces",
+      "w": 1440,
+      "x": 1520,
+      "y": 2180
+    },
+    "ComponentsInventory.dc.html": {
+      "h": 1780,
+      "page": "system",
+      "title": "42 · Components · inventory and research",
+      "w": 1440,
+      "x": 3040,
+      "y": 2180
+    },
+    "IconsApps.dc.html": {
+      "h": 1100,
+      "is_interactive": true,
+      "page": "system",
+      "title": "43 · Icons · apps",
+      "w": 1440,
+      "x": 0,
+      "y": 4560
+    },
+    "IconsSymbols.dc.html": {
+      "h": 1120,
+      "is_interactive": true,
+      "page": "system",
+      "title": "44 · Icons · symbols and cursors",
+      "w": 1440,
+      "x": 1520,
+      "y": 4560
+    },
+    "IconsResearch.dc.html": {
+      "h": 1540,
+      "page": "system",
+      "title": "45 · Icons · research",
+      "w": 1440,
+      "x": 3040,
+      "y": 4560
     }
   },
   "createdOnFiles": {
@@ -728,12 +780,34 @@
       "x": 0,
       "y": 12420,
       "page": "shell"
+    },
+    "t18": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Components · controls and surfaces",
+      "x": 0,
+      "y": 1880,
+      "page": "system"
+    },
+    "t19": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Icons · apps, symbols and cursors",
+      "x": 0,
+      "y": 4260,
+      "page": "system"
     }
   },
   "order": [
     "Foundations.dc.html",
     "LightMode.dc.html",
     "Touch.dc.html",
+    "ComponentsControls.dc.html",
+    "ComponentsSurfaces.dc.html",
+    "ComponentsInventory.dc.html",
+    "IconsApps.dc.html",
+    "IconsSymbols.dc.html",
+    "IconsResearch.dc.html",
     "Main.dc.html",
     "Titlebar.dc.html",
     "Controls.dc.html",
