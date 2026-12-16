@@ -59,10 +59,9 @@ use std::{
 };
 
 render_elements! {
-    /// What a frame is made of, front to back: the pointer, the top bar, every window's popups and
-    /// the dock, then each window from the top down (its surfaces, its bar, its edge, its shadow),
-    /// then what is drawn on
-    /// the desktop itself (the label). Pictures the compositor draws (the pointer, text, bars) are
+    /// What a frame is made of, front to back: the pointer, the top bar, the front window's popups
+    /// and the dock, then each window from the top down (its popups, its surfaces, its bar, its edge,
+    /// its shadow), then what is drawn on the desktop itself (the label). Pictures the compositor draws (the pointer, text, bars) are
     /// Memory; a framed window's surfaces are Clipped to its corners; its edge and shadow are
     /// Shaders.
     pub FrameElement<=GlesRenderer>;
@@ -193,7 +192,7 @@ pub struct State {
     /// The tile the pointer is over, and the app whose tile the button is down on.
     dock_hover: Option<usize>,
     pub dock_pressed: Option<AppKey>,
-    /// The app each placed window belongs to, as it was when the window was placed.
+    /// The app each placed window belongs to, following its client's app_id.
     window_apps: HashMap<WlSurface, AppKey>,
     /// Minimised windows, out of the space, each with where its content was: the newest last.
     minimised: Vec<(Window, Point<i32, Logical>)>,
@@ -393,6 +392,7 @@ impl State {
         let pointer = self.seat.get_pointer().expect("added in new");
         let location = pointer.current_location();
         let dock_rect = self.dock_rect();
+        let front = self.top_window();
         let renderer = &mut self.screen.renderer;
         let (image, hotspot) = match grip.and_then(|(_, edges)| self.resize_pointers.get(&edges.direction())) {
             Some((buffer, hotspot)) => (buffer, *hotspot),
@@ -428,17 +428,11 @@ impl State {
             Kind::Unspecified,
         )?;
         let mut elements = vec![FrameElement::Memory(cursor), FrameElement::Memory(top_bar)];
-        // Every window's popups, above the dock and every window, and never cut: a menu may reach past
-        // its window, into the dock's band. A window's popups are open while it is in front.
-        for window in self.space.elements().rev() {
-            let Some(loc) = self.space.element_location(window) else { continue };
-            let Some(toplevel) = window.toplevel() else { continue };
-            let geometry = window.geometry();
-            let origin = (loc - geometry.loc).to_physical(1);
-            for (popup, offset) in PopupManager::popups_for_surface(toplevel.wl_surface()) {
-                let at = origin + (geometry.loc + offset - popup.geometry().loc).to_physical(1);
-                let popups = render_elements_from_surface_tree(renderer, popup.wl_surface(), at, 1.0, 1.0, Kind::Unspecified);
-                elements.extend(popups.into_iter().map(FrameElement::Surface));
+        // The front window's popups, above the dock: a menu may reach past its window into the dock's
+        // band. Every other window's stay with their window, under the windows above it.
+        if let Some(window) = front.as_ref() {
+            if let Some(loc) = self.space.element_location(window) {
+                elements.extend(popup_elements(renderer, window, loc));
             }
         }
         // The dock, above every window, and the label naming the tile under the pointer above it.
@@ -470,6 +464,10 @@ impl State {
             let surface = toplevel.wl_surface();
             let geometry = window.geometry();
             let origin = (loc - geometry.loc).to_physical(1);
+            // Its popups, above all of it, and never cut: a menu may reach past the window.
+            if front.as_ref() != Some(window) {
+                elements.extend(popup_elements(renderer, window, loc));
+            }
             // Its lit grip, over its content and bar, and under any window above it.
             if let Some((light, _)) = self.grip_light.as_ref().filter(|(_, lit)| lit == surface) {
                 elements.push(FrameElement::Shader(light.element().clone()));
@@ -787,9 +785,9 @@ impl State {
         self.request_redraw();
     }
 
-    /// What is under `pos`: the top bar, then every window's popups, then the dock, then windows
-    /// from the top down, each window's bar before its content, so a position on a bar is never a
-    /// window's below it. A framed window is hit only on its shape: a corner cut away is the
+    /// What is under `pos`: the top bar, then the front window's popups, then the dock, then windows
+    /// from the top down, each window's popups, then its bar, then its content, so a position on a
+    /// bar is never a window's below it. A framed window is hit only on its shape: a corner cut away is the
     /// desktop's, or the window's below.
     pub fn hit(&self, pos: Point<f64, Logical>) -> Option<Hit> {
         if pos.y < f64::from(topbar::HEIGHT) {
@@ -808,8 +806,8 @@ impl State {
                 .surface_under(pos - origin, kind | WindowSurfaceType::SUBSURFACE)
                 .map(|(surface, at)| Hit::Client(window.clone(), surface, at.to_f64() + origin))
         };
-        // Popups first, as they are drawn: above the dock and every window.
-        if let Some(hit) = placed().find_map(|(window, _, loc)| client(window, loc, WindowSurfaceType::POPUP)) {
+        // The front window's popups first, as they are drawn: above the dock.
+        if let Some(hit) = placed().next().and_then(|(window, _, loc)| client(window, loc, WindowSurfaceType::POPUP)) {
             return Some(hit);
         }
         if let Some(rect) = self.dock_rect().filter(|r| r.to_f64().contains(pos)) {
@@ -818,6 +816,9 @@ impl State {
         }
         for (window, toplevel, loc) in placed() {
             let geometry = window.geometry();
+            if let Some(hit) = client(window, loc, WindowSurfaceType::POPUP) {
+                return Some(hit);
+            }
             if self.frames.contains_key(toplevel.wl_surface()) {
                 let content = Rectangle::new(loc, geometry.size);
                 let maximised = frame::maximised(toplevel);
@@ -1261,6 +1262,20 @@ impl State {
             .find(|w| w.toplevel().is_some_and(|t| t.wl_surface() == surface) && self.placed.contains(surface))
             .cloned()
     }
+}
+
+/// A window's popups, drawn where they open from it: never cut, since a menu may reach past it.
+fn popup_elements(renderer: &mut GlesRenderer, window: &Window, loc: Point<i32, Logical>) -> Vec<FrameElement> {
+    let Some(toplevel) = window.toplevel() else { return Vec::new() };
+    let geometry = window.geometry();
+    let origin = (loc - geometry.loc).to_physical(1);
+    let mut elements = Vec::new();
+    for (popup, offset) in PopupManager::popups_for_surface(toplevel.wl_surface()) {
+        let at = origin + (geometry.loc + offset - popup.geometry().loc).to_physical(1);
+        let popups = render_elements_from_surface_tree(renderer, popup.wl_surface(), at, 1.0, 1.0, Kind::Unspecified);
+        elements.extend(popups.into_iter().map(FrameElement::Surface));
+    }
+    elements
 }
 
 /// A toplevel's title, or nothing.

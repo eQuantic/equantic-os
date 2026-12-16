@@ -47,6 +47,9 @@ const LABEL_RADIUS: f32 = 10.0;
 const LABEL_PAD: (i32, i32) = (10, 4);
 const LABEL_SIZE: f32 = 12.0;
 const LABEL_RGB: [u8; 3] = [0xee, 0xf1, 0xf8];
+/// The longest a label's text is drawn: a longer name, such as the title of a window that names no
+/// app, is cut with an ellipsis.
+pub const LABEL_MAX: f32 = 320.0;
 
 /// The colours of the board's own tiles (Acervo, the browser, Settings) and the brand's blue, each
 /// under white ink at 3 : 1 or more, which the letter, large and bold, needs.
@@ -166,10 +169,10 @@ pub fn draw(look: &Look, fonts: &mut Text) -> Picture {
 }
 
 /// The label that names the tile under the pointer: its text in thin glass, solid until the glass
-/// comes, like the dock.
+/// comes, like the dock, cut with an ellipsis past `LABEL_MAX`.
 pub fn label(name: &str, fonts: &mut Text) -> Picture {
     let style = Style { family: "Inter", weight: Weight::NORMAL, size: LABEL_SIZE, rgb: LABEL_RGB, tabular: false };
-    let text = fonts.render(name, style, None).picture;
+    let text = fonts.render(name, style, Some(LABEL_MAX)).picture;
     let (ink_w, line) = (text.width - 2 * text::PAD, text.height - 2 * text::PAD);
     let (w, h) = (ink_w + 2 * LABEL_PAD.0 + 2, line + 2 * LABEL_PAD.1 + 2);
     let mut label = Picture::new(w, h);

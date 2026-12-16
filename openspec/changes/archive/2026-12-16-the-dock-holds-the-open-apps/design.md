@@ -105,8 +105,9 @@ source.
 The dock is drawn by the compositor, above every window and below the pointer. It is centred across
 the screen, 14 px above its bottom edge. Like the top bar, it is a picture on the CPU (eqos-chrome),
 redrawn only when what it shows changes: its tiles, the tile under the pointer, or the tile held down.
-With no app open, it is not drawn. A window's popups (its menus) are drawn and reached above the
-dock, since a menu may open past its window into the dock's band.
+With no app open, it is not drawn. The front window's popups (its menus) are drawn and reached above
+the dock, since a menu may open past its window into the dock's band; every other window's popups
+stay with their window, under the windows above it.
 
 ## 2. What it holds
 

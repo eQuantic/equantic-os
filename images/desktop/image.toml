@@ -58,10 +58,12 @@ cmdline = "equanticos.test=1"
 wait = "socket=wayland-0 renderer=gles:llvmpipe"
 
 # The label on the desktop, in Inter: the font system must have chosen Inter, and the region around
-# the label must match the reference picture, so another string, size or face fails.
+# the label must match the reference picture, so another string, size or face fails. llvmpipe draws
+# one of its edge pixels a step apart from run to run: a tolerance of 1 holds that and nothing more.
 [[test.display]]
 wait = 'EQUANTICOS_TEXT label="eQuanticOS" font=Inter '
 golden = { at = [16, 740], size = [176, 48], file = "images/desktop/golden/label.ppm" }
+tolerance = 1
 
 # The pointer starts in the top bar's corner: it moves out of the way first.
 [[test.display]]
