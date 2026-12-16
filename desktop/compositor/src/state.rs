@@ -61,9 +61,9 @@ use std::{
 render_elements! {
     /// What a frame is made of, front to back: the pointer, the top bar, the front window's popups
     /// and the dock, then each window from the top down (its popups, its surfaces, its bar, its edge,
-    /// its shadow), then what is drawn on the desktop itself (the label). Pictures the compositor draws (the pointer, text, bars) are
-    /// Memory; a framed window's surfaces are Clipped to its corners; its edge and shadow are
-    /// Shaders.
+    /// its shadow), then what is drawn on the desktop itself (the label). Pictures the compositor
+    /// draws (the pointer, text, bars) are Memory; a framed window's surfaces are Clipped to its
+    /// corners; its edge and shadow are Shaders.
     pub FrameElement<=GlesRenderer>;
     Memory=MemoryRenderBufferRenderElement<GlesRenderer>,
     Surface=WaylandSurfaceRenderElement<GlesRenderer>,
@@ -787,8 +787,8 @@ impl State {
 
     /// What is under `pos`: the top bar, then the front window's popups, then the dock, then windows
     /// from the top down, each window's popups, then its bar, then its content, so a position on a
-    /// bar is never a window's below it. A framed window is hit only on its shape: a corner cut away is the
-    /// desktop's, or the window's below.
+    /// bar is never a window's below it. A framed window is hit only on its shape: a corner cut away
+    /// is the desktop's, or the window's below.
     pub fn hit(&self, pos: Point<f64, Logical>) -> Option<Hit> {
         if pos.y < f64::from(topbar::HEIGHT) {
             return Some(Hit::TopBar);
