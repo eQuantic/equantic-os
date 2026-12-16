@@ -251,6 +251,8 @@ class Component extends DCLogic {
       menuKey: (e) => {
         const k = e.key;
         if (['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft', 'Enter', 'Escape', 'Home', 'End', ' '].includes(k) && e.preventDefault) e.preventDefault();
+        // Tab moves the focus on and closes the menu, submenu and all.
+        if (k === 'Tab') return this.setState({ menuFor: null, sub: false, status: 'Menu closed: the focus moved on' });
         // While the submenu is open its first item has the focus, as the WAI-ARIA menu pattern asks: the keys move in it, Left or Escape go back to its parent.
         if (st.sub) {
           // Opened by the pointer, the submenu has no item yet (-1): Down takes the first, Up the last.
@@ -261,7 +263,6 @@ class Component extends DCLogic {
           else if (k.length === 1 && /\S/.test(k)) { const j = WITH.findIndex((w) => w.toLowerCase().startsWith(k.toLowerCase())); if (j >= 0) this.setState({ subActive: j }); }
           return;
         }
-        if (k === 'Tab') return this.setState({ menuFor: null, sub: false, status: 'Menu closed: the focus moved on' });
         if (k === 'ArrowDown') this.setState({ active: this.nextIndex(menu, st.active, 1), sub: false });
         else if (k === 'ArrowUp') this.setState({ active: this.nextIndex(menu, st.active, -1), sub: false });
         else if (k === 'Home') this.setState({ active: this.nextIndex(menu, -1, 1) });

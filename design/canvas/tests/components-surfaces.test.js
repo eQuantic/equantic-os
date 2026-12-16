@@ -123,6 +123,8 @@ key('Escape');
 // Tab or a click outside closes the menu.
 v().files[0].more(); key('Tab');
 assert(!v().menuShown, 'Tab closes the menu');
+v().files[0].more(); key('ArrowDown'); key('ArrowRight'); key('Tab');
+assert(!v().menuShown && !v().subShown, 'even with its submenu open');
 v().files[0].more(); v().closeMenu();
 assert(!v().menuShown, 'so does a click outside it');
 // Undo puts a file back before the one that followed it, even after another deletion.
