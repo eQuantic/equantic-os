@@ -32,7 +32,8 @@ struct Entry {
     outcome: String,
     passed: bool,
     checks: Vec<Check>,
-    image: String,
+    /// The picture's file, when there was a screen to take.
+    image: Option<String>,
 }
 
 pub struct Evidence {
@@ -61,27 +62,31 @@ impl Evidence {
         self.dir.join("index.html")
     }
 
-    /// Records step `n` (from 1): `rgb` is the screen it found (`width` by `height`), `marks` what
-    /// it checked, `outcome` what it did or why it failed.
+    /// Records step `n` (from 1): `screen` is the screen it found (width, height and RGB), or none
+    /// when there was none to take, `marks` what it checked, `outcome` what it did or why it failed.
     #[allow(clippy::too_many_arguments)]
     pub fn record(
         &mut self,
         n: usize,
         wait: &str,
-        width: usize,
-        height: usize,
-        rgb: &[u8],
+        screen: Option<(usize, usize, &[u8])>,
         marks: &[Mark],
         checks: Vec<Check>,
         outcome: &str,
         passed: bool,
     ) -> Result<()> {
-        let image = format!("{n:02}.png");
-        let mut marked = rgb.to_vec();
-        for mark in marks {
-            draw(&mut marked, width, height, mark);
-        }
-        std::fs::write(self.dir.join(&image), png(width, height, &marked))?;
+        let image = match screen {
+            Some((width, height, rgb)) => {
+                let image = format!("{n:02}.png");
+                let mut marked = rgb.to_vec();
+                for mark in marks {
+                    draw(&mut marked, width, height, mark);
+                }
+                std::fs::write(self.dir.join(&image), png(width, height, &marked))?;
+                Some(image)
+            }
+            None => None,
+        };
         self.entries.push(Entry {
             title: format!("screen {n}/{}", self.total),
             wait: wait.to_string(),
@@ -127,7 +132,13 @@ impl Evidence {
                 }
                 page.push_str("</table>\n");
             }
-            let _ = write!(page, "<img src=\"{}\" alt=\"{}\">\n</section>\n", entry.image, escape(&entry.title));
+            match &entry.image {
+                Some(image) => {
+                    let _ = writeln!(page, "<img src=\"{image}\" alt=\"{}\">", escape(&entry.title));
+                }
+                None => page.push_str("<p>No screenshot could be taken.</p>\n"),
+            }
+            page.push_str("</section>\n");
         }
         page.push_str("</body>\n</html>\n");
         page
@@ -335,12 +346,15 @@ mod tests {
         let rgb = vec![0u8; 4 * 4 * 3];
         let check = Check { what: "pixel (1,1)".into(), expected: "#ffffff".into(), found: "#000000".into(), held: false };
         evidence
-            .record(1, "EQUANTICOS_TOPBAR app=\"<x>\"", 4, 4, &rgb, &[Mark::Pixel { x: 1, y: 1, held: false }], vec![check], "wrong", false)
+            .record(1, "EQUANTICOS_TOPBAR app=\"<x>\"", Some((4, 4, &rgb)), &[Mark::Pixel { x: 1, y: 1, held: false }], vec![check], "wrong", false)
             .unwrap();
         // A step whose picture was not kept leaves its number unused: the next is still its own.
-        evidence.record(3, "EQUANTICOS_DONE", 4, 4, &rgb, &[], Vec::new(), "seen", true).unwrap();
+        evidence.record(3, "EQUANTICOS_DONE", Some((4, 4, &rgb)), &[], Vec::new(), "seen", true).unwrap();
+        // A step with no screen to take is still on the page, with how it ended.
+        evidence.record(4, "EQUANTICOS_GONE", None, &[], Vec::new(), "QMP is gone", false).unwrap();
         let page = std::fs::read_to_string(evidence.index()).unwrap();
         assert!(page.contains("screen 1/3"));
+        assert!(page.contains("QMP is gone") && page.contains("No screenshot could be taken.") && !dir.join("04.png").exists());
         assert!(page.contains("screen 3/3") && dir.join("03.png").exists() && !dir.join("02.png").exists());
         assert!(page.contains("app=&quot;&lt;x&gt;&quot;"), "{page}");
         assert!(page.contains("<img src=\"01.png\""));

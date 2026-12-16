@@ -59,7 +59,11 @@ impl Screen {
     pub fn keeping_evidence(mut self, dir: &Path, total: usize) -> Self {
         match Evidence::new(dir, total) {
             Ok(evidence) => self.evidence = Some(evidence),
-            Err(e) => println!("  warning: the screen steps' pictures will not be kept: {e:#}"),
+            Err(e) => {
+                println!("  warning: the screen steps' pictures will not be kept: {e:#}");
+                // An earlier run's page must not pass for this one's.
+                let _ = std::fs::remove_file(dir.join("index.html"));
+            }
         }
         self
     }
@@ -150,21 +154,30 @@ impl Screen {
             Some(picture) => picture,
             None => match self.capture() {
                 Ok(picture) => picture,
-                // No picture to keep (QEMU already gone): the step's own result says why.
-                Err(_) => return Ok(()),
+                // No screen to keep (QEMU already gone): the page still says how the step ended.
+                Err(e) => {
+                    let outcome = failure.map_or_else(|| format!("no screenshot: {e:#}"), str::to_string);
+                    if let Some(evidence) = &mut self.evidence {
+                        evidence.record(self.steps, &step.wait, None, &[], Vec::new(), &outcome, false)?;
+                    }
+                    return Ok(());
+                }
             },
         };
         let mut marks = Vec::new();
         let mut checks = Vec::new();
         for pixel in &step.pixels {
-            let Ok((x, y)) = place(&picture, pixel) else {
-                checks.push(Check {
-                    what: format!("pixel {:?} + {:?}", pixel.at, pixel.offset),
-                    expected: pixel.rgb.clone(),
-                    found: "off the screen".into(),
-                    held: false,
-                });
-                continue;
+            let (x, y) = match place(&picture, pixel) {
+                Ok(at) => at,
+                Err(e) => {
+                    checks.push(Check {
+                        what: format!("pixel {:?} + {:?}", pixel.at, pixel.offset),
+                        expected: pixel.rgb.clone(),
+                        found: format!("{e:#}"),
+                        held: false,
+                    });
+                    continue;
+                }
             };
             let want = parse_rgb(&pixel.rgb)?;
             let got = picture.at(x, y);
@@ -202,7 +215,8 @@ impl Screen {
             None => done.join(", "),
         };
         if let Some(evidence) = &mut self.evidence {
-            evidence.record(self.steps, &step.wait, picture.width, picture.height, &picture.rgb, &marks, checks, &outcome, failure.is_none())?;
+            let screen = Some((picture.width, picture.height, picture.rgb.as_slice()));
+            evidence.record(self.steps, &step.wait, screen, &marks, checks, &outcome, failure.is_none())?;
         }
         Ok(())
     }
