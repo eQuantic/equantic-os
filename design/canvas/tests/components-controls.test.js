@@ -5,7 +5,9 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'project', 'ComponentsCon
 const BATCHED = process.env.BATCHED === '1';
 class DCLogic { constructor(p) { this.props = p; this._q = null; } setState(u) { if (this._q) this._q.push(u); else this.state = Object.assign({}, this.state, u); } }
 const wrapFor = (inst) => { const wrap = (o) => typeof o === 'function' ? (...a) => { if (!BATCHED) return o(...a); inst._q = []; const r = o(...a); const q = inst._q; inst._q = null; q.forEach((u) => { inst.state = Object.assign({}, inst.state, u); }); return r; } : Array.isArray(o) ? o.map(wrap) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, x]) => [k, wrap(x)])) : o; return wrap; };
-const Component = new Function('DCLogic', src + '\nreturn Component;')(DCLogic);
+let timers = [];
+const Component = new Function('DCLogic', 'setTimeout', 'clearTimeout', src + '\nreturn Component;')(DCLogic, (fn) => { timers.push(fn); return timers.length; }, (id) => { if (id && timers[id - 1]) timers[id - 1] = () => {}; });
+const flush = () => { const t = timers; timers = []; t.forEach((f) => f()); };
 const assert = (c, m) => { if (!c) { console.error('FAIL:', m); process.exit(1); } console.log(BATCHED ? 'ok - [batched]' : 'ok -', m); };
 const lum = (rgb) => { const f = (c) => (c /= 255) <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]); };
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -35,7 +37,10 @@ assert(kinds[3].style.includes('background:#C8322B;color:#fff') && ratio([255, 2
 // Every control edge reaches 3 : 1, dark and light.
 const edgeDark = /background:(rgba\([^)]*\))/.exec(v().swOffDisabled)[1];
 assert(ratio(blend(edgeDark, hex('#141A2C')), hex('#141A2C')) >= 3, 'dark: the off track reaches 3 : 1 on ink-850');
-assert(v().emailStyle.includes('border:1px solid #FF8A84') || v().emailStyle.includes(edgeDark), 'fields use the same edge token');
+assert(v().emailStyle.includes('border:1px solid #FF8A84'), 'an invalid field takes the error colour');
+v().setEmail({ target: { value: 'ana@example.org' } });
+assert(v().emailStyle.includes('border:1px solid ' + edgeDark) && v().searchStyle.includes('border:1px solid ' + edgeDark), 'a valid field and the search take the switch’s edge token');
+v().setEmail({ target: { value: 'ana@example' } });
 v().themes[1].pick();
 const edgeLight = /background:(rgba\([^)]*\))/.exec(v().swOffDisabled)[1];
 assert(ratio(blend(edgeLight, [255, 255, 255]), [255, 255, 255]) >= 3, 'light: the off track reaches 3 : 1 on white');
@@ -49,6 +54,10 @@ assert(kinds.length && v().buttonRows[1].items[0].style.includes('outline:2px so
 v().states.find((s) => s.label === 'Rest').pick();
 v().buttonRows[1].items[0].press();
 assert(v().buttonRows[1].items[0].busy === 'true' && v().buttonRows[1].items[0].label === '' && v().buttonRows[1].items[0].style.includes('min-width:'), 'a busy button shows a spinner and keeps its width');
+v().buttonRows[1].items[0].press();
+assert(v().buttonRows[1].items[0].busy === 'true' && timers.filter((f) => f.toString() !== '() => {}').length === 1, 'pressing a busy button does nothing more');
+flush();
+assert(v().buttonRows[1].items[0].busy === 'false' && v().buttonRows[1].items[0].label === 'Primary', 'busy ends on its own and the label comes back');
 
 // Switch, checkbox, radio.
 v().toggleSw();
@@ -58,9 +67,22 @@ assert(mixed && mixed.mark === '–', 'a checkbox can be mixed');
 mixed.toggle();
 assert(v().checks.find((k) => k.label === 'All of them').aria === 'true', 'mixed becomes checked');
 v().radios[1].pick();
+const arrow = (h, k) => h({ key: k, preventDefault: () => {} });
+assert(v().radios.map((r) => r.tab).join() === '-1,0,-1', 'a radio group is one Tab stop: the checked radio');
+arrow(v().radioKey, 'ArrowRight');
+assert(v().radios[2].aria === 'true' && c.lastFocus === 'cc-radio-Auto', 'Right selects the next radio and the focus follows');
+arrow(v().radioKey, 'ArrowDown');
+assert(v().radios[0].aria === 'true', 'and wraps from the last to the first');
+arrow(v().radioKey, 'ArrowUp');
+arrow(v().stateKey, 'ArrowLeft');
+assert(c.state.shown === 'Disabled' && c.lastFocus === 'cc-shown-Disabled', 'the toolbar groups answer the arrows too');
+arrow(v().stateKey, 'ArrowRight');
+arrow(v().radioKey, 'ArrowLeft');
 assert(v().radios.map((r) => r.aria).join() === 'false,true,false', 'one radio at a time');
 
 // Segmented, stepper, slider.
+arrow(v().segKey, 'ArrowLeft');
+assert(v().segs[2].checked === 'true' && v().segs.map((x) => x.tab).join() === '-1,-1,0', 'segments: Left from the first wraps to the last, one Tab stop');
 v().segs[2].pick();
 assert(v().segs[2].checked === 'true' && height(v().segs[2].style) === 28 && radius(v().segs[2].style) === 14, 'segments: 28 tall, round, inside a 32 capsule');
 for (let i = 0; i < 12; i++) v().inc();

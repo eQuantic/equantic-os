@@ -34,11 +34,11 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 
   <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
     <span class="lbl" style="color:#a4acc0">Density</span>
-    <div role="radiogroup" aria-label="Density" style="display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08)"><sc-for list="{{densities}}" as="o" hint-placeholder-count="2"><button class="opt" role="radio" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+    <div role="radiogroup" aria-label="Density" onKeyDown="{{densityKey}}" style="display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08)"><sc-for list="{{densities}}" as="o" hint-placeholder-count="2"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
     <span class="lbl" style="color:#a4acc0;margin-left:8px">Theme</span>
-    <div role="radiogroup" aria-label="Theme" style="display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08)"><sc-for list="{{themes}}" as="o" hint-placeholder-count="2"><button class="opt" role="radio" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+    <div role="radiogroup" aria-label="Theme" onKeyDown="{{themeKey}}" style="display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08)"><sc-for list="{{themes}}" as="o" hint-placeholder-count="2"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
     <span class="lbl" style="color:#a4acc0;margin-left:8px">Show buttons as</span>
-    <div role="radiogroup" aria-label="State shown" style="display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08)"><sc-for list="{{states}}" as="o" hint-placeholder-count="5"><button class="opt" role="radio" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+    <div role="radiogroup" aria-label="State shown" onKeyDown="{{stateKey}}" style="display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08)"><sc-for list="{{states}}" as="o" hint-placeholder-count="5"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
   </div>
 
   <div style="display:flex;gap:18px;min-height:0">
@@ -47,18 +47,18 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
         <section class="sec" aria-label="Buttons" style="{{secStyle}};grid-column:1 / span 2">
           <div style="display:flex;align-items:center"><span class="lbl" style="flex:1;{{subColor}}">Buttons</span><button class="spec" aria-pressed="{{specButtons}}" onClick="{{showButtons}}" style="{{specBtnStyle}}">Spec</button></div>
           <sc-for list="{{buttonRows}}" as="r" hint-placeholder-count="3">
-            <div class="row"><span class="mono" style="width:76px;flex:none;white-space:nowrap;{{subColor}}">{{r.size}}</span><sc-for list="{{r.items}}" as="b" hint-placeholder-count="5"><button class="c" disabled="{{b.disabled}}" aria-busy="{{b.busy}}" onClick="{{b.press}}" style="{{b.style}}">{{b.label}}</button></sc-for></div>
+            <div class="row"><span class="mono" style="width:76px;flex:none;white-space:nowrap;{{subColor}}">{{r.size}}</span><sc-for list="{{r.items}}" as="b" hint-placeholder-count="5"><button class="c" disabled="{{b.disabled}}" aria-busy="{{b.busy}}" aria-disabled="{{b.busy}}" onClick="{{b.press}}" style="{{b.style}}">{{b.label}}</button></sc-for></div>
           </sc-for>
         </section>
         <section class="sec" aria-label="Switch, checkbox and radio" style="{{secStyle}}">
           <div style="display:flex;align-items:center"><span class="lbl" style="flex:1;{{subColor}}">Switch · checkbox · radio</span><button class="spec" aria-pressed="{{specChoice}}" onClick="{{showChoice}}" style="{{specBtnStyle}}">Spec</button></div>
           <div class="row" style="{{textColor}}"><button class="c" role="switch" aria-checked="{{swStr}}" aria-label="Wi‑Fi" onClick="{{toggleSw}}" style="{{swTrack}}"><span style="{{swThumb}}"></span></button><span style="font-size:{{bodySize}}">Wi‑Fi</span><span style="flex:1"></span><button class="c" role="switch" aria-checked="false" aria-label="Bluetooth, not available" disabled="{{ true }}" style="{{swOffDisabled}}"><span style="{{swThumbOff}}"></span></button><span style="font-size:{{bodySize}};opacity:.4">Bluetooth</span></div>
           <div class="row" style="{{textColor}}"><sc-for list="{{checks}}" as="k" hint-placeholder-count="3"><button class="c" role="checkbox" aria-checked="{{k.aria}}" onClick="{{k.toggle}}" style="background:transparent;padding:0;gap:8px;{{textColor}};font-size:{{bodySize}}"><span style="{{k.box}}">{{k.mark}}</span>{{k.label}}</button></sc-for></div>
-          <div role="radiogroup" aria-label="Appearance" class="row" style="{{textColor}}"><sc-for list="{{radios}}" as="k" hint-placeholder-count="3"><button class="c" role="radio" aria-checked="{{k.aria}}" onClick="{{k.pick}}" style="background:transparent;padding:0;gap:8px;{{textColor}};font-size:{{bodySize}}"><span style="{{k.dot}}"><span style="{{k.inner}}"></span></span>{{k.label}}</button></sc-for></div>
+          <div role="radiogroup" aria-label="Appearance" onKeyDown="{{radioKey}}" class="row" style="{{textColor}}"><sc-for list="{{radios}}" as="k" hint-placeholder-count="3"><button class="c" role="radio" id="{{k.id}}" tabindex="{{k.tab}}" aria-checked="{{k.aria}}" onClick="{{k.pick}}" style="background:transparent;padding:0;gap:8px;{{textColor}};font-size:{{bodySize}}"><span style="{{k.dot}}"><span style="{{k.inner}}"></span></span>{{k.label}}</button></sc-for></div>
         </section>
         <section class="sec" aria-label="Segmented control, stepper and slider" style="{{secStyle}}">
           <div style="display:flex;align-items:center"><span class="lbl" style="flex:1;{{subColor}}">Segmented · stepper · slider</span><button class="spec" aria-pressed="{{specRange}}" onClick="{{showRange}}" style="{{specBtnStyle}}">Spec</button></div>
-          <div role="radiogroup" aria-label="View" style="{{segWrap}}"><sc-for list="{{segs}}" as="s" hint-placeholder-count="3"><button class="c" role="radio" aria-checked="{{s.checked}}" onClick="{{s.pick}}" style="{{s.style}}">{{s.label}}</button></sc-for></div>
+          <div role="radiogroup" aria-label="View" onKeyDown="{{segKey}}" style="{{segWrap}}"><sc-for list="{{segs}}" as="s" hint-placeholder-count="3"><button class="c" role="radio" id="{{s.id}}" tabindex="{{s.tab}}" aria-checked="{{s.checked}}" onClick="{{s.pick}}" style="{{s.style}}">{{s.label}}</button></sc-for></div>
           <div class="row" style="{{textColor}}"><span style="font-size:{{bodySize}};width:84px">Copies</span><div style="{{stepWrap}}"><button class="c" aria-label="One fewer" onClick="{{dec}}" disabled="{{decOff}}" style="{{stepBtn}}">−</button><span role="status" style="{{stepVal}}">{{count}}</span><button class="c" aria-label="One more" onClick="{{inc}}" disabled="{{incOff}}" style="{{stepBtn}}">+</button></div></div>
           <div class="row" style="{{textColor}}"><span style="font-size:{{bodySize}};width:84px">Volume</span>
             <div role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{vol}}" aria-valuetext="{{volText}}" onKeyDown="{{volKey}}" onClick="{{volClick}}" style="{{sliderBox}}"><span style="{{sliderTrack}}"></span><span style="{{sliderFill}}"></span><span style="{{sliderThumb}}"></span></div>
@@ -123,6 +123,9 @@ const SPECS = {
     rows: (d) => [['Bar', '4 tall, r 2, track white 12 %'], ['Spinner', d === 'touch' ? '20' : '16', ''], ['Indeterminate after', '1 s without a known amount'], ['Badge', '18 tall pill, 11 / 600'], ['Status badges', 'text and colour together, never colour alone']],
     keys: 'Progress takes no focus; its value is read with aria-valuenow' }
 };
+const DENSITIES = [['pointer', 'Pointer'], ['touch', 'Touch']], THEMES = [['dark', 'Dark'], ['light', 'Light']], STATES = ['Rest', 'Hover', 'Pressed', 'Focus', 'Disabled'].map((x) => [x, x]);
+const APPEARANCE = ['Light', 'Dark', 'Auto'], VIEWS = ['List', 'Grid', 'Columns'];
+const BUSY_MS = 1500;
 const validEmail = (s) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s);
 
 class Component extends DCLogic {
@@ -130,13 +133,25 @@ class Component extends DCLogic {
     super(props);
     this.state = { density: 'pointer', theme: 'dark', shown: 'Rest', spec: 'buttons', sw: true, checks: { a: true, b: false, c: 'mixed' }, radio: 'Auto', seg: 'List', count: 2, vol: 60, email: 'ana@example', emailTouched: true, pw: 'tram28', reveal: false, q: '', prog: 38, busy: '', status: 'Pointer density, dark theme' };
   }
+  componentWillUnmount() { clearTimeout(this.busyT); }
+  // Moves the keyboard focus once the next render is on screen; the tests read lastFocus.
+  focusLater(id) { this.lastFocus = id; if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById(id); if (el) el.focus(); }, 30); }
   renderVals() {
     const st = this.state;
     const t = T[st.theme];
     const touch = st.density === 'touch';
     const sizes = SIZES[st.density];
     const reg = sizes[1];
-    const pick = (list, key, label) => list.map(([id, text]) => ({ label: text, checked: st[key] === id ? 'true' : 'false', style: st[key] === id ? 'background:#1F6FD1;color:#fff' : 'background:transparent;color:#eef1f8', pick: () => this.setState({ [key]: id, status: label + ': ' + text }) }));
+    // A radio group is one Tab stop; the arrows move and select inside it, as the WAI-ARIA radio group pattern asks.
+    const arrows = (ids, current, select, prefix) => (e) => {
+      const i = ids.indexOf(current), n = ids.length, k = e.key;
+      const j = k === 'ArrowRight' || k === 'ArrowDown' ? (i + 1) % n : k === 'ArrowLeft' || k === 'ArrowUp' ? (i + n - 1) % n : -1;
+      if (j < 0) return;
+      if (e.preventDefault) e.preventDefault();
+      select(ids[j]); this.focusLater(prefix + ids[j]);
+    };
+    const pickKey = (list, key, label) => arrows(list.map((x) => x[0]), st[key], (id) => this.setState({ [key]: id, status: label + ': ' + list.find((x) => x[0] === id)[1] }), 'cc-' + key + '-');
+    const pick = (list, key, label) => list.map(([id, text]) => ({ label: text, id: 'cc-' + key + '-' + id, tab: st[key] === id ? '0' : '-1', checked: st[key] === id ? 'true' : 'false', style: st[key] === id ? 'background:#1F6FD1;color:#fff' : 'background:transparent;color:#eef1f8', pick: () => this.setState({ [key]: id, status: label + ': ' + text }) }));
     const overlay = (s) => s === 'Hover' ? 'box-shadow:inset 0 0 0 999px ' + t.hover : s === 'Pressed' ? 'box-shadow:inset 0 0 0 999px ' + t.press : s === 'Focus' ? 'outline:2px solid ' + t.focus + ';outline-offset:2px' : '';
     const btn = (kind, size, label) => {
       const [, h, fs, pad] = size;
@@ -144,8 +159,9 @@ class Component extends DCLogic {
       const look = kind === 'primary' ? 'background:' + PRIMARY + ';color:#fff' : kind === 'secondary' ? 'background:' + t.fill2 + ';color:' + t.text : kind === 'plain' ? 'background:transparent;color:' + t.plain : kind === 'danger' ? 'background:' + DANGER + ';color:#fff' : 'background:transparent;color:' + t.dText;
       const disabled = st.shown === 'Disabled';
       const busy = st.busy === kind + size[0];
+      // Busy ends on its own; presses while busy do nothing.
       return { label: busy ? '' : label, disabled, busy: busy ? 'true' : 'false', style: base + look + ';' + (disabled ? 'opacity:.4;cursor:default;' : '') + overlay(st.shown) + (busy ? ';min-width:' + (label.length * fs * 0.62 + pad * 2) + 'px;background-image:radial-gradient(circle,currentColor 22%,transparent 24%);background-size:' + fs + 'px ' + fs + 'px;background-repeat:no-repeat;background-position:center' : ''),
-        press: () => { if (disabled) return; this.setState({ busy: kind + size[0], status: label + ' (' + size[0].toLowerCase() + ') pressed: busy, the width kept' }); } };
+        press: () => { if (disabled || busy) return; clearTimeout(this.busyT); this.busyT = setTimeout(() => this.setState({ busy: '' }), BUSY_MS); this.setState({ busy: kind + size[0], status: label + ' (' + size[0].toLowerCase() + ') pressed: busy, the width kept' }); } };
     };
     const sw = (on, w, h, th) => ({ track: 'width:' + w + 'px;height:' + h + 'px;border-radius:' + h / 2 + 'px;padding:' + (h - th) / 2 + 'px;justify-content:' + (on ? 'flex-end' : 'flex-start') + ';background:' + (on ? PRIMARY : t.edge), thumb: 'width:' + th + 'px;height:' + th + 'px;border-radius:50%;background:' + (on ? '#fff' : t.thumbOff) + ';box-shadow:0 1px 3px rgba(0,0,0,.35)' });
     const [sw0, sw1, sw2] = touch ? [52, 32, 26] : [40, 24, 18];
@@ -159,9 +175,9 @@ class Component extends DCLogic {
     const specBtn = (id) => ({ ['spec' + id[0].toUpperCase() + id.slice(1)]: st.spec === id ? 'true' : 'false', ['show' + id[0].toUpperCase() + id.slice(1)]: () => this.setState({ spec: id, status: 'Spec: ' + SPECS[id].title }) });
     const setVol = (v) => this.setState({ vol: Math.max(0, Math.min(100, Math.round(v))) });
     return Object.assign({
-      densities: pick([['pointer', 'Pointer'], ['touch', 'Touch']], 'density', 'Density'),
-      themes: pick([['dark', 'Dark'], ['light', 'Light']], 'theme', 'Theme'),
-      states: pick([['Rest', 'Rest'], ['Hover', 'Hover'], ['Pressed', 'Pressed'], ['Focus', 'Focus'], ['Disabled', 'Disabled']], 'shown', 'Buttons shown as'),
+      densities: pick(DENSITIES, 'density', 'Density'), densityKey: pickKey(DENSITIES, 'density', 'Density'),
+      themes: pick(THEMES, 'theme', 'Theme'), themeKey: pickKey(THEMES, 'theme', 'Theme'),
+      states: pick(STATES, 'shown', 'Buttons shown as'), stateKey: pickKey(STATES, 'shown', 'Buttons shown as'),
       canvasStyle: 'flex:1;min-width:0;border-radius:16px;padding:12px;background:' + t.canvas,
       secStyle: 'background:' + t.panel + (st.theme === 'light' ? ';box-shadow:0 1px 3px rgba(14,19,36,.12)' : ''),
       subColor: 'color:' + t.sub, textColor: 'color:' + t.text, bodySize: reg[2] + 'px',
@@ -175,12 +191,14 @@ class Component extends DCLogic {
           box: 'width:' + box + 'px;height:' + box + 'px;box-sizing:border-box;border-radius:' + (touch ? 6 : 5) + 'px;display:inline-flex;align-items:center;justify-content:center;font-size:' + (box - 6) + 'px;color:#fff;' + (v ? 'background:' + PRIMARY + ';border:0' : 'border:1.5px solid ' + t.edge),
           toggle: () => this.setState({ checks: Object.assign({}, st.checks, { [id]: v === 'mixed' ? true : !v }), status: label + ': ' + (v === 'mixed' ? 'on' : v ? 'off' : 'on') }) };
       }),
-      radios: ['Light', 'Dark', 'Auto'].map((label) => ({ label, aria: st.radio === label ? 'true' : 'false',
+      radioKey: arrows(APPEARANCE, st.radio, (id) => this.setState({ radio: id, status: 'Appearance: ' + id }), 'cc-radio-'),
+      radios: APPEARANCE.map((label) => ({ label, id: 'cc-radio-' + label, tab: st.radio === label ? '0' : '-1', aria: st.radio === label ? 'true' : 'false',
         dot: 'width:' + box + 'px;height:' + box + 'px;box-sizing:border-box;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;' + (st.radio === label ? 'background:' + PRIMARY : 'border:1.5px solid ' + t.edge),
         inner: st.radio === label ? 'width:' + (touch ? 10 : 8) + 'px;height:' + (touch ? 10 : 8) + 'px;border-radius:50%;background:#fff' : 'display:none',
         pick: () => this.setState({ radio: label, status: 'Appearance: ' + label }) })),
       segWrap: 'display:inline-flex;align-self:flex-start;gap:0;padding:2px;border-radius:' + cap / 2 + 'px;background:' + t.fill2,
-      segs: ['List', 'Grid', 'Columns'].map((label) => ({ label, checked: st.seg === label ? 'true' : 'false',
+      segKey: arrows(VIEWS, st.seg, (id) => this.setState({ seg: id, status: 'View: ' + id }), 'cc-seg-'),
+      segs: VIEWS.map((label) => ({ label, id: 'cc-seg-' + label, tab: st.seg === label ? '0' : '-1', checked: st.seg === label ? 'true' : 'false',
         style: 'height:' + item + 'px;padding:0 ' + (touch ? 18 : 13) + 'px;border-radius:' + item / 2 + 'px;font-size:' + reg[2] + 'px;font-weight:500;' + (st.seg === label ? 'background:' + PRIMARY + ';color:#fff' : 'background:transparent;color:' + t.text),
         pick: () => this.setState({ seg: label, status: 'View: ' + label }) })),
       stepWrap: 'display:inline-flex;align-items:center;border-radius:' + reg[1] / 4 + 'px;background:' + t.fill2 + ';height:' + reg[1] + 'px',

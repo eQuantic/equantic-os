@@ -47,6 +47,8 @@ const seen = new Set();
 assert(seen.size >= 6 && [...seen].every((col) => ratio(col, '#ffffff') >= 3), 'names spread over the palette (' + seen.size + ' colours), and every colour holds 3 : 1');
 av().setFallback({ target: { value: 'Zed' } });
 assert(av().fallbackParts.find((q) => q.isText).text === 'Z', 'another name, another letter');
+av().setFallback({ target: { value: '𝔸lpha' } });
+assert(av().fallbackParts.find((q) => q.isText).text === '𝔸', 'a letter outside the BMP stays whole');
 
 // Symbols and cursors
 const S = new Function('DCLogic', load('IconsSymbols.dc.html') + '\nreturn Component;')(DCLogic);

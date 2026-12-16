@@ -95,5 +95,30 @@ assert(v().empty && v().emptyTitle === 'Nothing shared yet' && v().emptyButton =
 v().tabs[0].pick();
 v().sims.find((s) => s.label === 'Empty the folder').press();
 assert(v().empty && v().emptyTitle === 'This folder is empty' && v().emptyButton === 'New folder', 'an empty folder offers the one action that fills it');
+// Focus: into the menu, back to its ⋯, into the alert, back again.
+v().sims.find((x) => x.label === 'Reset').press();
+v().files[0].more();
+assert(c.lastFocus === 'cs-menu', 'opening the menu puts the focus in it');
+key('Escape');
+assert(c.lastFocus === 'cs-more-brief', 'Escape gives it back to the row’s ⋯');
+v().files[1].more(); key('End'); key('Enter');
+assert(v().dialogShown && c.lastFocus === 'cs-dlg-cancel', 'the alert takes the focus, on Cancel');
+v().dlgKey({ key: 'Escape', preventDefault: () => {} });
+assert(!v().dialogShown && c.lastFocus === 'cs-more-budget', 'and gives it back when it closes');
+// Tabs: one Tab stop, the arrows move and select.
+const tabKey = (k) => v().tabKey({ key: k, preventDefault: () => {} });
+assert(v().tabs.map((t) => t.tab).join() === '0,-1,-1', 'only the selected tab is a Tab stop');
+tabKey('ArrowLeft');
+assert(v().tabs[2].selected === 'true' && c.lastFocus === 'cs-tab-Shared', 'Left on the first tab wraps to the last, and the focus follows');
+tabKey('Home'); tabKey('ArrowRight');
+assert(v().tabs[1].selected === 'true', 'Home, then Right: Starred');
+// On Starred the menu opens by the row as it is shown.
+v().files[1].more();
+assert(v().files[1].name === 'Lisbon trip.jpg' && v().menuStyle.includes('top:160px'), 'on Starred the menu opens by its shown row');
+key('Escape');
+// Escape hides a tooltip.
+v().tipOn(); flush();
+v().tipKey({ key: 'Escape' });
+assert(!v().tipShown, 'Escape hides the tooltip');
 if (!BATCHED) require('child_process').execFileSync(process.execPath, [__filename], { env: Object.assign({}, process.env, { BATCHED: '1' }), stdio: 'inherit' });
 if (!BATCHED) console.log('ALL PASS');

@@ -138,7 +138,7 @@ class Component extends DCLogic {
       selName: a.name, selId: a.id + '.svg', selParts: parts(a), selNote: a.note,
       sizes: [16, 24, 32, 48, 64, 128].map((px) => ({ px: String(px), parts: parts(a, px <= 24) })),
       fallbackName: st.fallback, setFallback: (e) => this.setState({ fallback: e.target.value }),
-      fallbackParts: parts({ plate: fb.plate, glyph: [{ text: name[0].toUpperCase(), x: 32, y: 43, size: 30, fill: W }] }),
+      fallbackParts: parts({ plate: fb.plate, glyph: [{ text: Array.from(name)[0].toUpperCase(), x: 32, y: 43, size: 30, fill: W }] }),
       fallbackLabel: 'Generated icon for ' + name,
       fallbackNote: '“' + name + '” ships no icon: its first letter on a plate whose colour comes from its name, so it is the same every time and differs from its neighbours.',
       status: st.status
