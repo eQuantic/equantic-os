@@ -129,10 +129,16 @@ pub fn test(image: &Assembled, spec: &TestSpec) -> Result<()> {
         credentials: Vec::new(),
         qmp: (!spec.display.is_empty()).then_some(socket.as_path()),
     };
-    let display = (!spec.display.is_empty()).then(|| DisplayCheck {
-        steps: &spec.display,
-        screen: Screen::new(&socket, &image.dir().join("screen.ppm")),
-    });
+    // Each screen step leaves its picture, marked with what it checked, and a page of them.
+    let screens = image.dir().join("screens");
+    let display = match spec.display.is_empty() {
+        true => None,
+        false => Some(DisplayCheck {
+            steps: &spec.display,
+            screen: Screen::new(&socket, &image.dir().join("screen.ppm"))
+                .keeping_evidence(&screens, spec.display.len()),
+        }),
+    };
     let result = watch(
         qemu(image, &boot)?,
         &image.dir().join("boot.log"),
@@ -142,6 +148,13 @@ pub fn test(image: &Assembled, spec: &TestSpec) -> Result<()> {
         display,
     );
     let _ = std::fs::remove_file(&socket);
+    // As the person at the host finds it: from the repository, which the toolbox runs in. Only when a
+    // step wrote it: a boot that failed before its first screen step has none.
+    let index = screens.join("index.html");
+    if index.exists() {
+        let shown = std::env::current_dir().ok().and_then(|here| index.strip_prefix(here).ok().map(Path::to_path_buf));
+        println!("  screens {}", shown.unwrap_or(index).display());
+    }
     result
 }
 
