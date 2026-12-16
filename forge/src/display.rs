@@ -1,7 +1,8 @@
 //! Reads the guest's screen back from QEMU's display device and checks it,
 //! and drives the guest's pointer, through QMP.
 
-use crate::image::{Button, DisplayStep, Golden};
+use crate::evidence::{Check, Evidence, Mark};
+use crate::image::{Button, DisplayStep, Golden, PixelSpec};
 use anyhow::{Context, Result, bail};
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixStream;
@@ -22,9 +23,16 @@ const PAUSE: Duration = Duration::from_millis(500);
 pub struct Screen {
     socket: PathBuf,
     dump: PathBuf,
+    /// Where each step's picture and the page go, when they are kept.
+    evidence: Option<Evidence>,
+    /// The first and the last screenshot the current step took: the first shows a failure before a
+    /// guest that went on to power off went black, the last what a passing check passed on.
+    first: Option<Picture>,
+    last: Option<Picture>,
 }
 
 /// A screenshot: width, height and RGB bytes, row by row.
+#[derive(Clone)]
 struct Picture {
     width: usize,
     height: usize,
@@ -36,19 +44,31 @@ impl Screen {
         Screen {
             socket: socket.to_path_buf(),
             dump: dump.to_path_buf(),
+            evidence: None,
+            first: None,
+            last: None,
         }
+    }
+
+    /// Keeps a picture of each of the test's `total` steps in `dir`, marked, and a page of them.
+    pub fn keeping_evidence(mut self, dir: &Path, total: usize) -> Result<Self> {
+        self.evidence = Some(Evidence::new(dir, total)?);
+        Ok(self)
     }
 
     /// Runs one step: checks its pixels, then moves the pointer, drags and clicks.
     /// Returns what was done, for the test's output.
     pub fn step(&mut self, step: &DisplayStep) -> Result<String> {
+        self.first = None;
+        self.last = None;
         let mut done = Vec::new();
-        if !step.pixels.is_empty() {
-            done.push(self.expect(step)?);
+        let checked = self.check(step, &mut done);
+        // The picture is kept whether the step passed or not: a failure is when it is wanted most.
+        if self.evidence.is_some() {
+            let failure = checked.as_ref().err().map(|e| format!("{e:#}"));
+            self.keep(step, &done, failure.as_deref())?;
         }
-        if let Some(golden) = &step.golden {
-            done.push(self.compare(golden, step.tolerance)?);
-        }
+        checked?;
         if let Some(at) = step.pointer {
             self.move_pointer(at)?;
             done.push(format!("pointer to {},{}", at[0], at[1]));
@@ -94,6 +114,73 @@ impl Screen {
             done.push("seen".into());
         }
         Ok(done.join(", "))
+    }
+
+    /// A step's checks: its pixels, then its reference picture.
+    fn check(&mut self, step: &DisplayStep, done: &mut Vec<String>) -> Result<()> {
+        if !step.pixels.is_empty() {
+            done.push(self.expect(step)?);
+        }
+        if let Some(golden) = &step.golden {
+            done.push(self.compare(golden, step.tolerance)?);
+        }
+        Ok(())
+    }
+
+    /// Records the step's picture, marked with its checks: the screenshot a failing check first
+    /// failed on, or the one a passing check passed on, or for a step that checks nothing, one taken
+    /// now, before its pointer moves.
+    fn keep(&mut self, step: &DisplayStep, done: &[String], failure: Option<&str>) -> Result<()> {
+        let chosen = if failure.is_some() { self.first.clone().or(self.last.clone()) } else { self.last.clone() };
+        let picture = match chosen {
+            Some(picture) => picture,
+            None => match self.capture() {
+                Ok(picture) => picture,
+                // No picture to keep (QEMU already gone): the step's own result says why.
+                Err(_) => return Ok(()),
+            },
+        };
+        let mut marks = Vec::new();
+        let mut checks = Vec::new();
+        for pixel in &step.pixels {
+            let Ok((x, y)) = place(&picture, pixel) else { continue };
+            let want = parse_rgb(&pixel.rgb)?;
+            let got = picture.at(x, y);
+            let held = got.iter().zip(want).all(|(g, w)| g.abs_diff(w) <= step.tolerance);
+            marks.push(Mark::Pixel { x, y, held });
+            checks.push(Check {
+                what: format!("pixel ({x},{y})"),
+                expected: pixel.rgb.clone(),
+                found: format!("#{:02x}{:02x}{:02x}", got[0], got[1], got[2]),
+                held,
+            });
+        }
+        if let Some(golden) = &step.golden {
+            let [x, y] = golden.at.map(|v| v as usize);
+            let [w, h] = golden.size.map(|v| v as usize);
+            let differing = differing_from(&picture, golden, step.tolerance).unwrap_or(usize::MAX);
+            let held = differing == 0;
+            marks.push(Mark::Region { x, y, w, h, held });
+            checks.push(Check {
+                what: format!("{w}x{h} at {x},{y}"),
+                expected: golden.file.clone(),
+                found: match differing {
+                    0 => "the same".into(),
+                    usize::MAX => "unreadable".into(),
+                    n => format!("{n} pixels differ"),
+                },
+                held,
+            });
+        }
+        let outcome = match failure {
+            Some(why) => why.to_string(),
+            None if done.is_empty() => "seen".into(),
+            None => done.join(", "),
+        };
+        if let Some(evidence) = &mut self.evidence {
+            evidence.record(&step.wait, picture.width, picture.height, &picture.rgb, &marks, checks, &outcome, failure.is_none())?;
+        }
+        Ok(())
     }
 
     /// Moves the pointer to `at`, fractions of the screen.
@@ -190,7 +277,14 @@ impl Screen {
             bail!("screenshot path {path} cannot go into a QMP command");
         }
         self.command("screendump", &format!(r#"{{"filename":"{path}"}}"#))?;
-        parse_ppm(&std::fs::read(&self.dump).with_context(|| format!("read {path}"))?)
+        let picture = parse_ppm(&std::fs::read(&self.dump).with_context(|| format!("read {path}"))?)?;
+        if self.evidence.is_some() {
+            if self.first.is_none() {
+                self.first = Some(picture.clone());
+            }
+            self.last = Some(picture.clone());
+        }
+        Ok(picture)
     }
 
     /// One QMP command on a fresh connection. `arguments` is JSON that forge
@@ -265,22 +359,48 @@ fn read_reply(reader: &mut impl BufRead, what: &str, want: &str) -> Result<()> {
     }
 }
 
+impl Picture {
+    fn at(&self, x: usize, y: usize) -> [u8; 3] {
+        let i = (y * self.width + x) * 3;
+        [self.rgb[i], self.rgb[i + 1], self.rgb[i + 2]]
+    }
+}
+
+/// Where a checked pixel is on the screen: its fractions of the width and height, plus its offset.
+fn place(picture: &Picture, pixel: &PixelSpec) -> Result<(usize, usize)> {
+    let [fx, fy] = pixel.at;
+    if !(0.0..1.0).contains(&fx) || !(0.0..1.0).contains(&fy) {
+        bail!("pixel position {:?} must be fractions in [0, 1)", pixel.at);
+    }
+    let x = (fx * picture.width as f64) as i64 + i64::from(pixel.offset[0]);
+    let y = (fy * picture.height as f64) as i64 + i64::from(pixel.offset[1]);
+    if x < 0 || y < 0 || x >= picture.width as i64 || y >= picture.height as i64 {
+        bail!("pixel {:?} + {:?} is off the {}x{} screen", pixel.at, pixel.offset, picture.width, picture.height);
+    }
+    Ok((x as usize, y as usize))
+}
+
+/// How many pixels of `golden`'s region on `picture` differ from its reference picture by more
+/// than `tolerance` in a channel.
+fn differing_from(picture: &Picture, golden: &Golden, tolerance: u8) -> Result<usize> {
+    let [x, y] = golden.at.map(|v| v as usize);
+    let [w, h] = golden.size.map(|v| v as usize);
+    let expected = parse_ppm(&std::fs::read(&golden.file)?)?;
+    let region = crop(picture, x, y, w, h)?;
+    if (expected.width, expected.height) != (w, h) {
+        bail!("{} is not {w}x{h}", golden.file);
+    }
+    Ok((0..w * h)
+        .filter(|i| (0..3).any(|c| region.rgb[i * 3 + c].abs_diff(expected.rgb[i * 3 + c]) > tolerance))
+        .count())
+}
+
 fn mismatches(picture: &Picture, spec: &DisplayStep) -> Result<Vec<String>> {
     let mut wrong = Vec::new();
     for pixel in &spec.pixels {
         let want = parse_rgb(&pixel.rgb)?;
-        let [fx, fy] = pixel.at;
-        if !(0.0..1.0).contains(&fx) || !(0.0..1.0).contains(&fy) {
-            bail!("pixel position {:?} must be fractions in [0, 1)", pixel.at);
-        }
-        let x = (fx * picture.width as f64) as i64 + i64::from(pixel.offset[0]);
-        let y = (fy * picture.height as f64) as i64 + i64::from(pixel.offset[1]);
-        if x < 0 || y < 0 || x >= picture.width as i64 || y >= picture.height as i64 {
-            bail!("pixel {:?} + {:?} is off the {}x{} screen", pixel.at, pixel.offset, picture.width, picture.height);
-        }
-        let (x, y) = (x as usize, y as usize);
-        let i = (y * picture.width + x) * 3;
-        let got = [picture.rgb[i], picture.rgb[i + 1], picture.rgb[i + 2]];
+        let (x, y) = place(picture, pixel)?;
+        let got = picture.at(x, y);
         if got.iter().zip(want).any(|(g, w)| g.abs_diff(w) > spec.tolerance) {
             wrong.push(format!(
                 "({x},{y}) is #{:02x}{:02x}{:02x}, expected {}",

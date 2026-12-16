@@ -129,10 +129,16 @@ pub fn test(image: &Assembled, spec: &TestSpec) -> Result<()> {
         credentials: Vec::new(),
         qmp: (!spec.display.is_empty()).then_some(socket.as_path()),
     };
-    let display = (!spec.display.is_empty()).then(|| DisplayCheck {
-        steps: &spec.display,
-        screen: Screen::new(&socket, &image.dir().join("screen.ppm")),
-    });
+    // Each screen step leaves its picture, marked with what it checked, and a page of them.
+    let screens = image.dir().join("screens");
+    let display = match spec.display.is_empty() {
+        true => None,
+        false => Some(DisplayCheck {
+            steps: &spec.display,
+            screen: Screen::new(&socket, &image.dir().join("screen.ppm"))
+                .keeping_evidence(&screens, spec.display.len())?,
+        }),
+    };
     let result = watch(
         qemu(image, &boot)?,
         &image.dir().join("boot.log"),
@@ -142,6 +148,9 @@ pub fn test(image: &Assembled, spec: &TestSpec) -> Result<()> {
         display,
     );
     let _ = std::fs::remove_file(&socket);
+    if !spec.display.is_empty() {
+        println!("  screens {}", screens.join("index.html").display());
+    }
     result
 }
 

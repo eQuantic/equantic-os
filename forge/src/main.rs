@@ -6,6 +6,7 @@
 mod boot;
 mod build;
 mod display;
+mod evidence;
 mod image;
 mod keys;
 mod recipe;
