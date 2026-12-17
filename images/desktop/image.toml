@@ -40,88 +40,134 @@ cmdline = "equanticos.test=1"
 # three windows, each asking for the compositor's frame and each on top of the
 # one before, centred with their bars: the software client's 640x400 green
 # one, the dma-buf client's 480x300 lime one and the GL client's 320x200 blue
-# one. The test reads them and their bars back from the screen, drags the GL
-# window by its bar, clicks it (the click must reach the GL client), closes
-# the dma-buf window through its close control, maximises the software window
-# and restores it with a double-click on its bar. The screen is 1280x800, with
-# the 28 px top bar across its top; windows are centred in the area below it.
-# A window's geometry is its content's, and its 32 px bar sits above it. A
-# framed window has 12 px corners and casts a shadow, deeper when it is active;
-# the test reads both where a single window leaves the desktop plain around it.
-# It is resized from its grips: the software window's right side, then its
-# top-left corner, each out and back.
+# one. The test reads them and their bars back from the screen, switches
+# between the dma-buf and GL apps from the dock, drags the GL window by its bar,
+# clicks it (the click must reach the GL client), closes the dma-buf window
+# through its close control, minimises the software window and brings it back
+# from the dock, maximises it and restores it with a double-click on its bar.
+# The screen is 1280x800, with the 28 px top bar across its top and the dock
+# along its bottom: its 72 px bar 14 px above the bottom edge, and the 14 px
+# above it reserved too, so windows are centred in the work area from y=28 to
+# y=700. A window's geometry is its content's, and its 32 px bar sits above it.
+# A framed window has 12 px corners and casts a shadow, deeper when it is
+# active; the test reads both where a single window leaves the desktop plain
+# around it. It is resized from its grips: the software window's right side,
+# then its top-left corner, each out and back.
 
 [[test.display]]
 wait = "socket=wayland-0 renderer=gles:llvmpipe"
 
 # The label on the desktop, in Inter: the font system must have chosen Inter, and the region around
-# the label must match the reference picture, so another string, size or face fails.
+# the label must match the reference picture, so another string, size or face fails. llvmpipe draws
+# one of its edge pixels a step apart from run to run: a tolerance of 1 holds that and nothing more.
 [[test.display]]
 wait = 'EQUANTICOS_TEXT label="eQuanticOS" font=Inter '
 golden = { at = [16, 740], size = [176, 48], file = "images/desktop/golden/label.ppm" }
+tolerance = 1
 
 # The pointer starts in the top bar's corner: it moves out of the way first.
 [[test.display]]
-wait = "EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,230,640x400 buffer=shm decoration=server"
+wait = "EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,180,640x400 buffer=shm decoration=server"
 pointer = [0.05, 0.5]
 
 [[test.display]]
-wait = "EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,280,480x300 buffer=dmabuf decoration=server"
+wait = "EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,230,480x300 buffer=dmabuf decoration=server"
 
 # The GL window is active (it has the keyboard): the top bar names it, from its
 # desktop entry, and its controls are red, amber and green. The software window's bar, inactive, has neutral ones and its
 # title at half opacity. Both bars are held to reference pictures, with the
 # pointer on the desktop, away from both.
 [[test.display]]
-wait = "EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,330,320x200 "
+wait = "EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,280,320x200 "
 pixels = [
     { at = [0.05, 0.05], rgb = "#0f2540" },  # the desktop
     { at = [0.95, 0.95], rgb = "#0f2540" },
     { at = [0.5, 0.0175], rgb = "#232838" }, # the top bar, where nothing is drawn
-    { at = [0.28, 0.30], rgb = "#80b85c" },  # the software window, outermost
-    { at = [0.72, 0.72], rgb = "#80b85c" },
-    { at = [0.32, 0.36], rgb = "#acf27f" },  # the dma-buf window, between, where the
-    { at = [0.68, 0.36], rgb = "#acf27f" },  # GL window's shadow is under one step
-    { at = [0.40, 0.45], rgb = "#1f6fd1" },  # the GL window, drawn with OpenGL ES
-    { at = [0.60, 0.60], rgb = "#1f6fd1" },
+    { at = [0.28, 0.2375], rgb = "#80b85c" },  # the software window, outermost
+    { at = [0.72, 0.6575], rgb = "#80b85c" },
+    { at = [0.32, 0.2975], rgb = "#acf27f" },  # the dma-buf window, between, where the
+    { at = [0.68, 0.2975], rgb = "#acf27f" },  # GL window's shadow is under one step
+    { at = [0.40, 0.3875], rgb = "#1f6fd1" },  # the GL window, drawn with OpenGL ES
+    { at = [0.60, 0.5375], rgb = "#1f6fd1" },
 ]
-golden = { at = [319, 198], size = [642, 32], file = "images/desktop/golden/bar-inactive.ppm" }
+golden = { at = [319, 148], size = [642, 32], file = "images/desktop/golden/bar-inactive.ppm" }
 
 # The top bar's left part: the symbol and the active app's name. Beside the
 # software window, which is not active, its shadow is e1's: the desktop dimmed
 # as eqos-chrome's elevation model gives it (the_desktop_test_reads_these_shadows),
 # and nothing else's reaches there. Then a small move of the pointer, on the
-# desktop, for the next step to wait on.
+# desktop, out of the way of the dock.
 [[test.display]]
 wait = 'EQUANTICOS_TOPBAR app="GL Probe" '
 golden = { at = [0, 0], size = [240, 28], file = "images/desktop/golden/top-bar.ppm" }
 pixels = [
-    { at = [0.0, 0.0], offset = [309, 430], rgb = "#0d2139" },  # 10 px left of the window
+    { at = [0.0, 0.0], offset = [309, 380], rgb = "#0d2139" },  # 10 px left of the window
 ]
 tolerance = 2
 pointer = [0.05, 0.55]
 
+# The dock holds the three apps, in the order they opened, each named by its
+# desktop entry: 3 tiles make it 196 px wide, centred, from x=542, its top at
+# y=714. Under each tile, the running dot: 80 % of #eef1f8 over the dock's
+# #232838. Then the pointer rests on the dma-buf app's tile, the middle one,
+# low in its target, so that the arrow falls below the picture held next.
+[[test.display]]
+wait = 'EQUANTICOS_DOCK apps="Software Probe, DMA-BUF Probe, GL Probe"'
+golden = { at = [542, 714], size = [196, 72], file = "images/desktop/golden/dock.ppm" }
+pixels = [
+    { at = [0.0, 0.0], offset = [578, 781], rgb = "#c5c9d2" },
+    { at = [0.0, 0.0], offset = [640, 781], rgb = "#c5c9d2" },
+    { at = [0.0, 0.0], offset = [702, 781], rgb = "#c5c9d2" },
+    { at = [0.0, 0.0], offset = [640, 720], rgb = "#232838" },  # above the tile at rest
+]
+tolerance = 2
+pointer = [0.5, 0.98]
+
+# The tile under the pointer has risen 6 px, its dot with it, and its name
+# shows above it in a label. A click brings the app's window forward.
+[[test.display]]
+wait = "EQUANTICOS_POINTER x=640 y=784"
+golden = { at = [542, 672], size = [196, 110], file = "images/desktop/golden/dock-hover.ppm" }
+click = "left"
+
+# The dma-buf window is in front, over the GL one, and has the keyboard. Then
+# the GL app's tile, the last, brings the GL window back.
+[[test.display]]
+wait = 'EQUANTICOS_TOPBAR app="DMA-BUF Probe" '
+pixels = [
+    { at = [0.5, 0.475], rgb = "#acf27f" },  # where the GL window is, under it
+]
+pointer = [0.5484375, 0.9375]
+click = "left"
+
+[[test.display]]
+wait = 'EQUANTICOS_TOPBAR app="GL Probe" '
+pixels = [
+    { at = [0.5, 0.475], rgb = "#1f6fd1" },
+]
+pointer = [0.05, 0.5]
+
 # Then drag the GL window by its bar, clear of the controls, by (192, 100).
 [[test.display]]
-wait = "EQUANTICOS_POINTER"
-golden = { at = [479, 298], size = [322, 32], file = "images/desktop/golden/bar-active.ppm" }
-pointer = [0.6, 0.3925]
-drag_to = [0.75, 0.5175]
+wait = "EQUANTICOS_POINTER x=64 y=400"
+golden = { at = [479, 248], size = [322, 32], file = "images/desktop/golden/bar-active.ppm" }
+pointer = [0.6, 0.33]
+drag_to = [0.75, 0.455]
 
 [[test.display]]
-wait = "EQUANTICOS_WINDOW_MOVED app_id=eqos-probe-gl geometry=672,430,320x200"
+wait = "EQUANTICOS_WINDOW_MOVED app_id=eqos-probe-gl geometry=672,380,320x200"
 pixels = [
-    { at = [0.6, 0.6], rgb = "#1f6fd1" },     # the GL window, in its new place
-    { at = [0.40, 0.45], rgb = "#acf27f" },   # where it was: the dma-buf window
-    { at = [0.6, 0.3925], rgb = "#acf27f" },  # where its bar was
+    { at = [0.6, 0.5375], rgb = "#1f6fd1" },  # the GL window, in its new place
+    { at = [0.40, 0.3875], rgb = "#acf27f" }, # where it was: the dma-buf window
+    { at = [0.6, 0.33], rgb = "#acf27f" },    # where its bar was
 ]
-pointer = [0.65, 0.65]
+pointer = [0.65, 0.5875]
 
 [[test.display]]
-wait = "EQUANTICOS_POINTER"
+wait = "EQUANTICOS_POINTER x=832 y=470"
 pixels = [
-    { at = [0.65, 0.65], offset = [2, 6], rgb = "#ffffff" },  # inside the arrow
-    { at = [0.65, 0.65], offset = [-4, 6], rgb = "#1f6fd1" }, # beside it: the GL window
+    { at = [0.65, 0.5875], offset = [2, 6], rgb = "#ffffff" },  # inside the arrow
+    { at = [0.65, 0.5875], offset = [-4, 6], rgb = "#1f6fd1" }, # beside it: the GL window
 ]
 click = "left"
 
@@ -130,76 +176,104 @@ click = "left"
 [[test.display]]
 wait = "EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-gl"
 pixels = [
-    { at = [0.65, 0.65], rgb = "#acf27f" },  # the dma-buf window, where the GL one was
+    { at = [0.65, 0.5875], rgb = "#acf27f" },  # the dma-buf window, where the GL one was
 ]
-pointer = [0.327, 0.33]
+pointer = [0.327, 0.2675]
 click = "left"
 
-# The software window is left, active, at 320,230, 640x400; its frame is
-# 319,198, 642x433. The pointer rests 3 px out of its right side, in the side's
+# The software window is left, active, at 320,180, 640x400; its frame is
+# 319,148, 642x433. The pointer rests 3 px out of its right side, in the side's
 # band: the band lights up as a 2 px accent-300 line along the frame, and the
 # pointer is the double-headed ↔, white along its shaft beside the hotspot.
 [[test.display]]
 wait = "EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-dmabuf"
 pixels = [
-    { at = [0.34, 0.37], rgb = "#80b85c" },  # the software window, where the dma-buf one was
-    { at = [0.66, 0.66], rgb = "#80b85c" },
+    { at = [0.34, 0.3075], rgb = "#80b85c" },  # the software window, where the dma-buf one was
+    { at = [0.66, 0.5975], rgb = "#80b85c" },
 ]
-pointer = [0.753125, 0.5375]
+pointer = [0.753125, 0.475]
 
 [[test.display]]
-wait = "EQUANTICOS_POINTER x=964 y=430"
+wait = "EQUANTICOS_POINTER x=964 y=380"
 pixels = [
-    { at = [0.0, 0.0], offset = [961, 445], rgb = "#66a9ea" },  # the lit side
-    { at = [0.0, 0.0], offset = [961, 300], rgb = "#66a9ea" },
-    { at = [0.0, 0.0], offset = [958, 430], rgb = "#ffffff" },  # the ↔ pointer's shaft
+    { at = [0.0, 0.0], offset = [961, 395], rgb = "#66a9ea" },  # the lit side
+    { at = [0.0, 0.0], offset = [961, 250], rgb = "#66a9ea" },
+    { at = [0.0, 0.0], offset = [958, 380], rgb = "#ffffff" },  # the ↔ pointer's shaft
 ]
 # Drag the right side out by 100 px.
-pointer = [0.753125, 0.5375]
-drag_to = [0.83125, 0.5375]
+pointer = [0.753125, 0.475]
+drag_to = [0.83125, 0.475]
 
 # The window grows to the right, its left side where it was; then back.
 [[test.display]]
-wait = "EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,230,740x400"
+wait = "EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,180,740x400"
 pixels = [
-    { at = [0.0, 0.0], offset = [1050, 430], rgb = "#80b85c" },  # the content, drawn wider
-    { at = [0.0, 0.0], offset = [330, 430], rgb = "#80b85c" },
+    { at = [0.0, 0.0], offset = [1050, 380], rgb = "#80b85c" },  # the content, drawn wider
+    { at = [0.0, 0.0], offset = [330, 380], rgb = "#80b85c" },
 ]
-pointer = [0.83125, 0.5375]
-drag_to = [0.753125, 0.5375]
+pointer = [0.83125, 0.475]
+drag_to = [0.753125, 0.475]
 
 # Then the top-left corner, out by (-50, -30): the window grows up and to the
 # left, its right and bottom sides where they were; then back.
 [[test.display]]
-wait = "EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,230,640x400"
-pointer = [0.246875, 0.24375]
-drag_to = [0.2078125, 0.20625]
+wait = "EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,180,640x400"
+pointer = [0.246875, 0.18125]
+drag_to = [0.2078125, 0.14375]
 
 [[test.display]]
-wait = "EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=270,200,690x430"
+wait = "EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=270,150,690x430"
 pixels = [
-    { at = [0.0, 0.0], offset = [275, 300], rgb = "#80b85c" },   # the content, reaching left
-    { at = [0.0, 0.0], offset = [955, 625], rgb = "#80b85c" },   # its bottom-right, unmoved
+    { at = [0.0, 0.0], offset = [275, 250], rgb = "#80b85c" },   # the content, reaching left
+    { at = [0.0, 0.0], offset = [955, 575], rgb = "#80b85c" },   # its bottom-right, unmoved
 ]
-pointer = [0.2078125, 0.20625]
-drag_to = [0.246875, 0.24375]
+pointer = [0.2078125, 0.14375]
+drag_to = [0.246875, 0.18125]
 
-# Back at 320,230, 640x400: maximise it through its maximise control.
+# Back at 320,180, 640x400: minimise it through its minimise control, the
+# middle one, 37 px in from its bar's left.
 [[test.display]]
-wait = "EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,230,640x400"
-pointer = [0.3023, 0.2675]
+wait = "EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,180,640x400"
+pointer = [0.28359375, 0.205]
 click = "left"
 
-# Maximised: the content fills the screen below the top bar and its own bar,
-# out to its corners, which are square. A double-click on its bar restores it.
+# Minimised: the desktop is plain where it was, and its app keeps its tile, the
+# only one, with its dot: the dock 72 px wide from x=604. A click on the tile
+# brings the window back.
 [[test.display]]
-wait = "EQUANTICOS_WINDOW_MAXIMISED app_id=eqos-probe-client geometry=0,60,1280x740"
+wait = "EQUANTICOS_WINDOW_MINIMISED app_id=eqos-probe-client geometry=320,180,640x400"
+pixels = [
+    { at = [0.5, 0.4], rgb = "#0f2540" },
+    { at = [0.28, 0.2375], rgb = "#0f2540" },
+]
+golden = { at = [604, 714], size = [72, 72], file = "images/desktop/golden/dock-minimised.ppm" }
+pointer = [0.5, 0.9375]
+click = "left"
+
+# Back where it was: maximise it through its maximise control.
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_UNMINIMISED app_id=eqos-probe-client geometry=320,180,640x400"
+pixels = [
+    { at = [0.5, 0.4], rgb = "#80b85c" },
+    { at = [0.28, 0.2375], rgb = "#80b85c" },
+]
+pointer = [0.3023, 0.205]
+click = "left"
+
+# Maximised: the content fills the work area below the top bar and its own
+# bar, down to 14 px above the dock's top, out to its corners, which are
+# square; its edge is the line under it. A double-click on its bar restores it.
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_MAXIMISED app_id=eqos-probe-client geometry=0,60,1280x640"
 pixels = [
     { at = [0.05, 0.10], rgb = "#80b85c" },
-    { at = [0.95, 0.95], rgb = "#80b85c" },
-    { at = [0.0, 0.0], offset = [0, 799], rgb = "#80b85c" },     # the bottom corners
-    { at = [0.0, 0.0], offset = [1279, 799], rgb = "#80b85c" },
+    { at = [0.95, 0.85], rgb = "#80b85c" },
+    { at = [0.0, 0.0], offset = [0, 699], rgb = "#80b85c" },     # the bottom corners
+    { at = [0.0, 0.0], offset = [1279, 699], rgb = "#80b85c" },
+    { at = [0.0, 0.0], offset = [0, 700], rgb = "#35475e" },     # its 1 px edge, white at 16 %
+    { at = [0.0, 0.0], offset = [0, 701], rgb = "#0f2540" },     # and below it, the desktop
 ]
+tolerance = 2
 # A maximised window has no grips: at its right edge (the pointer stops at
 # x=1279, inside where the band would be) the pointer stays the arrow, which
 # draws nothing left of its hotspot, where a ↔ would be white.
@@ -215,29 +289,29 @@ click = "left"
 clicks = 2
 
 # Restored, the software window is the only one, and active. Its shape's
-# rectangle is 319,198, 642x433. Its corners are cut: the top ones by its bar,
+# rectangle is 319,148, 642x433. Its corners are cut: the top ones by its bar,
 # the bottom ones through the edge and into the content, which keeps every pixel
 # inside the curve. Its shadow is e2's, deeper than e1's beside it, falls down,
 # and is not drawn under the bar. The values are eqos-chrome's elevation model's
 # (the_desktop_test_reads_these_shadows); the bottom-left corner, with its edge
 # and its shadow, is held to a reference picture.
 [[test.display]]
-wait = "EQUANTICOS_WINDOW_RESTORED app_id=eqos-probe-client geometry=320,230,640x400"
+wait = "EQUANTICOS_WINDOW_RESTORED app_id=eqos-probe-client geometry=320,180,640x400"
 pixels = [
     { at = [0.05, 0.05], rgb = "#0f2540" },
     { at = [0.95, 0.95], rgb = "#0f2540" },
-    { at = [0.28, 0.30], rgb = "#80b85c" },
-    { at = [0.0, 0.0], offset = [309, 430], rgb = "#0c1d31" },   # 10 px left: e2
-    { at = [0.0, 0.0], offset = [640, 660], rgb = "#0a192b" },   # 29 px below
-    { at = [0.0, 0.0], offset = [319, 198], rgb = "#0e233d" },   # the corners, cut:
-    { at = [0.0, 0.0], offset = [319, 630], rgb = "#0c1d32" },   # the desktop under
-    { at = [0.0, 0.0], offset = [960, 630], rgb = "#0c1d32" },   # the shadow
-    { at = [0.0, 0.0], offset = [320, 629], rgb = "#0c1c31" },   # the content's own corner
-    { at = [0.0, 0.0], offset = [959, 629], rgb = "#0c1c31" },
-    { at = [0.0, 0.0], offset = [324, 625], rgb = "#80b85c" },   # inside the curve
-    { at = [0.0, 0.0], offset = [320, 230], rgb = "#80b85c" },   # the content's top corners
-    { at = [0.0, 0.0], offset = [959, 230], rgb = "#80b85c" },
-    { at = [0.0, 0.0], offset = [900, 214], rgb = "#131b2b" },   # the bar, over no shadow
+    { at = [0.28, 0.2375], rgb = "#80b85c" },
+    { at = [0.0, 0.0], offset = [309, 380], rgb = "#0c1d31" },   # 10 px left: e2
+    { at = [0.0, 0.0], offset = [640, 610], rgb = "#0a192b" },   # 29 px below
+    { at = [0.0, 0.0], offset = [319, 148], rgb = "#0e233d" },   # the corners, cut:
+    { at = [0.0, 0.0], offset = [319, 580], rgb = "#0c1d32" },   # the desktop under
+    { at = [0.0, 0.0], offset = [960, 580], rgb = "#0c1d32" },   # the shadow
+    { at = [0.0, 0.0], offset = [320, 579], rgb = "#0c1c31" },   # the content's own corner
+    { at = [0.0, 0.0], offset = [959, 579], rgb = "#0c1c31" },
+    { at = [0.0, 0.0], offset = [324, 575], rgb = "#80b85c" },   # inside the curve
+    { at = [0.0, 0.0], offset = [320, 180], rgb = "#80b85c" },   # the content's top corners
+    { at = [0.0, 0.0], offset = [959, 180], rgb = "#80b85c" },
+    { at = [0.0, 0.0], offset = [900, 164], rgb = "#131b2b" },   # the bar, over no shadow
 ]
 tolerance = 2
-golden = { at = [289, 600], size = [64, 64], file = "images/desktop/golden/corner.ppm" }
+golden = { at = [289, 550], size = [64, 64], file = "images/desktop/golden/corner.ppm" }

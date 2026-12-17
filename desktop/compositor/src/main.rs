@@ -4,7 +4,9 @@
 //! the seat through libseat, and shows Wayland clients' windows, drawn with
 //! OpenGL ES through Mesa's EGL and GBM.
 
+mod apps;
 mod cursor;
+mod dock;
 mod frame;
 mod grabs;
 mod handlers;

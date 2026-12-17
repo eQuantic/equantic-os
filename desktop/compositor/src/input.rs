@@ -3,7 +3,7 @@
 
 use crate::{
     frame,
-    grabs::{Move, Press, Resize},
+    grabs::{DockPress, Move, Press, Resize},
     state::{Hit, State},
 };
 use smithay::{
@@ -119,13 +119,22 @@ impl State {
 
     /// A press raises the window under the pointer and gives it the keyboard, and a press on the
     /// desktop takes the keyboard from every window. On a bar, it presses a control, starts a drag,
-    /// or, the second of a double-click, maximises or restores the window.
+    /// or, the second of a double-click, maximises or restores the window. On the dock, it presses a
+    /// tile.
     fn press(&mut self, pointer: &PointerHandle<State>, button: u32, time: u32, serial: Serial) {
         let location = pointer.current_location();
         match self.hit(location) {
             Some(Hit::Client(window, ..)) => self.focus_window(Some(&window), serial),
             // The top bar keeps the keyboard where it is: its menus act on the active app.
             Some(Hit::TopBar) => {}
+            // So does the dock, until a tile acts on release (DockPress). It answers the left button.
+            Some(Hit::Dock(tile)) => {
+                let Some(key) = tile.and_then(|i| self.dock_app(i)).filter(|_| button == BTN_LEFT) else { return };
+                self.dock_pressed = Some(key.clone());
+                self.request_redraw();
+                let start = GrabStartData { focus: None, button, location };
+                pointer.set_grab(self, DockPress { start, key }, serial, Focus::Clear);
+            }
             None => self.focus_window(None, serial),
             // A grip resizes the window it frames, raised and given the keyboard first.
             Some(Hit::Grip(window, edges)) => {
@@ -144,12 +153,10 @@ impl State {
                 let Some(surface) = window.toplevel().map(|t| t.wl_surface().clone()) else { return };
                 let start = GrabStartData { focus: None, button, location };
                 match control {
-                    Some(control) if control.enabled() => {
+                    Some(control) => {
                         self.pressed = Some((surface, control));
                         pointer.set_grab(self, Press { start, window, control }, serial, Focus::Clear);
                     }
-                    // A control the window cannot use does nothing.
-                    Some(_) => {}
                     None if self.double_click(&window, time, location) => self.toggle_maximise(&window),
                     // A maximised window stays where it is: a double-click or its control restores it.
                     None if window.toplevel().is_some_and(frame::maximised) => {}
