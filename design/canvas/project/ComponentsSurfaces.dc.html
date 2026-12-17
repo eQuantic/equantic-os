@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Components · surfaces</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0}
+.b{height:32px;padding:0 14px;border:0;border-radius:8px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;background:rgba(255,255,255,.12);color:#eef1f8;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.b.p{background:#1F6FD1;color:#fff}.b.d{background:#C8322B;color:#fff}
+.ib{width:32px;height:32px;border:0;border-radius:8px;background:rgba(255,255,255,.08);color:#eef1f8;cursor:pointer;font-size:14px}
+.tab{height:32px;padding:0 4px;border:0;background:transparent;color:#a4acc0;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;border-bottom:2px solid transparent}
+.mi{display:flex;align-items:center;gap:10px;height:28px;padding:0 10px;border-radius:8px;font-size:13px;cursor:pointer}
+.sim{height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(255,255,255,.14);background:#141a2c;color:#eef1f8;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.b:focus-visible,.ib:focus-visible,.tab:focus-visible,.sim:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
+.t{width:100%;border-collapse:separate;border-spacing:0;border-radius:10px;overflow:clip;font-size:12px;line-height:17px;border:1px solid rgba(255,255,255,.10)}
+.t th,.t td{text-align:left;vertical-align:top;padding:6px 10px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t tr:last-child th,.t tr:last-child td{border-bottom:0}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1120px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Components · surfaces</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Open the menu with ⋯ on a row and drive it with the keyboard, rest on a toolbar button for its tooltip, delete a file and undo it, empty the list. The spec on the right follows what you open.</p>
+  </div>
+
+  <div style="display:flex;gap:18px">
+    <div style="position:relative;flex:1;min-width:0;height:760px;border-radius:16px;overflow:hidden;background:#0b1020">
+      <div aria-hidden="true" style="position:absolute;left:-60px;top:160px;width:520px;height:480px;border-radius:50%;background:#1F6FD1;filter:blur(110px);opacity:.35"></div>
+      <section aria-label="Acervo, Documents" style="position:absolute;left:24px;top:24px;right:24px;bottom:24px;border-radius:18px;background:#141A2C;border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 90px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden">
+        <div style="height:52px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px">
+          <div style="display:flex;gap:9px" aria-hidden="true"><span style="width:13px;height:13px;border-radius:4px;background:#FF5A52"></span><span style="width:13px;height:13px;border-radius:4px;background:#F5B83D"></span><span style="width:13px;height:13px;border-radius:4px;background:#2FBF5B"></span></div>
+          <strong style="font-size:13px;margin-left:8px">Documents</strong><span style="flex:1"></span>
+          <span style="position:relative"><button class="ib" aria-label="New folder" aria-describedby="{{tipId}}" onKeyDown="{{tipKey}}" onMouseEnter="{{tipOn}}" onMouseLeave="{{tipOff}}" onFocus="{{tipOn}}" onBlur="{{tipOff}}" onClick="{{newFolder}}">＋</button>
+            <sc-if value="{{tipShown}}" hint-placeholder-val="{{ false }}"><span id="tip-new" role="tooltip" style="position:absolute;top:38px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:5px 9px;border-radius:7px;background:rgba(238,241,248,.96);color:#0E1324;font-size:12px;font-weight:500;z-index:6">New folder <span class="mono" style="color:#4A5168">Ctrl Shift N</span></span></sc-if></span>
+          <span style="position:relative"><button class="ib" aria-label="About this folder" aria-expanded="{{popStr}}" onClick="{{togglePop}}">i</button>
+            <sc-if value="{{popShown}}" hint-placeholder-val="{{ false }}"><div role="dialog" aria-label="About Documents" style="position:absolute;top:42px;right:-8px;width:240px;padding:14px;border-radius:14px;background:rgba(28,34,54,.97);border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 32px rgba(0,0,0,.45);z-index:6;display:flex;flex-direction:column;gap:6px;font-size:12.5px"><strong style="font-size:13.5px">Documents</strong><span style="color:#c9d0e2">{{popText}}</span><span class="mono" style="color:#a4acc0">~/Documents</span></div></sc-if></span>
+        </div>
+        <div role="tablist" aria-label="Show" onKeyDown="{{tabKey}}" style="flex:none;display:flex;gap:18px;padding:0 18px;border-bottom:1px solid rgba(255,255,255,.08)"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button class="tab" role="tab" id="{{t.id}}" tabindex="{{t.tab}}" aria-controls="cs-files" aria-selected="{{t.selected}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for></div>
+        <sc-if value="{{offline}}" hint-placeholder-val="{{ false }}"><div role="status" style="flex:none;margin:10px 14px 0;padding:9px 12px;border-radius:10px;background:rgba(245,184,61,.10);border:1px solid rgba(245,184,61,.45);font-size:12.5px;display:flex;align-items:center;gap:10px"><span style="flex:1">You are offline. Shared folders show what was last synced.</span><button class="b" onClick="{{retry}}" style="height:26px">Try again</button></div></sc-if>
+        <div role="listbox" id="cs-files" tabindex="-1" aria-label="Files" aria-multiselectable="true" style="flex:1;min-height:0;overflow:auto;padding:8px 10px">
+          <sc-for list="{{files}}" as="f" hint-placeholder-count="5">
+            <div role="option" aria-selected="{{f.selected}}" style="{{f.style}}">
+              <button style="flex:1;display:flex;align-items:center;gap:10px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:left;padding:0" onClick="{{f.select}}"><span aria-hidden="true" style="{{f.icon}}"></span><span style="flex:1">{{f.name}}</span><span class="mono" style="color:#a4acc0">{{f.meta}}</span></button>
+              <button class="ib" id="{{f.moreId}}" aria-label="{{f.moreLabel}}" aria-haspopup="menu" aria-expanded="{{f.menuOpen}}" onClick="{{f.more}}" style="width:28px;height:28px;background:transparent">⋯</button>
+            </div>
+          </sc-for>
+          <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center"><span aria-hidden="true" style="width:56px;height:44px;border-radius:10px;border:2px solid rgba(255,255,255,.2)"></span><strong style="font-size:15px">{{emptyTitle}}</strong><span style="font-size:12.5px;color:#a4acc0;max-width:280px">{{emptyText}}</span><button class="b" onClick="{{emptyAct}}">{{emptyButton}}</button></div></sc-if>
+        </div>
+
+        <sc-if value="{{menuShown}}" hint-placeholder-val="{{ false }}">
+          <div aria-hidden="true" onClick="{{closeMenu}}" style="position:absolute;inset:0;z-index:6"></div>
+          <div role="menu" tabindex="-1" id="cs-menu" aria-label="{{menuLabel}}" aria-activedescendant="{{activeId}}" onKeyDown="{{menuKey}}" style="{{menuStyle}}">
+            <sc-for list="{{menu}}" as="m" hint-placeholder-count="9">
+              <sc-if value="{{m.sep}}" hint-placeholder-val="{{ false }}"><div role="separator" style="height:1px;margin:4px 8px;background:rgba(255,255,255,.12)"></div></sc-if>
+              <sc-if value="{{m.item}}" hint-placeholder-val="{{ true }}"><div role="{{m.role}}" id="{{m.id}}" aria-checked="{{m.checked}}" aria-disabled="{{m.disabled}}" aria-haspopup="{{m.popup}}" aria-expanded="{{m.expanded}}" class="mi" onClick="{{m.act}}" onMouseEnter="{{m.hover}}" style="{{m.style}}"><span style="width:14px;text-align:center">{{m.mark}}</span><span style="flex:1">{{m.label}}</span><span class="mono" style="{{m.keyStyle}}">{{m.keys}}</span></div></sc-if>
+            </sc-for>
+          </div>
+          <sc-if value="{{subShown}}" hint-placeholder-val="{{ false }}">
+            <div role="menu" aria-label="Open with" style="{{subStyle}}"><sc-for list="{{sub}}" as="m" hint-placeholder-count="3"><div role="menuitem" id="{{m.id}}" class="mi" onClick="{{m.act}}" onMouseEnter="{{m.hover}}" style="{{m.style}}"><span style="width:14px"></span><span style="flex:1">{{m.label}}</span></div></sc-for></div>
+          </sc-if>
+        </sc-if>
+
+        <sc-if value="{{dialogShown}}" hint-placeholder-val="{{ false }}">
+          <div aria-hidden="true" style="position:absolute;inset:0;background:rgba(4,7,16,.5)"></div>
+          <div role="alertdialog" aria-modal="true" aria-labelledby="cs-dlg-t" aria-describedby="cs-dlg-d" onKeyDown="{{dlgKey}}" style="position:absolute;left:50%;top:150px;transform:translateX(-50%);width:400px;padding:20px 22px;border-radius:18px;background:#1a2036;border:1px solid rgba(255,255,255,.18);box-shadow:0 40px 90px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:10px;box-sizing:border-box">
+            <strong id="cs-dlg-t" style="font-size:16px">{{dlgTitle}}</strong>
+            <span id="cs-dlg-d" style="font-size:13px;line-height:19px;color:#c9d0e2">{{dlgText}}</span>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:4px"><button class="b" id="cs-dlg-cancel" onClick="{{dlgCancel}}">Cancel</button><button class="b d" id="cs-dlg-delete" onClick="{{dlgDelete}}">Delete for ever</button></div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{toastShown}}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 10px 10px 16px;border-radius:16px;background:rgba(238,241,248,.96);color:#0E1324;font-size:13px;box-shadow:0 12px 32px rgba(0,0,0,.45)">
+            <span>{{toast}}</span><button class="b" onClick="{{undo}}" style="height:28px;background:rgba(14,19,36,.08);color:#0050A0">Undo</button><span class="mono" style="color:#4A5168">{{toastLeft}}</span>
+          </div>
+        </sc-if>
+      </section>
+    </div>
+
+    <aside aria-label="Spec" style="width:400px;flex:none;border-radius:16px;background:#141a2c;border:1px solid rgba(255,255,255,.08);padding:18px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;align-self:flex-start">
+      <strong style="font-size:16px">{{specTitle}}</strong>
+      <span style="font-size:12.5px;line-height:18px;color:#c9d0e2">{{specNote}}</span>
+      <table class="t"><tbody><sc-for list="{{specRows}}" as="r" hint-placeholder-count="7"><tr><th scope="row" style="width:36%;color:#a4acc0;font-weight:500">{{r.k}}</th><td>{{r.v}}</td></tr></sc-for></tbody></table>
+      <span class="mono" style="color:#a4acc0">{{specKeys}}</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{specPick}}" as="p" hint-placeholder-count="8"><button class="sim" aria-pressed="{{p.on}}" onClick="{{p.pick}}" style="{{p.style}}">{{p.label}}</button></sc-for></div>
+    </aside>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <span class="mono" style="color:#a4acc0;margin-right:4px">Simulate</span>
+    <sc-for list="{{sims}}" as="s" hint-placeholder-count="5"><button class="sim" onClick="{{s.press}}">{{s.label}}</button></sc-for>
+  </div>
+  <div role="status" class="mono" style="color:#a4acc0;height:14px;margin-top:-8px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>Menus are keyboard first</strong><span>Arrows move, Right opens a submenu and Left closes it, Return acts, Escape closes and returns focus, a letter jumps to the first item that starts with it. Disabled items are skipped and stay visible.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>Undo before asking</strong><span>Moving to the Trash asks nothing and offers Undo for 8 s. Only what cannot be undone asks first, in an alert whose destructive button is never the default.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Concentric surfaces</strong><span>Menu 14 = row 8 + inset 6; popover 14; dialog 18 like a window; toast 16. Thick glass with a solid fallback, as the foundations set.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+const FILES = [
+  { id: 'brief', name: 'Project brief.odt', meta: 'Today 10:12', color: '#66A9EA', starred: true },
+  { id: 'budget', name: 'Budget 2027.ods', meta: 'Yesterday', color: '#2FBF5B', starred: false },
+  { id: 'photo', name: 'Lisbon trip.jpg', meta: '12 Dec', color: '#F5B83D', starred: true },
+  { id: 'notes', name: 'Meeting notes.md', meta: '10 Dec', color: '#a4acc0', starred: false },
+  { id: 'scan', name: 'Scan 0042.pdf', meta: '2 Dec', color: '#FF8A84', starred: false }
+];
+// The menu, as data: role, label, keys, and whether it is on or off.
+const MENU = (f, st) => [
+  { id: 'open', label: 'Open', keys: 'Return' },
+  { id: 'with', label: 'Open with', keys: '›', popup: 'menu' },
+  { sep: true },
+  { id: 'star', label: 'Starred', role: 'menuitemcheckbox', checked: !!st.starred[f.id], keys: 'S' },
+  { id: 'rename', label: 'Rename…', keys: 'F2' },
+  { id: 'share', label: 'Share…', keys: '', disabled: !!st.offline },
+  { sep: true },
+  { id: 'trash', label: 'Move to Trash', keys: 'Delete' },
+  { id: 'delete', label: 'Delete for ever…', keys: 'Shift Delete', danger: true }
+];
+// The board's starting state; Reset goes back to all of it.
+const INITIAL = () => ({ tab: 'Recent', files: FILES.map((f) => f.id), sel: { brief: true }, starred: { brief: true, photo: true }, menuFor: null, active: 0, sub: false, subActive: 0, dialog: null, toast: null, undo: null, toastLeft: 0, tip: false, pop: false, offline: false, spec: 'menu', status: 'Open the menu with ⋯ on a row' });
+const WITH = ['Text Editor', 'Images', 'Choose another app…'];
+const UNDO_S = 8;
+const SPECS = {
+  menu: { title: 'Menu', note: 'A list of commands for what is selected. Items keep their place: unavailable ones are dimmed, never hidden, so the menu does not change shape.',
+    rows: [['Container', 'r 14, padding 6, thick glass, e3 shadow'], ['Row', '28 tall (44 on touch), r 8, 13 / 400'], ['Shortcut', 'mono 11, right-aligned, ink 60 %'], ['Highlight', 'accent-500, white text'], ['Danger item', 'text #FF8A84, never first'], ['Submenu', 'opens on Right or after 200 ms hover, aligned to its row'], ['Disabled', '40 %, skipped by the keys']],
+    keys: 'Arrows · Right and Left for submenus · Return · Escape · first letter' },
+  tooltip: { title: 'Tooltip', note: 'The name of an icon-only control and its shortcut. Never the only place a needed piece of information lives.',
+    rows: [['Delay', '600 ms on hover, at once on keyboard focus'], ['Stays', 'until the pointer leaves or focus moves'], ['Look', 'inverse: light on dark, r 7, 12 / 500'], ['Placement', 'below, flips when out of room'], ['Touch', 'long press shows it; it never blocks a tap']],
+    keys: 'Shown on focus · Escape hides it' },
+  popover: { title: 'Popover', note: 'Details or a few controls about one thing, pointing at it. Light dismiss: a click outside or Escape closes it.',
+    rows: [['Size', 'content, 200 to 360 wide'], ['Look', 'r 14, thick glass, e3'], ['Arrow', 'none: placed 6 px from its button'], ['Focus', 'moves in when it has controls, back to the button on close']],
+    keys: 'Escape closes and returns focus' },
+  dialog: { title: 'Alert and dialog', note: 'For what cannot be undone. Says what happens to what, in the title, and the destructive button says the action.',
+    rows: [['Width', '400, r 18 like a window'], ['Title', '16 / 600, the question or the consequence'], ['Buttons', 'Cancel, then the action; the action is never the default when it destroys'], ['Default', 'Return is Cancel here; Escape is always Cancel'], ['Scrim', 'ink 50 %, the window only, not the screen']],
+    keys: 'Tab cycles inside · Return · Escape' },
+  toast: { title: 'Toast', note: 'Confirms an action that already happened and offers to undo it. One at a time, at the bottom of the window.',
+    rows: [['Lasts', '8 s, paused while hovered or focused'], ['Look', 'inverse, r 16, 13 / 400'], ['Action', 'one, usually Undo'], ['Announce', 'polite, once']],
+    keys: 'F6 reaches it · Escape dismisses' },
+  tabs: { title: 'Tabs', note: 'Peers of the same content. A segmented control instead when it is a mode of one view.',
+    rows: [['Height', '32 (44 on touch)'], ['Selected', 'text #EEF1F8, 2 px accent underline'], ['Others', 'text #A4ACC0'], ['Overflow', 'scrolls, never wraps']],
+    keys: 'Left and Right move and select · Home · End' },
+  list: { title: 'List rows', note: 'One row per item, selection with a fill, actions at the end, keyboard and multi-selection as in the files.',
+    rows: [['Height', '36 (pointer), 48 (touch)'], ['Selected', 'accent-500 at 28 %'], ['Focus', 'ring inside the row'], ['Actions', '⋯ at the end, always present']],
+    keys: 'Up and Down · Shift for a range · Ctrl for one more · Space selects' },
+  empty: { title: 'Empty state and banner', note: 'Empty: what belongs here and the one action that fills it. Banner: a condition of the whole view, with a way out.',
+    rows: [['Empty', 'shape, title 15 / 600, one line, one button'], ['Banner', 'amber 10 % with its edge, under the tabs, not dismissed by time']],
+    keys: 'The banner’s action is in the Tab order' }
+};
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = INITIAL();
+  }
+  componentWillUnmount() { clearTimeout(this.tipT); clearInterval(this.toastT); }
+  // Moves the keyboard focus once the next render is on screen; the tests read lastFocus.
+  focusLater(id) { this.lastFocus = id; if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById(id); if (el) el.focus(); }, 30); }
+  items(st) { const f = FILES.find((x) => x.id === st.menuFor); return f ? MENU(f, st) : []; }
+  // The next item the keys can land on, skipping separators and disabled items.
+  nextIndex(list, from, dir) {
+    for (let i = 1; i <= list.length; i++) { const j = (from + dir * i + list.length) % list.length; if (!list[j].sep && !list[j].disabled) return j; }
+    return from;
+  }
+  act(st, id) {
+    const f = FILES.find((x) => x.id === st.menuFor);
+    if (!f) return;
+    const close = { menuFor: null, sub: false };
+    // A command closes the menu and gives the focus back to the row's ⋯.
+    const done = (extra) => { this.setState(Object.assign(close, extra)); this.focusLater('cs-more-' + f.id); };
+    if (id === 'open') return done({ status: 'Opened ' + f.name });
+    if (id === 'with') return this.setState({ sub: true, subActive: 0, status: 'Open with ›' });
+    if (id === 'star') return done(({ starred: Object.assign({}, st.starred, { [f.id]: !st.starred[f.id] }), status: f.name + (st.starred[f.id] ? ' unstarred' : ' starred') }));
+    if (id === 'rename') return done({ status: 'Renaming ' + f.name + ' in place' });
+    if (id === 'share') return done({ status: 'Share…' });
+    if (id === 'trash') return this.trash(st, f, close);
+    if (id === 'delete') { this.setState(Object.assign(close, { dialog: f.id, spec: 'dialog', status: 'Delete for ever asks first: it cannot be undone' })); return this.focusLater('cs-dlg-cancel'); }
+  }
+  trash(st, f, extra) {
+    clearInterval(this.toastT);
+    this.toastT = setInterval(() => this.tick(), 1000);
+    this.setState(Object.assign({}, extra, { files: st.files.filter((x) => x !== f.id), undo: { id: f.id, at: st.files.indexOf(f.id), before: st.files[st.files.indexOf(f.id) + 1] || null }, toast: f.name + ' moved to the Trash', toastLeft: UNDO_S, spec: 'toast', status: 'Moved to the Trash without asking: Undo for ' + UNDO_S + ' s' }));
+    this.focusLater('cs-files');
+  }
+  tick() { const left = this.state.toastLeft - 1; if (left <= 0) { clearInterval(this.toastT); this.setState({ toast: null, undo: null, toastLeft: 0 }); } else this.setState({ toastLeft: left }); }
+  renderVals() {
+    const st = this.state;
+    const shown = FILES.filter((f) => st.files.includes(f.id) && (st.tab !== 'Starred' || st.starred[f.id]) && (st.tab !== 'Shared' || false));
+    const menu = this.items(st);
+    const rowIdx = shown.findIndex((f) => f.id === st.menuFor);
+    const top = 120 + Math.max(0, rowIdx) * 40 + (st.offline ? 50 : 0);
+    const spec = SPECS[st.spec];
+    const openMenu = (f) => { this.setState({ menuFor: st.menuFor === f.id ? null : f.id, active: 0, sub: false, subActive: 0, sel: { [f.id]: true }, spec: 'menu', status: 'Menu for ' + f.name }); this.focusLater(st.menuFor === f.id ? 'cs-more-' + f.id : 'cs-menu'); };
+    const tabs = ['Recent', 'Starred', 'Shared'];
+    const pickTab = (t) => this.setState({ tab: t, menuFor: null, spec: 'tabs' });
+    return {
+      tipShown: st.tip, tipId: st.tip ? 'tip-new' : '',
+      tipOn: () => { clearTimeout(this.tipT); this.tipT = setTimeout(() => this.setState({ tip: true, spec: 'tooltip' }), 600); },
+      tipOff: () => { clearTimeout(this.tipT); this.setState({ tip: false }); },
+      // Escape hides a tooltip without moving the pointer or the focus (WCAG 1.4.13).
+      tipKey: (e) => { if (e.key === 'Escape') { clearTimeout(this.tipT); this.setState({ tip: false, status: 'Tooltip dismissed' }); } },
+      newFolder: () => this.setState({ status: 'New folder, named for you to rename' }),
+      popShown: st.pop, popStr: st.pop ? 'true' : 'false', togglePop: () => this.setState({ pop: !st.pop, spec: 'popover' }),
+      popText: st.files.length + ' items · 18.4 MB · last changed today',
+      tabs: tabs.map((t) => ({ label: t, id: 'cs-tab-' + t, tab: st.tab === t ? '0' : '-1', selected: st.tab === t ? 'true' : 'false', style: st.tab === t ? 'color:#eef1f8;border-bottom-color:#1F6FD1' : '', pick: () => pickTab(t) })),
+      // Left and Right move and select, Home and End go to the ends: one Tab stop for the whole row.
+      tabKey: (e) => {
+        const i = tabs.indexOf(st.tab), k = e.key;
+        const j = k === 'ArrowRight' ? (i + 1) % tabs.length : k === 'ArrowLeft' ? (i + tabs.length - 1) % tabs.length : k === 'Home' ? 0 : k === 'End' ? tabs.length - 1 : -1;
+        if (j < 0) return;
+        if (e.preventDefault) e.preventDefault();
+        pickTab(tabs[j]); this.focusLater('cs-tab-' + tabs[j]);
+      },
+      offline: st.offline, retry: () => this.setState({ offline: false, status: 'Back online' }),
+      files: shown.map((f) => ({
+        name: f.name, meta: (st.starred[f.id] ? '★ ' : '') + f.meta, selected: st.sel[f.id] ? 'true' : 'false',
+        style: 'display:flex;align-items:center;gap:8px;height:36px;padding:0 8px 0 12px;border-radius:8px;font-size:13px;' + (st.sel[f.id] ? 'background:rgba(31,111,209,.28)' : ''),
+        icon: 'width:18px;height:22px;border-radius:4px;background:' + f.color + ';opacity:.85',
+        moreLabel: 'More for ' + f.name, moreId: 'cs-more-' + f.id, menuOpen: st.menuFor === f.id ? 'true' : 'false',
+        select: () => this.setState({ sel: { [f.id]: true }, menuFor: null, spec: 'list' }),
+        more: () => openMenu(f)
+      })),
+      empty: shown.length === 0,
+      // What belongs here, and the one action that fills it, said for each tab.
+      emptyTitle: st.tab === 'Shared' ? 'Nothing shared yet' : st.tab === 'Starred' ? 'No starred files' : 'This folder is empty',
+      emptyText: st.tab === 'Shared' ? 'Files you share from here, and files others share with you, appear in this tab.' : st.tab === 'Starred' ? 'Star a file from its menu to find it here.' : 'Drop files here, or make a new folder. Deleted files are in the Trash for 30 days.',
+      emptyButton: st.tab === 'Shared' ? 'Share a file…' : st.tab === 'Starred' ? 'Show recent files' : 'New folder',
+      emptyAct: () => st.tab === 'Starred' ? this.setState({ tab: 'Recent' }) : this.setState({ status: st.tab === 'Shared' ? 'Share…' : 'New folder, named for you to rename' }),
+      menuShown: !!st.menuFor, menuLabel: st.menuFor ? 'Actions for ' + FILES.find((f) => f.id === st.menuFor).name : '',
+      menuStyle: 'position:absolute;right:56px;top:' + top + 'px;width:250px;padding:6px;border-radius:14px;background:rgba(28,34,54,.97);border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 32px rgba(0,0,0,.45);z-index:7;outline:none',
+      menu: menu.map((m, i) => m.sep ? { sep: true, item: false } : {
+        sep: false, item: true, id: 'cs-mi-' + i, expanded: m.popup ? (st.sub ? 'true' : 'false') : '', role: m.role || 'menuitem', checked: m.role ? (m.checked ? 'true' : 'false') : '', disabled: m.disabled ? 'true' : 'false', popup: m.popup || 'false',
+        label: m.label, keys: m.keys, mark: m.checked ? '✓' : '',
+        style: (st.active === i && !(st.sub && m.popup && st.subActive >= 0) ? 'background:#1F6FD1;color:#fff;' : st.active === i ? 'background:rgba(31,111,209,.35);color:#fff;' : m.danger ? 'color:#FF8A84;' : '') + (m.disabled ? 'opacity:.4;cursor:default;' : ''),
+        keyStyle: 'color:' + (st.active === i ? 'rgba(255,255,255,.75)' : '#a4acc0'),
+        hover: () => { if (!m.disabled) this.setState({ active: i, sub: m.id === 'with', subActive: -1 }); },
+        act: () => { if (!m.disabled) this.act(st, m.id); }
+      }),
+      menuKey: (e) => {
+        const k = e.key;
+        if (['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft', 'Enter', 'Escape', 'Home', 'End', ' '].includes(k) && e.preventDefault) e.preventDefault();
+        // Tab moves the focus on and closes the menu, submenu and all.
+        if (k === 'Tab') return this.setState({ menuFor: null, sub: false, status: 'Menu closed: the focus moved on' });
+        // While the submenu is open its first item has the focus, as the WAI-ARIA menu pattern asks: the keys move in it, Left or Escape go back to its parent.
+        if (st.sub) {
+          // Opened by the pointer, the submenu has no item yet (-1): Down takes the first, Up the last.
+          if (k === 'ArrowDown' || k === 'ArrowUp') this.setState({ subActive: st.subActive < 0 ? (k === 'ArrowDown' ? 0 : WITH.length - 1) : (st.subActive + (k === 'ArrowDown' ? 1 : -1) + WITH.length) % WITH.length });
+          else if (k === 'Home' || k === 'End') this.setState({ subActive: k === 'Home' ? 0 : WITH.length - 1 });
+          else if (k === 'ArrowLeft' || k === 'Escape') this.setState({ sub: false, status: 'Submenu closed; back on Open with' });
+          else if ((k === 'Enter' || k === ' ') && st.subActive >= 0) { this.setState({ menuFor: null, sub: false, status: 'Opened with ' + WITH[st.subActive] }); this.focusLater('cs-more-' + st.menuFor); }
+          else if (k.length === 1 && /\S/.test(k)) { const j = WITH.findIndex((w) => w.toLowerCase().startsWith(k.toLowerCase())); if (j >= 0) this.setState({ subActive: j }); }
+          return;
+        }
+        if (k === 'ArrowDown') this.setState({ active: this.nextIndex(menu, st.active, 1), sub: false });
+        else if (k === 'ArrowUp') this.setState({ active: this.nextIndex(menu, st.active, -1), sub: false });
+        else if (k === 'Home') this.setState({ active: this.nextIndex(menu, -1, 1) });
+        else if (k === 'End') this.setState({ active: this.nextIndex(menu, menu.length, -1) });
+        else if (k === 'ArrowRight' && menu[st.active] && menu[st.active].popup) this.setState({ sub: true, subActive: 0 });
+        else if (k === 'Enter' || k === ' ') { const m = menu[st.active]; if (m && !m.disabled && !m.sep) this.act(st, m.id); }
+        else if (k === 'Escape') { this.setState({ menuFor: null, sub: false, status: 'Menu closed; focus back on ⋯' }); this.focusLater('cs-more-' + st.menuFor); }
+        else if (k.length === 1 && /\S/.test(k)) { const j = menu.findIndex((m, i) => i > st.active && !m.sep && !m.disabled && m.label.toLowerCase().startsWith(k.toLowerCase())); const j0 = menu.findIndex((m) => !m.sep && !m.disabled && m.label.toLowerCase().startsWith(k.toLowerCase())); if (j >= 0 || j0 >= 0) this.setState({ active: j >= 0 ? j : j0 }); }
+      },
+      closeMenu: () => this.setState({ menuFor: null, sub: false, status: 'Menu closed by a click outside it' }),
+      subShown: !!st.menuFor && st.sub,
+      subStyle: 'position:absolute;right:312px;top:' + (top + 40) + 'px;width:200px;padding:6px;border-radius:14px;background:rgba(28,34,54,.97);border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 32px rgba(0,0,0,.45);z-index:8',
+      sub: WITH.map((label, i) => ({ label, id: 'cs-si-' + i, style: st.subActive === i ? 'background:#1F6FD1;color:#fff' : '', hover: () => this.setState({ subActive: i }), act: () => { this.setState({ menuFor: null, sub: false, status: 'Opened with ' + label }); this.focusLater('cs-more-' + st.menuFor); } })),
+      activeId: st.menuFor ? (st.sub && st.subActive >= 0 ? 'cs-si-' + st.subActive : 'cs-mi-' + st.active) : '',
+      dialogShown: !!st.dialog,
+      dlgTitle: st.dialog ? 'Delete “' + FILES.find((f) => f.id === st.dialog).name + '” for ever?' : '',
+      dlgText: 'It skips the Trash and cannot be brought back. Files you only want out of the way can go to the Trash instead.',
+      dlgCancel: () => { this.setState({ dialog: null, status: 'Nothing was deleted' }); this.focusLater('cs-more-' + st.dialog); },
+      dlgDelete: () => { const f = FILES.find((x) => x.id === st.dialog); this.setState({ dialog: null, files: st.files.filter((x) => x !== f.id), status: f.name + ' deleted for ever' }); this.focusLater('cs-files'); },
+      dlgKey: (e) => {
+        // The alert is modal: Tab and Shift Tab go between its two buttons and never behind it.
+        if (e.key === 'Tab') { if (e.preventDefault) e.preventDefault(); return this.focusLater(e.target && e.target.id === 'cs-dlg-cancel' ? 'cs-dlg-delete' : 'cs-dlg-cancel'); }
+        if (e.key === 'Escape' || e.key === 'Enter') { if (e.preventDefault) e.preventDefault(); this.setState({ dialog: null, status: e.key === 'Enter' ? 'Return is Cancel here: nothing was deleted' : 'Nothing was deleted' }); this.focusLater('cs-more-' + st.dialog); } },
+      toastShown: !!st.toast, toast: st.toast || '', toastLeft: st.toastLeft + ' s',
+      undo: () => { if (!st.undo) return; clearInterval(this.toastT); const files = st.files.slice(); const next = files.indexOf(st.undo.before); files.splice(next >= 0 ? next : Math.min(st.undo.at, files.length), 0, st.undo.id); this.setState({ files, toast: null, undo: null, toastLeft: 0, status: 'Back where it was' }); },
+      specTitle: spec.title, specNote: spec.note, specRows: spec.rows.map(([k, v]) => ({ k, v })), specKeys: 'Keys: ' + spec.keys,
+      specPick: Object.keys(SPECS).map((id) => ({ label: SPECS[id].title, on: st.spec === id ? 'true' : 'false', style: st.spec === id ? 'background:#1F6FD1;border-color:#1F6FD1' : '', pick: () => this.setState({ spec: id }) })),
+      sims: [
+        { label: 'Go offline', press: () => this.setState({ offline: true, spec: 'empty', status: 'Offline: a banner, and Share is dimmed in the menu' }) },
+        { label: 'Empty the folder', press: () => this.setState({ files: [], menuFor: null, spec: 'empty', status: 'Empty: what belongs here and one action' }) },
+        { label: 'Reset', press: () => { clearInterval(this.toastT); clearTimeout(this.tipT); this.setState(Object.assign(INITIAL(), { status: 'Back to the start' })); } }
+      ],
+      status: st.status
+    };
+  }
+}
+</script>
+</body>
+</html>

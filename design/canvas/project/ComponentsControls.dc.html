@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Components · controls</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.opt{height:28px;padding:0 12px;border:0;border-radius:14px;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.c{border:0;cursor:pointer;font-family:Inter,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;box-sizing:border-box;transition:box-shadow .12s ease-out}
+.sec{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:14px;min-width:0}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spec{border:0;background:transparent;cursor:pointer;font:600 11px Inter,system-ui,sans-serif;padding:2px 6px;border-radius:6px}
+.opt:focus-visible,.c:focus-visible,.spec:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
+.t{width:100%;border-collapse:separate;border-spacing:0;border-radius:10px;overflow:clip;font-size:12px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:6px 10px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t tr:last-child th,.t tr:last-child td{border-bottom:0}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1240px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Components · controls</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Every control works. Switch the density, the theme and the state shown, and pick Spec on a section to read its measurements, tokens and contrast. One spec per control replaces the 49 variants the boards drew on their own.</p>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+    <span class="lbl" style="color:#a4acc0">Density</span>
+    <div role="radiogroup" aria-label="Density" onKeyDown="{{densityKey}}" style="display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08)"><sc-for list="{{densities}}" as="o" hint-placeholder-count="2"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+    <span class="lbl" style="color:#a4acc0;margin-left:8px">Theme</span>
+    <div role="radiogroup" aria-label="Theme" onKeyDown="{{themeKey}}" style="display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08)"><sc-for list="{{themes}}" as="o" hint-placeholder-count="2"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+    <span class="lbl" style="color:#a4acc0;margin-left:8px">Show buttons as</span>
+    <div role="radiogroup" aria-label="State shown" onKeyDown="{{stateKey}}" style="display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08)"><sc-for list="{{states}}" as="o" hint-placeholder-count="5"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+  </div>
+
+  <div style="display:flex;gap:18px;min-height:0">
+    <div style="{{canvasStyle}}">
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+        <section class="sec" aria-label="Buttons" style="{{secStyle}};grid-column:1 / span 2">
+          <div style="display:flex;align-items:center"><span class="lbl" style="flex:1;{{subColor}}">Buttons</span><button class="spec" aria-pressed="{{specButtons}}" onClick="{{showButtons}}" style="{{specBtnStyle}}">Spec</button></div>
+          <sc-for list="{{buttonRows}}" as="r" hint-placeholder-count="3">
+            <div class="row"><span class="mono" style="width:76px;flex:none;white-space:nowrap;{{subColor}}">{{r.size}}</span><sc-for list="{{r.items}}" as="b" hint-placeholder-count="5"><button class="c" disabled="{{b.disabled}}" aria-busy="{{b.busy}}" aria-disabled="{{b.busy}}" onClick="{{b.press}}" style="{{b.style}}">{{b.label}}</button></sc-for></div>
+          </sc-for>
+        </section>
+        <section class="sec" aria-label="Switch, checkbox and radio" style="{{secStyle}}">
+          <div style="display:flex;align-items:center"><span class="lbl" style="flex:1;{{subColor}}">Switch · checkbox · radio</span><button class="spec" aria-pressed="{{specChoice}}" onClick="{{showChoice}}" style="{{specBtnStyle}}">Spec</button></div>
+          <div class="row" style="{{textColor}}"><button class="c" role="switch" aria-checked="{{swStr}}" aria-label="Wi‑Fi" onClick="{{toggleSw}}" style="{{swTrack}}"><span style="{{swThumb}}"></span></button><span style="font-size:{{bodySize}}">Wi‑Fi</span><span style="flex:1"></span><button class="c" role="switch" aria-checked="false" aria-label="Bluetooth, not available" disabled="{{ true }}" style="{{swOffDisabled}}"><span style="{{swThumbOff}}"></span></button><span style="font-size:{{bodySize}};opacity:.4">Bluetooth</span></div>
+          <div class="row" style="{{textColor}}"><sc-for list="{{checks}}" as="k" hint-placeholder-count="3"><button class="c" role="checkbox" aria-checked="{{k.aria}}" onClick="{{k.toggle}}" style="background:transparent;padding:0;gap:8px;{{textColor}};font-size:{{bodySize}}"><span style="{{k.box}}">{{k.mark}}</span>{{k.label}}</button></sc-for></div>
+          <div role="radiogroup" aria-label="Appearance" onKeyDown="{{radioKey}}" class="row" style="{{textColor}}"><sc-for list="{{radios}}" as="k" hint-placeholder-count="3"><button class="c" role="radio" id="{{k.id}}" tabindex="{{k.tab}}" aria-checked="{{k.aria}}" onClick="{{k.pick}}" style="background:transparent;padding:0;gap:8px;{{textColor}};font-size:{{bodySize}}"><span style="{{k.dot}}"><span style="{{k.inner}}"></span></span>{{k.label}}</button></sc-for></div>
+        </section>
+        <section class="sec" aria-label="Segmented control, stepper and slider" style="{{secStyle}}">
+          <div style="display:flex;align-items:center"><span class="lbl" style="flex:1;{{subColor}}">Segmented · stepper · slider</span><button class="spec" aria-pressed="{{specRange}}" onClick="{{showRange}}" style="{{specBtnStyle}}">Spec</button></div>
+          <div role="radiogroup" aria-label="View" onKeyDown="{{segKey}}" style="{{segWrap}}"><sc-for list="{{segs}}" as="s" hint-placeholder-count="3"><button class="c" role="radio" id="{{s.id}}" tabindex="{{s.tab}}" aria-checked="{{s.checked}}" onClick="{{s.pick}}" style="{{s.style}}">{{s.label}}</button></sc-for></div>
+          <div class="row" style="{{textColor}}"><span style="font-size:{{bodySize}};width:84px">Copies</span><div style="{{stepWrap}}"><button class="c" aria-label="One fewer" onClick="{{dec}}" disabled="{{decOff}}" style="{{stepBtn}}">−</button><span role="status" style="{{stepVal}}">{{count}}</span><button class="c" aria-label="One more" onClick="{{inc}}" disabled="{{incOff}}" style="{{stepBtn}}">+</button></div></div>
+          <div class="row" style="{{textColor}}"><span style="font-size:{{bodySize}};width:84px">Volume</span>
+            <div role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{vol}}" aria-valuetext="{{volText}}" onKeyDown="{{volKey}}" onClick="{{volClick}}" style="{{sliderBox}}"><span style="{{sliderTrack}}"></span><span style="{{sliderFill}}"></span><span style="{{sliderThumb}}"></span></div>
+            <span class="mono" style="{{subColor}};width:36px;text-align:right">{{volText}}</span></div>
+        </section>
+        <section class="sec" aria-label="Text fields" style="{{secStyle}}">
+          <div style="display:flex;align-items:center"><span class="lbl" style="flex:1;{{subColor}}">Text fields</span><button class="spec" aria-pressed="{{specField}}" onClick="{{showField}}" style="{{specBtnStyle}}">Spec</button></div>
+          <label style="display:flex;flex-direction:column;gap:4px;{{textColor}}"><span style="font-size:12px;font-weight:600">Email</span><input aria-invalid="{{emailInvalid}}" aria-describedby="cc-email-help" value="{{email}}" onChange="{{setEmail}}" onBlur="{{blurEmail}}" style="{{emailStyle}}"><span id="cc-email-help" style="{{emailHelpStyle}}">{{emailHelp}}</span></label>
+          <label style="display:flex;flex-direction:column;gap:4px;{{textColor}}"><span style="font-size:12px;font-weight:600">Password</span><span style="position:relative;display:flex"><input type="{{pwType}}" aria-label="Password" value="{{pw}}" onChange="{{setPw}}" style="{{pwStyle}}"><button class="c" aria-label="{{revealLabel}}" aria-pressed="{{revealStr}}" onClick="{{toggleReveal}}" style="{{revealBtn}}">{{revealText}}</button></span></label>
+          <span style="position:relative;display:flex"><input role="searchbox" aria-label="Search" placeholder="Search" value="{{q}}" onChange="{{setQ}}" style="{{searchStyle}}"><sc-if value="{{hasQ}}" hint-placeholder-val="{{ false }}"><button class="c" aria-label="Clear the search" onClick="{{clearQ}}" style="{{clearBtn}}">✕</button></sc-if></span>
+        </section>
+        <section class="sec" aria-label="Progress and badges" style="{{secStyle}}">
+          <div style="display:flex;align-items:center"><span class="lbl" style="flex:1;{{subColor}}">Progress · badges</span><button class="spec" aria-pressed="{{specProgress}}" onClick="{{showProgress}}" style="{{specBtnStyle}}">Spec</button></div>
+          <div style="display:flex;flex-direction:column;gap:6px;{{textColor}}"><div style="display:flex;font-size:12px"><span style="flex:1">Copying 3 of 8 files</span><span class="mono">{{progText}}</span></div><div role="progressbar" aria-label="Copying" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{prog}}" style="{{progTrack}}"><span style="{{progFill}}"></span></div></div>
+          <div class="row" style="{{textColor}};font-size:12px"><span role="progressbar" aria-label="Loading" style="{{spinner}}"></span>Loading, time unknown <span style="flex:1"></span><span style="{{badgeCount}}">12</span><span style="{{badgeOk}}">Up to date</span><span style="{{badgeWarn}}">Restart needed</span></div>
+        </section>
+      </div>
+    </div>
+
+    <aside aria-label="Spec" style="width:420px;flex:none;border-radius:16px;background:#141a2c;border:1px solid rgba(255,255,255,.08);padding:18px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;align-self:flex-start">
+      <strong style="font-size:16px">{{specTitle}}</strong>
+      <span style="font-size:12.5px;line-height:18px;color:#c9d0e2">{{specNote}}</span>
+      <table class="t" style="border:1px solid rgba(255,255,255,.10)"><tbody><sc-for list="{{specRows}}" as="r" hint-placeholder-count="8"><tr><th scope="row" style="width:38%;color:#a4acc0;font-weight:500">{{r.k}}</th><td>{{r.v}}</td></tr></sc-for></tbody></table>
+      <span class="mono" style="color:#a4acc0">{{specKeys}}</span>
+    </aside>
+  </div>
+  <div role="status" class="mono" style="color:#a4acc0;height:14px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>Radius is a quarter of the height</strong><span>Buttons and fields: 24 → 6, 32 → 8, 40 → 10, 44 → 11. Capsules (segmented controls, toolbar groups) stay round, and an item inside a capsule is the capsule less 2 px each side, so the curves stay concentric.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>Every edge reaches 3 : 1</strong><span>The switch’s off track and the fields’ border were 2.0 and 1.7 : 1 on the boards. Now white 36 % on dark and ink 48 % on light, both 3.3 : 1, so a control is seen without colour.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Destructive is not the close colour</strong><span>White on the window’s close red is 3.1 : 1. A destructive button is #C8322B (5.3 : 1); a quiet one keeps the red for its words only.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Two densities, one control</strong><span>Pointer 32 px, touch 44 px, with the same radius rule and the same tokens; small buttons stay 36 px on touch with a 44 px hit area around them.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>One focus ring</strong><span>2 px, 2 px away, accent-300 on dark and accent-500 on light, on every control, shown for the keyboard only.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>The keyboard is part of the spec</strong><span>Each control lists the keys it answers, as the WAI-ARIA patterns define them: Space for switches and checkboxes, arrows for radios, segments and sliders, Home and End too.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+const T = {
+  dark: { canvas: '#0b1020', panel: 'rgba(255,255,255,.04)', text: '#EEF1F8', sub: '#A4ACC0', fill2: 'rgba(255,255,255,.12)', plain: '#66A9EA', edge: 'rgba(255,255,255,.36)', field: 'rgba(255,255,255,.06)', focus: '#66A9EA', dText: '#FF8A84', hover: 'rgba(255,255,255,.08)', press: 'rgba(255,255,255,.16)', ok: '#7fd69b', okBg: 'rgba(47,191,91,.18)', warn: '#F5B83D', warnBg: 'rgba(245,184,61,.18)', thumbOff: '#EEF1F8' },
+  light: { canvas: '#e7ecf5', panel: '#ffffff', text: '#0E1324', sub: '#4A5168', fill2: 'rgba(14,19,36,.08)', plain: '#0050A0', edge: 'rgba(14,19,36,.48)', field: '#ffffff', focus: '#1F6FD1', dText: '#B42318', hover: 'rgba(14,19,36,.06)', press: 'rgba(14,19,36,.12)', ok: '#166534', okBg: 'rgba(22,101,52,.12)', warn: '#8A5A00', warnBg: 'rgba(245,184,61,.22)', thumbOff: '#ffffff' }
+};
+const PRIMARY = '#1F6FD1', DANGER = '#C8322B';
+// Heights per density: small, regular, large. Radius is a quarter of the height.
+const SIZES = { pointer: [['Small', 24, 12, 10], ['Regular', 32, 13, 14], ['Large', 40, 15, 18]], touch: [['Small', 36, 13, 14], ['Regular', 44, 15, 18], ['Large', 52, 17, 22]] };
+const KINDS = [['Primary', 'primary'], ['Secondary', 'secondary'], ['Plain', 'plain'], ['Delete', 'danger'], ['Remove', 'dangerQuiet']];
+const SPECS = {
+  buttons: { title: 'Button', note: 'Five kinds, three sizes, five states. One primary per view; Delete only for what cannot be undone, and it never sits where Return lands by accident.',
+    rows: (d) => [['Heights', d === 'touch' ? '36 · 44 · 52 (hit area 44 at least)' : '24 · 32 · 40'], ['Radius', 'height ÷ 4: ' + (d === 'touch' ? '9 · 11 · 13' : '6 · 8 · 10')], ['Padding', d === 'touch' ? '14 · 18 · 22' : '10 · 14 · 18'], ['Label', d === 'touch' ? '13 · 15 · 17 / 600' : '12 · 13 · 15 / 600'], ['Primary', 'accent-500 #1F6FD1, white label 4.9 : 1'], ['Secondary', 'white 12 % on dark, ink 8 % on light'], ['Delete', '#C8322B, white label 5.3 : 1'], ['Hover · pressed', '+8 % · +16 % white (dark), +6 % · +12 % ink (light), 120 ms'], ['Disabled', '40 % opacity, not focusable'], ['Busy', 'spinner in place of the label, width kept']],
+    keys: 'Space and Return activate · Return activates the primary in a dialog, Escape the cancel' },
+  choice: { title: 'Switch · checkbox · radio', note: 'A switch acts at once; a checkbox waits for a Save; radios pick one of a few. The off track and every box edge reach 3 : 1.',
+    rows: (d) => [['Switch', d === 'touch' ? '52 × 32, thumb 26' : '40 × 24, thumb 18'], ['Off track', 'white 36 % (3.3 : 1) · ink 48 % on light (3.3 : 1)'], ['On track', 'accent-500, thumb white'], ['Checkbox', d === 'touch' ? '24, r 6, hit area 44' : '18, r 5'], ['States', 'off, on, mixed (a dash)'], ['Radio', d === 'touch' ? '24, dot 10' : '18, dot 8'], ['Label', 'to the right, part of the target'], ['Motion', 'thumb 200 ms ease-in-out']],
+    keys: 'Space toggles a switch or a checkbox · arrows move between radios and select' },
+  range: { title: 'Segmented · stepper · slider', note: 'A segmented control switches views or modes in place; a stepper changes a count by one; a slider sets a level where the exact number matters less.',
+    rows: (d) => [['Segmented', d === 'touch' ? 'capsule 44, items 40 r 20' : 'capsule 32, items 28 r 14 (2 px inset)'], ['Selected', 'accent-500, white label'], ['Stepper', d === 'touch' ? '44 tall, buttons 44' : '32 tall, buttons 32'], ['Slider track', '4, r 2, fill accent-500'], ['Slider thumb', d === 'touch' ? '28, hit area 44' : '18, hit area 24'], ['Steps', 'arrows 5 %, Page keys 10 %, Home 0, End 100'], ['Value', 'said as text, not only drawn']],
+    keys: 'Arrows · Page Up and Down · Home · End' },
+  field: { title: 'Text field', note: 'A label above, help or error below, never a placeholder in place of a label. Errors appear when leaving the field, not while typing.',
+    rows: (d) => [['Height', d === 'touch' ? '44, r 11' : '32, r 8'], ['Text', d === 'touch' ? '15 / 400' : '13 / 400'], ['Border', 'white 36 % · ink 48 % (3.3 : 1)'], ['Focus', '2 px ring, accent-300 on dark, accent-500 on light'], ['Error', 'border and message in #FF8A84 · #B42318, aria-invalid, message linked'], ['Password', 'Show reveals, never by default'], ['Search', 'clear button once there is text']],
+    keys: 'Escape clears a search · Return submits' },
+  progress: { title: 'Progress · badges', note: 'A bar when the amount is known, a spinner when it is not, and the words say which and how far.',
+    rows: (d) => [['Bar', '4 tall, r 2, track white 12 %'], ['Spinner', d === 'touch' ? '20' : '16', ''], ['Indeterminate after', '1 s without a known amount'], ['Badge', '18 tall pill, 11 / 600'], ['Status badges', 'text and colour together, never colour alone']],
+    keys: 'Progress takes no focus; its value is read with aria-valuenow' }
+};
+const DENSITIES = [['pointer', 'Pointer'], ['touch', 'Touch']], THEMES = [['dark', 'Dark'], ['light', 'Light']], STATES = ['Rest', 'Hover', 'Pressed', 'Focus', 'Disabled'].map((x) => [x, x]);
+const APPEARANCE = ['Light', 'Dark', 'Auto'], VIEWS = ['List', 'Grid', 'Columns'];
+const BUSY_MS = 1500;
+const validEmail = (s) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s);
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { density: 'pointer', theme: 'dark', shown: 'Rest', spec: 'buttons', sw: true, checks: { a: true, b: false }, radio: 'Auto', seg: 'List', count: 2, vol: 60, email: 'ana@example', emailTouched: true, pw: 'tram28', reveal: false, q: '', prog: 38, busy: '', status: 'Pointer density, dark theme' };
+  }
+  componentWillUnmount() { clearTimeout(this.busyT); }
+  // Moves the keyboard focus once the next render is on screen; the tests read lastFocus.
+  focusLater(id) { this.lastFocus = id; if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById(id); if (el) el.focus(); }, 30); }
+  renderVals() {
+    const st = this.state;
+    const t = T[st.theme];
+    const touch = st.density === 'touch';
+    const sizes = SIZES[st.density];
+    const reg = sizes[1];
+    // A radio group is one Tab stop; the arrows move and select inside it, as the WAI-ARIA radio group pattern asks.
+    const arrows = (ids, current, select, prefix) => (e) => {
+      const i = ids.indexOf(current), n = ids.length, k = e.key;
+      const j = k === 'ArrowRight' || k === 'ArrowDown' ? (i + 1) % n : k === 'ArrowLeft' || k === 'ArrowUp' ? (i + n - 1) % n : -1;
+      if (j < 0) return;
+      if (e.preventDefault) e.preventDefault();
+      select(ids[j]); this.focusLater(prefix + ids[j]);
+    };
+    const pickKey = (list, key, label) => arrows(list.map((x) => x[0]), st[key], (id) => this.setState({ [key]: id, status: label + ': ' + list.find((x) => x[0] === id)[1] }), 'cc-' + key + '-');
+    const pick = (list, key, label) => list.map(([id, text]) => ({ label: text, id: 'cc-' + key + '-' + id, tab: st[key] === id ? '0' : '-1', checked: st[key] === id ? 'true' : 'false', style: st[key] === id ? 'background:#1F6FD1;color:#fff' : 'background:transparent;color:#eef1f8', pick: () => this.setState({ [key]: id, status: label + ': ' + text }) }));
+    const overlay = (s) => s === 'Hover' ? 'box-shadow:inset 0 0 0 999px ' + t.hover : s === 'Pressed' ? 'box-shadow:inset 0 0 0 999px ' + t.press : s === 'Focus' ? 'outline:2px solid ' + t.focus + ';outline-offset:2px' : '';
+    const btn = (kind, size, label) => {
+      const [, h, fs, pad] = size;
+      const base = 'height:' + h + 'px;padding:0 ' + pad + 'px;border-radius:' + h / 4 + 'px;font-size:' + fs + 'px;font-weight:600;' + (touch && h < 44 ? 'margin:' + (44 - h) / 2 + 'px 0;' : '');
+      const look = kind === 'primary' ? 'background:' + PRIMARY + ';color:#fff' : kind === 'secondary' ? 'background:' + t.fill2 + ';color:' + t.text : kind === 'plain' ? 'background:transparent;color:' + t.plain : kind === 'danger' ? 'background:' + DANGER + ';color:#fff' : 'background:transparent;color:' + t.dText;
+      const disabled = st.shown === 'Disabled';
+      const busy = st.busy === kind + size[0];
+      // Busy ends on its own; presses while busy do nothing.
+      return { label: busy ? '' : label, disabled, busy: busy ? 'true' : 'false', style: base + look + ';' + (disabled ? 'opacity:.4;cursor:default;' : '') + overlay(st.shown) + (busy ? ';min-width:' + (label.length * fs * 0.62 + pad * 2) + 'px;background-image:radial-gradient(circle,currentColor 22%,transparent 24%);background-size:' + fs + 'px ' + fs + 'px;background-repeat:no-repeat;background-position:center' : ''),
+        press: () => { if (disabled || busy) return; clearTimeout(this.busyT); this.busyT = setTimeout(() => this.setState({ busy: '' }), BUSY_MS); this.setState({ busy: kind + size[0], status: label + ' (' + size[0].toLowerCase() + ') pressed: busy, the width kept' }); } };
+    };
+    const sw = (on, w, h, th) => ({ track: 'width:' + w + 'px;height:' + h + 'px;border-radius:' + h / 2 + 'px;padding:' + (h - th) / 2 + 'px;justify-content:' + (on ? 'flex-end' : 'flex-start') + ';background:' + (on ? PRIMARY : t.edge), thumb: 'width:' + th + 'px;height:' + th + 'px;border-radius:50%;background:' + (on ? '#fff' : t.thumbOff) + ';box-shadow:0 1px 3px rgba(0,0,0,.35)' });
+    const [sw0, sw1, sw2] = touch ? [52, 32, 26] : [40, 24, 18];
+    const on = sw(st.sw, sw0, sw1, sw2), off = sw(false, sw0, sw1, sw2);
+    const box = touch ? 24 : 18;
+    const cap = touch ? 44 : 32, item = cap - 4;
+    const thumb = touch ? 28 : 18;
+    const field = (invalid) => 'width:100%;height:' + reg[1] + 'px;box-sizing:border-box;border-radius:' + reg[1] / 4 + 'px;border:1px solid ' + (invalid ? t.dText : t.edge) + ';background:' + t.field + ';color:' + t.text + ';padding:0 10px;font:400 ' + reg[2] + 'px Inter,system-ui,sans-serif;outline-color:' + t.focus;
+    const emailInvalid = st.emailTouched && !validEmail(st.email);
+    const spec = SPECS[st.spec];
+    const specBtn = (id) => ({ ['spec' + id[0].toUpperCase() + id.slice(1)]: st.spec === id ? 'true' : 'false', ['show' + id[0].toUpperCase() + id.slice(1)]: () => this.setState({ spec: id, status: 'Spec: ' + SPECS[id].title }) });
+    const setVol = (v) => this.setState({ vol: Math.max(0, Math.min(100, Math.round(v))) });
+    return Object.assign({
+      densities: pick(DENSITIES, 'density', 'Density'), densityKey: pickKey(DENSITIES, 'density', 'Density'),
+      themes: pick(THEMES, 'theme', 'Theme'), themeKey: pickKey(THEMES, 'theme', 'Theme'),
+      states: pick(STATES, 'shown', 'Buttons shown as'), stateKey: pickKey(STATES, 'shown', 'Buttons shown as'),
+      canvasStyle: 'flex:1;min-width:0;border-radius:16px;padding:12px;background:' + t.canvas,
+      secStyle: 'background:' + t.panel + (st.theme === 'light' ? ';box-shadow:0 1px 3px rgba(14,19,36,.12)' : ''),
+      subColor: 'color:' + t.sub, textColor: 'color:' + t.text, bodySize: reg[2] + 'px',
+      specBtnStyle: 'color:' + t.plain,
+      buttonRows: sizes.map((s) => ({ size: s[0] + ' ' + s[1], items: KINDS.map(([label, kind]) => btn(kind, s, label)) })),
+      swStr: st.sw ? 'true' : 'false', swTrack: on.track, swThumb: on.thumb, swOffDisabled: off.track + ';opacity:.4;cursor:default', swThumbOff: off.thumb,
+      toggleSw: () => this.setState({ sw: !st.sw, status: 'Wi‑Fi ' + (st.sw ? 'off' : 'on') + ', at once: a switch needs no Save' }),
+      // All of them follows the two above it: on, off, or mixed when they differ; toggling it sets both.
+      checks: [['a', 'Show hidden files'], ['b', 'Sort folders first'], ['c', 'All of them']].map(([id, label]) => {
+        const v = id === 'c' ? (st.checks.a && st.checks.b ? true : !st.checks.a && !st.checks.b ? false : 'mixed') : st.checks[id];
+        return { label, aria: v === 'mixed' ? 'mixed' : v ? 'true' : 'false', mark: v === 'mixed' ? '–' : v ? '✓' : '',
+          box: 'width:' + box + 'px;height:' + box + 'px;box-sizing:border-box;border-radius:' + (touch ? 6 : 5) + 'px;display:inline-flex;align-items:center;justify-content:center;font-size:' + (box - 6) + 'px;color:#fff;' + (v ? 'background:' + PRIMARY + ';border:0' : 'border:1.5px solid ' + t.edge),
+          toggle: () => this.setState({ checks: id === 'c' ? { a: v !== true, b: v !== true } : Object.assign({}, st.checks, { [id]: !v }), status: label + ': ' + (v === 'mixed' ? 'on' : v ? 'off' : 'on') }) };
+      }),
+      radioKey: arrows(APPEARANCE, st.radio, (id) => this.setState({ radio: id, status: 'Appearance: ' + id }), 'cc-radio-'),
+      radios: APPEARANCE.map((label) => ({ label, id: 'cc-radio-' + label, tab: st.radio === label ? '0' : '-1', aria: st.radio === label ? 'true' : 'false',
+        dot: 'width:' + box + 'px;height:' + box + 'px;box-sizing:border-box;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;' + (st.radio === label ? 'background:' + PRIMARY : 'border:1.5px solid ' + t.edge),
+        inner: st.radio === label ? 'width:' + (touch ? 10 : 8) + 'px;height:' + (touch ? 10 : 8) + 'px;border-radius:50%;background:#fff' : 'display:none',
+        pick: () => this.setState({ radio: label, status: 'Appearance: ' + label }) })),
+      segWrap: 'display:inline-flex;align-self:flex-start;gap:0;padding:2px;border-radius:' + cap / 2 + 'px;background:' + t.fill2,
+      segKey: arrows(VIEWS, st.seg, (id) => this.setState({ seg: id, status: 'View: ' + id }), 'cc-seg-'),
+      segs: VIEWS.map((label) => ({ label, id: 'cc-seg-' + label, tab: st.seg === label ? '0' : '-1', checked: st.seg === label ? 'true' : 'false',
+        style: 'height:' + item + 'px;padding:0 ' + (touch ? 18 : 13) + 'px;border-radius:' + item / 2 + 'px;font-size:' + reg[2] + 'px;font-weight:500;' + (st.seg === label ? 'background:' + PRIMARY + ';color:#fff' : 'background:transparent;color:' + t.text),
+        pick: () => this.setState({ seg: label, status: 'View: ' + label }) })),
+      stepWrap: 'display:inline-flex;align-items:center;border-radius:' + reg[1] / 4 + 'px;background:' + t.fill2 + ';height:' + reg[1] + 'px',
+      stepBtn: 'width:' + reg[1] + 'px;height:' + reg[1] + 'px;background:transparent;color:' + t.text + ';font-size:16px;border-radius:' + reg[1] / 4 + 'px',
+      stepVal: 'min-width:32px;text-align:center;font-variant-numeric:tabular-nums;font-size:' + reg[2] + 'px',
+      count: String(st.count), decOff: st.count <= 1, incOff: st.count >= 9,
+      dec: () => this.setState({ count: Math.max(1, st.count - 1) }), inc: () => this.setState({ count: Math.min(9, st.count + 1) }),
+      vol: String(st.vol), volText: st.vol + ' %',
+      sliderBox: 'position:relative;flex:1;min-width:120px;height:' + (touch ? 44 : 24) + 'px;cursor:pointer;outline-color:' + t.focus,
+      sliderTrack: 'position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:' + t.fill2,
+      sliderFill: 'position:absolute;left:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:' + PRIMARY + ';width:' + st.vol + '%',
+      sliderThumb: 'position:absolute;top:50%;width:' + thumb + 'px;height:' + thumb + 'px;margin:' + (-thumb / 2) + 'px 0 0 ' + (-thumb / 2) + 'px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);left:' + st.vol + '%',
+      volKey: (e) => {
+        const k = e.key;
+        const next = k === 'ArrowRight' || k === 'ArrowUp' ? st.vol + 5 : k === 'ArrowLeft' || k === 'ArrowDown' ? st.vol - 5 : k === 'PageUp' ? st.vol + 10 : k === 'PageDown' ? st.vol - 10 : k === 'Home' ? 0 : k === 'End' ? 100 : null;
+        if (next == null) return;
+        if (e.preventDefault) e.preventDefault();
+        setVol(next);
+      },
+      volClick: (e) => { const r = e.currentTarget.getBoundingClientRect(); setVol((e.clientX - r.left) / r.width * 100); },
+      email: st.email, emailInvalid: emailInvalid ? 'true' : 'false', emailStyle: field(emailInvalid),
+      emailHelp: emailInvalid ? 'An email needs a name, an @ and a domain, like ana@example.org' : 'Used to sign your commits',
+      emailHelpStyle: 'font-size:12px;color:' + (emailInvalid ? t.dText : t.sub),
+      setEmail: (e) => this.setState({ email: e.target.value }),
+      blurEmail: () => this.setState({ emailTouched: true }),
+      pw: st.pw, pwType: st.reveal ? 'text' : 'password', pwStyle: field(false) + ';padding-right:64px',
+      revealStr: st.reveal ? 'true' : 'false', revealLabel: st.reveal ? 'Hide the password' : 'Show the password', revealText: st.reveal ? 'Hide' : 'Show',
+      revealBtn: 'position:absolute;right:4px;top:4px;bottom:4px;padding:0 10px;border-radius:' + (reg[1] / 4 - 2) + 'px;background:' + t.fill2 + ';color:' + t.text + ';font-size:12px;font-weight:600',
+      toggleReveal: () => this.setState({ reveal: !st.reveal }),
+      setPw: (e) => this.setState({ pw: e.target.value }),
+      q: st.q, hasQ: !!st.q, searchStyle: field(false) + ';padding-left:30px;background-image:radial-gradient(circle at 15px 50%,transparent 4px,' + t.sub + ' 4.5px,' + t.sub + ' 5.5px,transparent 6px)',
+      setQ: (e) => this.setState({ q: e.target.value }),
+      clearQ: () => this.setState({ q: '', status: 'Search cleared' }),
+      clearBtn: 'position:absolute;right:6px;top:50%;margin-top:-10px;width:20px;height:20px;border-radius:50%;background:' + t.fill2 + ';color:' + t.text + ';font-size:10px;padding:0',
+      prog: String(st.prog), progText: st.prog + ' %',
+      progTrack: 'height:4px;border-radius:2px;background:' + t.fill2 + ';overflow:hidden',
+      progFill: 'display:block;height:100%;border-radius:2px;background:' + PRIMARY + ';width:' + st.prog + '%',
+      spinner: 'width:' + (touch ? 20 : 16) + 'px;height:' + (touch ? 20 : 16) + 'px;border-radius:50%;box-sizing:border-box;border:2px solid ' + t.fill2 + ';border-top-color:' + PRIMARY,
+      badgeCount: 'min-width:18px;height:18px;padding:0 6px;box-sizing:border-box;border-radius:9px;background:' + PRIMARY + ';color:#fff;font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center',
+      badgeOk: 'height:18px;padding:0 8px;border-radius:9px;background:' + t.okBg + ';color:' + t.ok + ';font-size:11px;font-weight:600;display:inline-flex;align-items:center',
+      badgeWarn: 'height:18px;padding:0 8px;border-radius:9px;background:' + t.warnBg + ';color:' + t.warn + ';font-size:11px;font-weight:600;display:inline-flex;align-items:center',
+      specTitle: spec.title + ' · ' + (touch ? 'touch' : 'pointer'), specNote: spec.note,
+      specRows: spec.rows(st.density).map(([k, v]) => ({ k, v })), specKeys: 'Keys: ' + spec.keys,
+      status: st.status
+    }, specBtn('buttons'), specBtn('choice'), specBtn('range'), specBtn('field'), specBtn('progress'));
+  }
+}
+</script>
+</body>
+</html>

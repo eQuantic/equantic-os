@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Icons · apps</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0}
+.opt{height:28px;padding:0 12px;border:0;border-radius:14px;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.app{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:transparent;color:inherit;font:500 12px Inter,system-ui,sans-serif;cursor:pointer;padding:10px 4px;border-radius:14px}
+.opt:focus-visible,.app:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1100px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Icons · apps</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. One plate, one grid, one glyph per app. Pick an app to see it at every size and on its grid, change what is behind it, and type a name to see the icon an app without one gets.</p>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+    <span class="lbl">Behind</span>
+    <div role="radiogroup" aria-label="Background" onKeyDown="{{groundKey}}" style="display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08)"><sc-for list="{{grounds}}" as="o" hint-placeholder-count="3"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+    <span class="lbl" style="margin-left:8px">Grid</span>
+    <button class="opt" aria-pressed="{{gridStr}}" onClick="{{toggleGrid}}" style="{{gridStyle}}">Show keylines</button>
+  </div>
+
+  <div style="display:flex;gap:18px">
+    <section aria-label="App icons" style="{{groundStyle}}">
+      <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">
+        <sc-for list="{{apps}}" as="a" hint-placeholder-count="13">
+          <button class="app" aria-pressed="{{a.selected}}" onClick="{{a.pick}}" style="{{a.style}}">
+            <svg viewBox="0 0 64 64" width="72" height="72" role="img" aria-label="{{a.name}}"><sc-for list="{{a.parts}}" as="p" hint-placeholder-count="4"><sc-if value="{{p.isPath}}" hint-placeholder-val="{{ true }}"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{p.op}}"></path></sc-if><sc-if value="{{p.isText}}" hint-placeholder-val="{{ false }}"><text x="{{p.x}}" y="{{p.y}}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="{{p.size}}" fill="{{p.fill}}">{{p.text}}</text></sc-if></sc-for></svg>
+            <span style="{{a.labelStyle}}">{{a.name}}</span>
+          </button>
+        </sc-for>
+      </div>
+      <div style="margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px">
+        <div role="list" aria-label="Dock" style="{{dockStyle}}"><sc-for list="{{apps}}" as="a" hint-placeholder-count="13"><svg role="listitem" viewBox="0 0 64 64" width="44" height="44" aria-label="{{a.name}}"><sc-for list="{{a.parts}}" as="p" hint-placeholder-count="4"><sc-if value="{{p.isPath}}" hint-placeholder-val="{{ true }}"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{p.op}}"></path></sc-if><sc-if value="{{p.isText}}" hint-placeholder-val="{{ false }}"><text x="{{p.x}}" y="{{p.y}}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="{{p.size}}" fill="{{p.fill}}">{{p.text}}</text></sc-if></sc-for></svg></sc-for></div>
+        <span class="mono" style="{{dockCaption}}">In the dock, at 44 px: one shape, told apart by colour and glyph</span>
+      </div>
+    </section>
+    <aside aria-label="{{selName}}" style="width:470px;flex:none;border-radius:16px;background:#141a2c;border:1px solid rgba(255,255,255,.08);padding:18px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:baseline;gap:10px"><strong style="font-size:16px">{{selName}}</strong><span class="mono" style="color:#a4acc0">{{selId}}</span></div>
+      <div style="position:relative;width:256px;height:256px;align-self:center">
+        <svg viewBox="0 0 64 64" width="256" height="256" role="img" aria-label="{{selName}} at 256 px"><sc-for list="{{selParts}}" as="p" hint-placeholder-count="4"><sc-if value="{{p.isPath}}" hint-placeholder-val="{{ true }}"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{p.op}}"></path></sc-if><sc-if value="{{p.isText}}" hint-placeholder-val="{{ false }}"><text x="{{p.x}}" y="{{p.y}}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="{{p.size}}" fill="{{p.fill}}">{{p.text}}</text></sc-if></sc-for></svg>
+        <sc-if value="{{grid}}" hint-placeholder-val="{{ false }}">
+          <svg viewBox="0 0 64 64" width="256" height="256" aria-hidden="true" style="position:absolute;inset:0"><path d="M0 8H64M0 16H64M0 24H64M0 32H64M0 40H64M0 48H64M0 56H64M8 0V64M16 0V64M24 0V64M32 0V64M40 0V64M48 0V64M56 0V64" stroke="rgba(255,90,82,.25)" stroke-width=".15" fill="none"></path><path d="M6 32a26 26 0 1 0 52 0a26 26 0 1 0 -52 0" stroke="#FF5A52" stroke-width=".3" fill="none"></path><path d="M8 8h48v48H8z" stroke="#FF5A52" stroke-width=".3" fill="none"></path><path d="M10 4h44v56H10z" stroke="#66A9EA" stroke-width=".3" fill="none"></path><path d="M4 10h56v44H4z" stroke="#66A9EA" stroke-width=".3" fill="none"></path></svg>
+        </sc-if>
+      </div>
+      <div style="display:flex;align-items:flex-end;justify-content:center;gap:14px">
+        <sc-for list="{{sizes}}" as="s" hint-placeholder-count="6"><div style="display:flex;flex-direction:column;align-items:center;gap:4px"><svg viewBox="0 0 64 64" width="{{s.px}}" height="{{s.px}}" aria-hidden="true"><sc-for list="{{s.parts}}" as="p" hint-placeholder-count="4"><sc-if value="{{p.isPath}}" hint-placeholder-val="{{ true }}"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{p.op}}"></path></sc-if><sc-if value="{{p.isText}}" hint-placeholder-val="{{ false }}"><text x="{{p.x}}" y="{{p.y}}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="{{p.size}}" fill="{{p.fill}}">{{p.text}}</text></sc-if></sc-for></svg><span class="mono" style="color:#a4acc0">{{s.px}}</span></div></sc-for>
+      </div>
+      <span style="font-size:12.5px;line-height:18px;color:#c9d0e2">{{selNote}}</span>
+      <div style="display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.08)">
+        <label style="display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:600">An app without an icon</span><input value="{{fallbackName}}" onChange="{{setFallback}}" style="height:32px;box-sizing:border-box;border-radius:8px;border:1px solid rgba(255,255,255,.36);background:rgba(255,255,255,.06);color:#eef1f8;padding:0 10px;font:400 13px Inter,system-ui,sans-serif"></label>
+        <div style="display:flex;align-items:center;gap:12px"><svg viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="{{fallbackLabel}}"><sc-for list="{{fallbackParts}}" as="p" hint-placeholder-count="3"><sc-if value="{{p.isPath}}" hint-placeholder-val="{{ true }}"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" opacity="{{p.op}}"></path></sc-if><sc-if value="{{p.isText}}" hint-placeholder-val="{{ false }}"><text x="{{p.x}}" y="{{p.y}}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="{{p.size}}" fill="{{p.fill}}">{{p.text}}</text></sc-if></sc-for></svg><span style="font-size:12.5px;line-height:18px;color:#c9d0e2">{{fallbackNote}}</span></div>
+      </div>
+    </aside>
+  </div>
+  <div role="status" class="mono" style="color:#a4acc0;height:14px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>One plate for every app</strong><span>A rounded square, radius 22 % of the side, filling the 64-unit grid: the dock and the launcher read as one family, and no app wins attention by its outline.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>The glyph sits on keylines</strong><span>A 52 circle, a 48 square, and 44 × 56 portrait and 56 × 44 landscape rectangles: glyphs of different shapes look the same size.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Colour from the system’s palette</strong><span>Each plate takes a hue from the foundations; the glyph is white, or ink on a light plate, so every icon holds 3 : 1 on its own plate.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Small sizes are drawn, not shrunk</strong><span>At 16 and 24 the glyph drops its detail (the calendar keeps its number, the clock loses its seconds), as hicolor’s sized folders allow.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>Every app gets one</strong><span>An app that ships none gets a plate in a colour drawn from its name and its first letter, never the generic gear.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>Shipped as a theme</strong><span>In a hicolor-compatible theme, at 16, 24, 32, 48, 64, 128 and 256, under the names apps already ask for.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+const circle = (cx, cy, r) => 'M' + (cx - r) + ' ' + cy + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0';
+const PLATE = 'M14 0h36a14 14 0 0 1 14 14v36a14 14 0 0 1-14 14H14A14 14 0 0 1 0 50V14A14 14 0 0 1 14 0z';
+const W = '#ffffff';
+const p = (d, fill, stroke, sw, op) => ({ d, fill: fill || 'none', stroke: stroke || 'none', sw: sw || 0, op: op == null ? 1 : op });
+const gear = (cx, cy, ro, ri, n) => {
+  let d = '';
+  for (let i = 0; i < n * 2; i++) {
+    const a0 = (i / (n * 2)) * Math.PI * 2, a1 = ((i + 1) / (n * 2)) * Math.PI * 2;
+    const r = i % 2 ? ri : ro;
+    const pt = (a, rr) => (cx + Math.cos(a) * rr).toFixed(2) + ' ' + (cy + Math.sin(a) * rr).toFixed(2);
+    d += (i ? 'L' : 'M') + pt(a0 + 0.06, r) + 'L' + pt(a1 - 0.06, r);
+  }
+  return d + 'z';
+};
+// Each app: id as apps ask for it, plate colour, glyph parts on the 64 grid, and a lighter version for 16 and 24 px.
+const APPS = [
+  { name: 'Acervo', id: 'org.equantic.Acervo', plate: '#B97A10', glyph: [p('M14 22a3 3 0 0 1 3-3h9l4 4h17a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3z', W), p('M14 29h36', 'none', '#B97A10', 2)], note: 'A folder with its tab, the shape people already read as files.' },
+  { name: 'Calculator', id: 'org.equantic.Calculator', plate: '#3A4256', glyph: [p('M16 16h8v8h-8zM28 16h8v8h-8zM16 28h8v8h-8zM28 28h8v8h-8zM16 40h8v8h-8zM28 40h8v8h-8z', W), p('M40 16h8v20h-8z', '#F5A23D'), p('M40 40h8v8h-8z', '#F5A23D')], note: 'Keys in the keypad’s order, the operators in their warm colour.' },
+  { name: 'Calendar', id: 'org.equantic.Calendar', plate: '#F2F4F8', glyph: [{ text: '16', x: 32, y: 52, size: 30, fill: '#0E1324' }, p('M14 0h36a14 14 0 0 1 14 14v6H0v-6A14 14 0 0 1 14 0z', '#FF5A52'), { text: 'WED', x: 32, y: 15, size: 9, fill: W }], small: [{ text: '16', x: 32, y: 56, size: 36, fill: '#0E1324' }, p('M14 0h36a14 14 0 0 1 14 14v6H0v-6A14 14 0 0 1 14 0z', '#FF5A52')], dark: true, note: 'Today’s date and weekday, kept current by the shell; ink on a light plate.' },
+  { name: 'Clock', id: 'org.equantic.Clock', plate: '#0E1324', glyph: [p(circle(32, 32, 21), W), p('M32 32V18M32 32l9 6', 'none', '#0E1324', 3.5), p('M32 32l-8 12', 'none', '#FF5A52', 1.5, 1)], small: [p(circle(32, 32, 21), W), p('M32 32V18M32 32l9 6', 'none', '#0E1324', 4)], note: 'The face at 10:10 minus the seconds hand at small sizes.' },
+  { name: 'Settings', id: 'org.equantic.Settings', plate: '#5D6680', glyph: [p(gear(32, 32, 20, 15, 10), W), p(circle(32, 32, 7), '#5D6680')], note: 'A gear with ten teeth, its hole in the plate’s colour.' },
+  { name: 'System Monitor', id: 'org.equantic.Monitor', plate: '#0E1324', glyph: [p('M12 44h40', 'none', 'rgba(255,255,255,.25)', 1.5), p('M12 32h40', 'none', 'rgba(255,255,255,.15)', 1.5), p('M12 42l8-4 6 2 7-16 7 10 6-6 6 2', 'none', '#2FBF5B', 4)], note: 'A busy line on a dark screen, the monitor’s summary graph.' },
+  { name: 'Terminal', id: 'org.equantic.Terminal', plate: '#0E1324', glyph: [p('M18 22l10 10-10 10', 'none', '#ACF27F', 5), p('M32 44h14', 'none', W, 5)], note: 'The prompt in the brand’s lime and a cursor.' },
+  { name: 'Browser', id: 'org.equantic.Browser', plate: '#1F6FD1', glyph: [p(circle(32, 32, 19), 'none', W, 3.5), p('M32 13c-7 6-7 32 0 38M32 13c7 6 7 32 0 38', 'none', W, 3), p('M13 32h38', 'none', W, 3)], note: 'A globe, not a compass or a fox: the shape names the job.' },
+  { name: 'Software', id: 'org.equantic.Software', plate: '#0050A0', glyph: [p('M32 12l18 9v22l-18 9-18-9V21z', W), p('M14 21l18 9 18-9M32 30v22', 'none', '#0050A0', 2.5)], note: 'A box, opened by the edges: apps and updates come in it.' },
+  { name: 'Text Editor', id: 'org.equantic.TextEditor', plate: '#3F80CC', glyph: [p('M17 12h22l8 8v32H17z', W), p('M23 26h18M23 33h18M23 40h12', 'none', '#3F80CC', 2.5)], note: 'A page with its lines, the corner folded.' },
+  { name: 'Images', id: 'org.equantic.Images', plate: '#9A6BF0', glyph: [p('M12 46l13-16 9 10 6-7 12 13z', W), p(circle(42, 22, 5), W)], note: 'Hills and a sun, read as a picture at any size.' },
+  { name: 'Screenshot', id: 'org.equantic.Screenshot', plate: '#5E9E3E', glyph: [p('M14 24v-10h10M40 14h10v10M50 40v10H40M24 50H14V40', 'none', W, 4), p(circle(32, 32, 7), W)], note: 'The corners of a selection and the shutter.' },
+  { name: 'Music', id: 'org.equantic.Music', plate: '#D24E99', glyph: [p('M26 44V18l20-5v26', 'none', W, 4), p(circle(22, 44, 6), W), p(circle(42, 39, 6), W)], note: 'Two notes beamed: music, not a speaker.' }
+];
+const GROUNDS = { wallpaper: ['Wallpaper', 'background:linear-gradient(140deg,#0b1f45,#3a1f5c)', '#eef1f8'], light: ['Light', 'background:#e7ecf5', '#0E1324'], dock: ['Dock glass', 'background:linear-gradient(140deg,#0b1f45,#3a1f5c);box-shadow:inset 0 0 0 999px rgba(255,255,255,.10)', '#eef1f8'] };
+// Every fallback colour holds 3 : 1 under a white letter.
+const PALETTE = ['#1F6FD1', '#4B8531', '#B97A10', '#C23F8A', '#7C4DD6', '#5D6680', '#0050A0', '#3F80CC'];
+// The plate, then an inner edge so a dark plate holds on a dark dock and a light one on a light background.
+const parts = (a, small) => [p(PLATE, a.plate), p(PLATE, 'none', a.dark ? 'rgba(14,19,36,.14)' : 'rgba(255,255,255,.16)', 2)].concat(small && a.small ? a.small : a.glyph).map((x) => x.text ? Object.assign({ isText: true, isPath: false }, x) : Object.assign({ isPath: true, isText: false }, x));
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: 'Clock', ground: 'wallpaper', grid: false, fallback: 'Cloud sync', status: 'Thirteen apps, one plate' };
+  }
+  // Moves the keyboard focus once the next render is on screen; the tests read lastFocus.
+  focusLater(id) { this.lastFocus = id; if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById(id); if (el) el.focus(); }, 30); }
+  renderVals() {
+    const st = this.state;
+    const a = APPS.find((x) => x.name === st.sel);
+    // A radio group is one Tab stop; the arrows move and select inside it (WAI-ARIA radio group).
+    const arrows = (ids, current, select, prefix) => (e) => {
+      const i = ids.indexOf(current), n = ids.length, k = e.key;
+      const j = k === 'ArrowRight' || k === 'ArrowDown' ? (i + 1) % n : k === 'ArrowLeft' || k === 'ArrowUp' ? (i + n - 1) % n : -1;
+      if (j < 0) return;
+      if (e.preventDefault) e.preventDefault();
+      select(ids[j]); this.focusLater(prefix + ids[j]);
+    };
+    const g = GROUNDS[st.ground];
+    const name = st.fallback.trim() || 'App';
+    const hash = Array.from(name).reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+    const fb = { plate: PALETTE[hash % PALETTE.length] };
+    return {
+      groundKey: arrows(Object.keys(GROUNDS), st.ground, (id) => this.setState({ ground: id }), 'ia-ground-'),
+      grounds: Object.entries(GROUNDS).map(([id, [label]]) => ({ label, id: 'ia-ground-' + id, tab: st.ground === id ? '0' : '-1', checked: st.ground === id ? 'true' : 'false', style: st.ground === id ? 'background:#1F6FD1;color:#fff' : 'background:transparent;color:#eef1f8', pick: () => this.setState({ ground: id }) })),
+      gridStr: st.grid ? 'true' : 'false', grid: st.grid, gridStyle: st.grid ? 'background:#1F6FD1;color:#fff' : 'background:rgba(255,255,255,.08);color:#eef1f8',
+      toggleGrid: () => this.setState({ grid: !st.grid }),
+      groundStyle: 'flex:1;min-width:0;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:18px;' + g[1],
+      dockStyle: 'display:flex;gap:8px;padding:8px 10px;border-radius:18px;' + (st.ground === 'light' ? 'background:rgba(255,255,255,.72);border:1px solid rgba(14,19,36,.10)' : 'background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22)'),
+      dockCaption: 'color:' + (st.ground === 'light' ? 'rgba(14,19,36,.6)' : 'rgba(238,241,248,.7)'),
+      apps: APPS.map((x) => ({ name: x.name, parts: parts(x), selected: st.sel === x.name ? 'true' : 'false', style: st.sel === x.name ? 'background:rgba(31,111,209,.28)' : '', labelStyle: 'color:' + g[2], pick: () => this.setState({ sel: x.name, status: x.name + ' · ' + x.id }) })),
+      selName: a.name, selId: a.id + '.svg', selParts: parts(a), selNote: a.note,
+      sizes: [16, 24, 32, 48, 64, 128].map((px) => ({ px: String(px), parts: parts(a, px <= 24) })),
+      fallbackName: st.fallback, setFallback: (e) => this.setState({ fallback: e.target.value }),
+      fallbackParts: parts({ plate: fb.plate, glyph: [{ text: Array.from(name)[0].toUpperCase(), x: 32, y: 43, size: 30, fill: W }] }),
+      fallbackLabel: 'Generated icon for ' + name,
+      fallbackNote: '“' + name + '” ships no icon: its first letter on a plate whose colour comes from its name, so it is the same every time and differs from its neighbours.',
+      status: st.status
+    };
+  }
+}
+</script>
+</body>
+</html>
