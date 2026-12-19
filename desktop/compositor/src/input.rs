@@ -2,7 +2,6 @@
 //! focused window.
 
 use crate::{
-    frame,
     grabs::{DockPress, Move, Press, Resize},
     state::{Hit, State},
 };
@@ -158,12 +157,11 @@ impl State {
                         pointer.set_grab(self, Press { start, window, control }, serial, Focus::Clear);
                     }
                     None if self.double_click(&window, time, location) => self.toggle_maximise(&window),
-                    // A maximised window stays where it is: a double-click or its control restores it.
-                    None if window.toplevel().is_some_and(frame::maximised) => {}
+                    // A drag, which brings a snapped or maximised window back out once it moves.
                     None => {
-                        let Some(origin) = self.space.element_location(&window) else { return };
-                        self.moving = Some(surface);
-                        pointer.set_grab(self, Move { start, window, origin }, serial, Focus::Clear);
+                        if self.start_move(&window, location) {
+                            pointer.set_grab(self, Move { start, window }, serial, Focus::Clear);
+                        }
                     }
                 }
             }

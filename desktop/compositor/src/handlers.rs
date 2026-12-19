@@ -2,7 +2,6 @@
 //! xdg-shell and xdg-decoration, wl_seat, wl_data_device and wl_output.
 
 use crate::{
-    frame,
     grabs::{Move, Resize},
     state::{ClientState, State},
 };
@@ -167,12 +166,9 @@ impl XdgShellHandler for State {
             &root == surface.wl_surface()
         });
         let Some(window) = self.window_for(surface.wl_surface()) else { return };
-        if !on_this_window || frame::maximised(&surface) {
-            return;
+        if on_this_window && self.start_move(&window, start.location) {
+            pointer.set_grab(self, Move { start, window }, serial, Focus::Clear);
         }
-        let Some(origin) = self.space.element_location(&window) else { return };
-        self.moving = Some(surface.wl_surface().clone());
-        pointer.set_grab(self, Move { start, window, origin }, serial, Focus::Clear);
     }
 
     /// A client that draws its own frame asks to be resized by a side or a corner: honoured as a move
