@@ -23,6 +23,7 @@ Before a mechanism is designed, ask in order, and read each answer in documentat
 | Boot, disk layout and updates, trust, first boot | GNOME OS (the closest twin), Fedora Silverblue, CoreOS and bootc, ChromeOS, SteamOS, Ubuntu Core |
 | Graphics, the compositor and the shell, input, text, sessions | GNOME Shell and Mutter, KDE KWin, COSMIC's cosmic-comp (on Smithay, as ours is), niri, wlroots and Sway; macOS is the quality bar |
 | Accessibility | GNOME (Mutter, the shell, Settings), KDE KWin, COSMIC's cosmic-comp and niri (both on Smithay); macOS and Windows set the bar |
+| Images and the photo library | GNOME's Loupe and the old Photos, KDE's Gwenview, Koko and digiKam, Shotwell, Fotema, Immich; Apple's Photos sets the bar |
 | Networking | the three distributions' own choices, and what the peers above ship |
 
 Their answers have been tested by more machines and more people than eQuanticOS will see for years.
@@ -53,7 +54,8 @@ The rules:
   is case-insensitive, and the kernel's tree has names that differ only by case.
 
 The links name each project's default branch, so a file can move. They were checked on 2026-12-15,
-the Accessibility area's on 2026-12-19. When one breaks, fix it here in the same change that found it.
+the Accessibility and Images areas' on 2026-12-19. When one breaks, fix it here in the same
+change that found it.
 
 ## The projects
 
@@ -911,6 +913,52 @@ person is welcomed, and how the system gets onto a disk. Here:
   Alpine: one script that calls the others,
   [`setup-alpine.in`](https://gitlab.alpinelinux.org/alpine/alpine-conf/-/blob/master/setup-alpine.in).
 - macOS, the quality bar: the HIG on [onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding).
+
+### Images and the photo library
+
+How a picture is decoded without trusting it, where thumbnails live, what indexes a photo's date and
+place, how a camera or a phone is read, how places get their names and maps their tiles, and where
+edits and faces are kept. Here: nothing is built yet; the design is in `design/canvas` (boards 51
+to 55).
+
+- Upstream: [glycin](https://gitlab.gnome.org/GNOME/glycin) decodes each format in its own
+  sandboxed process (`bwrap` with seccomp and no network, or `flatpak-spawn --sandbox`), handing
+  pixels back in a sealed memfd, in `glycin-core/src/sandbox.rs` (`Sandbox::spawn`); its C API is
+  `gly_loader_new` and `gly_loader_load`. Thumbnails follow the
+  [Thumbnail Managing Standard](https://specifications.freedesktop.org/thumbnail/latest/directory.html)
+  (`$XDG_CACHE_HOME/thumbnails`, 128 to 1024 px, named from the MD5 of the file's URI, failures under
+  `fail/`). [LocalSearch](https://gitlab.gnome.org/GNOME/localsearch) already extracts EXIF, XMP and GPS
+  in `src/extractor/tracker-extract-jpeg.c` and `src/extractor/utils/tracker-exif.c`
+  (`tracker_exif_new_from_metadata`), and answers SPARQL. Cameras and phones are read by
+  [libgphoto2](https://github.com/gphoto/libgphoto2) (PTP, `gp_camera_file_get`) and
+  [libmtp](https://github.com/libmtp/libmtp) (`LIBMTP_Get_File_To_File`), which gvfs wraps in
+  `daemon/gvfsbackendgphoto2.c` and `daemon/gvfsbackendmtp.c`. Maps: libshumate draws from
+  OpenStreetMap's tile server by default, and its
+  [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) forbids bulk and offline
+  use and asks each app for its own source.
+- Fedora: Loupe has been Workstation's image viewer since
+  [Fedora 39](https://fedoramagazine.org/whats-new-fedora-workstation-39/), and no photo manager is
+  installed by default ([comps](https://forge.fedoraproject.org/releng/fedora-comps/raw/branch/main/comps-f45.xml.in)).
+- Ubuntu: moved its image viewer from Eye of GNOME to Loupe in
+  [25.10](https://discourse.ubuntu.com/t/questing-quokka-release-notes/59220).
+- GNOME: [Loupe](https://gitlab.gnome.org/GNOME/loupe) is a viewer with no library, with cropping since
+  48 (`src/widgets/edit/crop.rs`), and names a photo's place offline with libgweather's nearest city
+  in `src/metadata.rs` (`gps_location_place`). [GNOME Photos](https://gitlab.gnome.org/Archive/gnome-photos)
+  built its library on the desktop index and kept non-destructive GEGL edits in a sidecar
+  (`photos_local_item_get_pipeline_path`); it left the core apps in
+  [GNOME 45](https://blogs.gnome.org/mcatanzaro/2023/08/17/gnome-45-core-apps-update/) and is archived.
+- KDE: [Koko](https://invent.kde.org/graphics/koko) groups by time and by place and names places from
+  GeoNames with a k-d tree in `src/reversegeocoder.cpp` (`ReverseGeoCoder::init`);
+  [digiKam](https://invent.kde.org/graphics/digikam) recognises faces with small OpenCV DNN models,
+  listed in `core/data/dnnmodels/dnnmodels.conf` and downloaded on first use.
+- [Shotwell](https://gitlab.gnome.org/GNOME/shotwell) keeps events and edits in its database and runs
+  face recognition out of process over D-Bus (`subprojects/shotwell-facedetect`);
+  [Fotema](https://github.com/blissd/fotema), a GNOME-style gallery on glycin, finds faces on the
+  computer in `core/src/machine_learning/face_extractor.rs` (`FaceExtractor`).
+- [Immich](https://github.com/immich-app/immich), self-hosted (AGPL-3.0), clusters faces as they
+  arrive ([facial recognition](https://docs.immich.app/features/facial-recognition)), searches by
+  meaning, names places from GeoNames on the server
+  ([reverse geocoding](https://docs.immich.app/features/reverse-geocoding)) and serves its own map tiles.
 
 ### Networking
 

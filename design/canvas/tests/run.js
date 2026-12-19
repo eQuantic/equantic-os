@@ -51,7 +51,14 @@ for (const f of fs.readdirSync(path.join(root, 'project')).filter((n) => n.endsW
 }
 console.log('assets: ' + (strays ? strays + ' unlisted URL(s)' : listedUrls.size + ' listed URLs, every board on them'));
 
-// 4. Every board check.
+// 4. Every board's content fits the height it declares; the canvas cuts the rest without a sign.
+// It needs Chrome or Chromium: without one it is reported as skipped, never as passed.
+const layout = spawnSync(process.execPath, [path.join(__dirname, 'layout.js')], { encoding: 'utf8' });
+const layoutOut = ((layout.stdout || '') + (layout.stderr || '')).trim();
+if (layout.status === 2) console.log('layout: SKIPPED, ' + layoutOut.replace(/^layout: /, ''));
+else { console.log(layoutOut); if (layout.status !== 0) failed++; }
+
+// 5. Every board check.
 const tests = fs.readdirSync(__dirname).filter((f) => f.endsWith('.test.js')).sort();
 let checks = 0;
 for (const t of tests) {
