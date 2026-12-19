@@ -21,7 +21,7 @@ the canvas and version named in `MANIFEST.sha256`.
 | Path | What it holds |
 |---|---|
 | `project/canvas.json` | The canvas index: pages, board positions and sizes, notes |
-| `project/*.dc.html` | One file per board (artboard), 76 in all |
+| `project/*.dc.html` | One file per board (artboard), 81 in all |
 | `assets/` | The eQuantic symbols the boards use |
 | `tests/` | Headless checks for every interactive board, and `run.js` to run them |
 | `MANIFEST.sha256` | The canvas version this replica was taken from, and a hash per file |
@@ -95,6 +95,11 @@ canvas to see and use them.
 | App · Clock | Clock · working app | `project/Clock.dc.html` | yes |
 | App · Clock | Clock · variants | `project/ClockVariants.dc.html` |  |
 | App · Clock | Clock · research | `project/ClockResearch.dc.html` |  |
+| App · Images | 51 · Images · library | `project/ImagesLibrary.dc.html` | yes |
+| App · Images | 52 · Images · viewer and editor | `project/ImagesViewer.dc.html` | yes |
+| App · Images | 53 · Images · memories, people and places | `project/ImagesMemories.dc.html` | yes |
+| App · Images | 54 · Images · variants | `project/ImagesVariants.dc.html` |  |
+| App · Images | 55 · Images · research | `project/ImagesResearch.dc.html` |  |
 | App · Settings | Settings · working app | `project/Settings.dc.html` | yes |
 | App · Settings | Settings · variants | `project/SettingsVariants.dc.html` |  |
 | App · Settings | Settings · research | `project/SettingsResearch.dc.html` |  |
@@ -118,7 +123,7 @@ canvas to see and use them.
 | Research | 04 · Sampling: how other systems do it | `project/Sampling.dc.html` |  |
 | Research | 05 · Theory and decisions | `project/Theory.dc.html` |  |
 
-The decision log (D1 to D69) is on `project/Theory.dc.html`; each research
+The decision log (D1 to D75) is on `project/Theory.dc.html`; each research
 board carries the sources and the decisions of its area.
 
 ## Checking the replica
@@ -130,6 +135,10 @@ node design/canvas/tests/run.js
 It first checks every file against `MANIFEST.sha256`, then that no board's markup
 glues one attribute to the next (a stray quote the browser drops without a word),
 then that every asset URL a board uses is one listed above,
+then that every board's content fits the height it declares (`tests/layout.js`
+renders each board in headless Chrome or Chromium, found on the usual paths or in
+`CHROME`, and reports the check as SKIPPED when there is none: the canvas cuts what
+does not fit, without a sign),
 then runs the checks of each interactive board against the logic in `project/`.
 The stub applies `setState` at once; the runtime batches it inside a handler,
 as React does, so a check of a handler that sets and then reads state runs

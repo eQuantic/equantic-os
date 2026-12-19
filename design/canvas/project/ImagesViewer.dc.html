@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Images · viewer and editor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.ib{height:30px;min-width:30px;border:0;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 11px;font:500 12px Inter,system-ui,sans-serif;color:#EEF1F8;cursor:pointer;background:rgba(255,255,255,.08)}
+.opt{height:26px;padding:0 11px;border:0;border-radius:13px;font:500 12px Inter,system-ui,sans-serif;cursor:pointer}
+.sw{width:40px;height:24px;border-radius:12px;border:0;padding:3px;cursor:pointer;display:flex;flex:none;box-sizing:border-box}
+.sw span{width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.rng{width:100%;accent-color:#1F6FD1}
+.th{position:relative;width:64px;height:48px;flex:none;border:0;padding:0;border-radius:6px;overflow:hidden;cursor:pointer;background:#1B2234}
+.ib:focus-visible,.opt:focus-visible,.sw:focus-visible,.rng:focus-visible,.th:focus-visible,.stage:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
+.ph{position:absolute;inset:0;overflow:hidden}
+.ph span{position:absolute}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1280px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Images · viewer and editor</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Arrows go through the day, + and − zoom, F marks a favourite, E edits. Edit, hold Compare to see the original, revert at any time; share and see what leaves with the photo.</p>
+  </div>
+
+  <section aria-label="Images" style="position:relative;height:900px;border-radius:18px;background:#0b0f1c;border:1px solid rgba(255,255,255,.10);box-shadow:0 40px 90px rgba(0,0,0,.5);display:flex;flex-direction:column;overflow:hidden">
+    <div style="height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;background:#141A2C">
+      <span aria-hidden="true" style="width:13px;height:13px;border-radius:4px;background:#FF5A52"></span><span aria-hidden="true" style="width:13px;height:13px;border-radius:4px;background:#F5B83D"></span><span aria-hidden="true" style="width:13px;height:13px;border-radius:4px;background:#2FBF5B"></span>
+      <button class="ib" style="margin-left:12px" onClick="{{back}}">‹ Algarve 2026</button>
+      <div style="display:flex;flex-direction:column;gap:1px;min-width:0;margin-left:6px"><strong style="font-size:14px">{{title}}</strong><span style="font-size:11.5px;color:#a4acc0">{{subtitle}}</span></div>
+      <span style="flex:1"></span>
+      <sc-if value="{{viewing}}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;gap:6px;align-items:center">
+          <button class="ib" aria-label="Zoom out" onClick="{{zoomOut}}">−</button><span class="mono" style="width:40px;text-align:center;color:#c9d0e2">{{zoomText}}</span><button class="ib" aria-label="Zoom in" onClick="{{zoomIn}}">+</button>
+          <button class="ib" aria-label="{{favLabel}}" aria-pressed="{{favStr}}" onClick="{{toggleFav}}" style="{{favStyle}}">♥</button>
+          <button class="ib" aria-label="Information" aria-pressed="{{infoStr}}" onClick="{{toggleInfo}}" style="{{infoStyle}}">i</button>
+          <button class="ib" onClick="{{openShare}}" aria-expanded="{{shareStr}}">Share</button>
+          <button class="ib" onClick="{{startEdit}}" style="background:#1F6FD1;color:#fff">Edit</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{editing}}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;gap:6px">
+          <button class="ib" onMouseDown="{{compareOn}}" onMouseUp="{{compareOff}}" onMouseLeave="{{compareOff}}" onKeyDown="{{compareKey}}" onKeyUp="{{compareKeyUp}}" aria-pressed="{{compareStr}}">Hold to compare</button>
+          <button class="ib" onClick="{{cancelEdit}}">Cancel</button>
+          <button class="ib" onClick="{{doneEdit}}" style="background:#1F6FD1;color:#fff">Done</button>
+        </div>
+      </sc-if>
+    </div>
+    <div style="flex:1;min-height:0;display:flex">
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+        <div class="stage" tabindex="0" role="img" aria-label="{{stageLabel}}" onKeyDown="{{stageKey}}" style="position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden">
+          <button class="ib" aria-label="Previous photo" onClick="{{prev}}" style="position:absolute;left:14px;top:50%;margin-top:-18px;height:36px;width:36px;padding:0;z-index:2;background:rgba(0,0,0,.4)">‹</button>
+          <div style="{{frameStyle}}">
+            <div class="ph" style="{{photoStyle}}"><sc-for list="{{layers}}" as="l" hint-placeholder-count="5"><span style="{{l.s}}"></span></sc-for></div>
+            <sc-if value="{{cropGrid}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position:absolute;inset:0;border:2px solid #fff;box-sizing:border-box;background:linear-gradient(90deg,transparent 33%,rgba(255,255,255,.5) 33% calc(33% + 1px),transparent calc(33% + 1px) 66%,rgba(255,255,255,.5) 66% calc(66% + 1px),transparent calc(66% + 1px)),linear-gradient(0deg,transparent 33%,rgba(255,255,255,.5) 33% calc(33% + 1px),transparent calc(33% + 1px) 66%,rgba(255,255,255,.5) 66% calc(66% + 1px),transparent calc(66% + 1px))"></div></sc-if>
+            <sc-if value="{{edited}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:10px;top:10px;padding:3px 8px;border-radius:8px;background:rgba(0,0,0,.55);font-size:11px;font-weight:600">{{editedBadge}}</span></sc-if>
+          </div>
+          <button class="ib" aria-label="Next photo" onClick="{{next}}" style="position:absolute;right:14px;top:50%;margin-top:-18px;height:36px;width:36px;padding:0;z-index:2;background:rgba(0,0,0,.4)">›</button>
+        </div>
+        <div role="listbox" aria-label="This day" style="height:68px;flex:none;display:flex;gap:6px;align-items:center;justify-content:center;padding:0 12px;background:#0e1324">
+          <sc-for list="{{strip}}" as="t" hint-placeholder-count="8"><button class="th" role="option" aria-selected="{{t.selected}}" aria-label="{{t.label}}" onClick="{{t.pick}}" style="{{t.style}}"><div class="ph" style="{{t.filter}}"><sc-for list="{{t.layers}}" as="l" hint-placeholder-count="5"><span style="{{l.s}}"></span></sc-for></div></button></sc-for>
+        </div>
+      </div>
+      <sc-if value="{{sideShown}}" hint-placeholder-val="{{ false }}">
+        <aside aria-label="{{sideLabel}}" style="width:290px;flex:none;padding:14px;box-sizing:border-box;background:#141A2C;border-left:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:10px;font-size:12.5px;overflow:auto">
+          <sc-if value="{{infoMode}}" hint-placeholder-val="{{ true }}">
+            <strong style="font-size:14px">Information</strong>
+            <sc-for list="{{infoRows}}" as="r" hint-placeholder-count="7"><div style="display:flex;flex-direction:column;gap:1px"><span style="font-size:11px;color:#a4acc0">{{r.k}}</span><span>{{r.v}}</span></div></sc-for>
+            <div style="display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:10px;background:#1B2234">
+              <div style="display:flex;align-items:center;gap:8px"><span style="flex:1;font-weight:600">Location</span><span style="font-size:11.5px;color:#a4acc0">{{locText}}</span></div>
+              <sc-if value="{{hasLoc}}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" style="height:84px;border-radius:8px;background:linear-gradient(160deg,#2b5f7a,#3f7d4a);position:relative"><span style="position:absolute;left:58%;top:40%;width:12px;height:12px;border-radius:50%;background:#FF5A52;border:2px solid #fff"></span></div></sc-if>
+              <button class="ib" onClick="{{toggleLoc}}">{{locButton}}</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{editMode}}" hint-placeholder-val="{{ false }}">
+            <div role="tablist" aria-label="Edit" style="display:flex;gap:2px;padding:2px;border-radius:15px;background:rgba(255,255,255,.08);align-self:flex-start"><sc-for list="{{tools}}" as="o" hint-placeholder-count="2"><button class="opt" role="tab" aria-selected="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.l}}</button></sc-for></div>
+            <sc-if value="{{adjustTool}}" hint-placeholder-val="{{ true }}">
+              <button class="ib" onClick="{{auto}}" style="align-self:flex-start">Auto</button>
+              <sc-for list="{{sliders}}" as="s" hint-placeholder-count="4"><label style="display:flex;flex-direction:column;gap:4px"><span style="display:flex"><span style="flex:1">{{s.label}}</span><span class="mono" style="color:#c9d0e2">{{s.valText}}</span></span><input class="rng" type="range" aria-label="{{s.label}}" min="-100" max="100" step="5" value="{{s.value}}" onChange="{{s.change}}"></label></sc-for>
+            </sc-if>
+            <sc-if value="{{cropTool}}" hint-placeholder-val="{{ false }}">
+              <span style="font-size:11px;color:#a4acc0">Shape</span>
+              <div role="radiogroup" aria-label="Shape" style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{aspects}}" as="o" hint-placeholder-count="5"><button class="opt" role="radio" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.l}}</button></sc-for></div>
+              <label style="display:flex;flex-direction:column;gap:4px"><span style="display:flex"><span style="flex:1">Straighten</span><span class="mono" style="color:#c9d0e2">{{tiltText}}</span></span><input class="rng" type="range" aria-label="Straighten" min="-15" max="15" step="1" value="{{tilt}}" onChange="{{setTilt}}"></label>
+              <button class="ib" onClick="{{rotate}}" style="align-self:flex-start">Rotate 90°</button>
+            </sc-if>
+            <div style="margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08)">
+              <span style="font-size:11.5px;line-height:16px;color:#a4acc0">Edits are kept beside the original, as a recipe. The original file is never written.</span>
+              <button class="ib" onClick="{{revert}}" disabled="{{pristine}}" style="align-self:flex-start;color:#FF8A84">Revert to original</button>
+            </div>
+          </sc-if>
+        </aside>
+      </sc-if>
+    </div>
+    <sc-if value="{{shareShown}}" hint-placeholder-val="{{ false }}">
+      <div role="dialog" aria-label="Share" onKeyDown="{{shareKey}}" style="position:absolute;right:110px;top:62px;width:300px;padding:14px;border-radius:18px;background:rgba(28,34,54,.96);border:1px solid rgba(255,255,255,.18);box-shadow:0 24px 60px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:10px;z-index:5">
+        <strong style="font-size:14px">Share 1 photo</strong>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px"><sc-for list="{{targets}}" as="t" hint-placeholder-count="4"><button class="ib" id="{{t.id}}" onClick="{{t.go}}" style="height:52px;border-radius:12px;flex-direction:column;gap:2px;font-size:11px"><span style="font-size:16px">{{t.glyph}}</span>{{t.l}}</button></sc-for></div>
+        <div style="display:flex;align-items:center;gap:10px"><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span>Include location</span><span style="font-size:11.5px;color:#a4acc0">{{locShareHint}}</span></div><button class="sw" role="switch" aria-checked="{{shareLocStr}}" aria-label="Include location" onClick="{{toggleShareLoc}}" style="{{shareLocSw}}"><span></span></button></div>
+        <div style="display:flex;align-items:center;gap:10px"><span style="flex:1">Size</span><div role="radiogroup" aria-label="Size" style="display:flex;gap:2px;padding:2px;border-radius:15px;background:rgba(255,255,255,.08)"><sc-for list="{{sizes}}" as="o" hint-placeholder-count="3"><button class="opt" role="radio" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.l}}</button></sc-for></div></div>
+        <span class="mono" style="color:#c9d0e2">{{leaves}}</span>
+      </div>
+    </sc-if>
+  </section>
+  <div role="status" class="mono" style="color:#a4acc0;height:14px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>The photo first</strong><span>A dark stage, the day as a strip below, the arrows and the strip to move; information and editing open beside it, never over it.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>Edits are a recipe</strong><span>Light, contrast, colour, warmth, the crop and the angle are kept beside the original and applied when shown or exported; Revert brings the original back at any time.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Compare by holding</strong><span>Hold Compare, with the pointer or Space, to see the original; let go to see the edit.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Where a photo was stays here</strong><span>Location shows on this computer; sharing leaves it out unless you switch it on, and the sheet says exactly what goes with the photo.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>Information that answers</strong><span>When, where, who, the camera and its settings, the size and the file in Pictures, readable without opening a menu.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>Keys for everything</strong><span>Arrows, + and −, F, I, E, and Escape back to the day; a pinch or Ctrl and scroll zoom too.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1280}}'>
+const L = (s) => ({ s });
+const sky = (a, b) => L('inset:0;background:linear-gradient(180deg,' + a + ',' + b + ')');
+const KINDS = {
+  beach: (h) => [sky('hsl(' + (200 + h) + ',70%,68%)', 'hsl(195,60%,84%)'), L('left:0;right:0;top:46%;height:20%;background:linear-gradient(180deg,#2a9fb0,#1f7f95)'), L('left:0;right:0;top:66%;bottom:0;background:linear-gradient(180deg,#e9d3a1,#d8bb85)'), L('left:' + (60 + h % 20) + '%;top:12%;width:14%;aspect-ratio:1;border-radius:50%;background:#fff6d6')],
+  sunset: (h) => [sky('hsl(' + (20 + h % 20) + ',90%,64%)', '#5b3a7a'), L('left:42%;top:46%;width:18%;aspect-ratio:1;border-radius:50%;background:#ffd28a'), L('left:-10%;right:-10%;top:60%;bottom:-20%;border-radius:50% 50% 0 0;background:#2a1f3d')],
+  food: () => [sky('#c9a882', '#a8845e'), L('left:18%;top:14%;width:64%;aspect-ratio:1;border-radius:50%;background:#f7f4ee'), L('left:30%;top:28%;width:40%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 40%,#e2553b 0 22%,transparent 23%),radial-gradient(circle at 62% 58%,#7bb55a 0 20%,transparent 21%),radial-gradient(circle at 35% 66%,#f2c14e 0 18%,transparent 19%),#ead7b6')],
+  portrait: (h, who) => [sky('hsl(' + (h * 7 % 360) + ',35%,62%)', 'hsl(' + (h * 7 % 360) + ',30%,44%)'), L('left:16%;right:16%;top:66%;bottom:-24%;border-radius:50% 50% 0 0;background:hsl(' + ((h * 13 + 200) % 360) + ',45%,40%)'), L('left:34%;top:24%;width:32%;aspect-ratio:1;border-radius:50%;background:' + ['#8d5a3b', '#c68a62', '#e2b48f', '#6b4430'][who]), L('left:32%;top:19%;width:36%;height:17%;border-radius:50% 50% 35% 35%;background:' + ['#1d1410', '#3b2a1e', '#6b4b2e', '#2a2a2a'][who])]
+};
+// One day in Algarve, the day a viewer goes through. Fictional people.
+const DAY = [
+  { kind: 'beach', h: 6, time: '10:42', who: null, cam: ['Phone · main camera', 'f/1.8 · 1/1250 s · ISO 50', '4032 × 3024 · 3.4 MB'] },
+  { kind: 'beach', h: 22, time: '11:05', who: null, cam: ['Phone · wide', 'f/2.2 · 1/800 s · ISO 50', '4032 × 3024 · 3.9 MB'] },
+  { kind: 'portrait', h: 31, time: '12:18', who: ['Rui Costa', 1], cam: ['Phone · main camera', 'f/1.8 · 1/500 s · ISO 64', '4032 × 3024 · 2.8 MB'] },
+  { kind: 'food', h: 0, time: '13:40', who: null, cam: ['Phone · main camera', 'f/1.8 · 1/120 s · ISO 200', '4032 × 3024 · 2.6 MB'] },
+  { kind: 'sunset', h: 12, time: '20:31', who: null, cam: ['Camera · 35 mm', 'f/2 · 1/250 s · ISO 100', '6000 × 4000 · 11.2 MB'] },
+  { kind: 'portrait', h: 47, time: '20:49', who: ['Leo Lima', 3], cam: ['Phone · main camera', 'f/1.8 · 1/60 s · ISO 400', '4032 × 3024 · 3.0 MB'] }
+];
+const ZOOMS = [1, 1.5, 2, 3, 4];
+const ASPECTS = [['free', 'Free', null], ['original', 'Original', 4 / 3], ['square', 'Square', 1], ['wide', '16:9', 16 / 9], ['tall', '4:5', 4 / 5]];
+const ZERO = { light: 0, contrast: 0, colour: 0, warmth: 0, aspect: 'free', tilt: 0, turns: 0 };
+const SLIDERS = [['light', 'Light'], ['contrast', 'Contrast'], ['colour', 'Colour'], ['warmth', 'Warmth']];
+const TARGETS = [['copy', 'Copy', '⧉'], ['export', 'Export…', '⇩'], ['email', 'Email', '✉'], ['print', 'Print', '⎙']];
+const SIZES = [['original', 'Original'], ['large', 'Large'], ['small', 'Small']];
+// What an edit recipe does to the picture, as the renderer would apply it.
+const filterOf = (e) => {
+  if (!e) return '';
+  const f = ['brightness(' + (1 + e.light / 200).toFixed(2) + ')', 'contrast(' + (1 + e.contrast / 200).toFixed(2) + ')', 'saturate(' + (1 + e.colour / 100).toFixed(2) + ')'];
+  if (e.warmth > 0) f.push('sepia(' + (e.warmth / 300).toFixed(2) + ')');
+  if (e.warmth < 0) f.push('hue-rotate(' + Math.round(e.warmth / 5) + 'deg)');
+  return f.join(' ');
+};
+const isZero = (e) => !e || Object.keys(ZERO).every((k) => e[k] === ZERO[k]);
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { i: 0, zoom: 0, fav: { 4: true }, info: true, edits: { 4: { light: 10, contrast: 15, colour: 20, warmth: 25, aspect: 'wide', tilt: 0, turns: 0 } }, editing: false, draft: null, tool: 'adjust', compare: false, share: false, shareLoc: false, size: 'large', noLoc: {}, status: 'Algarve, Monday 3 August 2026: 6 photos' };
+  }
+  renderVals() {
+    const st = this.state;
+    const p = DAY[st.i];
+    const go = (i, words) => this.setState({ i: (i + DAY.length) % DAY.length, zoom: 0, status: words || 'Photo ' + (((i + DAY.length) % DAY.length) + 1) + ' of ' + DAY.length });
+    const saved = st.edits[st.i];
+    const e = st.editing ? (st.compare ? null : st.draft) : saved;
+    const shown = e || ZERO;
+    const asp = ASPECTS.find((a) => a[0] === shown.aspect);
+    const ratio = asp && asp[2] ? asp[2] : 4 / 3;
+    const turned = shown.turns % 2 === 1;
+    const r = turned ? 1 / ratio : ratio;
+    const W = 760, H = 600;
+    const fw = r >= W / H ? W : Math.round(H * r), fh = r >= W / H ? Math.round(W / r) : H;
+    const tilt = shown.tilt || 0;
+    const fill = 1 + Math.abs(tilt) * 0.035;
+    const z = st.editing ? 1 : ZOOMS[st.zoom];
+    const hasLoc = !st.noLoc[st.i];
+    const fav = !!st.fav[st.i];
+    const editedNow = !isZero(st.editing ? st.draft : saved);
+    const opts = (list, cur, pick) => list.map(([v, l]) => ({ l, checked: cur === v ? 'true' : 'false', style: cur === v ? 'background:#1F6FD1;color:#fff' : 'background:rgba(255,255,255,.06);color:#eef1f8', pick: () => pick(v, l) }));
+    const setDraft = (k, v, words) => this.setState({ draft: Object.assign({}, st.draft, { [k]: v }), status: words });
+    const leaves = 'Leaves with it: the picture' + (editedNow && !st.editing ? ' with its edits' : '') + ', ' + (st.size === 'original' ? 'full size' : st.size === 'large' ? '2048 px' : '1024 px') + ', the date' + (st.shareLoc && hasLoc ? ', the location' : '') + (p.who ? '; names stay here' : '');
+    return {
+      title: 'Algarve', subtitle: 'Monday 3 August 2026, ' + p.time + ' · ' + (st.i + 1) + ' of ' + DAY.length,
+      viewing: !st.editing, editing: st.editing,
+      back: () => this.setState({ status: 'Back to the day, in the library (board 51)' }),
+      zoomText: Math.round(z * 100) + ' %',
+      zoomIn: () => this.setState({ zoom: Math.min(ZOOMS.length - 1, st.zoom + 1), status: 'Zoom ' + Math.round(ZOOMS[Math.min(ZOOMS.length - 1, st.zoom + 1)] * 100) + ' %' }),
+      zoomOut: () => this.setState({ zoom: Math.max(0, st.zoom - 1), status: 'Zoom ' + Math.round(ZOOMS[Math.max(0, st.zoom - 1)] * 100) + ' %' }),
+      favStr: fav ? 'true' : 'false', favLabel: fav ? 'Remove from favourites' : 'Add to favourites', favStyle: fav ? 'color:#FF8A84' : '',
+      toggleFav: () => this.toggleFav(st),
+      infoStr: st.info ? 'true' : 'false', infoStyle: st.info ? 'background:#1F6FD1;color:#fff' : '',
+      toggleInfo: () => this.setState({ info: !st.info }),
+      shareStr: st.share ? 'true' : 'false',
+      openShare: () => this.setState({ share: !st.share, status: st.share ? 'Share closed' : 'Share: the sheet says what leaves with the photo' }),
+      startEdit: () => this.startEdit(st),
+      compareStr: st.compare ? 'true' : 'false',
+      compareOn: () => this.setState({ compare: true, status: 'The original' }), compareOff: () => { if (st.compare) this.setState({ compare: false, status: 'The edit' }); },
+      compareKey: (ev) => { if (ev.key === ' ' && !st.compare) { if (ev.preventDefault) ev.preventDefault(); this.setState({ compare: true, status: 'The original' }); } },
+      compareKeyUp: (ev) => { if (ev.key === ' ') this.setState({ compare: false, status: 'The edit' }); },
+      cancelEdit: () => this.setState({ editing: false, draft: null, compare: false, status: 'Edit cancelled: nothing changed' }),
+      doneEdit: () => { const edits = Object.assign({}, st.edits); if (isZero(st.draft)) delete edits[st.i]; else edits[st.i] = st.draft; this.setState({ edits, editing: false, draft: null, compare: false, status: isZero(st.draft) ? 'No edits: the original as it was' : 'Edits kept beside the original' }); },
+      stageLabel: (p.who ? p.who[0] + ', ' : '') + 'photo ' + (st.i + 1) + ' of ' + DAY.length + (editedNow ? ', edited' : '') + (st.compare ? ', showing the original' : ''),
+      stageKey: (ev) => this.key(st, ev, go),
+      prev: () => go(st.i - 1), next: () => go(st.i + 1),
+      frameStyle: 'position:relative;width:' + fw + 'px;height:' + fh + 'px;overflow:hidden;border-radius:4px;transform:scale(' + z + ');transition:transform .2s',
+      photoStyle: 'transform:rotate(' + (shown.turns * 90 + tilt) + 'deg) scale(' + (turned ? Math.max(ratio, 1 / ratio) * fill : fill).toFixed(3) + ');filter:' + (filterOf(e) || 'none'),
+      layers: KINDS[p.kind](p.h, p.who ? p.who[1] : 0),
+      cropGrid: st.editing && st.tool === 'crop',
+      edited: editedNow, editedBadge: st.compare ? 'Original' : 'Edited',
+      strip: DAY.map((q, i) => ({ label: 'Photo ' + (i + 1) + (st.edits[i] ? ', edited' : '') + (st.fav[i] ? ', favourite' : ''), selected: i === st.i ? 'true' : 'false', layers: KINDS[q.kind](q.h, q.who ? q.who[1] : 0), filter: 'filter:' + (filterOf(st.edits[i]) || 'none'), style: i === st.i ? 'box-shadow:0 0 0 2px #fff' : 'opacity:.7', pick: () => go(i) })),
+      sideShown: st.editing || st.info, sideLabel: st.editing ? 'Edit' : 'Information',
+      infoMode: !st.editing, editMode: st.editing,
+      infoRows: [{ k: 'Taken', v: 'Monday 3 August 2026, ' + p.time }, { k: 'Who', v: p.who ? p.who[0] : 'Nobody named' }, { k: 'Camera', v: p.cam[0] }, { k: 'Exposure', v: p.cam[1] }, { k: 'Size', v: p.cam[2] }, { k: 'File', v: 'Pictures/2026/IMG_' + (4213 + st.i) + '.heic' }, { k: 'Edits', v: st.edits[st.i] ? 'Light, colour and crop, kept beside the file' : 'None' }],
+      hasLoc, locText: hasLoc ? 'Praia, Algarve' : 'Removed',
+      locButton: hasLoc ? 'Remove location' : 'Put the location back',
+      toggleLoc: () => { const noLoc = Object.assign({}, st.noLoc); if (hasLoc) noLoc[st.i] = true; else delete noLoc[st.i]; this.setState({ noLoc, status: hasLoc ? 'Location removed here; the original file keeps it' : 'Location back' }); },
+      tools: opts([['adjust', 'Adjust'], ['crop', 'Crop']], st.tool, (v, l) => this.setState({ tool: v, status: l })),
+      adjustTool: st.tool === 'adjust', cropTool: st.tool === 'crop',
+      auto: () => this.setState({ draft: Object.assign({}, st.draft, { light: 10, contrast: 10, colour: 15, warmth: 5 }), status: 'Auto: worked out on this computer from the picture' }),
+      sliders: SLIDERS.map(([k, l]) => ({ label: l, value: String(st.draft ? st.draft[k] : 0), valText: (st.draft && st.draft[k] > 0 ? '+' : '') + (st.draft ? st.draft[k] : 0), change: (ev) => setDraft(k, Number(ev.target.value), l + ' ' + ev.target.value) })),
+      aspects: opts(ASPECTS.map((a) => [a[0], a[1]]), st.draft ? st.draft.aspect : 'free', (v, l) => setDraft('aspect', v, 'Shape: ' + l)),
+      tilt: String(st.draft ? st.draft.tilt : 0), tiltText: (st.draft ? st.draft.tilt : 0) + '°',
+      setTilt: (ev) => setDraft('tilt', Number(ev.target.value), 'Straightened ' + ev.target.value + '°'),
+      rotate: () => setDraft('turns', ((st.draft ? st.draft.turns : 0) + 1) % 4, 'Rotated 90°'),
+      pristine: isZero(st.draft),
+      revert: () => this.setState({ draft: Object.assign({}, ZERO), status: 'Back to the original; Done keeps it that way' }),
+      shareShown: st.share,
+      shareKey: (ev) => { if (ev.key === 'Escape') this.setState({ share: false, status: 'Share closed' }); },
+      targets: TARGETS.map(([id, l, glyph]) => ({ id: 'share-' + id, l, glyph, go: () => this.setState({ share: false, status: l + ': ' + leaves.replace('Leaves with it: ', 'sent ') }) })),
+      locShareHint: hasLoc ? (st.shareLoc ? 'Where it was taken goes with it' : 'Off: where it was taken stays here') : 'This photo has no location now',
+      shareLocStr: st.shareLoc ? 'true' : 'false',
+      shareLocSw: 'background:' + (st.shareLoc ? '#1F6FD1' : 'rgba(255,255,255,.36)') + ';justify-content:' + (st.shareLoc ? 'flex-end' : 'flex-start'),
+      toggleShareLoc: () => this.setState({ shareLoc: !st.shareLoc, status: st.shareLoc ? 'The location stays here' : 'The location will go with this share' }),
+      sizes: opts(SIZES, st.size, (v, l) => this.setState({ size: v, status: 'Size: ' + l })),
+      leaves,
+      status: st.status
+    };
+  }
+  startEdit(st) { this.setState({ editing: true, share: false, draft: Object.assign({}, ZERO, st.edits[st.i] || {}), tool: 'adjust', status: 'Editing: nothing is written to the original' }); }
+  toggleFav(st) { const fav = Object.assign({}, st.fav); if (fav[st.i]) delete fav[st.i]; else fav[st.i] = true; this.setState({ fav, status: fav[st.i] ? 'Added to Favourites' : 'Removed from Favourites' }); }
+  key(st, ev, go) {
+    if (st.editing) { if (ev.key === 'Escape') this.setState({ editing: false, draft: null, compare: false, status: 'Edit cancelled: nothing changed' }); return; }
+    const k = ev.key;
+    if (k === 'ArrowRight' || k === 'ArrowLeft') { if (ev.preventDefault) ev.preventDefault(); return go(st.i + (k === 'ArrowRight' ? 1 : -1)); }
+    if (k === '+' || k === '=') return this.setState({ zoom: Math.min(ZOOMS.length - 1, st.zoom + 1), status: 'Zoom ' + Math.round(ZOOMS[Math.min(ZOOMS.length - 1, st.zoom + 1)] * 100) + ' %' });
+    if (k === '-') return this.setState({ zoom: Math.max(0, st.zoom - 1), status: 'Zoom ' + Math.round(ZOOMS[Math.max(0, st.zoom - 1)] * 100) + ' %' });
+    if (k === 'f' || k === 'F') return this.toggleFav(st);
+    if (k === 'i' || k === 'I') return this.setState({ info: !st.info });
+    if (k === 'e' || k === 'E') return this.startEdit(st);
+    if (k === 'Escape') return this.setState({ share: false, status: 'Back to the day, in the library (board 51)' });
+  }
+}
+</script>
+</body>
+</html>

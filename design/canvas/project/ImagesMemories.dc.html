@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Images · memories, people and places</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.ib{height:30px;min-width:30px;border:0;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 11px;font:500 12px Inter,system-ui,sans-serif;color:#EEF1F8;cursor:pointer;background:rgba(255,255,255,.08)}
+.opt{height:26px;padding:0 12px;border:0;border-radius:13px;font:500 12px Inter,system-ui,sans-serif;cursor:pointer}
+.card{position:relative;border:0;padding:0;cursor:pointer;overflow:hidden;border-radius:16px;background:#1B2234;display:block;text-align:left;color:#fff;height:220px}
+.face{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:transparent;color:#EEF1F8;cursor:pointer;font:500 12.5px Inter,system-ui,sans-serif;padding:6px;border-radius:12px}
+.th{position:relative;border:0;padding:0;overflow:hidden;background:#1B2234;display:block;aspect-ratio:1;border-radius:8px}
+.pin{cursor:pointer}
+.ib:focus-visible,.opt:focus-visible,.card:focus-visible,.face:focus-visible,.th:focus-visible,.pin:focus-visible,.fld:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
+.fld{height:28px;box-sizing:border-box;border-radius:8px;border:1px solid rgba(255,255,255,.36);background:#0b1020;color:#EEF1F8;font:400 12.5px Inter,system-ui,sans-serif;padding:0 8px;width:120px}
+.ph{position:absolute;inset:0;overflow:hidden}
+.ph span{position:absolute}
+@keyframes imgDrift{from{transform:scale(1.02) translate(-1.5%,1%)}to{transform:scale(1.16) translate(2%,-2%)}}
+@keyframes imgFade{from{opacity:0}to{opacity:1}}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1320px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Images · memories, people and places</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Play a memory, or ask for less of one; let the app group faces, then name, correct or delete them; zoom the map out and the places gather.</p>
+  </div>
+
+  <section aria-label="Images" style="position:relative;height:900px;border-radius:18px;background:#141A2C;border:1px solid rgba(255,255,255,.10);box-shadow:0 40px 90px rgba(0,0,0,.5);display:flex;flex-direction:column;overflow:hidden">
+    <div style="height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px">
+      <span aria-hidden="true" style="width:13px;height:13px;border-radius:4px;background:#FF5A52"></span><span aria-hidden="true" style="width:13px;height:13px;border-radius:4px;background:#F5B83D"></span><span aria-hidden="true" style="width:13px;height:13px;border-radius:4px;background:#2FBF5B"></span>
+      <div style="margin-left:16px;display:flex;flex-direction:column;gap:1px"><strong style="font-size:14px">{{title}}</strong><span style="font-size:11.5px;color:#a4acc0">{{subtitle}}</span></div>
+      <span style="flex:1"></span>
+      <div role="tablist" aria-label="Section" onKeyDown="{{tabKey}}" style="display:flex;gap:2px;padding:2px;border-radius:15px;background:rgba(255,255,255,.08)"><sc-for list="{{tabs}}" as="o" hint-placeholder-count="3"><button class="opt" role="tab" id="{{o.id}}" tabindex="{{o.tab}}" aria-selected="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.l}}</button></sc-for></div>
+    </div>
+    <div style="flex:1;min-height:0;overflow:auto;padding:4px 18px 18px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+
+      <sc-if value="{{isMemories}}" hint-placeholder-val="{{ true }}">
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+          <sc-for list="{{memories}}" as="m" hint-placeholder-count="6">
+            <div style="position:relative">
+              <button class="card" aria-label="{{m.label}}" onClick="{{m.play}}">
+                <div class="ph"><sc-for list="{{m.layers}}" as="l" hint-placeholder-count="5"><span style="{{l.s}}"></span></sc-for></div>
+                <span aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(180deg,transparent,rgba(0,0,0,.62))"></span>
+                <span style="position:absolute;left:16px;bottom:34px;font-size:22px;font-weight:700">{{m.title}}</span>
+                <span style="position:absolute;left:16px;bottom:14px;font-size:11.5px;font-weight:600;letter-spacing:.04em">{{m.sub}}</span>
+                <span aria-hidden="true" style="position:absolute;right:14px;bottom:14px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center">▶</span>
+              </button>
+              <button class="ib" aria-label="{{m.lessLabel}}" onClick="{{m.less}}" style="position:absolute;right:10px;top:10px;height:26px;background:rgba(0,0,0,.45)">Show less</button>
+            </div>
+          </sc-for>
+        </div>
+        <span class="mono" style="color:#c9d0e2">Made on this computer from days, trips and the people in them. Nothing is sent to be chosen.</span>
+      </sc-if>
+
+      <sc-if value="{{isPeople}}" hint-placeholder-val="{{ false }}">
+        <sc-if value="{{askFaces}}" hint-placeholder-val="{{ true }}">
+          <div role="region" aria-label="Group faces?" style="margin:30px auto;max-width:520px;padding:22px;border-radius:18px;background:#1B2234;display:flex;flex-direction:column;gap:10px">
+            <strong style="font-size:17px">Group the faces in your photos?</strong>
+            <span style="font-size:13px;line-height:19px;color:#c9d0e2">Images can find the same person or pet across your photos, so you can name them and find them. It works on this computer only: faces and names are never sent anywhere, and turning it off deletes the groups.</span>
+            <span style="font-size:12px;line-height:17px;color:#a4acc0">A face is biometric data. It is grouped only if you say yes, and only for the photos in this library.</span>
+            <div style="display:flex;gap:8px;justify-content:flex-end"><button class="ib" onClick="{{notNow}}">Not now</button><button class="ib" onClick="{{allowFaces}}" style="background:#1F6FD1;color:#fff">Group faces</button></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{facesOn}}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;align-items:center;gap:10px"><span style="flex:1;font-size:12.5px;color:#a4acc0">{{faceNote}}</span><button class="ib" onClick="{{turnOff}}" style="color:#FF8A84">Turn off and delete groups</button></div>
+          <div role="list" aria-label="People and pets" style="display:flex;flex-wrap:wrap;gap:6px">
+            <sc-for list="{{faces}}" as="f" hint-placeholder-count="7">
+              <div role="listitem"><button class="face" aria-pressed="{{f.current}}" aria-label="{{f.label}}" onClick="{{f.pick}}" style="{{f.style}}">
+                <span aria-hidden="true" style="{{f.disc}}"><span style="{{f.head}}"></span><span style="{{f.body}}"></span></span>
+                <span>{{f.name}}</span><span style="font-size:11px;color:#a4acc0">{{f.count}}</span>
+              </button></div>
+            </sc-for>
+          </div>
+          <sc-if value="{{hasPerson}}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;align-items:center;gap:10px;padding-top:6px;border-top:1px solid rgba(255,255,255,.08)">
+              <strong style="font-size:15px">{{personTitle}}</strong>
+              <sc-if value="{{unnamed}}" hint-placeholder-val="{{ false }}"><input class="fld" aria-label="Name this person" placeholder="Add a name" value="{{nameDraft}}" onChange="{{setNameDraft}}" onKeyDown="{{nameKey}}"><button class="ib" onClick="{{saveName}}">Name</button></sc-if>
+              <span style="flex:1"></span><span style="font-size:12px;color:#a4acc0">Select a photo that is not them, then Not this person</span>
+              <button class="ib" onClick="{{notThem}}" disabled="{{noPick}}">Not this person</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px">
+              <sc-for list="{{personPhotos}}" as="p" hint-placeholder-count="6"><button class="th" aria-pressed="{{p.selected}}" aria-label="{{p.label}}" onClick="{{p.pick}}" style="{{p.style}}"><div class="ph"><sc-for list="{{p.layers}}" as="l" hint-placeholder-count="5"><span style="{{l.s}}"></span></sc-for></div></button></sc-for>
+            </div>
+          </sc-if>
+        </sc-if>
+      </sc-if>
+
+      <sc-if value="{{isPlaces}}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;gap:14px;min-height:0">
+          <div style="position:relative;flex:1;min-width:0;height:620px;border-radius:14px;overflow:hidden;background:#1c3d5a">
+            <svg role="img" aria-label="{{mapLabel}}" viewBox="0 0 600 420" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" style="display:block">
+              <path d="M150 30 L190 18 L215 40 L208 70 L232 98 L226 140 L246 168 L214 176 L176 166 L160 140 L168 112 L150 92 L158 62Z" fill="#3f6b4e" stroke="#5f8a6b" stroke-width="1"></path>
+              <path d="M110 22 L140 30 L134 60 L112 64 L100 44Z" fill="#3f6b4e" stroke="#5f8a6b" stroke-width="1"></path>
+              <path d="M80 250 L150 232 L250 238 L330 262 L310 300 L330 330 L282 372 L238 398 L170 402 L118 396 L96 360 L84 320 L90 290Z" fill="#4a7a52" stroke="#6b9a6f" stroke-width="1"></path>
+              <path d="M84 258 L118 252 L124 300 L118 344 L122 392 L100 392 L92 356 L84 320 L90 290Z" fill="#577f4f" stroke="#6b9a6f" stroke-width="1"></path>
+              <path d="M330 262 L420 240 L470 250 L520 262 L560 250 L600 238 L600 160 L560 130 L500 150 L440 178 L380 200 L340 220Z" fill="#3f6b4e" stroke="#5f8a6b" stroke-width="1"></path>
+              <sc-for list="{{pins}}" as="p" hint-placeholder-count="6">
+                <g class="pin" tabindex="0" role="button" aria-label="{{p.label}}" onClick="{{p.pick}}" onKeyDown="{{p.key}}">
+                  <circle cx="{{p.x}}" cy="{{p.y}}" r="{{p.r}}" fill="{{p.fill}}" stroke="#fff" stroke-width="2"></circle>
+                  <text x="{{p.x}}" y="{{p.ty}}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="11" fill="#fff">{{p.count}}</text>
+                  <text x="{{p.x}}" y="{{p.ly}}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="600" font-size="11" fill="#fff" stroke="rgba(0,0,0,.55)" stroke-width="3" paint-order="stroke">{{p.name}}</text>
+                </g>
+              </sc-for>
+            </svg>
+            <div style="position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:4px"><button class="ib" aria-label="Zoom in" onClick="{{mapIn}}" style="background:rgba(11,16,32,.8)">+</button><button class="ib" aria-label="Zoom out" onClick="{{mapOut}}" style="background:rgba(11,16,32,.8)">−</button></div>
+            <span class="mono" style="position:absolute;left:12px;bottom:12px;color:#eef1f8;background:rgba(11,16,32,.7);padding:3px 7px;border-radius:6px">{{mapNote}}</span>
+          </div>
+          <aside aria-label="{{placeTitle}}" style="width:300px;flex:none;display:flex;flex-direction:column;gap:8px">
+            <strong style="font-size:15px">{{placeTitle}}</strong>
+            <span style="font-size:12px;color:#a4acc0">{{placeSub}}</span>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px"><sc-for list="{{placePhotos}}" as="p" hint-placeholder-count="6"><span class="th" style="position:relative"><span class="ph"><sc-for list="{{p.layers}}" as="l" hint-placeholder-count="5"><span style="{{l.s}}"></span></sc-for></span></span></sc-for></div>
+            <span style="margin-top:auto;font-size:12px;line-height:17px;color:#a4acc0">Place names come from a list kept on this computer, so search finds “Seville” offline; the map itself is drawn from map data fetched only while it is open.</span>
+          </aside>
+        </div>
+      </sc-if>
+    </div>
+
+    <sc-if value="{{playing}}" hint-placeholder-val="{{ false }}">
+      <div role="dialog" aria-label="{{playLabel}}" onKeyDown="{{playKey}}" style="position:absolute;inset:0;background:#05070d;z-index:6;display:flex;flex-direction:column">
+        <div style="position:relative;flex:1;overflow:hidden">
+          <sc-if value="{{slideA}}" hint-placeholder-val="{{ true }}"><div class="ph" style="{{slideStyle}}"><sc-for list="{{slideLayers}}" as="l" hint-placeholder-count="5"><span style="{{l.s}}"></span></sc-for></div></sc-if>
+          <sc-if value="{{slideB}}" hint-placeholder-val="{{ false }}"><div class="ph" style="{{slideStyle}}"><sc-for list="{{slideLayers}}" as="l" hint-placeholder-count="5"><span style="{{l.s}}"></span></sc-for></div></sc-if>
+          <span style="position:absolute;left:28px;bottom:28px;font-size:30px;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.6)">{{playTitle}}</span>
+        </div>
+        <div style="height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 16px">
+          <button class="ib" onClick="{{prevSlide}}" aria-label="Previous">‹</button><button class="ib" id="mem-pause" onClick="{{togglePause}}">{{pauseText}}</button><button class="ib" onClick="{{nextSlide}}" aria-label="Next">›</button>
+          <span class="mono" style="color:#c9d0e2">{{slideText}}</span><span style="flex:1"></span>
+          <span class="mono" style="color:#c9d0e2">{{motionNote}}</span>
+          <button class="ib" onClick="{{stop}}">Close</button>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{toastShown}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 10px 10px 16px;border-radius:16px;background:rgba(238,241,248,.96);color:#0E1324;font-size:13px;box-shadow:0 12px 32px rgba(0,0,0,.45);z-index:7"><span>{{toast}}</span><button class="ib" onClick="{{undo}}" style="height:28px;background:rgba(14,19,36,.08);color:#0050A0">Undo</button></div>
+    </sc-if>
+  </section>
+  <div style="display:flex;gap:10px;align-items:center"><span class="mono">Simulate</span><button class="ib" aria-pressed="{{reduceStr}}" onClick="{{toggleReduce}}">{{reduceText}}</button><span role="status" class="mono" style="color:#a4acc0">{{status}}</span></div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>Memories, made here</strong><span>Trips, holidays and people over the years, chosen on this computer from dates, places and faces; “Show less” teaches it what not to bring back.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>Faces only with a yes</strong><span>Grouping faces is asked once, works on this computer, and turning it off deletes every group and name.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Correcting is one step</strong><span>Name a group in place; “Not this person” takes a photo out and teaches the next grouping.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Places gather as you zoom out</strong><span>Pins merge into the region they share and split as you zoom in; each says how many photos it holds.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>Gentle motion</strong><span>A memory drifts slowly across each photo; with Reduce motion on, it crossfades and stays still.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>Offline by default</strong><span>Search by place works without a network; only the map’s drawing needs one, and only while it is open.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1320}}'>
+const L = (s) => ({ s });
+const sky = (a, b) => L('inset:0;background:linear-gradient(180deg,' + a + ',' + b + ')');
+const SKINS = ['#8d5a3b', '#c68a62', '#e2b48f', '#6b4430', '#f0c9a5', '#b07a55'];
+const HAIR = ['#1d1410', '#3b2a1e', '#6b4b2e', '#2a2a2a', '#8a6a3a', '#4a3020'];
+const KINDS = {
+  beach: (h) => [sky('hsl(' + (200 + h) + ',70%,68%)', 'hsl(195,60%,84%)'), L('left:0;right:0;top:46%;height:20%;background:linear-gradient(180deg,#2a9fb0,#1f7f95)'), L('left:0;right:0;top:66%;bottom:0;background:linear-gradient(180deg,#e9d3a1,#d8bb85)'), L('left:' + (60 + h % 20) + '%;top:12%;width:14%;aspect-ratio:1;border-radius:50%;background:#fff6d6')],
+  sunset: (h) => [sky('hsl(' + (20 + h % 20) + ',90%,64%)', '#5b3a7a'), L('left:42%;top:46%;width:18%;aspect-ratio:1;border-radius:50%;background:#ffd28a'), L('left:-10%;right:-10%;top:60%;bottom:-20%;border-radius:50% 50% 0 0;background:#2a1f3d')],
+  mountain: (h) => [sky('hsl(' + (205 + h % 15) + ',65%,62%)', '#cfe6f8'), L('left:8%;right:22%;top:28%;bottom:0;clip-path:polygon(50% 0,100% 100%,0 100%);background:#6b7488'), L('left:8%;right:22%;top:28%;bottom:52%;clip-path:polygon(50% 0,80% 100%,20% 100%);background:#f4f7fb'), L('left:0;right:0;top:78%;bottom:0;background:#3f7d4a')],
+  city: (h) => [sky('#1d2a52', 'hsl(' + (10 + h % 30) + ',72%,66%)'), L('left:0;right:0;top:42%;bottom:0;clip-path:polygon(0 30%,12% 30%,12% 0,26% 0,26% 22%,40% 22%,40% 8%,55% 8%,55% 35%,70% 35%,70% 12%,84% 12%,84% 28%,100% 28%,100% 100%,0 100%);background:#191e31'), L('left:0;right:0;top:56%;bottom:8%;background:repeating-linear-gradient(0deg,transparent 0 9px,rgba(255,214,140,.5) 9px 11px);opacity:.7')],
+  forest: (h) => [sky('#a8d8c8', '#e6f2df'), L('left:0;right:0;top:32%;bottom:0;clip-path:polygon(0 20%,8% 0,16% 25%,25% 5%,33% 22%,42% 2%,50% 24%,58% 6%,67% 22%,75% 0,84% 26%,92% 6%,100% 20%,100% 100%,0 100%);background:hsl(' + (130 + h % 20) + ',38%,30%)')],
+  night: (h) => [sky('#0b1430', '#24305e'), L('left:' + (55 + h % 25) + '%;top:14%;width:12%;aspect-ratio:1;border-radius:50%;background:#f3efd8'), L('left:0;right:0;top:74%;bottom:0;background:#0a0f20')],
+  snow: () => [sky('#c9dbe9', '#eef3f8'), L('left:-10%;right:30%;top:40%;bottom:0;border-radius:50% 50% 0 0;background:#f7f9fc'), L('left:35%;right:-15%;top:52%;bottom:0;border-radius:50% 50% 0 0;background:#e8eef6'), L('left:20%;top:58%;width:6%;height:20%;clip-path:polygon(50% 0,100% 100%,0 100%);background:#2f5a46')],
+  flowers: (h) => [sky('#7fb26a', '#4f8a45'), L('inset:0;background:radial-gradient(circle at 25% 35%,hsl(' + (330 + h) + ',80%,70%) 0 9%,transparent 10%),radial-gradient(circle at 62% 28%,#ffd65a 0 8%,transparent 9%),radial-gradient(circle at 48% 66%,hsl(' + (300 + h) + ',70%,72%) 0 10%,transparent 11%)')],
+  food: () => [sky('#c9a882', '#a8845e'), L('left:18%;top:14%;width:64%;aspect-ratio:1;border-radius:50%;background:#f7f4ee'), L('left:30%;top:28%;width:40%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 40%,#e2553b 0 22%,transparent 23%),radial-gradient(circle at 62% 58%,#7bb55a 0 20%,transparent 21%),#ead7b6')],
+  pet: (h) => [sky('#d9d2c7', '#b9ada0'), L('left:22%;top:46%;width:60%;height:46%;border-radius:50%;background:#55504a'), L('left:30%;top:22%;width:34%;aspect-ratio:1;border-radius:50%;background:#55504a'), L('left:31%;top:14%;width:32%;height:16%;clip-path:polygon(0 100%,15% 0,35% 100%,65% 100%,85% 0,100% 100%);background:#55504a')],
+  portrait: (h, who) => [sky('hsl(' + (h * 7 % 360) + ',35%,62%)', 'hsl(' + (h * 7 % 360) + ',30%,44%)'), L('left:16%;right:16%;top:66%;bottom:-24%;border-radius:50% 50% 0 0;background:hsl(' + ((h * 13 + 200) % 360) + ',45%,40%)'), L('left:34%;top:24%;width:32%;aspect-ratio:1;border-radius:50%;background:' + SKINS[who]), L('left:32%;top:19%;width:36%;height:17%;border-radius:50% 50% 35% 35%;background:' + HAIR[who])]
+};
+const ph = (kind, h, who) => KINDS[kind](h, who || 0);
+// Fictional people; two the app found but nobody has named yet; one pet.
+const PEOPLE = [
+  { id: 'ana', name: 'Ana Lima', who: 0, n: 64 }, { id: 'leo', name: 'Leo Lima', who: 3, n: 51 }, { id: 'rui', name: 'Rui Costa', who: 1, n: 38 },
+  { id: 'marta', name: 'Marta Silva', who: 2, n: 17 }, { id: 'u1', name: '', who: 4, n: 9 }, { id: 'u2', name: '', who: 5, n: 6 }, { id: 'biscoito', name: 'Biscoito', pet: true, n: 22 }
+];
+const MEMS = [
+  { id: 'algarve', title: 'Algarve', sub: 'AUGUST 2026 · TRIP', slides: [['beach', 6], ['sunset', 12], ['portrait', 31, 1], ['beach', 22]] },
+  { id: 'leo', title: 'Leo Lima', sub: 'OVER THE YEARS', slides: [['portrait', 47, 3], ['portrait', 9, 3], ['portrait', 21, 3]] },
+  { id: 'edinburgh', title: 'Edinburgh', sub: 'JULY 2025 · TRIP', slides: [['city', 14], ['mountain', 3], ['night', 18]] },
+  { id: 'christmas', title: 'Christmas at home', sub: '2025', slides: [['night', 5], ['food', 0], ['portrait', 12, 0]] },
+  { id: 'snow', title: 'Snow days', sub: 'FEBRUARY 2025', slides: [['snow', 0], ['mountain', 9], ['portrait', 26, 1]] },
+  { id: 'biscoito', title: 'Biscoito', sub: '2024 – 2026', slides: [['pet', 4], ['pet', 11], ['flowers', 7]] }
+];
+// Places: a point each when zoomed in; a region when zoomed out.
+const PLACES = [
+  { id: 'edinburgh', name: 'Edinburgh', x: 196, y: 74, n: 6, region: 'scotland', kinds: ['city', 'mountain', 'night'] },
+  { id: 'sintra', name: 'Sintra', x: 92, y: 318, n: 4, region: 'portugal', kinds: ['forest', 'mountain', 'forest'] },
+  { id: 'lisbon', name: 'Lisbon', x: 104, y: 340, n: 5, region: 'portugal', kinds: ['city', 'sunset', 'food'] },
+  { id: 'estrela', name: 'Serra da Estrela', x: 140, y: 296, n: 4, region: 'portugal', kinds: ['snow', 'snow', 'mountain'] },
+  { id: 'algarve', name: 'Algarve', x: 128, y: 386, n: 10, region: 'portugal', kinds: ['beach', 'sunset', 'beach', 'food'] },
+  { id: 'seville', name: 'Seville', x: 178, y: 372, n: 4, region: 'spain', kinds: ['city', 'flowers', 'city'] }
+];
+const REGIONS = { scotland: ['Scotland', 196, 80], portugal: ['Portugal', 112, 336], spain: ['Spain', 214, 340] };
+const TABS = [['memories', 'Memories'], ['people', 'People & pets'], ['places', 'Places']];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'memories', hidden: {}, toast: null, undo: null, play: null, slide: 0, paused: false, reduce: false, faces: false, asked: false, person: 'ana', names: {}, nameDraft: '', pickPhoto: null, notThem: {}, zoom: 1, place: 'algarve', status: 'Six memories, made on this computer' };
+  }
+  componentWillUnmount() { clearTimeout(this.toastT); }
+  focusLater(id) { this.lastFocus = id; if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById(id); if (el) el.focus(); }, 30); }
+  renderVals() {
+    const st = this.state;
+    const mems = MEMS.filter((m) => !st.hidden[m.id]);
+    const play = MEMS.find((m) => m.id === st.play);
+    const people = PEOPLE.map((p) => Object.assign({}, p, { name: st.names[p.id] || p.name }));
+    const person = people.find((p) => p.id === st.person);
+    const personShots = person ? Array.from({ length: 8 }, (_, i) => ({ i, kind: person.pet ? 'pet' : 'portrait', h: i * 11 + 3 })).filter((s) => !st.notThem[person.id + ':' + s.i]) : [];
+    const pins = st.zoom >= 1
+      ? PLACES.map((p) => ({ id: p.id, name: p.name, x: p.x, y: p.y, n: p.n }))
+      : Object.keys(REGIONS).map((r) => ({ id: r, name: REGIONS[r][0], x: REGIONS[r][1], y: REGIONS[r][2], n: PLACES.filter((p) => p.region === r).reduce((a, p) => a + p.n, 0) }));
+    const sel = PLACES.find((p) => p.id === st.place);
+    const selRegion = REGIONS[st.place];
+    const placeShots = sel ? sel.kinds : selRegion ? PLACES.filter((p) => p.region === st.place).flatMap((p) => p.kinds) : [];
+    const tabsIds = TABS.map((t) => t[0]);
+    const mkToast = (toast, undo, extra) => { clearTimeout(this.toastT); this.toastT = setTimeout(() => this.setState({ toast: null, undo: null }), 8000); this.setState(Object.assign({ toast, undo }, extra || {})); };
+    const slides = play ? play.slides : [];
+    const s = slides[st.slide % (slides.length || 1)] || ['beach', 0];
+    return {
+      title: TABS.find((t) => t[0] === st.tab)[1],
+      subtitle: st.tab === 'memories' ? mems.length + ' memories' : st.tab === 'people' ? (st.faces ? people.filter((p) => p.name).length + ' named · ' + people.filter((p) => !p.name).length + ' to name' : 'Faces are not grouped') : PLACES.reduce((a, p) => a + p.n, 0) + ' photos in ' + PLACES.length + ' places',
+      tabs: TABS.map(([v, l]) => ({ l, id: 'mem-tab-' + v, tab: st.tab === v ? '0' : '-1', checked: st.tab === v ? 'true' : 'false', style: st.tab === v ? 'background:#1F6FD1;color:#fff' : 'background:transparent;color:#eef1f8', pick: () => this.setState({ tab: v, status: l }) })),
+      tabKey: (e) => { const i = tabsIds.indexOf(st.tab); const j = e.key === 'ArrowRight' ? (i + 1) % 3 : e.key === 'ArrowLeft' ? (i + 2) % 3 : -1; if (j < 0) return; if (e.preventDefault) e.preventDefault(); this.setState({ tab: tabsIds[j], status: TABS[j][1] }); this.focusLater('mem-tab-' + tabsIds[j]); },
+      isMemories: st.tab === 'memories', isPeople: st.tab === 'people', isPlaces: st.tab === 'places',
+      memories: mems.map((m) => ({ title: m.title, sub: m.sub, label: 'Play ' + m.title + ', ' + m.sub.toLowerCase(), layers: ph.apply(null, m.slides[0]), lessLabel: 'Show less of ' + m.title,
+        play: () => { this.setState({ play: m.id, slide: 0, paused: false, status: 'Playing ' + m.title }); this.focusLater('mem-pause'); },
+        less: () => mkToast(m.title + ' will come back less often', [m.id], { hidden: Object.assign({}, st.hidden, { [m.id]: true }), status: 'Shown less: the next memories learn from it' }) })),
+      askFaces: !st.faces, facesOn: st.faces,
+      allowFaces: () => this.setState({ faces: true, asked: true, status: 'Grouping faces on this computer' }),
+      notNow: () => this.setState({ asked: true, status: 'Faces stay ungrouped; People & pets asks again only if you open it' }),
+      turnOff: () => this.setState({ faces: false, names: {}, notThem: {}, person: 'ana', status: 'Face groups and names deleted from this computer' }),
+      faceNote: 'Grouped on this computer from ' + people.reduce((a, p) => a + p.n, 0) + ' photos. Names stay here.',
+      faces: people.map((p) => ({ name: p.name || 'Add a name', count: p.n + ' photos', label: (p.name || 'Unnamed person') + ', ' + p.n + ' photos', current: st.person === p.id ? 'true' : 'false',
+        style: st.person === p.id ? 'background:rgba(31,111,209,.28)' : '',
+        disc: 'position:relative;width:72px;height:72px;border-radius:50%;overflow:hidden;display:block;background:' + (p.pet ? '#b9ada0' : 'hsl(' + (p.who * 50 + 190) + ',30%,50%)') + (p.name ? '' : ';outline:2px dashed rgba(255,255,255,.45);outline-offset:2px'),
+        head: 'position:absolute;left:30%;top:18%;width:40%;height:40%;border-radius:50%;background:' + (p.pet ? '#55504a' : SKINS[p.who]),
+        body: 'position:absolute;left:14%;right:14%;top:62%;bottom:-30%;border-radius:50% 50% 0 0;background:' + (p.pet ? '#55504a' : 'hsl(' + (p.who * 60 + 200) + ',40%,38%)'),
+        pick: () => this.setState({ person: p.id, pickPhoto: null, nameDraft: '', status: (p.name || 'Unnamed person') + ': ' + p.n + ' photos' }) })),
+      hasPerson: !!person,
+      personTitle: person ? (person.name || 'Who is this?') : '',
+      unnamed: !!person && !person.name,
+      nameDraft: st.nameDraft, setNameDraft: (e) => this.setState({ nameDraft: e.target.value }),
+      nameKey: (e) => { if (e.key === 'Enter') this.saveName(st); },
+      saveName: () => this.saveName(st),
+      noPick: st.pickPhoto == null,
+      notThem: () => { if (st.pickPhoto == null || !person) return; this.setState({ notThem: Object.assign({}, st.notThem, { [person.id + ':' + st.pickPhoto]: true }), pickPhoto: null, status: 'Taken out of ' + (person.name || 'this group') + '; the next grouping learns from it' }); },
+      personPhotos: personShots.map((s2) => ({ label: 'Photo ' + (s2.i + 1) + ' of ' + (person.name || 'this person'), selected: st.pickPhoto === s2.i ? 'true' : 'false', layers: ph(s2.kind, s2.h, person.pet ? 0 : person.who),
+        style: st.pickPhoto === s2.i ? 'box-shadow:0 0 0 3px #1F6FD1' : '', pick: () => this.setState({ pickPhoto: st.pickPhoto === s2.i ? null : s2.i }) })),
+      mapLabel: 'Map of where photos were taken, ' + (st.zoom >= 1 ? 'by place' : 'by region'),
+      pins: pins.map((p) => ({ x: String(p.x), y: String(p.y), ty: String(p.y + 4), ly: String(p.y + Math.max(14, 8 + p.n) + 12), r: String(Math.max(12, 8 + p.n * (st.zoom >= 1 ? 1 : 0.5))), count: String(p.n), name: p.name, label: p.name + ', ' + p.n + ' photos',
+        fill: st.place === p.id ? '#1F6FD1' : '#0E1324',
+        pick: () => this.setState({ place: p.id, status: p.name + ': ' + p.n + ' photos' }),
+        key: (e) => { if (e.key === 'Enter' || e.key === ' ') { if (e.preventDefault) e.preventDefault(); this.setState({ place: p.id, status: p.name + ': ' + p.n + ' photos' }); } } })),
+      mapIn: () => this.setState({ zoom: 1, place: st.zoom >= 1 ? st.place : (PLACES.find((p) => p.region === st.place) || PLACES[0]).id, status: 'Places split apart' }),
+      mapOut: () => this.setState({ zoom: 0, place: sel ? sel.region : st.place, status: 'Places gather by region' }),
+      mapNote: st.zoom >= 1 ? 'Places' : 'Regions',
+      placeTitle: sel ? sel.name : selRegion ? selRegion[0] : '',
+      placeSub: (sel ? sel.n : PLACES.filter((p) => p.region === st.place).reduce((a, p) => a + p.n, 0)) + ' photos',
+      placePhotos: placeShots.map((k, i) => ({ layers: ph(k, i * 9 + 4) })),
+      playing: !!play, playLabel: play ? 'Memory: ' + play.title : '', playTitle: play ? play.title : '',
+      slideA: st.slide % 2 === 0, slideB: st.slide % 2 === 1,
+      slideLayers: ph(s[0], s[1], s[2]),
+      slideStyle: st.reduce ? 'animation:imgFade 900ms ease-out both' : 'animation:imgDrift 6s ease-out both' + (st.paused ? ';animation-play-state:paused' : ''),
+      slideText: (st.slide % (slides.length || 1) + 1) + ' of ' + slides.length,
+      motionNote: st.reduce ? 'Reduce motion: crossfades, no drift' : 'Slow drift across each photo',
+      pauseText: st.paused ? 'Play' : 'Pause',
+      togglePause: () => this.setState({ paused: !st.paused, status: st.paused ? 'Playing' : 'Paused' }),
+      nextSlide: () => this.setState({ slide: st.slide + 1 }), prevSlide: () => this.setState({ slide: Math.max(0, st.slide - 1) }),
+      stop: () => this.setState({ play: null, status: 'Memory closed' }),
+      playKey: (e) => { if (e.key === 'Escape') this.setState({ play: null, status: 'Memory closed' }); else if (e.key === 'ArrowRight') this.setState({ slide: st.slide + 1 }); else if (e.key === 'ArrowLeft') this.setState({ slide: Math.max(0, st.slide - 1) }); },
+      toastShown: !!st.toast, toast: st.toast || '',
+      undo: () => { if (!st.undo) return; clearTimeout(this.toastT); const hidden = Object.assign({}, st.hidden); st.undo.forEach((id) => delete hidden[id]); this.setState({ hidden, toast: null, undo: null, status: 'Back as it was' }); },
+      reduceStr: st.reduce ? 'true' : 'false', reduceText: st.reduce ? 'Reduce motion is on' : 'Reduce motion is off',
+      toggleReduce: () => this.setState({ reduce: !st.reduce, status: st.reduce ? 'Memories drift again' : 'Memories crossfade, as Settings › Accessibility asks' }),
+      status: st.status
+    };
+  }
+  saveName(st) {
+    const name = st.nameDraft.trim();
+    if (!name) return this.setState({ status: 'Type a name first' });
+    this.setState({ names: Object.assign({}, st.names, { [st.person]: name }), nameDraft: '', status: 'Named ' + name + ', on this computer only' });
+  }
+}
+</script>
+</body>
+</html>

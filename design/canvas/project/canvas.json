@@ -231,7 +231,7 @@
       "y": 0
     },
     "ShellResearch.dc.html": {
-      "h": 1720,
+      "h": 1900,
       "page": "shell",
       "title": "15 · Shell research and decisions",
       "w": 1440,
@@ -281,7 +281,7 @@
       "y": 0
     },
     "Theory.dc.html": {
-      "h": 2320,
+      "h": 2480,
       "page": "research",
       "title": "05 · Theory and decisions",
       "w": 1440,
@@ -352,7 +352,7 @@
       "title": "21 · Notifications · anatomy and the app contract",
       "w": 1440,
       "x": 0,
-      "y": 2100,
+      "y": 2280,
       "page": "shell"
     },
     "NotifCentre.dc.html": {
@@ -360,7 +360,7 @@
       "title": "22 · Notification centre, complete",
       "w": 1440,
       "x": 1520,
-      "y": 2100,
+      "y": 2280,
       "page": "shell",
       "is_interactive": true
     },
@@ -369,7 +369,7 @@
       "title": "23 · Settings › Notifications",
       "w": 1440,
       "x": 3040,
-      "y": 2100,
+      "y": 2280,
       "page": "shell",
       "is_interactive": true
     },
@@ -378,7 +378,7 @@
       "title": "24 · Notifications · states and research",
       "w": 1440,
       "x": 4560,
-      "y": 2100,
+      "y": 2280,
       "page": "shell"
     },
     "Switcher.dc.html": {
@@ -386,7 +386,7 @@
       "title": "25 · App switcher",
       "w": 1440,
       "x": 0,
-      "y": 4500,
+      "y": 4680,
       "page": "shell",
       "is_interactive": true
     },
@@ -395,16 +395,16 @@
       "title": "26 · Overview and workspaces",
       "w": 1440,
       "x": 1520,
-      "y": 4500,
+      "y": 4680,
       "page": "shell",
       "is_interactive": true
     },
     "SwitchResearch.dc.html": {
-      "h": 1860,
+      "h": 1980,
       "title": "27 · Switching · variants and research",
       "w": 1440,
       "x": 3040,
-      "y": 4500,
+      "y": 4680,
       "page": "shell"
     },
     "LockScreen.dc.html": {
@@ -412,7 +412,7 @@
       "title": "28 · Lock screen",
       "w": 1440,
       "x": 0,
-      "y": 6860,
+      "y": 7040,
       "page": "shell",
       "is_interactive": true
     },
@@ -421,16 +421,16 @@
       "title": "29 · Login and disk unlock",
       "w": 1440,
       "x": 1520,
-      "y": 6860,
+      "y": 7040,
       "page": "shell",
       "is_interactive": true
     },
     "LockResearch.dc.html": {
-      "h": 1500,
+      "h": 1580,
       "title": "30 · Lock and login · variants and research",
       "w": 1440,
       "x": 3040,
-      "y": 6860,
+      "y": 7040,
       "page": "shell"
     },
     "Keyboard.dc.html": {
@@ -438,7 +438,7 @@
       "title": "31 · On-screen keyboard",
       "w": 1440,
       "x": 0,
-      "y": 8760,
+      "y": 9000,
       "page": "shell",
       "is_interactive": true
     },
@@ -447,16 +447,16 @@
       "title": "32 · Volume, brightness and indicators",
       "w": 1440,
       "x": 1520,
-      "y": 8760,
+      "y": 9000,
       "page": "shell",
       "is_interactive": true
     },
     "KeyboardResearch.dc.html": {
-      "h": 1520,
+      "h": 1580,
       "title": "33 · Keyboard and indicators · variants and research",
       "w": 1440,
       "x": 3040,
-      "y": 8760,
+      "y": 9000,
       "page": "shell"
     },
     "KeyRemap.dc.html": {
@@ -464,7 +464,7 @@
       "title": "34 · Key remapping",
       "w": 1440,
       "x": 0,
-      "y": 10680,
+      "y": 10960,
       "page": "shell",
       "is_interactive": true
     },
@@ -473,7 +473,7 @@
       "title": "35 · Key events",
       "w": 1440,
       "x": 1520,
-      "y": 10680,
+      "y": 10960,
       "page": "shell",
       "is_interactive": true
     },
@@ -482,7 +482,7 @@
       "title": "36 · Key remapping · variants and research",
       "w": 1440,
       "x": 3040,
-      "y": 10680,
+      "y": 10960,
       "page": "shell"
     },
     "AdminPrompt.dc.html": {
@@ -490,7 +490,7 @@
       "title": "37 · Administrator prompt",
       "w": 1440,
       "x": 0,
-      "y": 12720,
+      "y": 13000,
       "page": "shell",
       "is_interactive": true
     },
@@ -499,16 +499,16 @@
       "title": "38 · App permissions",
       "w": 1440,
       "x": 1520,
-      "y": 12720,
+      "y": 13000,
       "page": "shell",
       "is_interactive": true
     },
     "PermsResearch.dc.html": {
-      "h": 1600,
+      "h": 1660,
       "title": "39 · Permissions · variants and research",
       "w": 1440,
       "x": 3040,
-      "y": 12720,
+      "y": 13000,
       "page": "shell"
     },
     "MonitorApps.dc.html": {
@@ -607,7 +607,7 @@
       "y": 4560
     },
     "A11yOverview.dc.html": {
-      "h": 1240,
+      "h": 1280,
       "is_interactive": true,
       "page": "app-settings",
       "title": "46 · Accessibility · overview",
@@ -616,7 +616,7 @@
       "y": 2160
     },
     "A11yVision.dc.html": {
-      "h": 1460,
+      "h": 1320,
       "is_interactive": true,
       "page": "app-settings",
       "title": "47 · Accessibility · vision",
@@ -625,7 +625,7 @@
       "y": 2160
     },
     "A11yZoomReader.dc.html": {
-      "h": 1360,
+      "h": 1280,
       "is_interactive": true,
       "page": "app-settings",
       "title": "48 · Accessibility · zoom and screen reader",
@@ -634,7 +634,7 @@
       "y": 2160
     },
     "A11yHearingMotor.dc.html": {
-      "h": 1500,
+      "h": 1280,
       "is_interactive": true,
       "page": "app-settings",
       "title": "49 · Accessibility · hearing, motor and speech",
@@ -643,12 +643,55 @@
       "y": 2160
     },
     "A11yResearch.dc.html": {
-      "h": 2280,
+      "h": 2620,
       "page": "app-settings",
       "title": "50 · Accessibility · variants and research",
       "w": 1440,
       "x": 6080,
       "y": 2160
+    },
+    "ImagesLibrary.dc.html": {
+      "h": 1280,
+      "is_interactive": true,
+      "page": "app-images",
+      "title": "51 · Images · library",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "ImagesViewer.dc.html": {
+      "h": 1280,
+      "is_interactive": true,
+      "page": "app-images",
+      "title": "52 · Images · viewer and editor",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "ImagesMemories.dc.html": {
+      "h": 1320,
+      "is_interactive": true,
+      "page": "app-images",
+      "title": "53 · Images · memories, people and places",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "ImagesVariants.dc.html": {
+      "h": 1120,
+      "page": "app-images",
+      "title": "54 · Images · variants",
+      "w": 1440,
+      "x": 0,
+      "y": 1920
+    },
+    "ImagesResearch.dc.html": {
+      "h": 1980,
+      "page": "app-images",
+      "title": "55 · Images · research",
+      "w": 1440,
+      "x": 1520,
+      "y": 1920
     }
   },
   "createdOnFiles": {
@@ -782,7 +825,7 @@
       "maxW": 5960,
       "text": "Notifications · the whole system",
       "x": 0,
-      "y": 1800,
+      "y": 1980,
       "page": "shell"
     },
     "t13": {
@@ -790,7 +833,7 @@
       "maxW": 4480,
       "text": "Switching · apps, windows, workspaces",
       "x": 0,
-      "y": 4200,
+      "y": 4380,
       "page": "shell"
     },
     "t14": {
@@ -798,7 +841,7 @@
       "maxW": 4480,
       "text": "Lock and login",
       "x": 0,
-      "y": 6560,
+      "y": 6740,
       "page": "shell"
     },
     "t15": {
@@ -806,7 +849,7 @@
       "maxW": 4480,
       "text": "Keyboard and indicators",
       "x": 0,
-      "y": 8460,
+      "y": 8700,
       "page": "shell"
     },
     "t16": {
@@ -814,7 +857,7 @@
       "maxW": 4480,
       "text": "Key remapping",
       "x": 0,
-      "y": 10380,
+      "y": 10660,
       "page": "shell"
     },
     "t17": {
@@ -822,7 +865,7 @@
       "maxW": 4480,
       "text": "Administrator and app permissions",
       "x": 0,
-      "y": 12420,
+      "y": 12700,
       "page": "shell"
     },
     "t18": {
@@ -848,6 +891,22 @@
       "x": 0,
       "y": 1860,
       "page": "app-settings"
+    },
+    "t21": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Images",
+      "x": 0,
+      "y": -300,
+      "page": "app-images"
+    },
+    "t22": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "Variants and research",
+      "x": 0,
+      "y": 1620,
+      "page": "app-images"
     }
   },
   "order": [
@@ -875,6 +934,11 @@
     "Clock.dc.html",
     "ClockVariants.dc.html",
     "ClockResearch.dc.html",
+    "ImagesLibrary.dc.html",
+    "ImagesViewer.dc.html",
+    "ImagesMemories.dc.html",
+    "ImagesVariants.dc.html",
+    "ImagesResearch.dc.html",
     "Calendar.dc.html",
     "CalendarVariants.dc.html",
     "CalendarResearch.dc.html",
@@ -956,6 +1020,10 @@
     {
       "id": "app-clock",
       "name": "App · Clock"
+    },
+    {
+      "id": "app-images",
+      "name": "App · Images"
     },
     {
       "id": "app-settings",

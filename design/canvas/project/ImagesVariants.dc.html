@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Images · variants</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.v{position:relative;height:360px;border-radius:16px;overflow:hidden;background:linear-gradient(140deg,#0b1f45 0%,#2c1f5c 60%,#5c2a3a 100%)}
+.win{position:absolute;border-radius:14px;overflow:hidden;background:#141A2C;border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 60px rgba(0,0,0,.5);display:flex;flex-direction:column}
+.bar{height:36px;flex:none;display:flex;align-items:center;gap:7px;padding:0 10px;font-size:12px}
+.dots span{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px}
+.b{padding:5px 10px;border-radius:7px;font-size:11.5px;font-weight:600;background:rgba(255,255,255,.12)}
+.bp{padding:5px 10px;border-radius:7px;font-size:11.5px;font-weight:600;background:#1F6FD1;color:#fff}
+.ph{position:relative;overflow:hidden}
+.ph span{position:absolute}
+.cap{font-size:12.5px;line-height:17px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1120px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Images · variants</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">A file opened from Acervo, a phone plugged in, the first start, a deletion that cannot be undone, a narrow window on a touch screen, and light mode.</p>
+  </div>
+  <section aria-label="Variants" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 18px">
+
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="v" role="img" aria-label="A picture opened from Acervo, outside the library">
+        <div class="win" style="left:18px;right:18px;top:18px;bottom:18px;background:#0b0f1c">
+          <div class="bar" style="background:#141A2C"><span class="dots"><span style="background:#FF5A52"></span><span style="background:#F5B83D"></span><span style="background:#2FBF5B"></span></span><strong>receipt-scan.jpg</strong><span style="color:#a4acc0">Downloads</span><span style="flex:1"></span><span class="b">Rotate</span><span class="bp">Add to library</span></div>
+          <div style="flex:1;display:flex;align-items:center;justify-content:center"><div class="ph" style="width:190px;height:230px;border-radius:4px"><sc-for list="{{scan}}" as="l" hint-placeholder-count="5"><span style="{{l.s}}"></span></sc-for></div></div>
+          <span class="mono" style="padding:6px 10px;background:#141A2C;color:#c9d0e2">Not in your library · ‹ › go through Downloads</span>
+        </div>
+      </div>
+      <strong style="font-size:13px">Opened from Acervo</strong><span class="cap">The same app, without the library around it: the folder’s pictures in order, and Add to library copies the file into Pictures.</span>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="v" role="img" aria-label="Importing from a phone">
+        <div class="win" style="left:18px;right:18px;top:18px;bottom:18px">
+          <div class="bar"><span class="dots"><span style="background:#FF5A52"></span><span style="background:#F5B83D"></span><span style="background:#2FBF5B"></span></span><strong>Phone (USB)</strong><span style="color:#a4acc0">42 new · 1,180 already here</span><span style="flex:1"></span><span class="bp">Import 42</span></div>
+          <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:0 10px"><sc-for list="{{phone}}" as="p" hint-placeholder-count="12"><div class="ph" style="{{p.style}}"><sc-for list="{{p.layers}}" as="l" hint-placeholder-count="5"><span style="{{l.s}}"></span></sc-for></div></sc-for></div>
+          <div style="margin-top:auto;padding:10px;display:flex;flex-direction:column;gap:5px;font-size:11.5px;background:#1B2234">
+            <span>☑ Keep them on the phone after importing</span><span>☑ Skip what is already in the library</span><span style="color:#a4acc0">Into Pictures/2026 · by date taken</span>
+          </div>
+        </div>
+      </div>
+      <strong style="font-size:13px">A phone or a camera</strong><span class="cap">Found over USB through PTP or MTP; only what is new is offered, and nothing is deleted from the device unless you ask.</span>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="v" role="img" aria-label="The first start">
+        <div class="win" style="left:18px;right:18px;top:18px;bottom:18px;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center">
+          <strong style="font-size:17px">Your photos stay on this computer</strong>
+          <span style="font-size:12px;line-height:17px;color:#c9d0e2;max-width:320px">Images shows the pictures in Pictures and keeps them there, as files every app can open. It adds nothing to them: edits and names are kept beside them.</span>
+          <div style="display:flex;flex-direction:column;gap:5px;font-size:11.5px;text-align:left;padding:10px;border-radius:10px;background:#1B2234;width:300px"><span>☑ Pictures</span><span>☐ Downloads</span><span style="color:#66A9EA">Another folder…</span></div>
+          <span class="bp">Show my photos</span>
+        </div>
+      </div>
+      <strong style="font-size:13px">The first start</strong><span class="cap">No import step and no new place to keep files: the library is the folders you choose, Pictures by default. Faces are asked about later, on People & pets.</span>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="v" role="img" aria-label="Asking before deleting for ever">
+        <div class="win" style="left:18px;right:18px;top:18px;bottom:18px;opacity:.55"><div class="bar"><strong>Recently deleted</strong></div></div>
+        <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:300px;padding:16px;border-radius:18px;background:#1a2036;border:1px solid rgba(255,255,255,.18);box-shadow:0 24px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:8px">
+          <strong style="font-size:14px">Delete 3 photos for ever?</strong>
+          <span style="font-size:11.5px;line-height:16px;color:#c9d0e2">They leave the Trash and cannot be brought back. Their edits and names go with them.</span>
+          <div style="display:flex;gap:6px;justify-content:flex-end"><span class="b" style="outline:2px solid #66A9EA;outline-offset:2px">Cancel</span><span class="b" style="background:#C8322B;color:#fff">Delete for ever</span></div>
+        </div>
+      </div>
+      <strong style="font-size:13px">Only the irreversible asks</strong><span class="cap">Delete moves the file to the Trash, shared with Acervo, with Undo; Recently deleted is the photos in it. Delete for ever asks, and Return is Cancel, as D59 sets.</span>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="v" role="img" aria-label="A narrow window on a touch screen" style="display:flex;justify-content:center;align-items:center">
+        <div class="win" style="position:relative;width:200px;height:330px;border-radius:22px">
+          <div class="bar" style="justify-content:space-between"><strong style="font-size:13px">August 2026</strong><span style="color:#a4acc0">Select</span></div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:0 4px"><sc-for list="{{narrow}}" as="p" hint-placeholder-count="12"><div class="ph" style="{{p.style}}"><sc-for list="{{p.layers}}" as="l" hint-placeholder-count="5"><span style="{{l.s}}"></span></sc-for></div></sc-for></div>
+          <div style="margin-top:auto;height:48px;display:flex;justify-content:space-around;align-items:center;font-size:10.5px;background:#1B2234"><span style="color:#66A9EA">Library</span><span>Memories</span><span>People</span><span>Places</span></div>
+        </div>
+      </div>
+      <strong style="font-size:13px">Narrow and touch</strong><span class="cap">Below 600 px the sidebar becomes a bar of four places at the bottom; a pinch zooms the grid, a long press starts selecting, a swipe down closes a photo.</span>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="v" role="img" aria-label="The library in light mode" style="background:linear-gradient(140deg,#cfe0f5,#efe3f3)">
+        <div class="win" style="left:18px;right:18px;top:18px;bottom:18px;background:#F5F7FB;color:#0E1324;border-color:rgba(14,19,36,.12)">
+          <div class="bar"><span class="dots"><span style="background:#FF5A52"></span><span style="background:#F5B83D"></span><span style="background:#2FBF5B"></span></span><strong>Tue 4 Aug 2026</strong><span style="color:#4A5268">Algarve</span></div>
+          <div style="display:flex;gap:6px;flex:1;min-height:0;padding:0 8px 8px">
+            <div style="width:90px;flex:none;border-radius:8px;background:rgba(14,19,36,.05);padding:6px;display:flex;flex-direction:column;gap:3px;font-size:11px"><span style="padding:3px 5px;border-radius:5px;background:#1F6FD1;color:#fff">Library</span><span style="padding:3px 5px">Memories</span><span style="padding:3px 5px">People</span><span style="padding:3px 5px">Places</span><span style="padding:3px 5px">Favourites</span></div>
+            <div style="flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;align-content:start"><sc-for list="{{light}}" as="p" hint-placeholder-count="8"><div class="ph" style="{{p.style}}"><sc-for list="{{p.layers}}" as="l" hint-placeholder-count="5"><span style="{{l.s}}"></span></sc-for></div></sc-for></div>
+          </div>
+        </div>
+      </div>
+      <strong style="font-size:13px">Light mode</strong><span class="cap">The viewer stays dark in both modes, so a photo is judged on the same ground; the library follows the system.</span>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+const L = (s) => ({ s });
+const sky = (a, b) => L('inset:0;background:linear-gradient(180deg,' + a + ',' + b + ')');
+const KINDS = {
+  beach: (h) => [sky('hsl(' + (200 + h) + ',70%,68%)', 'hsl(195,60%,84%)'), L('left:0;right:0;top:46%;height:20%;background:#2a9fb0'), L('left:0;right:0;top:66%;bottom:0;background:#e2c896')],
+  sunset: (h) => [sky('hsl(' + (20 + h % 20) + ',90%,64%)', '#5b3a7a'), L('left:-10%;right:-10%;top:60%;bottom:-20%;border-radius:50% 50% 0 0;background:#2a1f3d')],
+  city: (h) => [sky('#1d2a52', 'hsl(' + (10 + h % 30) + ',72%,66%)'), L('left:0;right:0;top:50%;bottom:0;clip-path:polygon(0 30%,20% 30%,20% 0,45% 0,45% 25%,70% 25%,70% 10%,100% 10%,100% 100%,0 100%);background:#191e31')],
+  forest: (h) => [sky('#a8d8c8', '#e6f2df'), L('left:0;right:0;top:32%;bottom:0;clip-path:polygon(0 20%,12% 0,25% 25%,38% 2%,50% 24%,62% 6%,75% 22%,88% 0,100% 20%,100% 100%,0 100%);background:hsl(' + (130 + h % 20) + ',38%,30%)')],
+  food: () => [sky('#c9a882', '#a8845e'), L('left:18%;top:14%;width:64%;aspect-ratio:1;border-radius:50%;background:#f7f4ee')],
+  portrait: (h) => [sky('hsl(' + (h * 7 % 360) + ',35%,62%)', 'hsl(' + (h * 7 % 360) + ',30%,44%)'), L('left:16%;right:16%;top:66%;bottom:-24%;border-radius:50% 50% 0 0;background:hsl(' + ((h * 13 + 200) % 360) + ',45%,40%)'), L('left:34%;top:24%;width:32%;aspect-ratio:1;border-radius:50%;background:' + ['#8d5a3b', '#c68a62', '#e2b48f', '#6b4430'][h % 4])],
+  scan: () => [sky('#f4f1ea', '#e9e4d8'), L('left:12%;right:12%;top:10%;height:6%;background:#2a2a2a;opacity:.7'), L('left:12%;right:30%;top:24%;height:3%;background:#555;opacity:.5'), L('left:12%;right:20%;top:32%;height:3%;background:#555;opacity:.5'), L('left:12%;right:40%;top:40%;height:3%;background:#555;opacity:.5')]
+};
+const SEQ = ['beach', 'portrait', 'sunset', 'city', 'food', 'forest'];
+const tiles = (n, radius, offset) => Array.from({ length: n }, (_, i) => ({ layers: KINDS[SEQ[(i + offset) % SEQ.length]]((i * 13 + offset * 7) % 60), style: 'aspect-ratio:1;border-radius:' + radius + 'px' }));
+class Component extends DCLogic {
+  renderVals() {
+    return { scan: KINDS.scan(), phone: tiles(12, 4, 0).map((t, i) => Object.assign({}, t, { style: t.style + (i < 7 ? ';box-shadow:0 0 0 2px #1F6FD1' : ';opacity:.45') })), narrow: tiles(12, 2, 2), light: tiles(8, 4, 1) };
+  }
+}
+</script>
+</body>
+</html>
