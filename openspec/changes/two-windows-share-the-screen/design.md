@@ -62,7 +62,9 @@ source. The GNOME and KDE files were read through GitLab's API, since their web 
   quarters, already holds a snapped window, there is nothing to fill: Windows and Tiling Assistant
   offer only free space.
 - **Names and colours, not thumbnails.** Each pill shows the app's name and the colour of its dock
-  tile, so the card and the dock agree. Thumbnails need each window's picture scaled down, which a
+  tile, so the card and the dock agree. A name is cut past 320 px, as the dock's label is, and the
+  card offers the front windows that fit in the half, 14 in the work area's 672 px, so it never
+  leaves its half. Thumbnails need each window's picture scaled down, which a
   later slice of the shell can bring to the card, the dock and the switcher together.
 - **A light dim.** #0b1020, the shell's ink, at 35 %, where Tiling Assistant dims with black at
   70 %: the windows behind stay legible, and the choice is among them.

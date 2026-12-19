@@ -2,7 +2,7 @@
 
 ## 1. eqos-chrome
 
-- [x] 1.1 The card's layout and picture: the title, one pill per window with its colour and name, and "Not now", on board 10's glass. Verify: unit tests for the layout, the card's colour and edge, and a card with no windows
+- [x] 1.1 The card's layout and picture: the title, one pill per window with its colour and name, and "Not now", on board 10's glass, names cut past 320 px and only the pills that fit in the half. Verify: unit tests for the layout, the card's colour and edge, a card with no windows, and the most a 672 px half holds
 
 ## 2. The dma-buf probe
 

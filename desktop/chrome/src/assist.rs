@@ -31,6 +31,9 @@ const SWATCH_RADIUS: f32 = 4.0;
 const SWATCH_GAP: i32 = 8;
 const PILL_SIZE: f32 = 12.0;
 const PILL_FILL: Colour = Colour::rgba(255, 255, 255, 0.10);
+/// A name is cut with an ellipsis past this width, as the dock's label is, so the card stays well
+/// inside its half.
+pub const NAME_MAX: f32 = 320.0;
 const NOT_NOW: &str = "Not now";
 const NOT_NOW_INK: [u8; 3] = [0xa4, 0xac, 0xc0];
 
@@ -48,12 +51,20 @@ pub struct Card {
     pub not_now: [i32; 4],
 }
 
+/// How many windows a card offers in a half `height` tall: the pills that fit under the title, with
+/// "Not now" last.
+pub fn most(height: i32) -> usize {
+    let title = (TITLE_SIZE * 1.25).ceil() as i32;
+    usize::try_from((height - 2 * PAD - title) / (GAP + PILL) - 1).unwrap_or(0)
+}
+
 /// The card offering `items`, in that order.
 pub fn card(items: &[Item], fonts: &mut Text) -> Card {
     let title_style = Style { family: "Inter", weight: Weight::SEMIBOLD, size: TITLE_SIZE, rgb: INK, tabular: false };
     let title = fonts.render(TITLE, title_style, None).picture;
     let pill_style = |rgb| Style { family: "Inter", weight: Weight::MEDIUM, size: PILL_SIZE, rgb, tabular: false };
-    let names: Vec<Picture> = items.iter().map(|i| fonts.render(&i.name, pill_style(INK), None).picture).collect();
+    let names: Vec<Picture> =
+        items.iter().map(|i| fonts.render(&i.name, pill_style(INK), Some(NAME_MAX)).picture).collect();
     let not_now_text = fonts.render(NOT_NOW, pill_style(NOT_NOW_INK), None).picture;
 
     let ink = |p: &Picture| p.width - 2 * text::PAD;
@@ -139,6 +150,16 @@ mod tests {
         // "Not now" has no fill.
         let [nx, ny, _, _] = card.not_now;
         assert_eq!(rgba(&card.picture, nx + 4, ny + PILL / 2).0, inside);
+    }
+
+    #[test]
+    fn a_card_offers_only_the_windows_that_fit_in_its_half() {
+        // The work area's 672 px: 16 + 17 + 15 rows of 40 + 16 = 649, "Not now" among them.
+        assert_eq!(most(672), 14);
+        let full = card(&items(most(672)), &mut no_text());
+        assert!(full.picture.height <= 672, "{} px tall", full.picture.height);
+        assert!(card(&items(most(672) + 1), &mut no_text()).picture.height > 672 - GAP);
+        assert_eq!(most(40), 0);
     }
 
     #[test]

@@ -4,7 +4,8 @@
 
 Once a window dragged to the left or right half shows there, the compositor SHALL dim the other half
 with #0b1020 at 35 % and show a card centred on it: "Fill the other side", one pill per other window
-in the space, front one first, with its app's name and colour, and "Not now". Releasing the left
+in the space, front one first, as many as fit in the half, with its app's name, cut past 320 px, and
+its colour, and "Not now". Releasing the left
 button on a window's pill SHALL snap that window to the free half and give it the keyboard.
 "Not now", a press outside the card, a new drag or resize, or the snapped window leaving its half or
 closing SHALL close the card. With no other window, no card SHALL open. The compositor SHALL report

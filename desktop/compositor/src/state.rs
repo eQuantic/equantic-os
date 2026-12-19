@@ -1751,11 +1751,14 @@ impl State {
         if filled {
             return;
         }
+        let half = self.target_rect(side);
+        // The front windows, as many as fit in the half.
         let windows: Vec<Window> = self
             .space
             .elements()
             .rev()
             .filter(|w| w.toplevel().is_some_and(|t| t.wl_surface() != snapped && self.placed.contains(t.wl_surface())))
+            .take(assist::most(half.size.h))
             .cloned()
             .collect();
         if windows.is_empty() {
@@ -1771,7 +1774,6 @@ impl State {
             surfaces.push(surface);
         }
         let card = assist::card(&items, &mut self.fonts);
-        let half = self.target_rect(side);
         let (w, h) = (card.picture.width, card.picture.height);
         let at = Point::from((half.loc.x + (half.size.w - w) / 2, half.loc.y + (half.size.h - h) / 2));
         let place = |[x, y, w, h]: [i32; 4]| Rectangle::new(at + Point::from((x, y)), (w, h).into());
