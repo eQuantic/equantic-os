@@ -24,6 +24,7 @@ Before a mechanism is designed, ask in order, and read each answer in documentat
 | Graphics, the compositor and the shell, input, text, sessions | GNOME Shell and Mutter, KDE KWin, COSMIC's cosmic-comp (on Smithay, as ours is), niri, wlroots and Sway; macOS is the quality bar |
 | Accessibility | GNOME (Mutter, the shell, Settings), KDE KWin, COSMIC's cosmic-comp and niri (both on Smithay); macOS and Windows set the bar |
 | Images and the photo library | GNOME's Loupe and the old Photos, KDE's Gwenview, Koko and digiKam, Shotwell, Fotema, Immich; Apple's Photos sets the bar |
+| App icons | GNOME's and KDE's guidelines, elementary, and Flathub's rules for the icons apps ship; Apple, Google and Microsoft set the bar |
 | Networking | the three distributions' own choices, and what the peers above ship |
 
 Their answers have been tested by more machines and more people than eQuanticOS will see for years.
@@ -54,8 +55,8 @@ The rules:
   is case-insensitive, and the kernel's tree has names that differ only by case.
 
 The links name each project's default branch, so a file can move. They were checked on 2026-12-15,
-the Accessibility and Images areas' on 2026-12-19. When one breaks, fix it here in the same
-change that found it.
+the Accessibility, Images and App icons areas' on 2026-12-19. When one breaks, fix it here in the
+same change that found it.
 
 ## The projects
 
@@ -959,6 +960,54 @@ to 55).
   arrive ([facial recognition](https://docs.immich.app/features/facial-recognition)), searches by
   meaning, names places from GeoNames on the server
   ([reverse geocoding](https://docs.immich.app/features/reverse-geocoding)) and serves its own map tiles.
+
+### App icons
+
+What an app icon is drawn as, how a theme finds it, how its one-colour version is recoloured, and
+what the apps people install already ship. Here: nothing is built yet; the design is in
+`design/canvas` (boards 43 to 45, and the style study on boards 56 and 57).
+
+- Upstream: the [Icon Theme Specification](https://specifications.freedesktop.org/icon-theme/latest/)
+  looks an icon up by name in folders by size, through a chain of themes that ends in hicolor, and
+  marks a one-colour icon with a `-symbolic` suffix. It has no dark or tinted version of a full-colour
+  icon; a `-dark` lookup was only proposed, in
+  [libadwaita#189](https://gitlab.gnome.org/GNOME/libadwaita/-/issues/189). GTK 4 tells a symbolic
+  icon by that suffix in `gtk/gtkicontheme.c` (`icon_name_is_symbolic`, which also takes
+  `-symbolic-ltr` and `-symbolic-rtl`) and recolours it through `GtkSymbolicPaintable` in
+  `gtk/gtkiconpaintable.c` (`gtk_icon_paintable_snapshot_symbolic`).
+- Fedora and Ubuntu: Workstation shows Adwaita's icons and Ubuntu its own Yaru theme, both over
+  hicolor, so an app's own icon shows wherever the theme has none.
+- GNOME: the [HIG's app icons](https://developer.gnome.org/hig/guidelines/app-icons.html) are drawn
+  in 128 px without filling it, as simple geometric objects that are not flat (a top and a front, the
+  front darker), lit from directly above, with no shadow outside the silhouette, from a base palette,
+  and every app also ships a symbolic icon.
+- KDE: [colourful icons](https://develop.kde.org/hig/icons/colorful/) are never flat (elevation,
+  shadows, lighting), with 48 px as the baseline for an app icon. A monochrome Breeze icon embeds a
+  stylesheet with the id `current-color-scheme` whose `.ColorScheme-Text` class paints
+  `currentColor`, which KDE's icon loader rewrites with the colour scheme, as in
+  `icons/actions/16/edit-copy.svg` in [breeze-icons](https://invent.kde.org/frameworks/breeze-icons).
+- Flathub: the
+  [quality guidelines](https://docs.flathub.org/docs/for-app-authors/metainfo-guidelines/quality-guidelines)
+  ask for a square SVG or a 256 px PNG that works on light and dark backgrounds and reads small, with
+  no baked-in shadow or glow, in line with contemporary styles (GNOME's and KDE's are named); a custom
+  style may sit inside a square or a circle. The [linter](https://docs.flathub.org/docs/for-app-authors/linter)
+  fails a build without the icon sizes it needs (`appstream-missing-icon-file`).
+- elementary OS: its [iconography](https://docs.elementary.io/hig/reference/iconography) draws six
+  sizes from 16 to 128, each for the size it is seen at, with a 1 px outline 30 % darker than the
+  icon's colour, and light and shadow where a part is inset or raised.
+- Apple: the [HIG's app icons](https://developer.apple.com/design/human-interface-guidelines/app-icons)
+  are a background and foreground layers that take Liquid Glass's highlights and translucency, in
+  default, dark, clear and tinted appearances that the system generates when an app supplies none.
+  macOS 26 fits every app icon to one rounded square and shrinks one of another shape onto a grey one;
+  [Rogue Amoeba](https://weblog.rogueamoeba.com/2026/06/26/free-the-icons/) and
+  [TidBITS](https://tidbits.com/2025/11/05/tahoes-terrible-icons-another-take/) report icons that are
+  harder to tell apart, with colour left as the main cue.
+- Google: [adaptive icons](https://developer.android.com/develop/ui/views/launch/icon_design_adaptive)
+  are a background and a foreground of 108 dp, masked to 72 with 66 safe, and a monochrome layer for
+  themed icons since Android 13, themed automatically since Android 16 QPR 2.
+- Microsoft: [app icon design](https://learn.microsoft.com/windows/apps/design/iconography/app-icon-design)
+  gives each icon its own silhouette, seen straight on, with subtle gradients in one or two steps
+  hinting at light from the top left, and none in high contrast.
 
 ### Networking
 

@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Icons · style</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0}
+.opt{height:28px;padding:0 12px;border:0;border-radius:14px;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.grp{display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08)}
+.app{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:transparent;color:inherit;font:500 11.5px Inter,system-ui,sans-serif;cursor:pointer;padding:8px 2px;border-radius:12px;min-width:0}
+.opt:focus-visible,.app:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
+.sc{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid rgba(255,255,255,.07)}
+.sc dt{font-size:11.5px;font-weight:600;color:#a4acc0;padding-top:1px}
+.sc dd{margin:0;display:flex;gap:8px;font-size:12px;line-height:17px;color:#c9d0e2}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1200px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+    <defs>
+      <linearGradient id="bLight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".30"></stop><stop offset=".5" stop-color="#ffffff" stop-opacity="0"></stop><stop offset="1" stop-color="#000000" stop-opacity=".16"></stop></linearGradient>
+      <linearGradient id="bRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"></stop><stop offset=".35" stop-color="#ffffff" stop-opacity="0"></stop></linearGradient>
+      <linearGradient id="bShade" x1="0" y1="0" x2="0" y2="1"><stop offset=".4" stop-color="#0E1324" stop-opacity="0"></stop><stop offset="1" stop-color="#0E1324" stop-opacity=".16"></stop></linearGradient>
+      <linearGradient id="bHole" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000000" stop-opacity=".35"></stop><stop offset=".6" stop-color="#000000" stop-opacity="0"></stop></linearGradient>
+      <linearGradient id="cTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".22"></stop><stop offset=".6" stop-color="#ffffff" stop-opacity="0"></stop></linearGradient>
+      <filter id="bShadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.2" flood-color="#0E1324" flood-opacity=".35"></feDropShadow></filter>
+      <filter id="deutan" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.367 0.861 -0.228 0 0  0.280 0.673 0.047 0 0  -0.012 0.043 0.969 0 0  0 0 0 1 0"></feColorMatrix></filter>
+    </defs>
+  </svg>
+
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Icons · style</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. The same apps drawn three ways, beside Pantry, an app that ships its own icon, and Cloud sync, which ships none. Change what is behind them, the appearance and the check; pick an app to see its sizes and its layers.</p>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <span class="lbl">Behind</span>
+    <div class="grp" role="radiogroup" aria-label="Background" onKeyDown="{{groundKey}}"><sc-for list="{{grounds}}" as="o" hint-placeholder-count="3"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+    <span class="lbl" style="margin-left:6px">Appearance</span>
+    <div class="grp" role="radiogroup" aria-label="Appearance" onKeyDown="{{lookKey}}"><sc-for list="{{looks}}" as="o" hint-placeholder-count="3"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+    <span class="lbl" style="margin-left:6px">Check</span>
+    <div class="grp" role="radiogroup" aria-label="Check" onKeyDown="{{checkKey}}"><sc-for list="{{checks}}" as="o" hint-placeholder-count="5"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+    <span class="lbl" style="margin-left:6px">Shipped icons</span>
+    <div class="grp" role="radiogroup" aria-label="Shipped icons" onKeyDown="{{thirdKey}}"><sc-for list="{{thirds}}" as="o" hint-placeholder-count="2"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px">
+    <sc-for list="{{styles}}" as="s" hint-placeholder-count="3">
+      <section aria-label="{{s.title}}" style="display:flex;flex-direction:column;gap:10px;min-width:0">
+        <div style="display:flex;align-items:center;gap:10px"><h2 style="margin:0;font-size:18px;font-weight:600">{{s.title}}</h2><span style="{{s.badgeStyle}}">{{s.badge}}</span></div>
+        <span style="font-size:12.5px;line-height:18px;color:#c9d0e2;min-height:36px">{{s.sub}}</span>
+        <div style="{{groundStyle}}">
+          <div style="{{checkStyle}}">
+            <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px">
+              <sc-for list="{{s.icons}}" as="a" hint-placeholder-count="4">
+                <button class="app" id="{{a.bid}}" aria-pressed="{{a.selected}}" onClick="{{a.pick}}" style="{{a.style}}">
+                  <svg viewBox="0 0 64 64" width="72" height="72" role="img" aria-label="{{a.label}}" style="{{iconFilter}}"><sc-for list="{{a.parts}}" as="p" hint-placeholder-count="5"><sc-if value="{{p.isPath}}" hint-placeholder-val="{{ true }}"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{p.op}}" filter="{{p.filter}}" transform="{{p.tf}}"></path></sc-if><sc-if value="{{p.isText}}" hint-placeholder-val="{{ false }}"><text x="{{p.x}}" y="{{p.y}}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="{{p.size}}" fill="{{p.fill}}" filter="{{p.filter}}">{{p.text}}</text></sc-if></sc-for></svg>
+                  <span style="{{labelStyle}}">{{a.name}}</span>
+                </button>
+              </sc-for>
+            </div>
+            <div style="display:flex;align-items:flex-end;justify-content:center;gap:16px">
+              <sc-for list="{{s.ramp}}" as="r" hint-placeholder-count="5"><div style="display:flex;flex-direction:column;align-items:center;gap:4px"><svg viewBox="0 0 64 64" width="{{r.px}}" height="{{r.px}}" role="img" aria-label="{{r.label}}" style="{{iconFilter}}"><sc-for list="{{r.parts}}" as="p" hint-placeholder-count="5"><sc-if value="{{p.isPath}}" hint-placeholder-val="{{ true }}"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{p.op}}" filter="{{p.filter}}" transform="{{p.tf}}"></path></sc-if><sc-if value="{{p.isText}}" hint-placeholder-val="{{ false }}"><text x="{{p.x}}" y="{{p.y}}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="{{p.size}}" fill="{{p.fill}}" filter="{{p.filter}}">{{p.text}}</text></sc-if></sc-for></svg><span class="mono" style="{{capStyle}}">{{r.px}}</span></div></sc-for>
+            </div>
+            <div role="list" aria-label="{{s.dockLabel}}" style="{{dockStyle}}"><sc-for list="{{s.dock}}" as="a" hint-placeholder-count="5"><svg role="listitem" viewBox="0 0 64 64" width="40" height="40" aria-label="{{a.label}}" style="{{iconFilter}}"><sc-for list="{{a.parts}}" as="p" hint-placeholder-count="5"><sc-if value="{{p.isPath}}" hint-placeholder-val="{{ true }}"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{p.op}}" filter="{{p.filter}}" transform="{{p.tf}}"></path></sc-if><sc-if value="{{p.isText}}" hint-placeholder-val="{{ false }}"><text x="{{p.x}}" y="{{p.y}}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="{{p.size}}" fill="{{p.fill}}" filter="{{p.filter}}">{{p.text}}</text></sc-if></sc-for></svg></sc-for></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:8px">
+          <sc-for list="{{s.layers}}" as="l" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:62px"><svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true" style="background:rgba(255,255,255,.05);border-radius:8px"><sc-for list="{{l.parts}}" as="p" hint-placeholder-count="3"><sc-if value="{{p.isPath}}" hint-placeholder-val="{{ true }}"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{p.op}}" filter="{{p.filter}}" transform="{{p.tf}}"></path></sc-if><sc-if value="{{p.isText}}" hint-placeholder-val="{{ false }}"><text x="{{p.x}}" y="{{p.y}}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="{{p.size}}" fill="{{p.fill}}" filter="{{p.filter}}">{{p.text}}</text></sc-if></sc-for></svg><span style="font-size:11px;color:#a4acc0;text-align:center">{{l.name}}</span></div></sc-for>
+          <span class="mono" style="color:#a4acc0;margin-left:auto;padding-top:14px">{{s.layerCount}}</span>
+        </div>
+        <dl style="margin:0">
+          <sc-for list="{{s.scores}}" as="r" hint-placeholder-count="6"><div class="sc"><dt>{{r.k}}</dt><dd><span aria-hidden="true" style="{{r.dot}}"></span><span><b style="{{r.wordStyle}}">{{r.lead}}</b>{{r.text}}</span></dd></div></sc-for>
+        </dl>
+      </section>
+    </sc-for>
+  </div>
+
+  <div role="status" class="mono" style="color:#a4acc0;height:14px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 26px">
+    <div class="pt"><b>1</b><div><strong>The outline is the fastest cue</strong><span>In A and B every outline is the same square, so colour and glyph do all the telling apart: try Greyscale, Colour-blind and Shape only. In C each app has its own.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>The apps people install are objects</strong><span>GNOME’s and KDE’s guidelines and Flathub’s rules already ask for objects that hold on light and dark, so a shipped icon fits C as it is; A and B leave it out of step or shrink it onto a plate.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Depth helps, detail hurts</strong><span>Realistic icons were found about twice as fast as flat ones, and detail slows search: C keeps each object to a few parts, a top and a front, lit from directly above.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Chosen: C, with no glass</strong><span>The glass belongs to the bars and surfaces; opaque icons read on it. Decided as D76 to D79 on board 57, replacing D60’s plate; each app is now drawn in it, one by one.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+const circle = (cx, cy, r) => 'M' + (cx - r) + ' ' + cy + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0';
+const rr = (x, y, w, h, r) => 'M' + (x + r) + ' ' + y + 'h' + (w - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + r + 'v' + (h - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + -r + ' ' + r + 'h' + -(w - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + -r + ' ' + -r + 'v' + -(h - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + -r + 'z';
+const gear = (cx, cy, ro, ri, n) => {
+  let d = '';
+  for (let i = 0; i < n * 2; i++) {
+    const a0 = (i / (n * 2)) * Math.PI * 2, a1 = ((i + 1) / (n * 2)) * Math.PI * 2;
+    const r = i % 2 ? ri : ro;
+    const pt = (a, rad) => (cx + Math.cos(a) * rad).toFixed(2) + ' ' + (cy + Math.sin(a) * rad).toFixed(2);
+    d += (i ? 'L' : 'M') + pt(a0 + 0.06, r) + 'L' + pt(a1 - 0.06, r);
+  }
+  return d + 'z';
+};
+// The plate of board 43: a rounded square, radius 14 on the 64 grid (22 %).
+const PLATE = 'M14 0h36a14 14 0 0 1 14 14v36a14 14 0 0 1-14 14H14A14 14 0 0 1 0 50V14A14 14 0 0 1 14 0z';
+const W = '#ffffff';
+const DARK_PLATE = '#1B2236', TINT_PLATE = '#141B2E', TINT = '#66A9EA';
+// A part: the layer it belongs to, its path and its paint.
+const p = (layer, d, fill, o) => Object.assign({ layer, d, fill: fill || 'none', stroke: 'none', sw: 0, op: 1, filter: 'none', tf: '' }, o || {});
+const t = (layer, text, x, y, size, fill, o) => Object.assign({ layer, text, x, y, size, fill, filter: 'none', isText: true }, o || {});
+const SHADOW = { filter: 'url(#bShadow)' };
+
+const APPS = [
+  { key: 'acervo', name: 'Acervo', plate: '#B97A10', light: '#F2B85A' },
+  { key: 'settings', name: 'Settings', plate: '#5D6680', light: '#C9D0E2' },
+  { key: 'images', name: 'Images', plate: '#9A6BF0', light: '#C9B0FF' },
+  { key: 'pantry', name: 'Pantry', shipped: true },
+  { key: 'cloud', name: 'Cloud sync', none: true, plate: '#4B8531', light: '#9ED07F' }
+];
+const FOLDER = 'M14 22a3 3 0 0 1 3-3h9l4 4h17a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3z';
+const HILLS = 'M12 46l13-16 9 10 6-7 12 13z';
+
+// A · flat plate: the plate, an inner edge and a glyph in one colour (board 43).
+const flatGlyph = (k, fg, bg) => ({
+  acervo: [p('Glyph', FOLDER, fg), p('Glyph', 'M14 29h36', 'none', { stroke: bg, sw: 2 })],
+  settings: [p('Glyph', gear(32, 32, 20, 15, 10), fg), p('Glyph', circle(32, 32, 7), bg)],
+  images: [p('Glyph', HILLS, fg), p('Glyph', circle(42, 22, 5), fg)],
+  cloud: [t('Glyph', 'C', 32, 43, 30, fg)]
+})[k];
+// B · layered plate: a background with light from above, and a foreground with a soft shadow.
+const layeredGlyph = (k, fg, bg, look) => {
+  const paper = look === 'tinted' ? TINT : '#FBF7EE', sun = look === 'tinted' ? TINT : '#FFD36B';
+  return ({
+    acervo: [p('Foreground', 'M14 20a3 3 0 0 1 3-3h9l4 4h17a3 3 0 0 1 3 3v19H14z', fg, { op: 0.6 }), p('Foreground', rr(18, 22, 28, 16, 1.5), paper, { op: look === 'tinted' ? 0.8 : 1 }), p('Foreground', rr(14, 26, 36, 21, 3), fg, SHADOW), p('Foreground', rr(14, 26, 36, 21, 3), 'url(#bShade)')],
+    settings: [p('Foreground', gear(32, 32, 20, 15, 10), fg, SHADOW), p('Foreground', gear(32, 32, 20, 15, 10), 'url(#bShade)'), p('Foreground', circle(32, 32, 7), bg), p('Foreground', circle(32, 32, 7), 'url(#bHole)'), p('Foreground', circle(32, 32, 2.6), fg, { op: 0.85 })],
+    images: [p('Foreground', 'M28 46l12-15 12 15z', fg, { op: 0.62 }), p('Foreground', 'M12 46l13-16 13 16z', fg, SHADOW), p('Foreground', 'M12 46l13-16 13 16z', 'url(#bShade)'), p('Foreground', circle(43, 21, 5.5), sun, SHADOW)],
+    cloud: [t('Foreground', 'C', 32, 43, 30, fg, SHADOW)]
+  })[k];
+};
+// C · objects: each app its own outline, a face and a body seen below it, lit from directly above, no shadow outside.
+const OBJECTS = {
+  acervo: [p('Body', 'M8 15a3 3 0 0 1 3-3h13l4 4h25a3 3 0 0 1 3 3v29H8z', '#9A650C'), p('Detail', rr(12, 18, 40, 22, 1.5), '#FBF8F1'), p('Body', rr(8, 31, 48, 23, 4), '#A86F0E'), p('Face', rr(8, 28, 48, 23, 4), '#E8A21E'), p('Face', rr(8, 28, 48, 23, 4), 'url(#cTop)')],
+  settings: [p('Body', gear(32, 33.5, 22, 16.5, 10), '#4F576C'), p('Face', gear(32, 30.5, 22, 16.5, 10), '#8F98AE'), p('Face', gear(32, 30.5, 22, 16.5, 10), 'url(#cTop)'), p('Detail', circle(32, 30.5, 7.5), '#232A3B')],
+  images: [p('Body', rr(7, 13, 50, 40, 3), '#AEB6C8'), p('Face', rr(7, 10, 50, 40, 3), '#F7F8FB'), p('Detail', rr(11, 14, 42, 27, 1.5), '#7C4DD6'), p('Detail', rr(11, 14, 42, 27, 1.5), 'url(#cTop)'), p('Detail', 'M31 41l10-12 12 12z', '#4B8531'), p('Detail', 'M11 41l13-15 14 15z', '#5E9E3E'), p('Detail', circle(44, 21, 4), '#FFD36B')],
+  cloud: [p('Body', rr(10, 13, 44, 44, 10), '#36621F'), p('Face', rr(10, 10, 44, 44, 10), '#4B8531'), p('Face', rr(10, 10, 44, 44, 10), 'url(#cTop)'), t('Detail', 'C', 32, 42, 28, W)]
+};
+// The symbolic icon, in one colour: what a tinted appearance draws for an object.
+const SYMBOLS = {
+  acervo: (c) => [p('Symbolic', 'M10 20a3 3 0 0 1 3-3h10l4 4h24a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z', 'none', { stroke: c, sw: 3.2 }), p('Symbolic', 'M10 28h44', 'none', { stroke: c, sw: 3.2 })],
+  settings: (c) => [p('Symbolic', gear(32, 32, 21, 16, 10), 'none', { stroke: c, sw: 3.2 }), p('Symbolic', circle(32, 32, 6), 'none', { stroke: c, sw: 3.2 })],
+  images: (c) => [p('Symbolic', rr(9, 13, 46, 38, 5), 'none', { stroke: c, sw: 3.2 }), p('Symbolic', 'M13 46l11-13 8 8 5-5 13 10', 'none', { stroke: c, sw: 3.2 }), p('Symbolic', circle(42, 23, 3.5), c)],
+  pantry: (c) => [p('Symbolic', rr(15, 11, 34, 9, 2), 'none', { stroke: c, sw: 3.2 }), p('Symbolic', 'M17 20v30a5 5 0 0 0 5 5h20a5 5 0 0 0 5-5V20', 'none', { stroke: c, sw: 3.2 }), p('Symbolic', 'M25 36h14', 'none', { stroke: c, sw: 3.2 })],
+  cloud: (c) => [t('Symbolic', 'C', 32, 44, 34, c)]
+};
+// Pantry is not ours: it ships its own icon, drawn as GNOME's and Flathub's guidelines ask.
+const PANTRY = [p('As shipped', rr(15, 15, 34, 7, 2), '#8F98AE'), p('As shipped', rr(15, 11, 34, 8, 2), '#E3E7EF'), p('As shipped', 'M17 22h30v28a5 5 0 0 1-5 5H22a5 5 0 0 1-5-5z', '#23897F'), p('As shipped', 'M17 22h30v28a5 5 0 0 1-5 5H22a5 5 0 0 1-5-5z', 'url(#cTop)'), p('As shipped', rr(22, 31, 20, 13, 1.5), '#F6F1E4'), p('As shipped', 'M26 36h12M26 40h8', 'none', { stroke: '#23897F', sw: 1.6 })];
+// A shipped icon shrunk onto a grey plate to match the others, as macOS 26 does with one that is not its shape.
+const JAIL = 'translate(11.2 11.2) scale(.65)';
+
+const plateOf = (app, look) => look === 'dark' ? DARK_PLATE : look === 'tinted' ? TINT_PLATE : app.plate;
+const fgOf = (app, look) => look === 'dark' ? app.light : look === 'tinted' ? TINT : W;
+const art = (style, app, look, third, tint) => {
+  if (app.shipped) {
+    if (look === 'tinted') return style === 'C' ? SYMBOLS.pantry(tint) : [p('Plate', PLATE, TINT_PLATE)].concat(SYMBOLS.pantry(TINT));
+    if (style !== 'C' && third === 'plate') return [p('Plate', PLATE, look === 'dark' ? '#2A3145' : '#8A93A8')].concat(PANTRY.map((q) => Object.assign({}, q, { tf: JAIL })));
+    return PANTRY;
+  }
+  const bg = plateOf(app, look), fg = fgOf(app, look);
+  if (style === 'A') return [p('Plate', PLATE, bg), p('Plate', PLATE, 'none', { stroke: look === 'tinted' ? 'rgba(102,169,234,.22)' : look === 'dark' ? 'rgba(255,255,255,.10)' : 'rgba(255,255,255,.16)', sw: 2 })].concat(flatGlyph(app.key, fg, bg));
+  if (style === 'B') return [p('Background', PLATE, bg), p('Light', PLATE, 'url(#bLight)', { op: look === 'default' ? 1 : 0.6 }), p('Light', PLATE, 'none', { stroke: 'url(#bRim)', sw: 1.5 })].concat(layeredGlyph(app.key, fg, bg, look));
+  // An object holds on light and on dark, so its dark appearance is itself; tinted draws its symbolic icon.
+  return look === 'tinted' ? SYMBOLS[app.key](tint) : OBJECTS[app.key];
+};
+const mark = (parts) => parts.map((q) => q.isText ? Object.assign({ isPath: false }, q) : Object.assign({ isPath: true, isText: false }, q));
+// Layers in the order they are built: what is behind first.
+const ORDER = ['Plate', 'Glyph', 'Background', 'Light', 'Foreground', 'Body', 'Face', 'Detail', 'As shipped', 'Symbolic'];
+const layersOf = (parts) => {
+  const names = ORDER.filter((n) => parts.some((q) => q.layer === n));
+  return names.map((name) => ({ name, parts: mark(parts.filter((q) => q.layer === name)) }));
+};
+
+const STRONG = ['Strong', '#2FBF5B'], MIXED = ['Mixed', '#F5B83D'], WEAK = ['Weak', '#FF6A62'];
+const STYLES = [
+  { id: 'A', title: 'A · Flat plate', badge: 'Today, D60', sub: 'One rounded square for every app and a glyph in one colour: what board 43 draws.', scores: [
+    ['Told apart by', WEAK, 'Colour and glyph only: every outline is the same square.'],
+    ['Shipped icons', WEAK, 'Their own shapes stand out, or they shrink onto a plate, as in macOS 26.'],
+    ['Dark, tinted', STRONG, 'A recolour of two layers: nothing more to draw.'],
+    ['At 16 px', STRONG, 'A coloured square still reads; the glyph is drawn simpler.'],
+    ['Work', STRONG, 'The least: one plate and one glyph an app.'],
+    ['Research', WEAK, 'Flat icons took about twice as long to find (Burmistrov et al. 2015).']] },
+  { id: 'B', title: 'B · Layered plate', badge: 'macOS 26, Android', sub: 'The same square, built from a background and a foreground, with light from above and a soft shadow.', scores: [
+    ['Told apart by', MIXED, 'Colour and glyph, with depth between them; the outline is still one square.'],
+    ['Shipped icons', WEAK, 'As in A, and more visible: a shipped icon has none of its light or layers.'],
+    ['Dark, tinted', STRONG, 'Background and foreground change apart, as Apple and Android derive theirs.'],
+    ['At 16 px', MIXED, 'The light and the shadow vanish below 32 px: it becomes A.'],
+    ['Work', MIXED, 'Three layers and a shadow an app; the light could be the system’s.'],
+    ['Research', MIXED, 'Depth helps, but one shape for every app was the main complaint about macOS 26.']] },
+  { id: 'C', title: 'C · Objects', badge: 'Chosen', sub: 'Each app a simple object with its own outline, a face and the body below it, as GNOME, KDE and Windows draw theirs.', scores: [
+    ['Told apart by', STRONG, 'Outline, colour and glyph: each app has its own shape.'],
+    ['Shipped icons', STRONG, 'GNOME, KDE and Flathub already ask for objects like these: they fit as shipped.'],
+    ['Dark, tinted', MIXED, 'No dark variant: each object holds on light and dark. Tinted draws the symbolic icon.'],
+    ['At 16 px', MIXED, 'Needs its own drawing at 16 and 24, where GNOME uses the symbolic.'],
+    ['Work', WEAK, 'The most: every app is designed as an object, small sizes included.'],
+    ['Research', STRONG, 'Realistic icons were found faster; detail slows search, so the objects stay simple.']] }
+];
+const GROUNDS = { wallpaper: ['Wallpaper', 'background:linear-gradient(140deg,#0b1f45,#3a1f5c)', '#eef1f8'], light: ['Light', 'background:#e7ecf5', '#0E1324'], dock: ['Dock glass', 'background:linear-gradient(140deg,#0b1f45,#3a1f5c);box-shadow:inset 0 0 0 999px rgba(255,255,255,.10)', '#eef1f8'] };
+const LOOKS = { default: 'Default', dark: 'Dark', tinted: 'Tinted' };
+const CHECKS = { none: 'None', squint: 'Squint', grey: 'Greyscale', shape: 'Shape only', deutan: 'Colour-blind' };
+const THIRDS = { shipped: 'As shipped', plate: 'On a plate' };
+const LOOK_SAYS = { default: 'Default appearance', dark: 'Dark: A and B take a dark plate; C needs no variant, its objects hold on dark', tinted: 'Tinted: one colour; C and Pantry draw their symbolic icons, which apps already ship' };
+const CHECK_SAYS = { none: 'No check: the icons as drawn', squint: 'Squint: blurred, as in the corner of the eye. Colour stays, and in C the outline too', grey: 'Greyscale: only lightness tells them apart', deutan: 'Deuteranopia, simulated as Machado et al. (2009): red and green fold together, amber and green move closer' };
+const RAMP = [64, 48, 32, 24, 16];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: 'acervo', ground: 'wallpaper', look: 'default', check: 'none', third: 'shipped', status: 'Three ways to draw the same apps: change what is behind them, the appearance or the check' };
+  }
+  // Moves the keyboard focus once the next render is on screen; the tests read lastFocus.
+  focusLater(id) { this.lastFocus = id; if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById(id); if (el) el.focus(); }, 30); }
+  shapeSays(third) { return 'Shape only: A and B are one square ' + (third === 'plate' ? 'for every app, Pantry shrunk onto it' : 'for every app but Pantry') + '; C has an outline for each'; }
+  renderVals() {
+    const st = this.state;
+    const light = st.ground === 'light';
+    // A bare symbol takes the accent that holds on what is behind it.
+    const tint = light ? '#1F6FD1' : TINT;
+    const ON = 'background:#1F6FD1;color:#fff', OFF = 'background:transparent;color:#eef1f8';
+    const group = (map, cur, set, prefix) => Object.entries(map).map(([id, label]) => ({ id: prefix + id, label, tab: cur === id ? '0' : '-1', checked: cur === id ? 'true' : 'false', style: cur === id ? ON : OFF, pick: () => set(id) }));
+    // A radio group is one Tab stop; the arrows move and select inside it (WAI-ARIA radio group).
+    const arrows = (ids, cur, set, prefix) => (e) => {
+      const i = ids.indexOf(cur), n = ids.length, k = e.key;
+      const j = k === 'ArrowRight' || k === 'ArrowDown' ? (i + 1) % n : k === 'ArrowLeft' || k === 'ArrowUp' ? (i + n - 1) % n : -1;
+      if (j < 0) return;
+      if (e.preventDefault) e.preventDefault();
+      set(ids[j]); this.focusLater(prefix + ids[j]);
+    };
+    const setGround = (id) => this.setState({ ground: id, status: GROUNDS[id][0] + ' behind the icons' });
+    const setLook = (id) => this.setState({ look: id, status: LOOK_SAYS[id] });
+    const setCheck = (id) => this.setState({ check: id, status: id === 'shape' ? this.shapeSays(st.third) : CHECK_SAYS[id] });
+    const setThird = (id) => this.setState({ third: id, status: id === 'plate' ? 'On a plate: Pantry shrinks onto a grey plate to match A and B, as macOS 26 does; C keeps it as shipped' : 'As shipped: Pantry’s own icon, as it comes' });
+    const filter = st.check === 'squint' ? 'filter:blur(2.5px)' : st.check === 'grey' ? 'filter:grayscale(1)' : st.check === 'deutan' ? 'filter:url(#deutan)' : st.check === 'shape' ? (light ? 'filter:brightness(0)' : 'filter:brightness(0) invert(1)') : '';
+    const sel = APPS.find((x) => x.key === st.sel);
+    const own = APPS.filter((x) => !x.none);
+    return {
+      grounds: group(Object.fromEntries(Object.entries(GROUNDS).map(([k, v]) => [k, v[0]])), st.ground, setGround, 'is-ground-'),
+      looks: group(LOOKS, st.look, setLook, 'is-look-'),
+      checks: group(CHECKS, st.check, setCheck, 'is-check-'),
+      thirds: group(THIRDS, st.third, setThird, 'is-third-'),
+      groundKey: arrows(Object.keys(GROUNDS), st.ground, setGround, 'is-ground-'),
+      lookKey: arrows(Object.keys(LOOKS), st.look, setLook, 'is-look-'),
+      checkKey: arrows(Object.keys(CHECKS), st.check, setCheck, 'is-check-'),
+      thirdKey: arrows(Object.keys(THIRDS), st.third, setThird, 'is-third-'),
+      groundStyle: 'border-radius:16px;padding:12px 10px 14px;' + GROUNDS[st.ground][1],
+      // The check filters the icons alone: a filtered highlight or dock would read as part of an icon.
+      checkStyle: 'display:flex;flex-direction:column;gap:14px', iconFilter: filter,
+      labelStyle: 'color:' + GROUNDS[st.ground][2] + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%',
+      capStyle: 'color:' + (light ? 'rgba(14,19,36,.6)' : 'rgba(238,241,248,.7)'),
+      dockStyle: 'align-self:center;display:flex;gap:8px;padding:7px 9px;border-radius:16px;' + (light ? 'background:rgba(255,255,255,.72);border:1px solid rgba(14,19,36,.10)' : 'background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22)'),
+      styles: STYLES.map((s) => {
+        const draw = (app) => art(s.id, app, st.look, st.third, tint);
+        const mine = draw(sel);
+        return {
+          title: s.title, sub: s.sub, badge: s.badge,
+          badgeStyle: 'font-size:11px;font-weight:600;padding:3px 8px;border-radius:10px;white-space:nowrap;' + (s.id === 'C' ? 'background:#1F6FD1;color:#fff' : 'background:rgba(255,255,255,.10);color:#c9d0e2'),
+          icons: own.map((app) => ({ name: app.name, bid: 'is-' + s.id + '-' + app.key, label: app.name + ', style ' + s.id + (app.shipped ? ', its own icon' : ''), parts: mark(draw(app)), selected: st.sel === app.key ? 'true' : 'false', style: st.sel === app.key ? 'background:rgba(31,111,209,.30)' : '', pick: () => this.setState({ sel: app.key, status: app.name + ': its sizes and its layers in every style' }) })),
+          ramp: RAMP.map((px) => ({ px: String(px), label: sel.name + ' at ' + px + ' px', parts: mark(mine) })),
+          dockLabel: 'Dock, style ' + s.id,
+          dock: APPS.map((app) => ({ label: app.name, parts: mark(draw(app)) })),
+          layers: layersOf(mine),
+          layerCount: (layersOf(mine).length === 1 ? '1 layer' : layersOf(mine).length + ' layers') + ' · ' + mine.length + ' parts',
+          scores: s.scores.map(([k, [word, col], text]) => ({ k, word, lead: word + '. ', text, wordStyle: 'color:' + col + ';font-weight:600', dot: 'width:8px;height:8px;border-radius:50%;flex:none;margin-top:5px;background:' + col }))
+        };
+      }),
+      status: st.status
+    };
+  }
+}
+</script>
+</body>
+</html>
