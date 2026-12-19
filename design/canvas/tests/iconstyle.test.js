@@ -32,7 +32,7 @@ const collect = () => v().styles.forEach((s) => s.icons.concat(s.dock).forEach((
 ['default', 'dark', 'tinted'].forEach((look) => { c.state.look = look; collect(); });
 c.state.look = 'default';
 assert(urls.size >= 5 && [...urls].every((u) => ids.has(u)), 'every gradient and filter the icons name is defined on the board (' + [...urls].join(', ') + ')');
-const cb = /url\(#(\w+)\)/.exec(v().checks.length && (v().checks.find((o) => o.id === 'is-check-deutan').pick(), v().checkStyle))[1];
+const cb = /url\(#(\w+)\)/.exec(v().checks.length && (v().checks.find((o) => o.id === 'is-check-deutan').pick(), v().iconFilter))[1];
 assert(ids.has(cb), 'and so is the colour-blind filter the check applies');
 v().checks[0].pick();
 // A colour-vision matrix keeps a grey grey: each row of Machado et al.'s matrix sums to one.
@@ -90,11 +90,11 @@ assert(c.state.status.includes('macOS 26'), 'and the status names where that com
 v().thirds[0].pick();
 
 // Checks.
-const check = (id) => { v().checks.find((o) => o.id === 'is-check-' + id).pick(); return v().checkStyle; };
+const check = (id) => { v().checks.find((o) => o.id === 'is-check-' + id).pick(); return v().iconFilter; };
 assert(check('squint').includes('blur(') && check('grey').includes('grayscale(1)') && check('deutan').includes('url(#deutan)'), 'squint blurs, greyscale drops colour, colour-blind simulates deuteranopia');
 assert(check('shape').endsWith('brightness(0) invert(1)'), 'shape only draws white silhouettes on a dark background');
 v().grounds.find((o) => o.id === 'is-ground-light').pick();
-assert(v().checkStyle.endsWith('brightness(0)'), 'and black ones on a light background');
+assert(v().iconFilter.endsWith('brightness(0)'), 'and black ones on a light background');
 assert(c.state.status.startsWith('Light'), 'the background says so');
 check('shape');
 assert(c.state.status.includes('but Pantry') && c.state.status.includes('C has an outline for each'), 'the shape check says which styles share one outline');
@@ -104,7 +104,10 @@ assert(c.state.status.includes('Pantry shrunk onto it'), 'and counts Pantry in o
 check('none');
 v().thirds[0].pick();
 v().grounds[0].pick();
-assert(v().checkStyle === 'display:flex;flex-direction:column;gap:14px;', 'no check leaves the icons as drawn');
+assert(v().iconFilter === '', 'no check leaves the icons as drawn');
+check('shape');
+assert(!v().checkStyle.includes('filter') && (markup.match(/style="\{\{iconFilter\}\}"/g) || []).length === 3, 'a check filters the icons alone, never the highlight or the dock around them');
+check('none');
 
 // Selecting an app shows its sizes and its layers in every style.
 icon('C', 'Settings').pick();
