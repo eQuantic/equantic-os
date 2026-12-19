@@ -34,6 +34,7 @@ const ev = (key) => ({ key, preventDefault: () => {} });
 const sketch = (key) => v().sketches.find((k) => k.id === 'ia-sketch-' + key);
 
 assert(v().peers.length === 5 && v().peers.map((r) => r.who.split(' ·')[0]).join() === 'macOS,Windows,GNOME,KDE,elementary', 'five file managers read first, described and not drawn');
+assert(markup.includes('four of five are blue'), 'the count under the table matches it: Finder’s face is blue too');
 assert(v().sketches.map((k) => k.verdict).join() === 'Goes,Goes,Stays' && sketch('drawer').checked === 'true', 'three sketches, and the drawer of folders is the one that stays');
 
 // Every sketch sits on the grid of board 43 and holds on light and on dark (D77).
