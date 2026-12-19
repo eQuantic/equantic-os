@@ -279,7 +279,8 @@ class Component extends DCLogic {
       if (e.preventDefault) e.preventDefault();
       const j = Math.max(0, Math.min(order.length - 1, i + move)), id = order[j];
       this.focusLater('img-' + id);
-      if (e.shiftKey) { const a = order.indexOf(st.anchor); const sel = order.slice(Math.min(a, j), Math.max(a, j) + 1); return this.setState({ cursor: id, sel, status: sel.length + ' selected' }); }
+      // An anchor the grid no longer shows (another place, a search) starts from where the cursor is.
+      if (e.shiftKey) { const a = order.includes(st.anchor) ? order.indexOf(st.anchor) : i; const sel = order.slice(Math.min(a, j), Math.max(a, j) + 1); return this.setState({ cursor: id, sel, status: sel.length + ' selected' }); }
       return this.setState({ cursor: id, sel: [id], anchor: id, status: 'Selected' });
     }
     if ((k === 'a' || k === 'A') && (e.ctrlKey || e.metaKey)) { if (e.preventDefault) e.preventDefault(); return this.setState({ sel: order.slice(), status: 'All ' + order.length + ' selected' }); }

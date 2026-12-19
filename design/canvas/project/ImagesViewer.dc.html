@@ -42,7 +42,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
           <button class="ib" aria-label="Zoom out" onClick="{{zoomOut}}">−</button><span class="mono" style="width:40px;text-align:center;color:#c9d0e2">{{zoomText}}</span><button class="ib" aria-label="Zoom in" onClick="{{zoomIn}}">+</button>
           <button class="ib" aria-label="{{favLabel}}" aria-pressed="{{favStr}}" onClick="{{toggleFav}}" style="{{favStyle}}">♥</button>
           <button class="ib" aria-label="Information" aria-pressed="{{infoStr}}" onClick="{{toggleInfo}}" style="{{infoStyle}}">i</button>
-          <button class="ib" onClick="{{openShare}}" aria-expanded="{{shareStr}}">Share</button>
+          <button class="ib" id="viewer-share" onClick="{{openShare}}" aria-expanded="{{shareStr}}">Share</button>
           <button class="ib" onClick="{{startEdit}}" style="background:#1F6FD1;color:#fff">Edit</button>
         </div>
       </sc-if>
@@ -195,7 +195,8 @@ class Component extends DCLogic {
       infoStr: st.info ? 'true' : 'false', infoStyle: st.info ? 'background:#1F6FD1;color:#fff' : '',
       toggleInfo: () => this.setState({ info: !st.info }),
       shareStr: st.share ? 'true' : 'false',
-      openShare: () => this.setState({ share: !st.share, status: st.share ? 'Share closed' : 'Share: the sheet says what leaves with the photo' }),
+      // The sheet takes the focus on its first target and gives it back to Share when it closes.
+      openShare: () => { this.setState({ share: !st.share, status: st.share ? 'Share closed' : 'Share: the sheet says what leaves with the photo' }); this.focusLater(st.share ? 'viewer-share' : 'share-copy'); },
       startEdit: () => this.startEdit(st),
       compareStr: st.compare ? 'true' : 'false',
       compareOn: () => this.setState({ compare: true, status: 'The original' }), compareOff: () => { if (st.compare) this.setState({ compare: false, status: 'The edit' }); },
@@ -229,8 +230,8 @@ class Component extends DCLogic {
       pristine: isZero(st.draft),
       revert: () => this.setState({ draft: Object.assign({}, ZERO), status: 'Back to the original; Done keeps it that way' }),
       shareShown: st.share,
-      shareKey: (ev) => { if (ev.key === 'Escape') this.setState({ share: false, status: 'Share closed' }); },
-      targets: TARGETS.map(([id, l, glyph]) => ({ id: 'share-' + id, l, glyph, go: () => this.setState({ share: false, status: l + ': ' + leaves.replace('Leaves with it: ', 'sent ') }) })),
+      shareKey: (ev) => { if (ev.key === 'Escape') { this.setState({ share: false, status: 'Share closed' }); this.focusLater('viewer-share'); } },
+      targets: TARGETS.map(([id, l, glyph]) => ({ id: 'share-' + id, l, glyph, go: () => { this.setState({ share: false, status: l + ': ' + leaves.replace('Leaves with it: ', 'sent ') }); this.focusLater('viewer-share'); } })),
       locShareHint: hasLoc ? (st.shareLoc ? 'Where it was taken goes with it' : 'Off: where it was taken stays here') : 'This photo has no location now',
       shareLocStr: st.shareLoc ? 'true' : 'false',
       shareLocSw: 'background:' + (st.shareLoc ? '#1F6FD1' : 'rgba(255,255,255,.36)') + ';justify-content:' + (st.shareLoc ? 'flex-end' : 'flex-start'),
@@ -240,6 +241,8 @@ class Component extends DCLogic {
       status: st.status
     };
   }
+  // Moves the keyboard focus once the next render is on screen; the tests read lastFocus.
+  focusLater(id) { this.lastFocus = id; if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById(id); if (el) el.focus(); }, 30); }
   startEdit(st) { this.setState({ editing: true, share: false, draft: Object.assign({}, ZERO, st.edits[st.i] || {}), tool: 'adjust', status: 'Editing: nothing is written to the original' }); }
   toggleFav(st) { const fav = Object.assign({}, st.fav); if (fav[st.i]) delete fav[st.i]; else fav[st.i] = true; this.setState({ fav, status: fav[st.i] ? 'Added to Favourites' : 'Removed from Favourites' }); }
   key(st, ev, go) {
