@@ -15,6 +15,10 @@ const DRAG_STEPS: u32 = 10;
 /// 25 ms for a bouncing switch and drops them, so a double-click sent at once arrives as one click.
 const CLICK_HOLD: Duration = Duration::from_millis(50);
 const CLICK_GAP: Duration = Duration::from_millis(150);
+/// Keys held through a drag or a click go down this long before it and come up this long after it.
+/// The keyboard and the pointer are two devices: a compositor that reads input late takes each
+/// device's queued events in turn, so a key sent just before a drag can reach it after the drag.
+const KEY_LEAD: Duration = Duration::from_millis(600);
 /// A check is tried on this many screenshots, this far apart, before it fails: the guest has just
 /// said it drew, and the host side may lag a frame behind.
 const TRIES: usize = 10;
@@ -105,6 +109,37 @@ impl Screen {
         if self.held && (step.drag_to.is_some() || step.click.is_some()) {
             bail!("the left button is held by an earlier step's hold: release it first");
         }
+        if !step.keys.is_empty() {
+            if step.drag_to.is_none() && step.click.is_none() {
+                bail!("keys are held through a drag or a click: the step has neither");
+            }
+            if step.hold {
+                bail!("keys cannot be held past their step: a held drag takes none");
+            }
+            for key in &step.keys {
+                self.key(key, true)?;
+            }
+            std::thread::sleep(KEY_LEAD);
+            done.push(format!("{} held", step.keys.join("+")));
+        }
+        // The keys come up whatever the drag or the click did: a key left down would change every
+        // step after it.
+        let acted = self.drag(step, &mut done).and_then(|()| self.click(step, &mut done));
+        if !step.keys.is_empty() {
+            std::thread::sleep(KEY_LEAD);
+        }
+        for key in step.keys.iter().rev() {
+            self.key(key, false)?;
+        }
+        acted?;
+        if done.is_empty() {
+            done.push("seen".into());
+        }
+        Ok(done.join(", "))
+    }
+
+    /// The step's drag, if it has one.
+    fn drag(&mut self, step: &DisplayStep, done: &mut Vec<String>) -> Result<()> {
         if let Some(to) = step.drag_to {
             let Some(from) = step.pointer else {
                 bail!("drag_to needs pointer: the drag starts where the pointer is moved to");
@@ -124,6 +159,11 @@ impl Screen {
                 done.push(format!("drag to {},{}", to[0], to[1]));
             }
         }
+        Ok(())
+    }
+
+    /// The step's click, if it has one.
+    fn click(&mut self, step: &DisplayStep, done: &mut Vec<String>) -> Result<()> {
         if let Some(button) = step.click {
             let name = match button {
                 Button::Left => "left",
@@ -147,10 +187,7 @@ impl Screen {
                 n => format!("{n} {name} clicks"),
             });
         }
-        if done.is_empty() {
-            done.push("seen".into());
-        }
-        Ok(done.join(", "))
+        Ok(())
     }
 
     /// A step's checks: its pixels, then its reference picture. Each starts its own first and last
@@ -258,6 +295,17 @@ impl Screen {
                 axis(fx),
                 axis(fy)
             ),
+        )
+    }
+
+    /// Presses or releases a key, by QEMU's name for it.
+    fn key(&self, name: &str, down: bool) -> Result<()> {
+        if name.is_empty() || !name.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_') {
+            bail!("key {name:?} is not one of QEMU's key names (lower case, digits and _)");
+        }
+        self.command(
+            "input-send-event",
+            &format!(r#"{{"events":[{{"type":"key","data":{{"down":{down},"key":{{"type":"qcode","data":"{name}"}}}}}}]}}"#),
         )
     }
 
