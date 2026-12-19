@@ -8,6 +8,10 @@
  *
  *   EQUANTICOS_DMABUF_SHOWN size=480x300
  *
+ * When the compositor configures another size (a snap, a shared edge), it
+ * draws a new buffer at that size and prints EQUANTICOS_DMABUF_RESIZED
+ * size=<w>x<h>, as a client of its own would.
+ *
  * and stays until it is killed or the compositor asks it to close, when it
  * prints EQUANTICOS_DMABUF_CLOSED and exits 0; prints EQUANTICOS_DMABUF_FAIL
  * and exits 1 if anything is refused. It asks the compositor for its frame
@@ -38,6 +42,13 @@ static struct xdg_wm_base *wm_base;
 static struct zwp_linux_dmabuf_v1 *dmabuf;
 static struct zxdg_decoration_manager_v1 *decorations;
 static int configured, closed;
+/* The display device, opened once. */
+static int card = -1;
+/* The size the last toplevel configure asked for (0 leaves it to the probe),
+ * the size drawn, and whether a configure acked since asks for another. */
+static int32_t asked_w, asked_h;
+static int32_t drawn_w = WIDTH, drawn_h = HEIGHT;
+static int redraw;
 
 static void fail(const char *why)
 {
@@ -58,12 +69,16 @@ static void xdg_configure(void *data, struct xdg_surface *xdg, uint32_t serial)
     (void)data;
     xdg_surface_ack_configure(xdg, serial);
     configured = 1;
+    if (asked_w > 0 && asked_h > 0 && (asked_w != drawn_w || asked_h != drawn_h))
+        redraw = 1;
 }
 static const struct xdg_surface_listener xdg_listener = { .configure = xdg_configure };
 
 static void top_configure(void *data, struct xdg_toplevel *t, int32_t w, int32_t h, struct wl_array *s)
 {
-    (void)data; (void)t; (void)w; (void)h; (void)s;
+    (void)data; (void)t; (void)s;
+    asked_w = w;
+    asked_h = h;
 }
 static void top_close(void *data, struct xdg_toplevel *t)
 {
@@ -103,10 +118,10 @@ static const struct zwp_linux_dmabuf_v1_listener dmabuf_listener = {
     .format = dmabuf_format, .modifier = dmabuf_modifier,
 };
 
-/* A linear XRGB8888 dumb buffer filled with COLOUR, as a dma-buf fd. */
-static int make_dmabuf(uint32_t *stride)
+/* A linear XRGB8888 dumb buffer of width x height filled with COLOUR, as a
+ * dma-buf fd. */
+static int make_dmabuf(int32_t width, int32_t height, uint32_t *stride)
 {
-    int card = -1;
     char path[32];
     for (int n = 0; n < 8 && card < 0; n++) {
         snprintf(path, sizeof path, "/dev/dri/card%d", n);
@@ -114,7 +129,7 @@ static int make_dmabuf(uint32_t *stride)
     }
     if (card < 0)
         fail("no /dev/dri/card*");
-    struct drm_mode_create_dumb create = { .width = WIDTH, .height = HEIGHT, .bpp = 32 };
+    struct drm_mode_create_dumb create = { .width = (uint32_t)width, .height = (uint32_t)height, .bpp = 32 };
     if (drmIoctl(card, DRM_IOCTL_MODE_CREATE_DUMB, &create))
         fail("create dumb buffer");
     struct drm_mode_map_dumb map = { .handle = create.handle };
@@ -123,17 +138,37 @@ static int make_dmabuf(uint32_t *stride)
     uint8_t *pixels = mmap(NULL, create.size, PROT_READ | PROT_WRITE, MAP_SHARED, card, map.offset);
     if (pixels == MAP_FAILED)
         fail("mmap");
-    for (uint32_t y = 0; y < HEIGHT; y++) {
+    for (uint32_t y = 0; y < (uint32_t)height; y++) {
         uint32_t *row = (uint32_t *)(pixels + (size_t)y * create.pitch);
-        for (uint32_t x = 0; x < WIDTH; x++)
+        for (uint32_t x = 0; x < (uint32_t)width; x++)
             row[x] = COLOUR;
     }
     munmap(pixels, create.size);
     int fd = -1;
     if (drmPrimeHandleToFD(card, create.handle, DRM_CLOEXEC | DRM_RDWR, &fd))
         fail("export dma-buf");
+    /* The dma-buf keeps the buffer alive: the handle goes now, so a resize
+     * leaves nothing behind once the compositor lets the old buffer go. */
+    struct drm_mode_destroy_dumb destroy = { .handle = create.handle };
+    if (drmIoctl(card, DRM_IOCTL_MODE_DESTROY_DUMB, &destroy))
+        fail("release dumb buffer handle");
     *stride = create.pitch;
     return fd;
+}
+
+/* A wl_buffer of width x height through linux-dmabuf. */
+static struct wl_buffer *make_buffer(int32_t width, int32_t height)
+{
+    uint32_t stride = 0;
+    int fd = make_dmabuf(width, height, &stride);
+    struct zwp_linux_buffer_params_v1 *params = zwp_linux_dmabuf_v1_create_params(dmabuf);
+    zwp_linux_buffer_params_v1_add(params, fd, 0, 0, stride, DRM_FORMAT_MOD_LINEAR >> 32,
+                                   DRM_FORMAT_MOD_LINEAR & 0xffffffff);
+    struct wl_buffer *buffer =
+        zwp_linux_buffer_params_v1_create_immed(params, width, height, DRM_FORMAT_XRGB8888, 0);
+    zwp_linux_buffer_params_v1_destroy(params);
+    close(fd);
+    return buffer;
 }
 
 int main(void)
@@ -169,15 +204,7 @@ int main(void)
         if (wl_display_dispatch(display) < 0)
             fail("dispatch before configure");
 
-    uint32_t stride = 0;
-    int fd = make_dmabuf(&stride);
-    struct zwp_linux_buffer_params_v1 *params = zwp_linux_dmabuf_v1_create_params(dmabuf);
-    zwp_linux_buffer_params_v1_add(params, fd, 0, 0, stride, DRM_FORMAT_MOD_LINEAR >> 32,
-                                   DRM_FORMAT_MOD_LINEAR & 0xffffffff);
-    struct wl_buffer *buffer =
-        zwp_linux_buffer_params_v1_create_immed(params, WIDTH, HEIGHT, DRM_FORMAT_XRGB8888, 0);
-    zwp_linux_buffer_params_v1_destroy(params);
-    close(fd);
+    struct wl_buffer *buffer = make_buffer(WIDTH, HEIGHT);
     wl_surface_attach(surface, buffer, 0, 0);
     wl_surface_damage_buffer(surface, 0, 0, WIDTH, HEIGHT);
     wl_surface_commit(surface);
@@ -187,9 +214,30 @@ int main(void)
     printf("EQUANTICOS_DMABUF_SHOWN size=%dx%d\n", WIDTH, HEIGHT);
     fflush(stdout);
 
-    while (!closed)
-        if (wl_display_dispatch(display) < 0)
-            fail("dispatch");
+    while (!closed) {
+        /* A configure that came during the last redraw's roundtrip is drawn
+         * at once, not after whatever event comes next. */
+        if (!redraw) {
+            if (wl_display_dispatch(display) < 0)
+                fail("dispatch");
+            continue;
+        }
+        /* The new size, drawn and committed after the configure that asked for
+         * it was acked. The old buffer goes once the new one is attached. */
+        redraw = 0;
+        struct wl_buffer *resized = make_buffer(asked_w, asked_h);
+        wl_surface_attach(surface, resized, 0, 0);
+        wl_surface_damage_buffer(surface, 0, 0, asked_w, asked_h);
+        wl_surface_commit(surface);
+        wl_buffer_destroy(buffer);
+        buffer = resized;
+        drawn_w = asked_w;
+        drawn_h = asked_h;
+        if (wl_display_roundtrip(display) < 0)
+            fail("the compositor refused the resized dma-buf");
+        printf("EQUANTICOS_DMABUF_RESIZED size=%dx%d\n", drawn_w, drawn_h);
+        fflush(stdout);
+    }
     printf("EQUANTICOS_DMABUF_CLOSED\n");
     return 0;
 }
