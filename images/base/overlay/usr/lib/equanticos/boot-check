@@ -123,9 +123,11 @@ if [ -e /etc/equanticos/expect-desktop ] && grep -qw equanticos.test=1 /proc/cmd
     fi
     cat "$gl_log"
     gl="$(sed -n 's/^EQUANTICOS_GL_SHOWN renderer=\([^ ]*\).*/\1/p' "$gl_log")"
-    # The dma-buf client exits once the compositor has asked it to close.
+    # The dma-buf client exits once the compositor has asked it to close. Each
+    # wait below lasts up to three minutes: the desktop test's screen steps run
+    # meanwhile, and it ends as soon as what it waits for has happened.
     close=none
-    for _ in $(seq 60); do
+    for _ in $(seq 180); do
         kill -0 "$dmabuf_client" 2>/dev/null || break
         sleep 1
     done
@@ -136,7 +138,7 @@ if [ -e /etc/equanticos/expect-desktop ] && grep -qw equanticos.test=1 /proc/cmd
     # directory as well as the console; without waiting for that one, the
     # client would be gone before the screen showed it back.
     maximise=none
-    for _ in $(seq 60); do
+    for _ in $(seq 180); do
         if grep -q '^EQUANTICOS_CLIENT_RESIZED size=640x400$' /run/equanticos-probe-client.log &&
             grep -q '^EQUANTICOS_WINDOW_RESTORED app_id=eqos-probe-client ' "$marks"; then
             maximise=restored
