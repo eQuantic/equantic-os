@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Icons · Acervo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0}
+.opt{height:28px;padding:0 12px;border:0;border-radius:14px;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.grp{display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08)}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:18px 20px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel h2{margin:0;font-size:17px;font-weight:600}
+.sk{display:flex;flex-direction:column;gap:8px;border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:12px;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer;min-width:0}
+.opt:focus-visible,.sk:focus-visible,.tg:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
+.tg{height:28px;padding:0 12px;border:0;border-radius:14px;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.t{width:100%;border-collapse:separate;border-spacing:0;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px;overflow:clip}
+.t th,.t td{text-align:left;vertical-align:top;padding:6px 10px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1420px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+    <defs>
+      <linearGradient id="cTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".22"></stop><stop offset=".6" stop-color="#ffffff" stop-opacity="0"></stop></linearGradient>
+      <filter id="deutan" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.367 0.861 -0.228 0 0  0.280 0.673 0.047 0 0  -0.012 0.043 0.969 0 0  0 0 0 1 0"></feColorMatrix></filter>
+    </defs>
+  </svg>
+
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Icons · Acervo</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. The first app icon drawn in style C (D76). What it must say and how others draw theirs, three sketches, the construction of the one that stays, and how it reads small, without colour and in the dock. Pick a sketch to test it.</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:20px">
+    <section class="panel" aria-label="What it must say">
+      <h2>What it must say</h2>
+      <span style="font-size:12.5px;line-height:18px;color:#c9d0e2">Acervo is where your files live, and its name means a collection, as a library’s or a museum’s. The icon must say “your files” at a glance, look like none of the folders it shows or the folder stacks in the dock, and still read at 16 px.</span>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:30%">Who</th><th scope="col">Draws its file manager as</th></tr></thead>
+        <tbody><sc-for list="{{peers}}" as="r" hint-placeholder-count="5"><tr><th scope="row" style="font-weight:600">{{r.who}}</th><td>{{r.draws}}</td></tr></sc-for></tbody>
+      </table>
+      <span style="font-size:12.5px;line-height:18px;color:#66A9EA">Three of five draw a folder and three of five are blue. So Acervo’s is not a folder and not GNOME’s closed cabinet, and it is not a blue icon: the drawer keeps board 43’s amber, and blue is only in the folders it holds.</span>
+    </section>
+
+    <section class="panel" aria-label="Sketches">
+      <h2>Three sketches in style C</h2>
+      <div role="radiogroup" aria-label="Sketch to test" onKeyDown="{{sketchKey}}" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+        <sc-for list="{{sketches}}" as="k" hint-placeholder-count="3">
+          <button class="sk" role="radio" id="{{k.id}}" tabindex="{{k.tab}}" aria-checked="{{k.checked}}" onClick="{{k.pick}}" style="{{k.style}}">
+            <div style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"><sc-for list="{{k.parts}}" as="p" hint-placeholder-count="6"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round"></path></sc-for></svg><div style="display:flex;flex-direction:column;gap:4px"><strong style="font-size:14px">{{k.name}}</strong><span style="{{k.verdictStyle}}">{{k.verdict}}</span></div></div>
+            <span style="font-size:12px;line-height:17px;color:#c9d0e2">{{k.why}}</span>
+          </button>
+        </sc-for>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel" aria-label="Construction">
+    <div style="display:flex;align-items:center;gap:12px"><h2>Construction · {{selName}}</h2><button class="tg" aria-pressed="{{gridStr}}" onClick="{{toggleGrid}}" style="{{gridStyle}}">Show grid and keylines</button></div>
+    <div style="display:flex;gap:24px;align-items:flex-start">
+      <div style="position:relative;width:256px;height:256px;flex:none;border-radius:14px;background:#e7ecf5">
+        <svg viewBox="0 0 64 64" width="256" height="256" role="img" aria-label="{{selName}} at 256 px"><sc-for list="{{selParts}}" as="p" hint-placeholder-count="8"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round"></path></sc-for></svg>
+        <sc-if value="{{grid}}" hint-placeholder-val="{{ false }}">
+          <svg viewBox="0 0 64 64" width="256" height="256" aria-hidden="true" style="position:absolute;inset:0"><path d="M0 8H64M0 16H64M0 24H64M0 32H64M0 40H64M0 48H64M0 56H64M8 0V64M16 0V64M24 0V64M32 0V64M40 0V64M48 0V64M56 0V64" stroke="rgba(255,90,82,.30)" stroke-width=".15" fill="none"></path><path d="M6 32a26 26 0 1 0 52 0a26 26 0 1 0 -52 0" stroke="#FF5A52" stroke-width=".3" fill="none"></path><path d="M8 8h48v48H8z" stroke="#FF5A52" stroke-width=".3" fill="none"></path><path d="M10 4h44v56H10z" stroke="#1F6FD1" stroke-width=".3" fill="none"></path><path d="M4 10h56v44H4z" stroke="#1F6FD1" stroke-width=".3" fill="none"></path></svg>
+        </sc-if>
+      </div>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px">
+        <table class="t">
+          <thead><tr><th scope="col" style="width:14%">Layer</th><th scope="col" style="width:30%">Part</th><th scope="col" style="width:22%">Colour</th><th scope="col">On light · on dark</th></tr></thead>
+          <tbody><sc-for list="{{rows}}" as="r" hint-placeholder-count="8"><tr><td>{{r.layer}}</td><td>{{r.part}}</td><td><span style="display:inline-flex;align-items:center;gap:6px"><span aria-hidden="true" style="{{r.swatch}}"></span><span class="mono" style="color:#c9d0e2">{{r.colour}}</span></span></td><td class="mono" style="color:#c9d0e2">{{r.ratios}}</td></tr></sc-for></tbody>
+        </table>
+        <span style="font-size:12.5px;line-height:18px;color:#c9d0e2">{{fitSays}}</span>
+      </div>
+      <div style="width:230px;flex:none;display:flex;flex-direction:column;gap:10px">
+        <strong style="font-size:13px">Its symbolic icon, for tinted</strong>
+        <div style="display:flex;gap:14px;align-items:flex-end;padding:12px;border-radius:12px;background:#0b1f45">
+          <sc-for list="{{symbols}}" as="s" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;align-items:center;gap:4px"><svg viewBox="0 0 24 24" width="{{s.px}}" height="{{s.px}}" role="img" aria-label="{{s.label}}"><sc-for list="{{s.parts}}" as="p" hint-placeholder-count="3"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round"></path></sc-for></svg><span class="mono" style="color:#a4acc0">{{s.px}}</span></div></sc-for>
+        </div>
+        <span style="font-size:12px;line-height:17px;color:#c9d0e2">{{symbolSays}}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Reading tests">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 style="margin-right:8px">Reading tests</h2>
+      <span class="lbl">Behind</span>
+      <div class="grp" role="radiogroup" aria-label="Background" onKeyDown="{{groundKey}}"><sc-for list="{{grounds}}" as="o" hint-placeholder-count="3"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+      <span class="lbl" style="margin-left:6px">Check</span>
+      <div class="grp" role="radiogroup" aria-label="Check" onKeyDown="{{checkKey}}"><sc-for list="{{checks}}" as="o" hint-placeholder-count="5"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+      <span class="lbl" style="margin-left:6px">16 and 24 px</span>
+      <div class="grp" role="radiogroup" aria-label="Small sizes" onKeyDown="{{smallKey}}"><sc-for list="{{smalls}}" as="o" hint-placeholder-count="2"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+    </div>
+    <div style="{{groundStyle}}">
+      <div style="display:flex;align-items:flex-end;justify-content:center;gap:22px">
+        <sc-for list="{{ramp}}" as="r" hint-placeholder-count="6"><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><svg viewBox="{{r.box}}" width="{{r.px}}" height="{{r.px}}" role="img" aria-label="{{r.label}}" style="{{iconFilter}}"><sc-for list="{{r.parts}}" as="p" hint-placeholder-count="6"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round"></path></sc-for></svg><span class="mono" style="{{capStyle}}">{{r.cap}}</span></div></sc-for>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+        <div role="list" aria-label="Dock" style="{{dockStyle}}"><sc-for list="{{dock}}" as="a" hint-placeholder-count="6"><div role="listitem" style="display:flex;flex-direction:column;align-items:center;gap:3px"><svg viewBox="0 0 64 64" width="44" height="44" role="img" aria-label="{{a.name}}" style="{{iconFilter}}"><sc-for list="{{a.parts}}" as="p" hint-placeholder-count="6"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round"></path></sc-for></svg><span style="{{dockLabelStyle}}">{{a.name}}</span></div></sc-for></div>
+        <span class="mono" style="{{capStyle}}">{{dockSays}}</span>
+      </div>
+    </div>
+    <div role="status" class="mono" style="color:#a4acc0;height:14px">{{status}}</div>
+  </section>
+
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 26px">
+    <div class="pt"><b>1</b><div><strong>A collection, not a folder</strong><span>An open drawer of folders says files and says collection. Its three folder tops, apart, make an outline unlike a folder’s or a closed cabinet’s: Shape only shows it.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>Small sizes are drawn</strong><span>At 16 and 24 px the drawer keeps its three folder tops a pixel apart, and its handle, on whole pixels; the 64 drawing scaled down blurs the gaps away.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Amber, kept</strong><span>Board 43’s amber stays Acervo’s colour, and the two blue folders are what it holds: warm against cool still parts them in greyscale and for deuteranopia. Some part holds 3 : 1 on light and on dark (D77).</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Proposed as D80</strong><span>The drawer of folders, drawn at 16 and 24 for its size, with a symbolic icon of the drawer and two folder tops on D61’s grid. Logged on board 05.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1420}}'>
+const circle = (cx, cy, r) => 'M' + (cx - r) + ' ' + cy + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0';
+const rr = (x, y, w, h, r) => 'M' + (x + r) + ' ' + y + 'h' + (w - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + r + 'v' + (h - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + -r + ' ' + r + 'h' + -(w - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + -r + ' ' + -r + 'v' + -(h - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + -r + 'z';
+const gear = (cx, cy, ro, ri, n) => {
+  let d = '';
+  for (let i = 0; i < n * 2; i++) {
+    const a0 = (i / (n * 2)) * Math.PI * 2, a1 = ((i + 1) / (n * 2)) * Math.PI * 2;
+    const r = i % 2 ? ri : ro;
+    const pt = (a, rad) => (cx + Math.cos(a) * rad).toFixed(2) + ' ' + (cy + Math.sin(a) * rad).toFixed(2);
+    d += (i ? 'L' : 'M') + pt(a0 + 0.06, r) + 'L' + pt(a1 - 0.06, r);
+  }
+  return d + 'z';
+};
+// A part: its layer, what it is, its path and its paint.
+const p = (layer, part, d, fill, o) => Object.assign({ layer, part, d, fill: fill || 'none', stroke: 'none', sw: 0 }, o || {});
+const LIGHT = '#E7ECF5', DARK = '#0E1324';
+const BLUE = '#3F80CC', SKY = '#8DBBEE', PAPER = '#FBF8F1', FACE = '#D9951E', BODY = '#8E5A0A', INK = '#6B4307';
+
+// The three sketches, in style C: a face, the body 3 units below it, light from directly above (D77).
+const FOLDER = [p('Body', 'Back with its tab', 'M8 15a3 3 0 0 1 3-3h13l4 4h25a3 3 0 0 1 3 3v29H8z', '#9A650C'), p('Detail', 'Sheet', rr(12, 18, 40, 22, 1.5), PAPER), p('Body', 'Front edge', rr(8, 31, 48, 23, 4), '#A86F0E'), p('Face', 'Cover', rr(8, 28, 48, 23, 4), '#E8A21E'), p('Face', 'Light from above', rr(8, 28, 48, 23, 4), 'url(#cTop)')];
+const CABINET = [p('Body', 'Side seen below', rr(14, 11, 36, 46, 5), BODY), p('Face', 'Front', rr(14, 8, 36, 46, 5), FACE), p('Face', 'Light from above', rr(14, 8, 36, 46, 5), 'url(#cTop)'), p('Detail', 'Drawer joints', 'M14 23.5h36M14 39h36', 'none', { stroke: BODY, sw: 1.5 }), p('Detail', 'Pulls', 'M28 16h8M28 31h8M28 46h8', 'none', { stroke: INK, sw: 3 })];
+// Three folder tops stand apart above the drawer, so its outline is a comb, never a folder's single tab.
+const DRAWER = [
+  p('Detail', 'Blue folder, tab left', 'M9 16a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2h5a2 2 0 0 1 2 2v12H9z', BLUE),
+  p('Detail', 'Sheet', rr(27, 21, 10, 12, 1.5), PAPER),
+  p('Detail', 'Light blue folder, tab right', 'M40 20a2 2 0 0 1 2-2h5v-3a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v17H40z', SKY),
+  p('Body', 'Drawer seen below', rr(6, 33, 52, 23, 5), BODY),
+  p('Face', 'Drawer front', rr(6, 30, 52, 23, 5), FACE),
+  p('Face', 'Light from above', rr(6, 30, 52, 23, 5), 'url(#cTop)'),
+  // One slot to pull it by: a label above a bar read as a screen and a keyboard.
+  p('Detail', 'Handle slot', rr(23, 38, 18, 6, 3), INK)
+];
+// Drawn for their size on whole pixels: the three tops with a pixel between them, and the handle.
+const DRAWER_16 = [p('Detail', '', 'M2 4h2v1h3v3H2z', BLUE), p('Detail', '', 'M8 5h2v3H8z', PAPER), p('Detail', '', 'M11 5h1V4h2v4h-3z', SKY), p('Body', '', rr(1, 8, 14, 7, 1.5), BODY), p('Face', '', rr(1, 7, 14, 7, 1.5), FACE), p('Detail', '', 'M5 10h6v2H5z', INK)];
+const DRAWER_24 = [p('Detail', '', 'M3 6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1h2a1 1 0 0 1 1 1v5H3z', BLUE), p('Detail', '', rr(11, 8, 4, 5, 0.75), PAPER), p('Detail', '', 'M16 8a1 1 0 0 1 1-1h1V6a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v7h-5z', SKY), p('Body', '', rr(2, 13, 20, 9, 2), BODY), p('Face', '', rr(2, 12, 20, 9, 2), FACE), p('Face', '', rr(2, 12, 20, 9, 2), 'url(#cTop)'), p('Detail', '', rr(8, 15, 8, 3, 1.5), INK)];
+// The symbolic icon on D61's 24 grid, stroke 1.5: the drawer and two folder tops.
+const SYMBOL = (c) => [p('Symbolic', '', 'M6 11V7.5A1.5 1.5 0 0 1 7.5 6h2A1.5 1.5 0 0 1 11 7.5V11', 'none', { stroke: c, sw: 1.5 }), p('Symbolic', '', 'M14 11V8.5A1.5 1.5 0 0 1 15.5 7h1A1.5 1.5 0 0 1 18 8.5V11', 'none', { stroke: c, sw: 1.5 }), p('Symbolic', '', rr(3, 11, 18, 10, 2), 'none', { stroke: c, sw: 1.5 }), p('Symbolic', '', 'M10 15.5h4', 'none', { stroke: c, sw: 1.5 })];
+
+const SKETCHES = [
+  { key: 'folder', name: 'A folder', parts: FOLDER, stays: false, why: 'What KDE, elementary and Windows draw, and what every folder inside Acervo and every folder stack in the dock looks like: the app would be one more folder.' },
+  { key: 'cabinet', name: 'A filing cabinet', parts: CABINET, stays: false, why: 'GNOME’s metaphor already. Its closed drawers hide what it keeps, and three drawers become one block at 16 px.' },
+  { key: 'drawer', name: 'An open drawer of folders', parts: DRAWER, stays: true, why: 'A collection with what it holds in view: files, and Acervo’s meaning. Three folder tops above it make an outline like no folder’s or cabinet’s, and they survive at 16 px.' }
+];
+const PEERS = [
+  { who: 'macOS · Finder', draws: 'A two-tone face: the brand, not the job' },
+  { who: 'Windows · File Explorer', draws: 'A yellow folder' },
+  { who: 'GNOME · Files', draws: 'A blue filing cabinet of three closed drawers, seen straight on' },
+  { who: 'KDE · Dolphin', draws: 'A blue folder, open on a white sheet' },
+  { who: 'elementary · Files', draws: 'A blue folder with a magnifier on its front' }
+];
+// The dock's neighbours, drawn in style C on board 56, and a folder stack that sits in a dock beside the apps.
+const NEIGHBOURS = [
+  { name: 'Settings', parts: [p('Body', '', gear(32, 33.5, 22, 16.5, 10), '#4F576C'), p('Face', '', gear(32, 30.5, 22, 16.5, 10), '#8F98AE'), p('Face', '', gear(32, 30.5, 22, 16.5, 10), 'url(#cTop)'), p('Detail', '', circle(32, 30.5, 7.5), '#232A3B')] },
+  { name: 'Images', parts: [p('Body', '', rr(7, 13, 50, 40, 3), '#AEB6C8'), p('Face', '', rr(7, 10, 50, 40, 3), '#F7F8FB'), p('Detail', '', rr(11, 14, 42, 27, 1.5), '#7C4DD6'), p('Detail', '', 'M31 41l10-12 12 12z', '#4B8531'), p('Detail', '', 'M11 41l13-15 14 15z', '#5E9E3E'), p('Detail', '', circle(44, 21, 4), '#FFD36B')] },
+  { name: 'Downloads', parts: FOLDER.concat([p('Detail', 'Arrow', 'M32 33v11M27 40l5 5 5-5', 'none', { stroke: '#7A4D08', sw: 2.6 })]) }
+];
+const GROUNDS = { wallpaper: ['Wallpaper', 'background:linear-gradient(140deg,#0b1f45,#3a1f5c)'], light: ['Light', 'background:#e7ecf5'], dock: ['Dock glass', 'background:linear-gradient(140deg,#0b1f45,#3a1f5c);box-shadow:inset 0 0 0 999px rgba(255,255,255,.10)'] };
+const CHECKS = { none: 'None', squint: 'Squint', grey: 'Greyscale', shape: 'Shape only', deutan: 'Colour-blind' };
+const SMALLS = { drawn: 'Drawn', scaled: 'Scaled' };
+const CHECK_SAYS = { none: 'No check: the icon as drawn', squint: 'Squint: blurred, as in the corner of the eye', grey: 'Greyscale: only lightness tells the parts apart', shape: 'Shape only: the outline alone, which is what tells the drawer from a folder', deutan: 'Deuteranopia, simulated as Machado et al. (2009)' };
+
+const lum = (h) => { const rgb = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const f = (c) => (c /= 255) <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]); };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+const solid = (c) => /^#[0-9a-fA-F]{6}$/.test(c);
+// The box a set of paths covers, read from their numbers: absolute moves and the relative steps of rr().
+const bounds = (parts) => {
+  let x0 = 99, y0 = 99, x1 = -99, y1 = -99;
+  parts.filter((q) => solid(q.fill)).forEach((q) => {
+    let x = 0, y = 0;
+    const toks = q.d.match(/[a-zA-Z]|-?\d*\.?\d+/g);
+    let cmd = '', i = 0;
+    const num = () => Number(toks[i++]);
+    const hit = () => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
+    while (i < toks.length) {
+      if (/[a-zA-Z]/.test(toks[i])) cmd = toks[i++];
+      if (cmd === 'z' || cmd === 'Z') continue;
+      if (cmd === 'M' || cmd === 'L') { x = num(); y = num(); } else if (cmd === 'm' || cmd === 'l') { x += num(); y += num(); } else if (cmd === 'h') x += num(); else if (cmd === 'v') y += num(); else if (cmd === 'H') x = num(); else if (cmd === 'V') y = num();
+      else if (cmd === 'a' || cmd === 'A') { i += 5; const dx = num(), dy = num(); if (cmd === 'a') { x += dx; y += dy; } else { x = dx; y = dy; } } else { i++; }
+      hit();
+    }
+  });
+  return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 };
+};
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: 'drawer', grid: false, ground: 'wallpaper', check: 'none', small: 'drawn', status: 'The open drawer of folders stays; pick another sketch to test it' };
+  }
+  // Moves the keyboard focus once the next render is on screen; the tests read lastFocus.
+  focusLater(id) { this.lastFocus = id; if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById(id); if (el) el.focus(); }, 30); }
+  renderVals() {
+    const st = this.state;
+    const light = st.ground === 'light';
+    const sk = SKETCHES.find((k) => k.key === st.sel);
+    const ON = 'background:#1F6FD1;color:#fff', OFF = 'background:transparent;color:#eef1f8';
+    const group = (map, cur, set, prefix) => Object.entries(map).map(([id, label]) => ({ id: prefix + id, label, tab: cur === id ? '0' : '-1', checked: cur === id ? 'true' : 'false', style: cur === id ? ON : OFF, pick: () => set(id) }));
+    // A radio group is one Tab stop; the arrows move and select inside it (WAI-ARIA radio group).
+    const arrows = (ids, cur, set, prefix) => (e) => {
+      const i = ids.indexOf(cur), n = ids.length, k = e.key;
+      const j = k === 'ArrowRight' || k === 'ArrowDown' ? (i + 1) % n : k === 'ArrowLeft' || k === 'ArrowUp' ? (i + n - 1) % n : -1;
+      if (j < 0) return;
+      if (e.preventDefault) e.preventDefault();
+      set(ids[j]); this.focusLater(prefix + ids[j]);
+    };
+    const setSel = (key) => { const k = SKETCHES.find((x) => x.key === key); this.setState({ sel: key, status: k.name + (k.stays ? ': the sketch that stays' : ': a sketch that goes, tested for comparison') }); };
+    const setGround = (id) => this.setState({ ground: id, status: GROUNDS[id][0] + ' behind the icon' });
+    const setCheck = (id) => this.setState({ check: id, status: CHECK_SAYS[id] });
+    const setSmall = (id) => this.setState({ small: id, status: id === 'drawn' ? 'Drawn: 16 and 24 px on whole pixels, with less' : 'Scaled: the 64 drawing shrunk, as a theme without small sizes would show it' });
+    const filter = st.check === 'squint' ? 'filter:blur(1.5px)' : st.check === 'grey' ? 'filter:grayscale(1)' : st.check === 'deutan' ? 'filter:url(#deutan)' : st.check === 'shape' ? (light ? 'filter:brightness(0)' : 'filter:brightness(0) invert(1)') : '';
+    const drawnSmall = st.small === 'drawn' && sk.key === 'drawer';
+    const small = (px) => drawnSmall ? { box: '0 0 ' + px + ' ' + px, parts: px === 16 ? DRAWER_16 : DRAWER_24, cap: px + ' drawn' } : { box: '0 0 64 64', parts: sk.parts, cap: px + (sk.key === 'drawer' ? ' scaled' : '') };
+    const b = bounds(sk.parts);
+    const tint = '#66A9EA';
+    return {
+      peers: PEERS,
+      sketches: SKETCHES.map((k) => ({ id: 'ia-sketch-' + k.key, name: k.name, why: k.why, parts: k.parts, verdict: k.stays ? 'Stays' : 'Goes', verdictStyle: 'font-size:12px;font-weight:600;color:' + (k.stays ? '#2FBF5B' : '#FF6A62'), tab: st.sel === k.key ? '0' : '-1', checked: st.sel === k.key ? 'true' : 'false', style: st.sel === k.key ? 'background:rgba(31,111,209,.18);border-color:#1F6FD1' : '', pick: () => setSel(k.key) })),
+      sketchKey: arrows(SKETCHES.map((k) => k.key), st.sel, setSel, 'ia-sketch-'),
+      selName: sk.name, selParts: sk.parts,
+      grid: st.grid, gridStr: st.grid ? 'true' : 'false', gridStyle: st.grid ? ON : 'background:rgba(255,255,255,.08);color:#eef1f8',
+      toggleGrid: () => this.setState({ grid: !st.grid }),
+      rows: sk.parts.map((q) => { const c = solid(q.fill) ? q.fill : solid(q.stroke) ? q.stroke : null; return { layer: q.layer, part: q.part, colour: c || 'white 22 % → 0', swatch: 'width:12px;height:12px;border-radius:3px;flex:none;background:' + (c || 'linear-gradient(#ffffff55,#ffffff00)') + ';border:1px solid rgba(255,255,255,.2)', ratios: c ? ratio(c, LIGHT).toFixed(1) + ' · ' + ratio(c, DARK).toFixed(1) : '·' }; }),
+      fitSays: 'Its solid parts cover ' + b.w + ' × ' + b.h + ' units, from ' + b.x0 + ',' + b.y0 + (b.w > b.h ? ': inside the landscape keyline, 56 × 44.' : ': inside the portrait keyline, 44 × 56.') + ' Best part on light ' + Math.max(...sk.parts.filter((q) => solid(q.fill)).map((q) => ratio(q.fill, LIGHT))).toFixed(1) + ' : 1, on dark ' + Math.max(...sk.parts.filter((q) => solid(q.fill)).map((q) => ratio(q.fill, DARK))).toFixed(1) + ' : 1.',
+      symbols: [24, 16].map((px) => ({ px: String(px), label: 'Acervo’s symbolic icon at ' + px + ' px', parts: SYMBOL(tint) })),
+      symbolSays: 'The drawer and two folder tops, stroke 1.5 on the 24 grid (D61), in the accent: the tinted appearance draws this (D78).',
+      grounds: group(Object.fromEntries(Object.entries(GROUNDS).map(([k, v]) => [k, v[0]])), st.ground, setGround, 'ia-ground-'),
+      checks: group(CHECKS, st.check, setCheck, 'ia-check-'),
+      smalls: group(SMALLS, st.small, setSmall, 'ia-small-'),
+      groundKey: arrows(Object.keys(GROUNDS), st.ground, setGround, 'ia-ground-'),
+      checkKey: arrows(Object.keys(CHECKS), st.check, setCheck, 'ia-check-'),
+      smallKey: arrows(Object.keys(SMALLS), st.small, setSmall, 'ia-small-'),
+      groundStyle: 'border-radius:16px;padding:20px;display:flex;align-items:flex-end;justify-content:space-around;gap:20px;' + GROUNDS[st.ground][1],
+      iconFilter: filter,
+      capStyle: 'color:' + (light ? 'rgba(14,19,36,.6)' : 'rgba(238,241,248,.7)'),
+      ramp: [128, 64, 48, 32, 24, 16].map((px) => Object.assign({ px: String(px), label: sk.name + ' at ' + px + ' px' }, px <= 24 ? small(px) : { box: '0 0 64 64', parts: sk.parts, cap: String(px) })),
+      dock: [{ name: 'Acervo', parts: sk.parts }].concat(NEIGHBOURS),
+      dockStyle: 'display:flex;gap:12px;padding:8px 12px;border-radius:18px;' + (light ? 'background:rgba(255,255,255,.72);border:1px solid rgba(14,19,36,.10)' : 'background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22)'),
+      dockLabelStyle: 'font-size:10.5px;color:' + (light ? '#0E1324' : '#eef1f8'),
+      dockSays: sk.key === 'folder' ? 'A folder beside the Downloads folder: two of the same shape' : 'Beside Settings, Images and the Downloads folder',
+      status: st.status
+    };
+  }
+}
+</script>
+</body>
+</html>

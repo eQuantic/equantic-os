@@ -1005,6 +1005,13 @@ what the apps people install already ship. Here: nothing is built yet; the desig
 - Google: [adaptive icons](https://developer.android.com/develop/ui/views/launch/icon_design_adaptive)
   are a background and a foreground of 108 dp, masked to 72 with 66 safe, and a monochrome layer for
   themed icons since Android 13, themed automatically since Android 16 QPR 2.
+- File managers, for Acervo's icon (board 58): GNOME's Files draws a blue filing cabinet of three
+  closed drawers seen straight on (`data/icons/hicolor/scalable/apps/org.gnome.Nautilus.svg` in
+  [nautilus](https://gitlab.gnome.org/GNOME/nautilus)); KDE's Dolphin takes Breeze's
+  `system-file-manager`, a blue folder open on a white sheet (`icons/apps/48/system-file-manager.svg`
+  in [breeze-icons](https://invent.kde.org/frameworks/breeze-icons)); elementary's Files a blue folder
+  with a magnifier (`apps/128/system-file-manager.svg` in [icons](https://github.com/elementary/icons));
+  Windows' File Explorer a yellow folder; Finder a face.
 - Microsoft: [app icon design](https://learn.microsoft.com/windows/apps/design/iconography/app-icon-design)
   gives each icon its own silhouette, seen straight on, with subtle gradients in one or two steps
   hinting at light from the top left, and none in high contrast.

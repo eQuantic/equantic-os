@@ -281,7 +281,7 @@
       "y": 0
     },
     "Theory.dc.html": {
-      "h": 2560,
+      "h": 2660,
       "page": "research",
       "title": "05 · Theory and decisions",
       "w": 1440,
@@ -709,6 +709,15 @@
       "w": 1440,
       "x": 1520,
       "y": 0
+    },
+    "IconAcervo.dc.html": {
+      "h": 1420,
+      "is_interactive": true,
+      "page": "icons-study",
+      "title": "58 · Icons · Acervo",
+      "w": 1440,
+      "x": 0,
+      "y": 2000
     }
   },
   "createdOnFiles": {
@@ -932,6 +941,14 @@
       "x": 0,
       "y": -300,
       "page": "icons-study"
+    },
+    "t24": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Icons · one by one",
+      "x": 0,
+      "y": 1700,
+      "page": "icons-study"
     }
   },
   "order": [
@@ -946,6 +963,7 @@
     "IconsResearch.dc.html",
     "IconsStyle.dc.html",
     "IconsStyleResearch.dc.html",
+    "IconAcervo.dc.html",
     "Main.dc.html",
     "Titlebar.dc.html",
     "Controls.dc.html",
