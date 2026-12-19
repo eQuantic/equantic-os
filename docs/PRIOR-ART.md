@@ -22,6 +22,7 @@ Before a mechanism is designed, ask in order, and read each answer in documentat
 | The build and the toolchain | Buildroot, Yocto, Arch (PKGBUILD), NixOS, Alpine: forge's peers |
 | Boot, disk layout and updates, trust, first boot | GNOME OS (the closest twin), Fedora Silverblue, CoreOS and bootc, ChromeOS, SteamOS, Ubuntu Core |
 | Graphics, the compositor and the shell, input, text, sessions | GNOME Shell and Mutter, KDE KWin, COSMIC's cosmic-comp (on Smithay, as ours is), niri, wlroots and Sway; macOS is the quality bar |
+| Accessibility | GNOME (Mutter, the shell, Settings), KDE KWin, COSMIC's cosmic-comp and niri (both on Smithay); macOS and Windows set the bar |
 | Networking | the three distributions' own choices, and what the peers above ship |
 
 Their answers have been tested by more machines and more people than eQuanticOS will see for years.
@@ -51,8 +52,8 @@ The rules:
   then `git sparse-checkout set <folder>`) in a temporary directory outside this tree: the host disk
   is case-insensitive, and the kernel's tree has names that differ only by case.
 
-The links name each project's default branch, so a file can move. They were checked on 2026-12-15.
-When one breaks, fix it here in the same change that found it.
+The links name each project's default branch, so a file can move. They were checked on 2026-12-15,
+the Accessibility area's on 2026-12-19. When one breaks, fix it here in the same change that found it.
 
 ## The projects
 
@@ -638,6 +639,84 @@ client from an on-screen keyboard or an input method. Here:
   `activate_layer`) and [`docs/DESIGN.md`](https://github.com/rvaiya/keyd/blob/master/docs/DESIGN.md);
   input-remapper does the same with a window, in
   [`injector.py`](https://github.com/sezanzeb/input-remapper/blob/main/inputremapper/injection/injector.py).
+
+### Accessibility
+
+How someone who cannot see the screen, hear the system, or use a keyboard and pointer as they come
+uses the system: which screen reader, how it gets keys on Wayland, where zoom, colour filters and the
+keyboard filters run, how apps learn about contrast and motion, and what works before anyone signs
+in. Here: nothing is built yet; the design is in `design/canvas` (boards 46 to 50).
+
+- Upstream: the accessibility bus is at-spi2-core; its launcher exposes `org.a11y.Status`
+  (`IsEnabled`, `ScreenReaderEnabled`), which a settings switch flips, in
+  [`bus/at-spi-bus-launcher.c`](https://gitlab.gnome.org/GNOME/at-spi2-core/-/blob/main/bus/at-spi-bus-launcher.c)
+  (`handle_set_property`). Since 2.56 ([NEWS](https://gitlab.gnome.org/GNOME/at-spi2-core/-/blob/main/NEWS))
+  a screen reader on Wayland gets keys from the compositor through `org.freedesktop.a11y.KeyboardMonitor`,
+  and since 2.60 the pointer through `org.freedesktop.a11y.PointerLocator`; the interface is defined in
+  Mutter's [`org.freedesktop.a11y.xml`](https://gitlab.gnome.org/GNOME/mutter/-/blob/main/data/dbus-interfaces/org.freedesktop.a11y.xml)
+  (`GrabKeyboard`, `WatchKeyboard`, `SetKeyGrabs`, the `KeyEvent` signal, `QueryPointer`), and the
+  client side is at-spi2-core's
+  [`atspi-device-a11y-manager.c`](https://gitlab.gnome.org/GNOME/at-spi2-core/-/blob/main/atspi/atspi-device-a11y-manager.c)
+  (`refresh_grabs`). Orca, the one screen reader, asks for it in
+  [`ax_device_manager.py`](https://gitlab.gnome.org/GNOME/orca/-/blob/main/src/orca/ax_device_manager.py)
+  (`AXDeviceManager.activate`, `add_key_grab`). Speech goes through
+  [Speech Dispatcher](https://github.com/brailcom/speechd) (clients speak SSIP over a socket) to
+  [eSpeak NG](https://github.com/espeak-ng/espeak-ng), braille through
+  [BRLTTY](https://github.com/brltty/brltty). Apps learn contrast and reduced motion from the
+  Settings portal, [`org.freedesktop.portal.Settings.xml`](https://github.com/flatpak/xdg-desktop-portal/blob/main/data/org.freedesktop.portal.Settings.xml)
+  (`org.freedesktop.appearance` `contrast`, stable in 1.20; `reduced-motion`, added in 1.21 and
+  stable in 1.22), and a backend maps them in xdg-desktop-portal-gnome's
+  [`settings.c`](https://gitlab.gnome.org/GNOME/xdg-desktop-portal-gnome/-/blob/main/src/settings.c)
+  (`get_contrast_value`, `get_reduced_motion_value`). The compositor draws a named pointer for every
+  client with [cursor-shape-v1](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/staging/cursor-shape/cursor-shape-v1.xml),
+  which Smithay implements in [`cursor_shape.rs`](https://github.com/Smithay/smithay/blob/master/src/wayland/cursor_shape.rs)
+  (`CursorShapeManagerState::new`).
+- Fedora: Workstation's environment in
+  [comps](https://forge.fedoraproject.org/releng/fedora-comps/src/branch/main/comps-f45.xml.in)
+  includes the `desktop-accessibility` group by default (at-spi2-core, Orca, Speech Dispatcher,
+  BRLTTY), and [speech-dispatcher.spec](https://src.fedoraproject.org/rpms/speech-dispatcher/blob/rawhide/f/speech-dispatcher.spec)
+  pulls in eSpeak NG.
+- Debian: the installer speaks when `s` is typed at the boot menu, finds USB braille displays, and
+  has a dark theme and zoom, in the
+  [Installation Guide, 5.2](https://www.debian.org/releases/stable/amd64/ch05s02.en.html).
+- Ubuntu: ships Orca and BRLTTY enabled and describes the stack in
+  [Accessibility stack](https://ubuntu.com/desktop/docs/en/latest/explanation/accessibility-stack/).
+- GNOME: the settings panel, still in `panels/universal-access`, groups Seeing, Hearing, Typing,
+  Pointing and Clicking and Zoom in
+  [`cc-ua-panel.blp`](https://gitlab.gnome.org/GNOME/gnome-control-center/-/blob/main/panels/universal-access/cc-ua-panel.blp);
+  the keyboard filters live in Mutter's
+  [`meta-keyboard-a11y.c`](https://gitlab.gnome.org/GNOME/mutter/-/blob/main/src/backends/native/meta-keyboard-a11y.c)
+  (`start_slow_keys`, `debounce_key`, `handle_stickykeys_press`, `handle_mousekeys_press`), the
+  keyboard monitor in [`meta-a11y-manager.c`](https://gitlab.gnome.org/GNOME/mutter/-/blob/main/src/backends/meta-a11y-manager.c)
+  (`handle_set_key_grabs`, `check_access`, which lets only the owner of
+  `org.gnome.Orca.KeyboardMonitor` grab), the magnifier in the shell's
+  [`magnifier.js`](https://gitlab.gnome.org/GNOME/gnome-shell/-/blob/main/js/ui/magnifier.js)
+  (`Magnifier`, `ZoomRegion`), and since GNOME 49 the login screen's accessibility menu in
+  [`loginDialog.js`](https://gitlab.gnome.org/GNOME/gnome-shell/-/blob/main/js/gdm/loginDialog.js)
+  (`A11yMenuButton`), with the toggles of
+  [`status/accessibility.js`](https://gitlab.gnome.org/GNOME/gnome-shell/-/blob/main/js/ui/status/accessibility.js).
+- KDE: the settings module is
+  [`kcms/access`](https://invent.kde.org/plasma/plasma-desktop/-/blob/master/kcms/access/ui/main.qml);
+  KWin runs each feature as a plugin in [`src/plugins`](https://invent.kde.org/plasma/kwin/-/tree/master/src/plugins):
+  sticky and bounce keys (6.0), mouse keys (6.4), slow keys (6.6), dwell click (6.8), colour-blindness
+  correction (`ColorBlindnessCorrectionEffect`), zoom with caret tracking and shake cursor; the
+  keyboard monitor is [`a11ymanager.cpp`](https://invent.kde.org/plasma/kwin/-/blob/master/src/a11ymanager.cpp)
+  (`A11yManager::SetKeyGrabs`, `checkPermission`).
+- cosmic-comp, on Smithay as ours is: the keyboard monitor in
+  [`a11y_keyboard_monitor.rs`](https://github.com/pop-os/cosmic-comp/blob/master/src/dbus/a11y_keyboard_monitor.rs)
+  (`key_event`, `check_sender_allowed`), zoom in [`zoom.rs`](https://github.com/pop-os/cosmic-comp/blob/master/src/shell/zoom.rs)
+  (`update_focal_point`), invert and greyscale or daltonize filters as one post-process pass in
+  [`render/mod.rs`](https://github.com/pop-os/cosmic-comp/blob/master/src/backend/render/mod.rs), set
+  from its settings over its own protocol,
+  [`protocols/a11y.rs`](https://github.com/pop-os/cosmic-comp/blob/master/src/wayland/protocols/a11y.rs).
+  niri: the keyboard monitor and pointer locator in
+  [`freedesktop_a11y.rs`](https://github.com/niri-wm/niri/blob/main/src/dbus/freedesktop_a11y.rs),
+  and its own UI exposed through [AccessKit](https://github.com/AccessKit/accesskit) (MIT or
+  Apache-2.0) in [`a11y.rs`](https://github.com/niri-wm/niri/blob/main/src/a11y.rs)
+  (`refresh_a11y`); [its wiki](https://github.com/niri-wm/niri/blob/main/docs/wiki/Accessibility.md)
+  says it has no zoom yet.
+- Live captions: [LiveCaptions](https://github.com/abb128/LiveCaptions) shows that local recognition
+  runs on a CPU, in English only; no Linux desktop has it built in.
 
 ### Text and fonts
 

@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accessibility · hearing, motor and speech</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.card{border-radius:12px;background:#1B2234;border:1px solid rgba(255,255,255,.08);overflow:hidden}
+.r{display:flex;align-items:center;gap:12px;min-height:46px;padding:7px 14px;box-sizing:border-box;border-bottom:1px solid rgba(255,255,255,.07)}
+.r:last-child{border-bottom:0}
+.r .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:13.5px}
+.r .h{font-size:12px;line-height:16px;color:#a4acc0}
+.sw{width:40px;height:24px;border-radius:12px;border:0;padding:3px;cursor:pointer;display:flex;flex:none;box-sizing:border-box}
+.sw span{width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.sw[disabled]{opacity:.4;cursor:default}
+.opt{height:26px;padding:0 11px;border:0;border-radius:13px;font:500 12px Inter,system-ui,sans-serif;cursor:pointer}
+.pill{height:30px;padding:0 12px;border:0;border-radius:8px;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer;background:rgba(255,255,255,.12);color:#eef1f8}
+.rng{width:140px;accent-color:#1F6FD1}
+.key{height:40px;min-width:40px;padding:0 10px;border-radius:8px;border:1px solid rgba(255,255,255,.22);font:500 13px Inter,system-ui,sans-serif;cursor:pointer;user-select:none}
+.later{font-size:11px;font-weight:600;color:#F5B83D;background:rgba(245,184,61,.14);padding:2px 7px;border-radius:8px}
+.sw:focus-visible,.opt:focus-visible,.pill:focus-visible,.rng:focus-visible,.key:focus-visible,.kb:focus-visible,.tgt:focus-visible,.mk:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
+@keyframes a11yFlash{0%{opacity:0}20%{opacity:.85}100%{opacity:0}}
+@keyframes a11yDwell{from{stroke-dashoffset:88}to{stroke-dashoffset:0}}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1500px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Accessibility · hearing, motor and speech</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Turn the keyboard filters on and type on the test keyboard, with the pointer or with your own keys; rest the pointer on a target for dwell click; play the alert and the test sound.</p>
+  </div>
+
+  <div style="display:flex;gap:20px;align-items:flex-start">
+    <section aria-label="Hearing and speech" style="width:520px;flex:none;display:flex;flex-direction:column;gap:12px">
+      <h2 style="margin:0;font-size:20px;font-weight:600">Hearing</h2>
+      <div class="card">
+        <div class="r"><div class="t">Visual alerts<span class="h">Flash when the alert sound plays</span></div><button class="sw" role="switch" aria-checked="{{alertsStr}}" aria-label="Visual alerts" onClick="{{toggleAlerts}}" style="{{alertsSw}}"><span></span></button></div>
+        <div class="r"><div class="t">Flash</div><div role="radiogroup" aria-label="Flash" onKeyDown="{{flashKey}}" style="display:flex;gap:2px;padding:2px;border-radius:15px;background:rgba(255,255,255,.08)"><sc-for list="{{flashes}}" as="o" hint-placeholder-count="2"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.l}}</button></sc-for></div></div>
+        <div class="r"><div class="t">Mono audio<span class="h">Both ears hear every channel</span></div><button class="sw" role="switch" aria-checked="{{monoStr}}" aria-label="Mono audio" onClick="{{toggleMono}}" style="{{monoSw}}"><span></span></button></div>
+        <div class="r"><div class="t">Balance</div><span class="mono">L</span><input class="rng" type="range" aria-label="Balance" aria-valuetext="{{balText}}" min="-100" max="100" step="10" value="{{bal}}" onChange="{{setBal}}"><span class="mono">R</span></div>
+        <div class="r"><div class="t">Live captions <span class="later">After 1.0</span><span class="h">Captions of any sound, made on this computer; English first. Nothing is recorded or sent.</span></div><button class="sw" role="switch" aria-checked="false" aria-label="Live captions, after 1.0" disabled="{{ true }}" style="background:rgba(255,255,255,.36);justify-content:flex-start"><span></span></button></div>
+      </div>
+      <div style="position:relative;height:150px;border-radius:14px;overflow:hidden;background:linear-gradient(140deg,#0b1f45,#2c1f5c)">
+        <div style="position:absolute;left:18px;top:16px;width:250px;height:118px;border-radius:12px;background:#1a2036;border:1px solid rgba(255,255,255,.16);overflow:hidden;padding:10px 12px;box-sizing:border-box;font-size:12px;color:#c9d0e2">Terminal<br><span class="mono" style="color:#eef1f8">$ make test</span><br><span class="mono">error: 2 tests failed</span>
+          <sc-if value="{{flashWinA}}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;background:#ffffff;animation:a11yFlash 450ms ease-out both"></div></sc-if><sc-if value="{{flashWinB}}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;background:#ffffff;animation:a11yFlash 450ms ease-out both"></div></sc-if>
+        </div>
+        <div style="position:absolute;right:18px;top:16px;display:flex;align-items:flex-end;gap:10px;height:118px">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:20px;height:96px;border-radius:5px;background:rgba(255,255,255,.12);display:flex;align-items:flex-end;overflow:hidden"><span style="{{meterL}}"></span></div><span class="mono">L</span></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:20px;height:96px;border-radius:5px;background:rgba(255,255,255,.12);display:flex;align-items:flex-end;overflow:hidden"><span style="{{meterR}}"></span></div><span class="mono">R</span></div>
+        </div>
+        <sc-if value="{{flashScreenA}}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;background:#ffffff;animation:a11yFlash 450ms ease-out both"></div></sc-if><sc-if value="{{flashScreenB}}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;background:#ffffff;animation:a11yFlash 450ms ease-out both"></div></sc-if>
+      </div>
+      <div style="display:flex;gap:8px"><button class="pill" onClick="{{playAlert}}">Play the alert sound</button><button class="pill" onClick="{{playTest}}">Play a sound on the left</button></div>
+
+      <h2 style="margin:6px 0 0;font-size:20px;font-weight:600">Speech and other ways in</h2>
+      <div class="card">
+        <div class="r"><div class="t">Type to speak <span class="later">After 1.0</span><span class="h">What you type is spoken in a call or in the room, with the screen reader’s voices</span></div></div>
+        <div class="r"><div class="t">Voice control <span class="later">After 1.0</span><span class="h">“Open Files”, “click Save”, numbers on every control; recognised on this computer</span></div></div>
+        <div class="r"><div class="t">Switch access <span class="later">After 1.0</span><span class="h">One or two switches scan rows, then items; the switches are keys, buttons or a joystick</span></div></div>
+      </div>
+    </section>
+
+    <section aria-label="Physical and motor" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">
+      <h2 style="margin:0;font-size:20px;font-weight:600">Physical and motor</h2>
+      <div class="card">
+        <div class="r"><div class="t">Sticky keys<span class="h">Press a modifier, then the key: Ctrl, then C. Twice locks it. Shift five times turns this on</span></div><button class="sw" role="switch" aria-checked="{{stickyStr}}" aria-label="Sticky keys" onClick="{{toggleSticky}}" style="{{stickySw}}"><span></span></button></div>
+        <div class="r"><div class="t">Slow keys<span class="h">A key counts once it has been held this long</span></div><input class="rng" type="range" aria-label="Slow keys delay" aria-valuetext="{{slowText}}" min="100" max="1500" step="100" value="{{slowMs}}" onChange="{{setSlow}}"><span class="mono" style="width:56px;text-align:right">{{slowText}}</span><button class="sw" role="switch" aria-checked="{{slowStr}}" aria-label="Slow keys" onClick="{{toggleSlow}}" style="{{slowSw}}"><span></span></button></div>
+        <div class="r"><div class="t">Bounce keys<span class="h">The same key pressed again this soon is ignored</span></div><input class="rng" type="range" aria-label="Bounce keys delay" aria-valuetext="{{bounceText}}" min="100" max="1000" step="50" value="{{bounceMs}}" onChange="{{setBounce}}"><span class="mono" style="width:56px;text-align:right">{{bounceText}}</span><button class="sw" role="switch" aria-checked="{{bounceStr}}" aria-label="Bounce keys" onClick="{{toggleBounce}}" style="{{bounceSw}}"><span></span></button></div>
+        <div class="r"><div class="t">Mouse keys<span class="h">The number keys move the pointer; 5 clicks</span></div><button class="sw" role="switch" aria-checked="{{mouseStr}}" aria-label="Mouse keys" onClick="{{toggleMouse}}" style="{{mouseSw}}"><span></span></button></div>
+        <div class="r"><div class="t">Dwell click<span class="h">Rest the pointer still and it clicks</span></div><input class="rng" type="range" aria-label="Dwell time" aria-valuetext="{{dwellText}}" min="500" max="3000" step="100" value="{{dwellMs}}" onChange="{{setDwell}}"><span class="mono" style="width:56px;text-align:right">{{dwellText}}</span><button class="sw" role="switch" aria-checked="{{dwellStr}}" aria-label="Dwell click" onClick="{{toggleDwell}}" style="{{dwellSw}}"><span></span></button></div>
+      </div>
+
+      <div class="kb" tabindex="0" role="group" aria-label="Test keyboard: type here with your own keys too" onKeyDown="{{realDown}}" onKeyUp="{{realUp}}" style="border-radius:14px;background:#141a2c;border:1px solid rgba(255,255,255,.10);padding:12px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:8px"><strong style="font-size:13px;flex:1">Test keyboard</strong><span class="mono">{{mods}}</span></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{keys}}" as="k" hint-placeholder-count="10"><button class="key" aria-label="{{k.label}}" onMouseDown="{{k.down}}" onMouseUp="{{k.up}}" style="{{k.style}}">{{k.text}}</button></sc-for></div>
+        <div role="log" aria-label="What the app received" style="display:flex;flex-direction:column;gap:3px;min-height:92px;padding:8px 10px;border-radius:10px;background:#0b1020">
+          <span class="mono" style="color:#c9d0e2">What the app received, newest last</span>
+          <sc-for list="{{log}}" as="l" hint-placeholder-count="4"><span style="{{l.style}}">{{l.text}}</span></sc-for>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px">
+        <div style="flex:1;border-radius:14px;background:#141a2c;border:1px solid rgba(255,255,255,.10);padding:12px;display:flex;flex-direction:column;gap:8px">
+          <strong style="font-size:13px">Dwell click</strong>
+          <div role="radiogroup" aria-label="Next dwell" onKeyDown="{{dwellTypeKey}}" style="display:flex;gap:2px;padding:2px;border-radius:15px;background:rgba(255,255,255,.08);align-self:flex-start"><sc-for list="{{dwellTypes}}" as="o" hint-placeholder-count="4"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.l}}</button></sc-for></div>
+          <div style="display:flex;gap:8px"><sc-for list="{{targets}}" as="t" hint-placeholder-count="3"><div class="tgt" onMouseEnter="{{t.enter}}" onMouseLeave="{{t.leave}}" style="{{t.style}}"><sc-if value="{{t.ring}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" style="position:absolute;right:4px;top:4px"><circle cx="16" cy="16" r="14" fill="none" stroke="#66A9EA" stroke-width="3" stroke-dasharray="88" style="{{t.ringStyle}}"></circle></svg></sc-if>{{t.label}}</div></sc-for></div>
+        </div>
+        <div style="width:250px;flex:none;border-radius:14px;background:#141a2c;border:1px solid rgba(255,255,255,.10);padding:12px;display:flex;flex-direction:column;gap:8px">
+          <strong style="font-size:13px">Mouse keys</strong>
+          <div class="mk" tabindex="0" role="application" aria-label="Mouse keys area: number keys 8, 2, 4, 6 move, 5 clicks" onKeyDown="{{mkKey}}" style="position:relative;height:110px;border-radius:10px;background:#0b1020;overflow:hidden">
+            <span style="position:absolute;left:150px;top:62px;width:56px;height:30px;border-radius:8px;background:#1F6FD1;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">OK</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" style="{{mkPtr}}"><path d="M5 3l13.5 11-6.3.4 3.8 6.6-2.7 1.5-3.8-6.7L5 20z" fill="#0E1324" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,36px);gap:4px;justify-content:center"><span></span><button class="key" aria-label="8, up" onClick="{{mkUp}}" style="min-width:36px;height:30px;padding:0;background:#1B2234;color:#eef1f8">8</button><span></span><button class="key" aria-label="4, left" onClick="{{mkLeft}}" style="min-width:36px;height:30px;padding:0;background:#1B2234;color:#eef1f8">4</button><button class="key" aria-label="5, click" onClick="{{mkClick}}" style="min-width:36px;height:30px;padding:0;background:#1B2234;color:#eef1f8">5</button><button class="key" aria-label="6, right" onClick="{{mkRight}}" style="min-width:36px;height:30px;padding:0;background:#1B2234;color:#eef1f8">6</button><span></span><button class="key" aria-label="2, down" onClick="{{mkDown}}" style="min-width:36px;height:30px;padding:0;background:#1B2234;color:#eef1f8">2</button><span></span></div>
+        </div>
+      </div>
+
+      <div style="border-radius:14px;background:#141a2c;border:1px solid rgba(255,255,255,.10);padding:12px;display:flex;flex-direction:column;gap:8px">
+        <strong style="font-size:13px">Where a key goes, in order</strong>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><sc-for list="{{pipeline}}" as="p" hint-placeholder-count="6"><span style="{{p.style}}">{{p.text}}</span><span class="mono" style="{{p.arrow}}">→</span></sc-for></div>
+      </div>
+    </section>
+  </div>
+  <div role="status" class="mono" style="color:#a4acc0;height:14px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>Filters live in the compositor</strong><span>Sticky, slow and bounce keys and mouse keys work on the key events before any app sees them, after remapping and before the screen reader’s keys.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>Turned on by accident, said out loud</strong><span>Shift five times asks before turning sticky keys on, and the top bar shows which modifiers are set and locked while it is on.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Times people can set</strong><span>Slow keys 100 to 1500 ms, bounce keys 100 to 1000 ms, dwell 0.5 to 3 s: tremor and spasm differ too much for one value.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Sound is never the only signal</strong><span>The alert flashes the window, or the screen; mono and balance are PipeWire’s, so every app and every output follow.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>Recognised here</strong><span>Live captions, voice control and type to speak will run on this computer, as a downloadable model; no audio leaves it.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>Other ways in</strong><span>The on-screen keyboard (board 31) and key remapping (board 34) are reached from here too, under Physical and motor.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+const KEYS = [['Shift', 'Shift', 1], ['Ctrl', 'Ctrl', 1], ['Alt', 'Alt', 1], ['Super', 'Super', 1], ['c', 'C'], ['v', 'V'], ['s', 'S'], ['a', 'A'], [' ', 'Space']];
+const MODS = ['Shift', 'Ctrl', 'Alt', 'Super'];
+const REAL = { Shift: 'Shift', Control: 'Ctrl', Alt: 'Alt', Meta: 'Super', c: 'c', v: 'v', s: 's', a: 'a', ' ': ' ' };
+const ACTION = { 'Ctrl+c': 'copied', 'Ctrl+v': 'pasted', 'Ctrl+s': 'saved', 'Ctrl+a': 'all selected', 'Ctrl+Shift+s': 'save as…' };
+const TARGETS = ['Open', 'Save', 'Print'];
+const DWELL_TYPES = [['left', 'Click'], ['double', 'Double'], ['right', 'Secondary'], ['drag', 'Drag']];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { alerts: true, flash: 'window', flashN: 0, mono: false, bal: 0, test: false, sticky: true, slow: false, slowMs: 500, bounce: false, bounceMs: 300, mouse: true, dwell: true, dwellMs: 1200, dwellType: 'left', dwellOn: null, latched: {}, locked: {}, down: {}, last: {}, used: {}, log: [], mx: 40, my: 30, status: 'Sticky keys on: press Ctrl, then C' };
+  }
+  componentWillUnmount() { clearTimeout(this.dwellT); clearTimeout(this.testT); }
+  focusLater(id) { this.lastFocus = id; if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById(id); if (el) el.focus(); }, 30); }
+  // A key goes down: remember when, for slow keys, and refuse a bounce.
+  keyDown(st, name, t) {
+    if (st.bounce && st.last[name] != null && t - st.last[name] < st.bounceMs) {
+      return this.setState({ down: Object.assign({}, st.down, { [name]: -1 }), log: this.add(st, { text: (name === ' ' ? 'Space' : name.toUpperCase()) + ' again after ' + Math.round(t - st.last[name]) + ' ms: ignored (bounce keys)', kind: 'no' }), status: 'Bounce keys ignored a second press' });
+    }
+    this.setState({ down: Object.assign({}, st.down, { [name]: t }) });
+  }
+  // A key comes up: slow keys decide whether it counted; then sticky keys decide what it means.
+  keyUp(st, name, t) {
+    const at = st.down[name];
+    const down = Object.assign({}, st.down); delete down[name];
+    if (at == null || at < 0) return this.setState({ down });
+    const label = name === ' ' ? 'Space' : MODS.includes(name) ? name : name.toUpperCase();
+    if (st.slow && t - at < st.slowMs) return this.setState({ down, log: this.add(st, { text: label + ' held ' + Math.round(t - at) + ' ms: not typed (slow keys wants ' + st.slowMs + ' ms)', kind: 'no' }), status: 'Slow keys: hold a key longer' });
+    const last = Object.assign({}, st.last, { [name]: at });
+    if (MODS.includes(name)) {
+      // A modifier held down while another key was pressed did its job as a chord: releasing it sets nothing.
+      if (st.used[name]) { const used = Object.assign({}, st.used); delete used[name]; return this.setState({ down, last, used }); }
+      if (!st.sticky) return this.setState({ down, last, log: this.add(st, { text: label + ' pressed and released alone: nothing', kind: 'dim' }), status: 'Without sticky keys a modifier counts only while held' });
+      if (st.locked[name]) { const locked = Object.assign({}, st.locked); delete locked[name]; return this.setState({ down, last, locked, status: label + ' unlocked' }); }
+      if (st.latched[name]) { const latched = Object.assign({}, st.latched); delete latched[name]; return this.setState({ down, last, latched, locked: Object.assign({}, st.locked, { [name]: true }), status: label + ' locked: pressed twice' }); }
+      return this.setState({ down, last, latched: Object.assign({}, st.latched, { [name]: true }), status: label + ' set for the next key' });
+    }
+    const physical = MODS.filter((m) => st.down[m] != null && st.down[m] >= 0);
+    const held = MODS.filter((m) => st.latched[m] || st.locked[m] || physical.includes(m));
+    const used = Object.assign({}, st.used); physical.forEach((m) => { used[m] = true; });
+    const chord = held.concat([name === ' ' ? 'Space' : name]).join('+');
+    const what = ACTION[chord] ? chord.replace(/\+([a-z])$/, (x, c) => '+' + c.toUpperCase()) + ': ' + ACTION[chord] : held.length ? chord.toUpperCase() : 'typed “' + (name === ' ' ? ' ' : name) + '”';
+    this.setState({ down, last, used, latched: {}, log: this.add(st, { text: what, kind: 'ok' }), status: held.length ? 'Sticky keys made ' + chord : 'Typed' });
+  }
+  add(st, line) { return st.log.concat([line]).slice(-4); }
+  renderVals() {
+    const st = this.state;
+    const arrows = (ids, current, select, prefix) => (e) => {
+      const i = ids.indexOf(current), n = ids.length, k = e.key;
+      const j = k === 'ArrowRight' || k === 'ArrowDown' ? (i + 1) % n : k === 'ArrowLeft' || k === 'ArrowUp' ? (i + n - 1) % n : -1;
+      if (j < 0) return;
+      if (e.preventDefault) e.preventDefault();
+      select(ids[j]); this.focusLater(prefix + ids[j]);
+    };
+    const opts = (list, key, prefix, words) => list.map(([v, l]) => ({ l, id: prefix + v, tab: st[key] === v ? '0' : '-1', checked: st[key] === v ? 'true' : 'false', style: st[key] === v ? 'background:#1F6FD1;color:#fff' : 'background:transparent;color:#eef1f8', pick: () => this.setState({ [key]: v, status: words + ': ' + l }) }));
+    const groupKey = (list, key, prefix, words) => arrows(list.map((x) => x[0]), st[key], (v) => this.setState({ [key]: v, status: words + ': ' + list.find((x) => x[0] === v)[1] }), prefix);
+    const sw = (on) => 'background:' + (on ? '#1F6FD1' : 'rgba(255,255,255,.36)') + ';justify-content:' + (on ? 'flex-end' : 'flex-start');
+    const flip = (key, label) => () => this.setState({ [key]: !st[key], status: label + (st[key] ? ' off' : ' on') });
+    // What reaches each ear: mono sums the channels, balance lowers one side.
+    const src = st.test ? [1, 0] : [0, 0];
+    const mix = st.mono ? [(src[0] + src[1]) / 2, (src[0] + src[1]) / 2] : src;
+    const gain = [st.bal > 0 ? 1 - st.bal / 100 : 1, st.bal < 0 ? 1 + st.bal / 100 : 1];
+    const level = [mix[0] * gain[0], mix[1] * gain[1]];
+    const meter = (v) => 'display:block;width:100%;height:' + Math.round(v * 100) + '%;background:#2FBF5B;transition:height .2s';
+    const mods = MODS.filter((m) => st.latched[m] || st.locked[m]).map((m) => m + (st.locked[m] ? ' (locked)' : '')).join(' + ');
+    const mkMove = (dx, dy) => () => st.mouse ? this.setState({ mx: Math.max(0, Math.min(220, st.mx + dx)), my: Math.max(0, Math.min(88, st.my + dy)), status: 'Mouse keys moved the pointer' }) : this.setState({ status: 'Mouse keys is off: the number keys type numbers' });
+    const onOk = st.mx >= 140 && st.mx <= 206 && st.my >= 52 && st.my <= 92;
+    const mkClick = () => st.mouse ? this.setState({ status: onOk ? 'Mouse keys clicked OK' : 'Mouse keys clicked, but not on OK' }) : this.setState({ status: 'Mouse keys is off' });
+    return {
+      alertsStr: st.alerts ? 'true' : 'false', alertsSw: sw(st.alerts), toggleAlerts: flip('alerts', 'Visual alerts'),
+      flashes: opts([['window', 'The window'], ['screen', 'The whole screen']], 'flash', 'hm-flash-', 'Flash'),
+      flashKey: groupKey([['window', 'The window'], ['screen', 'The whole screen']], 'flash', 'hm-flash-', 'Flash'),
+      monoStr: st.mono ? 'true' : 'false', monoSw: sw(st.mono), toggleMono: flip('mono', 'Mono audio'),
+      bal: String(st.bal), balText: st.bal === 0 ? 'centre' : Math.abs(st.bal) + ' % ' + (st.bal < 0 ? 'left' : 'right'),
+      setBal: (e) => this.setState({ bal: Number(e.target.value), status: 'Balance ' + (Number(e.target.value) === 0 ? 'centre' : e.target.value) }),
+      // Two layers take turns, so every alert mounts a fresh flash and its animation plays again.
+      flashWinA: st.alerts && st.flash === 'window' && st.flashN % 2 === 1,
+      flashWinB: st.alerts && st.flash === 'window' && st.flashN > 0 && st.flashN % 2 === 0,
+      flashScreenA: st.alerts && st.flash === 'screen' && st.flashN % 2 === 1,
+      flashScreenB: st.alerts && st.flash === 'screen' && st.flashN > 0 && st.flashN % 2 === 0,
+      playAlert: () => this.setState({ flashN: st.flashN + 1, status: st.alerts ? 'Alert: the ' + (st.flash === 'window' ? 'window' : 'screen') + ' flashes as the sound plays' : 'Alert: a sound only' }),
+      meterL: meter(level[0]), meterR: meter(level[1]),
+      playTest: () => { clearTimeout(this.testT); this.testT = setTimeout(() => this.setState({ test: false }), 1500); this.setState({ test: true, status: st.mono ? 'A left-only sound, heard in both ears' : 'A left-only sound, in the left ear alone' }); },
+      stickyStr: st.sticky ? 'true' : 'false', stickySw: sw(st.sticky), toggleSticky: () => this.setState({ sticky: !st.sticky, latched: {}, locked: {}, status: 'Sticky keys ' + (st.sticky ? 'off' : 'on') }),
+      slowStr: st.slow ? 'true' : 'false', slowSw: sw(st.slow), toggleSlow: flip('slow', 'Slow keys'),
+      slowMs: String(st.slowMs), slowText: st.slowMs + ' ms', setSlow: (e) => this.setState({ slowMs: Number(e.target.value), status: 'Slow keys ' + e.target.value + ' ms' }),
+      bounceStr: st.bounce ? 'true' : 'false', bounceSw: sw(st.bounce), toggleBounce: flip('bounce', 'Bounce keys'),
+      bounceMs: String(st.bounceMs), bounceText: st.bounceMs + ' ms', setBounce: (e) => this.setState({ bounceMs: Number(e.target.value), status: 'Bounce keys ' + e.target.value + ' ms' }),
+      mouseStr: st.mouse ? 'true' : 'false', mouseSw: sw(st.mouse), toggleMouse: flip('mouse', 'Mouse keys'),
+      dwellStr: st.dwell ? 'true' : 'false', dwellSw: sw(st.dwell), toggleDwell: flip('dwell', 'Dwell click'),
+      dwellMs: String(st.dwellMs), dwellText: (st.dwellMs / 1000).toFixed(1) + ' s', setDwell: (e) => this.setState({ dwellMs: Number(e.target.value), status: 'Dwell ' + (Number(e.target.value) / 1000).toFixed(1) + ' s' }),
+      mods: st.sticky ? (mods || 'No modifier set') : 'Sticky keys off',
+      keys: KEYS.map(([name, text, isMod]) => {
+        const on = st.latched[name] || st.locked[name];
+        return { text, label: text + (on ? (st.locked[name] ? ', locked' : ', set') : ''),
+          style: 'background:' + (st.locked[name] ? '#0050A0' : on ? '#1F6FD1' : st.down[name] != null ? '#2A3247' : '#1B2234') + ';color:#eef1f8' + (isMod ? ';font-size:12px' : '') + (name === ' ' ? ';min-width:140px' : ''),
+          down: (e) => this.keyDown(st, name, e && e.timeStamp != null ? e.timeStamp : 0),
+          up: (e) => this.keyUp(st, name, e && e.timeStamp != null ? e.timeStamp : 0) };
+      }),
+      realDown: (e) => { const n = REAL[e.key] || REAL[(e.key || '').toLowerCase()]; if (!n || e.repeat) return; if (e.preventDefault) e.preventDefault(); this.keyDown(st, n, e.timeStamp); },
+      realUp: (e) => { const n = REAL[e.key] || REAL[(e.key || '').toLowerCase()]; if (!n) return; if (e.preventDefault) e.preventDefault(); this.keyUp(st, n, e.timeStamp); },
+      log: st.log.map((l, i) => ({ text: l.text, style: 'font-size:12.5px;line-height:17px;color:' + (l.kind === 'no' ? '#F5B83D' : l.kind === 'dim' ? '#a4acc0' : i === st.log.length - 1 ? '#eef1f8' : '#c9d0e2') })),
+      dwellTypes: opts(DWELL_TYPES, 'dwellType', 'hm-dw-', 'Next dwell'),
+      dwellTypeKey: groupKey(DWELL_TYPES, 'dwellType', 'hm-dw-', 'Next dwell'),
+      targets: TARGETS.map((t) => ({ label: t, ring: st.dwell && st.dwellOn === t,
+        ringStyle: 'transform:rotate(-90deg);transform-origin:16px 16px;animation:a11yDwell ' + st.dwellMs + 'ms linear both',
+        style: 'position:relative;flex:1;height:64px;border-radius:10px;background:#1B2234;border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600',
+        enter: () => { if (!st.dwell) return; clearTimeout(this.dwellT); const type = DWELL_TYPES.find((x) => x[0] === st.dwellType)[1]; this.dwellT = setTimeout(() => this.setState({ dwellOn: null, dwellType: 'left', status: 'Dwell: ' + type.toLowerCase() + ' on ' + t + (st.dwellType === 'left' ? '' : '; back to a plain click') }), st.dwellMs); this.setState({ dwellOn: t, status: 'Hold still: ' + type.toLowerCase() + ' on ' + t + ' in ' + (st.dwellMs / 1000).toFixed(1) + ' s' }); },
+        leave: () => { clearTimeout(this.dwellT); this.setState({ dwellOn: null }); } })),
+      mkPtr: 'position:absolute;left:' + st.mx + 'px;top:' + st.my + 'px;transition:left .1s,top .1s',
+      mkUp: mkMove(0, -12), mkDown: mkMove(0, 12), mkLeft: mkMove(-14, 0), mkRight: mkMove(14, 0), mkClick,
+      mkKey: (e) => { const m = { 8: mkMove(0, -12), 2: mkMove(0, 12), 4: mkMove(-14, 0), 6: mkMove(14, 0), 5: mkClick }[e.key]; if (m && st.mouse) { if (e.preventDefault) e.preventDefault(); m(); } },
+      pipeline: ['libinput', 'key remapping', 'bounce, slow, sticky', 'Orca’s keys', 'system shortcuts', 'the app'].map((p, i, a) => ({ text: p,
+        style: 'padding:5px 10px;border-radius:8px;font-size:12px;' + (i === 2 ? 'background:#1F6FD1;color:#fff;font-weight:600' : 'background:#1B2234;color:#eef1f8'),
+        arrow: i === a.length - 1 ? 'display:none' : 'color:#a4acc0' })),
+      status: st.status
+    };
+  }
+}
+</script>
+</body>
+</html>

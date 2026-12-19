@@ -8,15 +8,20 @@ eQuanticOS desktop UI and its design system, eQuantic Glass, are designed:
 canvas stays in the account where it was started.
 
 The canvas is where the design is drawn and tried; this folder is where it is
-kept, reviewed and diffed. The files under `project/` are byte-for-byte the
-canvas's own files at the version named in `MANIFEST.sha256`.
+kept, reviewed and diffed, and it is the source of truth. The design may be
+drawn in either canvas, the one above or the first one (artifact
+`3aa59d16-f5bc-4397-9a42-cd0aaca6b26f`), whichever the account in use can
+reach: that canvas is first brought up to date from this folder, and what is
+drawn on it comes back here in the same session. The first canvas keeps its
+own asset URLs; every other file under `project/` is byte-for-byte the files of
+the canvas and version named in `MANIFEST.sha256`.
 
 ## What is here
 
 | Path | What it holds |
 |---|---|
 | `project/canvas.json` | The canvas index: pages, board positions and sizes, notes |
-| `project/*.dc.html` | One file per board (artboard), 71 in all |
+| `project/*.dc.html` | One file per board (artboard), 76 in all |
 | `assets/` | The eQuantic symbols the boards use |
 | `tests/` | Headless checks for every interactive board, and `run.js` to run them |
 | `MANIFEST.sha256` | The canvas version this replica was taken from, and a hash per file |
@@ -93,6 +98,11 @@ canvas to see and use them.
 | App · Settings | Settings · working app | `project/Settings.dc.html` | yes |
 | App · Settings | Settings · variants | `project/SettingsVariants.dc.html` |  |
 | App · Settings | Settings · research | `project/SettingsResearch.dc.html` |  |
+| App · Settings | 46 · Accessibility · overview | `project/A11yOverview.dc.html` | yes |
+| App · Settings | 47 · Accessibility · vision | `project/A11yVision.dc.html` | yes |
+| App · Settings | 48 · Accessibility · zoom and screen reader | `project/A11yZoomReader.dc.html` | yes |
+| App · Settings | 49 · Accessibility · hearing, motor and speech | `project/A11yHearingMotor.dc.html` | yes |
+| App · Settings | 50 · Accessibility · variants and research | `project/A11yResearch.dc.html` |  |
 | App · System Monitor | System Monitor · Apps | `project/MonitorApps.dc.html` | yes |
 | App · System Monitor | System Monitor · Performance | `project/MonitorPerformance.dc.html` | yes |
 | App · System Monitor | System Monitor · History and startup | `project/MonitorHistory.dc.html` | yes |
@@ -108,7 +118,7 @@ canvas to see and use them.
 | Research | 04 · Sampling: how other systems do it | `project/Sampling.dc.html` |  |
 | Research | 05 · Theory and decisions | `project/Theory.dc.html` |  |
 
-The decision log (D1 to D63) is on `project/Theory.dc.html`; each research
+The decision log (D1 to D69) is on `project/Theory.dc.html`; each research
 board carries the sources and the decisions of its area.
 
 ## Checking the replica
