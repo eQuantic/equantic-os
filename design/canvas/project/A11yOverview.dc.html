@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accessibility · overview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.row{width:100%;display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 12px;box-sizing:border-box;border:0;background:transparent;color:inherit;font:400 13.5px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
+.row:focus-visible,.sw:focus-visible,.pill:focus-visible,.srch:focus-visible,.chk:focus-visible,.qt:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
+.sw{width:40px;height:24px;border-radius:12px;border:0;padding:3px;cursor:pointer;display:flex;flex:none;box-sizing:border-box}
+.sw span{width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.pill{height:32px;padding:0 14px;border:0;border-radius:8px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+.srch{width:100%;height:32px;box-sizing:border-box;border-radius:8px;padding:0 10px 0 30px;font:400 13px Inter,system-ui,sans-serif;background:#0b1020;color:#eef1f8;border:1px solid rgba(255,255,255,.36)}
+.chk{display:flex;align-items:center;gap:8px;border:0;background:transparent;color:#eef1f8;font:400 12.5px Inter,system-ui,sans-serif;padding:3px 0;cursor:pointer;text-align:left}
+.qt{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;min-height:64px;box-sizing:border-box;padding:10px;border-radius:14px;border:0;font:500 12px Inter,system-ui,sans-serif;cursor:pointer;text-align:left}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</helmet>
+<div style="width:1440px;height:1240px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Accessibility · overview</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Search with everyday words (“blind”, “deaf”, “shaky”, “colour”), open a row, switch things on from the shortcut panel and watch the rows follow: the panel and Settings are one set of settings.</p>
+  </div>
+
+  <div style="display:flex;gap:18px;align-items:flex-start">
+    <div style="position:relative;width:960px;height:860px;flex:none;border-radius:16px;overflow:hidden;background:#0b1020">
+      <div aria-hidden="true" style="position:absolute;left:-80px;top:160px;width:560px;height:520px;border-radius:50%;background:#1F6FD1;filter:blur(110px);opacity:.40"></div>
+      <div aria-hidden="true" style="position:absolute;left:620px;top:-60px;width:460px;height:420px;border-radius:50%;background:#a23bff;filter:blur(120px);opacity:.22"></div>
+      <div style="position:absolute;left:0;right:0;top:0;height:30px;display:flex;align-items:center;gap:14px;padding:0 14px;background:rgba(11,16,32,.72);font-size:12px;color:#eef1f8;z-index:2">
+        <strong style="font-weight:600">Settings</strong><span style="flex:1"></span>
+        <sc-if value="{{topIcon}}" hint-placeholder-val="{{ false }}"><button id="a11y-top-btn" aria-label="Accessibility menu" onClick="{{openPanel}}" style="width:22px;height:22px;border:0;border-radius:6px;background:rgba(255,255,255,.14);color:#eef1f8;padding:0;cursor:pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path d="M8 2.2v.1M3 5.5h10M8 5.5v4M8 9.5l-2.5 4M8 9.5l2.5 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></sc-if>
+        <span class="mono" style="color:#eef1f8">Wed 16 10:12</span>
+      </div>
+
+      <section aria-label="Settings" style="position:absolute;left:24px;top:52px;width:912px;height:784px;border-radius:18px;background:#141A2C;border:1px solid rgba(255,255,255,.10);box-shadow:0 40px 90px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden">
+        <div style="height:46px;flex:none;display:flex;align-items:center;gap:9px;padding:0 16px">
+          <span aria-hidden="true" style="width:13px;height:13px;border-radius:4px;background:#FF5A52"></span><span aria-hidden="true" style="width:13px;height:13px;border-radius:4px;background:#F5B83D"></span><span aria-hidden="true" style="width:13px;height:13px;border-radius:4px;background:#2FBF5B"></span>
+          <strong style="margin-left:10px;font-size:13px">Accessibility</strong>
+        </div>
+        <div style="flex:1;min-height:0;display:flex;gap:8px;padding:0 8px 8px">
+          <aside aria-label="Settings sections" style="width:196px;flex:none;border-radius:10px;padding:8px;box-sizing:border-box;background:rgba(255,255,255,.06);display:flex;flex-direction:column;gap:1px">
+            <sc-for list="{{sections}}" as="s" hint-placeholder-count="15"><span style="{{s.style}}">{{s.name}}</span></sc-for>
+          </aside>
+          <div style="flex:1;min-width:0;overflow:auto;padding:8px 10px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:#1B2234;border:1px solid rgba(255,255,255,.08)">
+              <span aria-hidden="true" style="width:34px;height:34px;flex:none;border-radius:9px;background:#1F6FD1;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 16 16"><path d="M8 2.2v.1M3 5.5h10M8 5.5v4M8 9.5l-2.5 4M8 9.5l2.5 4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+              <div style="flex:1;display:flex;flex-direction:column;gap:2px"><strong style="font-size:15px">Accessibility</strong><span style="font-size:12.5px;line-height:17px;color:#a4acc0">Make the system easier to see, hear and use. Every setting here also reaches the apps: they read the same switches.</span></div>
+            </div>
+            <div style="position:relative">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" style="position:absolute;left:10px;top:9px"><circle cx="6" cy="6" r="4.2" fill="none" stroke="#a4acc0" stroke-width="1.5"/><path d="m9.2 9.2 3 3" stroke="#a4acc0" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <label class="sr" for="a11y-search">Search accessibility</label>
+              <input id="a11y-search" class="srch" type="search" placeholder="Search: blind, deaf, shaky, colour, bigger…" value="{{q}}" onChange="{{setQ}}">
+            </div>
+            <sc-if value="{{none}}" hint-placeholder-val="{{ false }}"><div role="status" style="padding:18px;border-radius:12px;background:#1B2234;font-size:13px;color:#c9d0e2">Nothing here answers “{{q}}”. Try what you need help with: seeing, hearing, typing, clicking or speaking.</div></sc-if>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start">
+              <sc-for list="{{columns}}" as="col" hint-placeholder-count="2">
+                <div style="display:flex;flex-direction:column;gap:12px">
+                  <sc-for list="{{col.groups}}" as="g" hint-placeholder-count="3">
+                    <div style="display:flex;flex-direction:column;gap:6px">
+                      <h2 style="margin:0 0 0 4px;font-size:13px;font-weight:600;color:#c9d0e2">{{g.name}}</h2>
+                      <div role="list" aria-label="{{g.name}}" style="border-radius:12px;background:#1B2234;border:1px solid rgba(255,255,255,.08);overflow:hidden">
+                        <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="6">
+                          <div role="listitem"><button class="row" aria-current="{{r.current}}" onClick="{{r.open}}" style="{{r.style}}">
+                            <span aria-hidden="true" style="{{r.tile}}"><svg width="16" height="16" viewBox="0 0 16 16"><path d="{{r.icon}}" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                            <span style="flex:1;min-width:0">{{r.label}}</span>
+                            <span style="{{r.stateStyle}}">{{r.state}}</span>
+                            <svg aria-hidden="true" width="8" height="12" viewBox="0 0 8 12"><path d="M2 2l4 4-4 4" fill="none" stroke="#a4acc0" stroke-width="1.5" stroke-linecap="round"/></svg>
+                          </button></div>
+                        </sc-for>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <sc-if value="{{panelShown}}" hint-placeholder-val="{{ false }}">
+        <div role="dialog" aria-label="Accessibility shortcuts" onKeyDown="{{panelKey}}" style="position:absolute;right:40px;top:40px;width:300px;padding:14px;border-radius:20px;background:rgba(28,34,54,.92);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:0 24px 60px rgba(0,0,0,.55);z-index:5;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center"><strong style="flex:1;font-size:14px">Accessibility</strong><span class="mono" style="color:#c9d0e2">Super U</span></div>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+            <sc-for list="{{quick}}" as="k" hint-placeholder-count="4"><button class="qt" id="{{k.id}}" aria-pressed="{{k.on}}" onClick="{{k.toggle}}" style="{{k.style}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16"><path d="{{k.icon}}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>{{k.label}}</button></sc-for>
+          </div>
+          <button class="pill" onClick="{{closePanel}}" style="background:rgba(255,255,255,.12);color:#eef1f8">Accessibility Settings…</button>
+        </div>
+      </sc-if>
+    </div>
+
+    <aside aria-label="The shortcut and where accessibility is reached" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:14px">
+      <section style="border-radius:16px;background:#141a2c;border:1px solid rgba(255,255,255,.08);padding:16px;display:flex;flex-direction:column;gap:10px">
+        <strong style="font-size:15px">The shortcut panel</strong>
+        <span style="font-size:12.5px;line-height:18px;color:#c9d0e2">Super U opens it anywhere, the login screen included. It holds the switches someone needs in a hurry; which ones is chosen here.</span>
+        <button class="pill" id="a11y-panel-btn" aria-expanded="{{panelStr}}" onClick="{{togglePanel}}" style="background:#1F6FD1;color:#fff;align-self:flex-start">{{panelButton}}</button>
+        <div role="group" aria-label="Shown in the panel" style="display:flex;flex-direction:column">
+          <sc-for list="{{choices}}" as="c" hint-placeholder-count="8"><button class="chk" role="checkbox" aria-checked="{{c.on}}" onClick="{{c.toggle}}"><span style="{{c.box}}">{{c.mark}}</span>{{c.label}}</button></sc-for>
+        </div>
+      </section>
+      <section style="border-radius:16px;background:#141a2c;border:1px solid rgba(255,255,255,.08);padding:16px;display:flex;flex-direction:column;gap:10px">
+        <strong style="font-size:15px">Reached from everywhere</strong>
+        <div style="display:flex;align-items:center;gap:12px"><span style="flex:1;font-size:13px">Show in the top bar</span><button class="sw" role="switch" aria-checked="{{topStr}}" aria-label="Show accessibility in the top bar" onClick="{{toggleTop}}" style="{{topSw}}"><span style="{{topKnob}}"></span></button></div>
+        <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:12.5px;line-height:17px;color:#c9d0e2">
+          <li>Settings › Accessibility, and search from the launcher</li>
+          <li>Super U, the shortcut panel</li>
+          <li>The login and lock screens, before anyone signs in</li>
+          <li>The installer’s first screen, before the language is chosen</li>
+          <li>Shift five times for sticky keys, Super Alt S for the screen reader, Super Alt 8 for zoom</li>
+        </ul>
+      </section>
+      <section style="border-radius:16px;background:#141a2c;border:1px solid rgba(255,255,255,.08);padding:16px;display:flex;flex-direction:column;gap:6px">
+        <strong style="font-size:15px">{{openTitle}}</strong>
+        <span style="font-size:12.5px;line-height:18px;color:#c9d0e2">{{openText}}</span>
+      </section>
+    </aside>
+  </div>
+  <div role="status" class="mono" style="color:#a4acc0;height:14px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>Grouped by need</strong><span>Vision, Hearing, Physical and motor, Speech, General: people look for what they need help with, not for the name of a feature.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>Search speaks plainly</strong><span>“Blind” finds the screen reader, “shaky” the keyboard filters and dwell click, “colour” the filters: every row carries the words people use.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Two columns when there is room</strong><span>From 720 px of content all 19 rows fit without scrolling; below that, one column, in this order.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>One set of settings</strong><span>The panel, the top bar menu, the login screen and this page change the same values, so a switch is never on in one and off in another.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>Before anyone signs in</strong><span>The login screen and the installer offer the same panel: someone who needs a screen reader can install the system on their own.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>Later is said plainly</strong><span>Live captions, voice control, switch access and type to speak are designed now and marked After 1.0, not hidden.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+// Glyphs on the 16 grid of the Settings sidebar.
+const G = {
+  reader: 'M3 6h2l3-3v10l-3-3H3zM11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.6a6 6 0 0 1 0 8.8',
+  zoom: 'M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM10.3 10.3l3.2 3.2M5 7h4M7 5v4',
+  display: 'M2 3h12v8H2zM6 14h4M8 11v3',
+  filters: 'M6 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM10 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM8 2.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  pointer: 'M4 2l8 6-3.6.4 2 3.6-1.6.9-2-3.6L4 12z',
+  read: 'M2 4h7M2 7h7M2 10h4M11 6v6M11 6a2 2 0 0 1 2 2',
+  alerts: 'M8 2.5v1M3.5 4.5l.8.8M12.5 4.5l-.8.8M4.5 10V8a3.5 3.5 0 0 1 7 0v2l1 1.5h-9zM6.8 13.5a1.3 1.3 0 0 0 2.4 0',
+  audio: 'M3 6h2l3-3v10l-3-3H3zM11 6l3 4M14 6l-3 4',
+  captions: 'M2 4h12v8H2zM4.5 7h3M4.5 9.5h7M9.5 7h2',
+  keyboard: 'M1.5 4.5h13v7h-13zM4 7h1M7 7h1M10 7h1M5 9.5h6',
+  click: 'M8 2a4 4 0 0 1 4 4v4a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4zM8 2v4M4 6h8',
+  osk: 'M2 7h12v6H2zM4 9h1M7 9h2M11 9h1M5 11h6M6 4h4M8 2v2',
+  remap: 'M3 5h8l-2-2M13 11H5l2 2',
+  voice: 'M6 2.5a2 2 0 0 1 4 0v5a2 2 0 0 1-4 0zM3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2',
+  switch: 'M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h4v4H9z',
+  speak: 'M2 3h12v7H7l-3 3v-3H2zM5 6.5h6',
+  shortcut: 'M2 4h12v8H2zM5 8h6M8 6v4',
+  topbar: 'M2 3h12v3H2zM2 9h12M2 12h8',
+  login: 'M8 7a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM3 14a5 5 0 0 1 10 0'
+};
+// Every row: its group, the words people search with, the colour of its tile, and where it is designed.
+const ROWS = [
+  { id: 'reader', g: 'Vision', label: 'Screen reader', icon: 'reader', tint: '#3A4256', kw: 'blind voice orca speak spoken narrator braille low vision', where: 'Board 48: Orca, its voice, and what it says as the focus moves.' },
+  { id: 'zoom', g: 'Vision', label: 'Zoom', icon: 'zoom', tint: '#3A4256', kw: 'magnifier magnify bigger enlarge lens low vision', where: 'Board 48: full screen, lens or docked, following the pointer, the text cursor or the focus.' },
+  { id: 'display', g: 'Vision', label: 'Display & text', icon: 'display', tint: '#1F6FD1', kw: 'contrast invert dark transparency glass motion animation vestibular dizzy text size font bigger', where: 'Board 47: contrast, invert, transparency, motion and text size, with a preview that follows.' },
+  { id: 'filters', g: 'Vision', label: 'Colour filters', icon: 'filters', tint: '#9A6BF0', kw: 'colour color blind daltonism protanopia deuteranopia tritanopia greyscale grayscale tint', where: 'Board 47: greyscale, red–green, green–red, blue–yellow and tint, with what each eye sees.' },
+  { id: 'pointer', g: 'Vision', label: 'Pointer', icon: 'pointer', tint: '#5D6680', kw: 'cursor mouse size bigger shake find locate outline colour', where: 'Board 47: size, outline and fill, and shake to find it.' },
+  { id: 'read', g: 'Vision', label: 'Read aloud', icon: 'read', tint: '#3F80CC', kw: 'speak selection text to speech tts dyslexia read', where: 'Board 48: speaks the selected text with the screen reader’s voices, without the screen reader.' },
+  { id: 'alerts', g: 'Hearing', label: 'Visual alerts', icon: 'alerts', tint: '#B97A10', kw: 'deaf hard of hearing flash beep bell sound alert', where: 'Board 49: the window or the whole screen flashes when the alert sound plays.' },
+  { id: 'audio', g: 'Hearing', label: 'Audio', icon: 'audio', tint: '#C23F8A', kw: 'mono balance one ear deaf hearing left right', where: 'Board 49: mono audio and the left–right balance.' },
+  { id: 'captions', g: 'Hearing', label: 'Live captions', icon: 'captions', tint: '#4B8531', later: true, kw: 'subtitles captions transcript deaf hard of hearing', where: 'Board 49: captions of any sound, made on this computer. After 1.0.' },
+  { id: 'keyboard', g: 'Physical and motor', label: 'Keyboard', icon: 'keyboard', tint: '#5D6680', kw: 'sticky slow bounce mouse keys typing tremor shaky one hand modifier', where: 'Board 49: sticky, slow and bounce keys, and mouse keys.' },
+  { id: 'click', g: 'Physical and motor', label: 'Pointer & clicking', icon: 'click', tint: '#5D6680', kw: 'dwell hover click double-click shaky tremor mouse', where: 'Board 49: dwell click, and how slowly a double-click may come.' },
+  { id: 'osk', g: 'Physical and motor', label: 'On-screen keyboard', icon: 'osk', tint: '#3F80CC', kw: 'osk touch tablet typing keyboard on screen', where: 'Board 31: the on-screen keyboard.' },
+  { id: 'remap', g: 'Physical and motor', label: 'Key remapping', icon: 'remap', tint: '#3A4256', kw: 'remap keys karabiner swap caps lock', where: 'Board 34: key remapping.' },
+  { id: 'voice', g: 'Physical and motor', label: 'Voice control', icon: 'voice', tint: '#0050A0', later: true, kw: 'voice commands dictation speak hands free', where: 'Board 49: commands spoken to the system, recognised on this computer. After 1.0.' },
+  { id: 'switch', g: 'Physical and motor', label: 'Switch access', icon: 'switch', tint: '#0050A0', later: true, kw: 'switch scanning one button paralysis', where: 'Board 49: the screen scanned and chosen with one or two switches. After 1.0.' },
+  { id: 'speak', g: 'Speech', label: 'Type to speak', icon: 'speak', tint: '#4B8531', later: true, kw: 'mute speech aac speak for me calls', where: 'Board 49: what you type, spoken aloud in a call or in the room. After 1.0.' },
+  { id: 'shortcut', g: 'General', label: 'Accessibility shortcut', icon: 'shortcut', tint: '#1F6FD1', kw: 'shortcut hotkey super u quick panel', where: 'This board: Super U and what its panel shows.' },
+  { id: 'topbar', g: 'General', label: 'Show in the top bar', icon: 'topbar', tint: '#1F6FD1', kw: 'top bar menu icon quick', where: 'This board: the same panel from the top bar.' },
+  { id: 'login', g: 'General', label: 'At login and install', icon: 'login', tint: '#1F6FD1', kw: 'login lock installer setup before sign in', where: 'Board 50: the login screen and the installer’s first screen.' }
+];
+const GROUPS = [['Vision', 'Hearing'], ['Physical and motor', 'Speech', 'General']];
+// The switches the shortcut panel can hold.
+const QUICK = [
+  ['reader', 'Screen reader'], ['zoom', 'Zoom'], ['invert', 'Invert colours'], ['filters', 'Colour filters'],
+  ['contrast', 'Increase contrast'], ['motion', 'Reduce motion'], ['sticky', 'Sticky keys'], ['osk', 'On-screen keyboard']
+];
+const QICON = { reader: G.reader, zoom: G.zoom, invert: 'M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zM8 2v12', filters: G.filters, contrast: 'M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zM8 2a6 6 0 0 1 0 12z', motion: 'M2 8h3l2-4 2 8 2-4h3', sticky: G.keyboard, osk: G.osk };
+const SECTIONS = ['Wi-Fi & network', 'Bluetooth', 'Displays', 'Sound', 'Keyboard & pointer', 'Appearance', 'Windows & desktop', 'Notifications', 'Accessibility', 'Date & time', 'Language & region', 'Users', 'Privacy', 'Updates', 'About'];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { q: '', open: 'display', panel: false, top: true, on: { reader: false, zoom: false, invert: false, filters: false, contrast: false, motion: false, sticky: false, osk: false }, inPanel: { reader: true, zoom: true, invert: true, filters: true, contrast: false, motion: false, sticky: true, osk: false }, status: 'Display & text is open' };
+  }
+  // Moves the keyboard focus once the next render is on screen; the tests read lastFocus.
+  focusLater(id) { this.lastFocus = id; if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById(id); if (el) el.focus(); }, 30); }
+  // What each row says on its right, from the shared values.
+  stateOf(r, st) {
+    if (r.later) return 'After 1.0';
+    const on = st.on;
+    const m = { reader: on.reader ? 'On' : 'Off', zoom: on.zoom ? 'On' : 'Off', filters: on.filters ? 'On' : 'Off', display: [on.contrast && 'Contrast', on.invert && 'Inverted', on.motion && 'Less motion'].filter(Boolean).join(', ') || 'Default', pointer: 'Normal', read: 'Off', alerts: 'Off', audio: 'Stereo', keyboard: on.sticky ? 'Sticky keys' : 'Off', click: 'Off', osk: on.osk ? 'Always' : 'Touch only', remap: 'None', shortcut: 'Super U', topbar: st.top ? 'On' : 'Off', login: 'On' };
+    return m[r.id] || '';
+  }
+  renderVals() {
+    const st = this.state;
+    const q = st.q.trim().toLowerCase();
+    const hit = (r) => !q || q.split(/\s+/).every((w) => (r.label + ' ' + r.kw + ' ' + r.g).toLowerCase().includes(w));
+    const row = (r) => {
+      const cur = st.open === r.id;
+      return {
+        label: r.label, icon: G[r.icon], state: this.stateOf(r, st), current: cur ? 'true' : 'false',
+        tile: 'width:28px;height:28px;flex:none;border-radius:7px;display:flex;align-items:center;justify-content:center;background:' + r.tint,
+        stateStyle: 'font-size:12.5px;color:' + (r.later ? '#F5B83D' : '#a4acc0') + ';white-space:nowrap',
+        style: (cur ? 'background:rgba(31,111,209,.28);' : '') + 'border-top:1px solid rgba(255,255,255,.06)',
+        open: () => this.setState({ open: r.id, status: r.label + ' opened' })
+      };
+    };
+    const shown = ROWS.filter(hit);
+    const open = ROWS.find((r) => r.id === st.open);
+    const quickIds = QUICK.filter(([id]) => st.inPanel[id]);
+    return {
+      q: st.q, setQ: (e) => this.setState({ q: e.target.value }),
+      none: shown.length === 0,
+      sections: SECTIONS.map((n) => ({ name: n, style: 'height:26px;display:flex;align-items:center;padding:0 8px;border-radius:7px;font-size:12.5px;' + (n === 'Accessibility' ? 'background:#1F6FD1;color:#fff' : 'color:#c9d0e2') })),
+      columns: GROUPS.map((names) => ({ groups: names.map((n) => ({ name: n, rows: shown.filter((r) => r.g === n).map(row) })).filter((g) => g.rows.length) })),
+      openTitle: open ? open.label : '',
+      openText: open ? open.where : '',
+      panelShown: st.panel, panelStr: st.panel ? 'true' : 'false', panelButton: st.panel ? 'Close the panel' : 'Press Super U',
+      // The panel takes the focus when it opens, on its first switch, and gives it back to what opened it.
+      togglePanel: () => { this.setState({ panel: !st.panel, opener: 'a11y-panel-btn', status: st.panel ? 'Panel closed' : 'Super U: the shortcut panel' }); this.focusLater(st.panel ? 'a11y-panel-btn' : 'a11y-q-' + quickIds[0][0]); },
+      openPanel: () => { this.setState({ panel: true, opener: 'a11y-top-btn', status: 'The top bar opens the same panel' }); this.focusLater('a11y-q-' + quickIds[0][0]); },
+      closePanel: () => { this.setState({ panel: false, open: 'shortcut', status: 'Accessibility Settings' }); this.focusLater(st.opener || 'a11y-panel-btn'); },
+      panelKey: (e) => { if (e.key === 'Escape') { this.setState({ panel: false, status: 'Panel closed' }); this.focusLater(st.opener || 'a11y-panel-btn'); } },
+      quick: quickIds.map(([id, label]) => ({ label, id: 'a11y-q-' + id, icon: QICON[id], on: st.on[id] ? 'true' : 'false',
+        style: st.on[id] ? 'background:#1F6FD1;color:#fff' : 'background:rgba(255,255,255,.10);color:#eef1f8',
+        toggle: () => this.setState({ on: Object.assign({}, st.on, { [id]: !st.on[id] }), status: label + (st.on[id] ? ' off' : ' on') + ', here and in Settings' }) })),
+      choices: QUICK.map(([id, label]) => ({ label, on: st.inPanel[id] ? 'true' : 'false', mark: st.inPanel[id] ? '✓' : '',
+        box: 'width:18px;height:18px;box-sizing:border-box;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff;' + (st.inPanel[id] ? 'background:#1F6FD1' : 'border:1.5px solid rgba(255,255,255,.36)'),
+        toggle: () => {
+          const count = QUICK.filter(([x]) => st.inPanel[x]).length;
+          if (st.inPanel[id] && count === 1) return this.setState({ status: 'The panel keeps at least one switch' });
+          this.setState({ inPanel: Object.assign({}, st.inPanel, { [id]: !st.inPanel[id] }), status: label + (st.inPanel[id] ? ' taken out of' : ' added to') + ' the panel' });
+        } })),
+      topIcon: st.top, topStr: st.top ? 'true' : 'false',
+      topSw: 'background:' + (st.top ? '#1F6FD1' : 'rgba(255,255,255,.36)') + ';justify-content:' + (st.top ? 'flex-end' : 'flex-start'),
+      topKnob: '',
+      toggleTop: () => this.setState({ top: !st.top, status: 'Accessibility ' + (st.top ? 'taken out of' : 'shown in') + ' the top bar' }),
+      status: st.status
+    };
+  }
+}
+</script>
+</body>
+</html>

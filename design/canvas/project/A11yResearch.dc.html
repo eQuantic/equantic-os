@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accessibility · variants and research</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:20px 22px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card strong{font-size:14px}.card .src{font-size:11.5px;color:#a4acc0}.card .says{font-size:12.5px;line-height:18px;color:#c9d0e2}.card .so{font-size:12.5px;line-height:18px;color:#66A9EA}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:7px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.v{position:relative;height:250px;border-radius:14px;overflow:hidden;background:linear-gradient(140deg,#0b1f45 0%,#2c1f5c 60%,#5c2a3a 100%)}
+.cap{font-size:12.5px;line-height:17px;color:#c9d0e2}
+.glass{background:rgba(28,34,54,.9);border:1px solid rgba(255,255,255,.18);box-shadow:0 18px 40px rgba(0,0,0,.5)}
+</style>
+</helmet>
+<div style="width:1440px;height:2280px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Accessibility · variants and research</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Before anyone signs in, while typing, and on purpose by accident; then what upstream offers, how Fedora, GNOME, KDE, COSMIC and niri built it, and decisions D64 to D69.</p>
+  </div>
+
+  <section aria-label="Variants" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="v" role="img" aria-label="The login screen with its accessibility menu open">
+        <div style="position:absolute;left:50%;top:44px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px"><span style="width:52px;height:52px;border-radius:50%;background:#3F80CC;display:flex;align-items:center;justify-content:center;font-weight:700">AL</span><span style="font-size:13px;font-weight:600">Ana Lima</span><span style="width:150px;height:28px;border-radius:8px;background:rgba(255,255,255,.14)"></span></div>
+        <div class="glass" style="position:absolute;right:12px;bottom:46px;width:150px;padding:8px;border-radius:14px;display:flex;flex-direction:column;gap:4px;font-size:11px"><span style="padding:4px 6px;border-radius:6px;background:#1F6FD1">Screen reader</span><span style="padding:4px 6px">Zoom</span><span style="padding:4px 6px">On-screen keyboard</span><span style="padding:4px 6px">Larger text</span></div>
+        <span style="position:absolute;right:12px;bottom:12px;width:28px;height:28px;border-radius:8px;background:#1F6FD1;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2v.1M3 5.5h10M8 5.5v4M8 9.5l-2.5 4M8 9.5l2.5 4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+      </div>
+      <strong style="font-size:13px">At login</strong><span class="cap">The accessibility button sits on the login and lock screens, with the same panel as Super U, as GNOME 49 put it on its login screen.</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="v" role="img" aria-label="The installer's first screen, speaking">
+        <div style="position:absolute;left:20px;right:20px;top:24px;bottom:24px;border-radius:14px;background:#141A2C;border:1px solid rgba(255,255,255,.14);padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px">
+          <strong style="font-size:15px">Welcome to eQuanticOS</strong><span style="font-size:11.5px;color:#c9d0e2">Choose how you will use it</span>
+          <span style="height:30px;border-radius:8px;background:rgba(255,255,255,.08)"></span><span style="height:30px;border-radius:8px;background:rgba(255,255,255,.08)"></span>
+          <span style="margin-top:auto;padding:6px 8px;border-radius:8px;background:rgba(31,111,209,.25);font-size:11px;line-height:15px">Speaking: “Welcome to eQuanticOS. Press Super Alt S to stop speaking.”</span>
+        </div>
+      </div>
+      <strong style="font-size:13px">In the installer</strong><span class="cap">The first screen offers the panel and speaks when Super Alt S is pressed, so someone blind can install alone; Debian’s installer starts its speech from the boot menu.</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="v" role="img" aria-label="The top bar showing sticky Ctrl locked and Shift set">
+        <div style="position:absolute;left:0;right:0;top:0;height:28px;display:flex;align-items:center;gap:8px;padding:0 10px;background:rgba(11,16,32,.75);font-size:11px">
+          <strong>Files</strong><span style="flex:1"></span>
+          <span style="padding:2px 6px;border-radius:5px;background:#0050A0;font-weight:600">Ctrl</span><span style="padding:2px 6px;border-radius:5px;border:1px solid #66A9EA">Shift</span>
+          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2v.1M3 5.5h10M8 5.5v4M8 9.5l-2.5 4M8 9.5l2.5 4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg><span class="mono" style="color:#eef1f8">10:12</span>
+        </div>
+        <div class="glass" style="position:absolute;right:10px;top:36px;width:170px;padding:10px;border-radius:14px;display:flex;flex-direction:column;gap:6px;font-size:11px"><strong style="font-size:12px">Sticky keys</strong><span>Ctrl locked · Shift for the next key</span><span style="color:#a4acc0">Press a locked key again to let it go</span></div>
+      </div>
+      <strong style="font-size:13px">While typing</strong><span class="cap">With sticky keys on, the top bar shows each modifier: outlined while set for the next key, filled while locked.</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="v" role="img" aria-label="A dialog asking whether to turn on sticky keys">
+        <div class="glass" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:250px;padding:14px 16px;border-radius:18px;display:flex;flex-direction:column;gap:8px">
+          <strong style="font-size:13px">Turn on sticky keys?</strong><span style="font-size:11.5px;line-height:16px;color:#c9d0e2">You pressed Shift five times. Sticky keys let you press shortcuts one key at a time.</span>
+          <div style="display:flex;gap:6px;justify-content:flex-end"><span style="padding:5px 9px;border-radius:7px;background:rgba(255,255,255,.12);font-size:11px;font-weight:600">Not now</span><span style="padding:5px 9px;border-radius:7px;background:#1F6FD1;font-size:11px;font-weight:600">Turn on</span></div>
+          <span style="font-size:10.5px;color:#a4acc0">☐ Don’t ask when I press Shift five times</span>
+        </div>
+      </div>
+      <strong style="font-size:13px">On purpose by accident</strong><span class="cap">Shift five times and Shift held eight seconds ask first, as Windows and KDE do, and can stop asking. Super Alt S and Super Alt 8 act at once: they are their own undo.</span>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="What each setting writes">
+    <h2 style="margin:0;font-size:17px;font-weight:600">What each setting writes, and who reads it</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:20%">Setting</th><th scope="col" style="width:38%">Done by</th><th scope="col">Apps learn it from</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" style="font-weight:500">Increase contrast</th><td>The shell’s own styles, and every app that follows</td><td>Settings portal, <span class="mono">org.freedesktop.appearance contrast</span> = 1 (stable since xdg-desktop-portal 1.20)</td></tr>
+        <tr><th scope="row" style="font-weight:500">Reduce motion</th><td>The shell turns zooms and slides into crossfades</td><td>Settings portal, <span class="mono">reduced-motion</span> = 1 (added in 1.21, stable in 1.22)</td></tr>
+        <tr><th scope="row" style="font-weight:500">Reduce transparency</th><td>The compositor drops the blur pass behind the shell’s glass</td><td>Nothing: apps keep their own backgrounds</td></tr>
+        <tr><th scope="row" style="font-weight:500">Text size</th><td>The toolkits, which reflow</td><td>The text scaling factor the toolkits read, through the portal for sandboxed apps</td></tr>
+        <tr><th scope="row" style="font-weight:500">Pointer size, colours, shake</th><td>The compositor draws the pointer for every client that names a shape (cursor-shape-v1)</td><td><span class="mono">cursor-size</span> and <span class="mono">XCURSOR_SIZE</span>, for clients that still draw their own</td></tr>
+        <tr><th scope="row" style="font-weight:500">Invert, colour filters</th><td>The compositor: one colour matrix as a pass over the final frame; smart invert skips surfaces whose content type is photo or video</td><td>Nothing: apps draw as always</td></tr>
+        <tr><th scope="row" style="font-weight:500">Zoom</th><td>The compositor scales the final frame</td><td>The focus and the text cursor come from the apps over the accessibility bus</td></tr>
+        <tr><th scope="row" style="font-weight:500">Screen reader</th><td>Orca, Speech Dispatcher and eSpeak NG, BRLTTY; the compositor gives Orca the keys first and the pointer’s position</td><td>Each app’s accessible tree on the AT-SPI bus; the shell’s own UI through AccessKit</td></tr>
+        <tr><th scope="row" style="font-weight:500">Sticky, slow, bounce, mouse keys; dwell click</th><td>The compositor’s input path, after remapping, before Orca’s keys and the shortcuts</td><td>Nothing: apps get ordinary key and button events</td></tr>
+        <tr><th scope="row" style="font-weight:500">Visual alerts, mono, balance</th><td>The compositor flashes on the alert; PipeWire mixes the channels</td><td>Nothing</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel" aria-label="Prior art">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Prior art</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:17%">Who</th><th scope="col" style="width:47%">What they provide or do</th><th scope="col">What eQuanticOS takes, or does differently</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" style="font-weight:600">Upstream · AT-SPI, Orca</th><td>The accessibility bus; <span class="mono">org.a11y.Status</span> turns the screen reader on. Since at-spi2-core 2.56 a compositor offers <span class="mono">org.freedesktop.a11y.KeyboardMonitor</span> so Orca gets keys first on Wayland; 2.60 adds <span class="mono">PointerLocator</span></td><td>The compositor implements both interfaces, and lets only the screen reader’s bus name grab keys, as Mutter and KWin check</td></tr>
+        <tr><th scope="row" style="font-weight:600">Upstream · speech, braille, portal</th><td>Speech Dispatcher (clients over a socket), eSpeak NG, BRLTTY; the Settings portal’s <span class="mono">contrast</span> and <span class="mono">reduced-motion</span>; cursor-shape-v1, which Smithay implements</td><td>All of it in every image, and every switch on board 47 writes these keys rather than one of our own</td></tr>
+        <tr><th scope="row" style="font-weight:600">Fedora</th><td>Workstation installs the desktop-accessibility group by default: at-spi2-core, Orca, Speech Dispatcher with eSpeak NG, BRLTTY</td><td>The same set, in the base image rather than a group, since an image is not assembled per machine</td></tr>
+        <tr><th scope="row" style="font-weight:600">Debian, Ubuntu</th><td>Debian’s installer speaks when <span class="mono">s</span> is typed at the boot menu and finds USB braille displays; Ubuntu ships Orca and BRLTTY enabled</td><td>Speech from the installer’s first screen, with a key that also works later</td></tr>
+        <tr><th scope="row" style="font-weight:600">GNOME</th><td>Seeing, Hearing, Typing, Pointing and Clicking, Zoom; keyboard filters in Mutter; the magnifier in the shell; an accessibility menu on the login screen since 49</td><td>Grouped by need as macOS groups it; colour filters beside the display settings, not inside Zoom</td></tr>
+        <tr><th scope="row" style="font-weight:600">KDE</th><td>KWin plugins for sticky and bounce keys (6.0), mouse keys (6.4), slow keys (6.6), dwell click (6.8), colour-blindness correction, zoom with caret tracking, shake cursor</td><td>The same split, compositor-side; the filter checked through the eye it is for</td></tr>
+        <tr><th scope="row" style="font-weight:600">COSMIC (on Smithay)</th><td>Keyboard monitor, zoom with a focal point, invert and greyscale or daltonize filters as a post-process shader, and its own protocol between settings and compositor</td><td>The closest twin: settings talk to the compositor over D-Bus, the filters are one pass</td></tr>
+        <tr><th scope="row" style="font-weight:600">niri (on Smithay)</th><td>Keyboard monitor and pointer locator; its own UI exposed through AccessKit; no zoom yet</td><td>AccessKit (MIT or Apache-2.0) for the shell’s top bar, dock, launcher and notifications</td></tr>
+        <tr><th scope="row" style="font-weight:600">macOS</th><td>Vision, Hearing, Physical and Motor, Speech, General; Voice Control, Switch Control and Live Speech built in</td><td>Its grouping, and the honesty to mark what comes later</td></tr>
+        <tr><th scope="row" style="font-weight:600">Windows 11</th><td>Vision, Hearing, Interaction; colour filters, live captions and voice access built in</td><td>Live captions as a local model, after 1.0; LiveCaptions on Linux shows it runs on a CPU</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div style="display:flex;gap:24px">
+    <section class="panel" aria-label="Measurements" style="flex:1">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Measurements</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:40%">Setting</th><th scope="col">Range · default</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" style="font-weight:500">Text size</th><td>100–200 %, steps of 10 · 100 %</td></tr>
+          <tr><th scope="row" style="font-weight:500">Pointer</th><td>24, 32, 48, 64, 96 px · 24; shaking × 3</td></tr>
+          <tr><th scope="row" style="font-weight:500">Zoom</th><td>1–8×, steps of 0.5 · 3× when turned on; lens 192 px</td></tr>
+          <tr><th scope="row" style="font-weight:500">Screen reader speed</th><td>100–450 words a minute · 200</td></tr>
+          <tr><th scope="row" style="font-weight:500">Slow keys</th><td>100–1500 ms · 500</td></tr>
+          <tr><th scope="row" style="font-weight:500">Bounce keys</th><td>100–1000 ms · 300</td></tr>
+          <tr><th scope="row" style="font-weight:500">Dwell click</th><td>0.5–3 s · 1.2 s</td></tr>
+          <tr><th scope="row" style="font-weight:500">Visual alert</th><td>450 ms flash, the window or the screen</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section aria-label="Theory" style="flex:1.4;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+      <div class="card"><strong>One in six</strong><span class="src">WHO, Disability fact sheet, 2023</span><span class="says">An estimated 1.3 billion people, 16 % of the world, live with significant disability.</span><span class="so">So accessibility is in the base image and the installer, never an extra.</span></div>
+      <div class="card"><strong>Red and green</strong><span class="src">Colour vision deficiency, common estimates</span><span class="says">About 1 man in 12 and 1 woman in 200 tell red from green less well than most.</span><span class="so">So no state is colour alone, and the filters are checked through the eye they are for.</span></div>
+      <div class="card"><strong>Motion can make people ill</strong><span class="src">WCAG 2.2, 2.3.3 Animation from Interactions</span><span class="says">Movement that follows an action can cause dizziness and nausea for people with vestibular disorders.</span><span class="so">So reduced motion keeps the change and drops the movement, and tells the apps.</span></div>
+      <div class="card"><strong>Solve for one, extend to many</strong><span class="src">Microsoft, Inclusive Design, 2016</span><span class="says">A need can be permanent, temporary or situational: one arm, an arm in a cast, a baby in one arm.</span><span class="so">So sticky keys and zoom are written for everyone who has one hand free or a small screen.</span></div>
+    </section>
+  </div>
+
+  <section class="panel" aria-label="Decisions">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Decisions · continue the log on board 05</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:6%">#</th><th scope="col" style="width:54%">Decision</th><th scope="col" style="width:26%">Because</th><th scope="col" style="width:14%">Status</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">D64</th><td>Accessibility grouped by need (Vision, Hearing, Physical and motor, Speech, General), searched with everyday words, and reached from Settings, Super U, the top bar, the login screen and the installer’s first screen, all changing one set of values</td><td>People look for what they need help with</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D65</th><td>Every setting writes what apps already read: the Settings portal’s contrast and reduced-motion, the toolkits’ text scaling and cursor size; the compositor draws the pointer through cursor-shape-v1. No eQuanticOS-only interface</td><td>Apps follow without a line of our code</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D66</th><td>The screen reader is Orca on AT-SPI, with Speech Dispatcher, eSpeak NG and BRLTTY in every image; the compositor implements the KeyboardMonitor and PointerLocator interfaces, and the shell’s own UI is exposed through AccessKit</td><td>One screen reader on Linux; the shell is drawn by the compositor</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D67</th><td>Zoom, invert and colour filters are the compositor’s: one colour matrix as a pass over the final frame, smart invert skipping photo and video surfaces, each filter checked by simulating the eye it is for</td><td>Every app at once, at no cost to apps</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D68</th><td>Bounce, slow and sticky keys, mouse keys and dwell click sit in the compositor’s input path, after remapping and before Orca’s keys; their times are set by people; Shift five times asks first</td><td>Tremor and spasm vary; accidents happen</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D69</th><td>Live captions, voice control, switch access and type to speak are designed now and ship after 1.0, recognised on the computer only</td><td>Said plainly, kept private</td><td style="color:#F5B83D">Proposed</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2280}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

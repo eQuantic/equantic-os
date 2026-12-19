@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accessibility · vision</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.sw{width:40px;height:24px;border-radius:12px;border:0;padding:3px;cursor:pointer;display:flex;flex:none;box-sizing:border-box}
+.sw span{width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.opt{height:26px;padding:0 11px;border:0;border-radius:13px;font:500 12px Inter,system-ui,sans-serif;cursor:pointer}
+.sel{height:30px;border-radius:8px;padding:0 8px;font:400 13px Inter,system-ui,sans-serif;background:#0b1020;color:#eef1f8;border:1px solid rgba(255,255,255,.36);max-width:230px}
+.swt{width:22px;height:22px;border-radius:50%;cursor:pointer;padding:0;box-sizing:border-box}
+.pill{height:30px;padding:0 14px;border:0;border-radius:8px;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.rng{width:170px;accent-color:#1F6FD1}
+.sw:focus-visible,.opt:focus-visible,.sel:focus-visible,.swt:focus-visible,.pill:focus-visible,.rng:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
+@keyframes a11yZoomIn{from{opacity:0;transform:translate(-50%,-50%) scale(.82) translateY(26px)}to{opacity:1;transform:translate(-50%,-50%)}}
+@keyframes a11yFade{from{opacity:0}to{opacity:1}}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1460px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Accessibility · vision</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Every setting on the left restyles the preview on the right as the compositor and the apps would. Pick whose eyes see the preview to check a colour filter.</p>
+  </div>
+
+  <div style="display:flex;gap:20px;align-items:flex-start">
+    <section aria-label="Display and text settings" style="width:600px;flex:none;display:flex;flex-direction:column;gap:12px">
+      <span class="mono">Settings › Accessibility › Display &amp; text</span>
+      <sc-for list="{{cards}}" as="c" hint-placeholder-count="4">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <h2 style="margin:0 0 0 4px;font-size:13px;font-weight:600;color:#c9d0e2">{{c.name}}</h2>
+          <div style="border-radius:12px;background:#1B2234;border:1px solid rgba(255,255,255,.08);overflow:hidden">
+            <sc-for list="{{c.rows}}" as="r" hint-placeholder-count="5">
+              <div style="{{r.rowStyle}}">
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:13.5px">{{r.label}}</span><sc-if value="{{r.hasHint}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;line-height:16px;color:#a4acc0">{{r.hint}}</span></sc-if></div>
+                <sc-if value="{{r.isToggle}}" hint-placeholder-val="{{ false }}"><button class="sw" role="switch" aria-checked="{{r.checked}}" aria-label="{{r.label}}" onClick="{{r.toggle}}" style="{{r.swStyle}}"><span></span></button></sc-if>
+                <sc-if value="{{r.isSeg}}" hint-placeholder-val="{{ false }}"><div role="radiogroup" aria-label="{{r.label}}" onKeyDown="{{r.segKey}}" style="display:flex;gap:2px;padding:2px;border-radius:15px;background:rgba(255,255,255,.08)"><sc-for list="{{r.opts}}" as="o" hint-placeholder-count="3"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.l}}</button></sc-for></div></sc-if>
+                <sc-if value="{{r.isSlider}}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:10px"><input class="rng" type="range" aria-label="{{r.label}}" aria-valuetext="{{r.valText}}" min="{{r.min}}" max="{{r.max}}" step="{{r.step}}" value="{{r.value}}" onChange="{{r.change}}"><span class="mono" style="width:44px;text-align:right;color:#c9d0e2">{{r.valText}}</span></div></sc-if>
+                <sc-if value="{{r.isSelect}}" hint-placeholder-val="{{ false }}"><select class="sel" aria-label="{{r.label}}" value="{{r.value}}" onChange="{{r.change}}"><sc-for list="{{r.opts}}" as="o" hint-placeholder-count="5"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></sc-if>
+                <sc-if value="{{r.isSwatch}}" hint-placeholder-val="{{ false }}"><div role="radiogroup" aria-label="{{r.label}}" onKeyDown="{{r.segKey}}" style="display:flex;gap:8px"><sc-for list="{{r.opts}}" as="o" hint-placeholder-count="4"><button class="swt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" aria-label="{{o.l}}" onClick="{{o.pick}}" style="{{o.style}}"></button></sc-for></div></sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </section>
+
+    <section aria-label="Preview" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span class="mono" style="color:#c9d0e2">Seen by</span>
+        <div role="radiogroup" aria-label="Seen by" onKeyDown="{{eyeKey}}" style="display:flex;gap:2px;padding:2px;border-radius:15px;background:rgba(255,255,255,.08)"><sc-for list="{{eyes}}" as="o" hint-placeholder-count="4"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.l}}</button></sc-for></div>
+        <span style="flex:1"></span>
+        <button class="pill" onClick="{{openDialog}}" style="background:rgba(255,255,255,.12);color:#eef1f8">Open a dialog</button>
+        <button class="pill" onClick="{{shake}}" style="background:rgba(255,255,255,.12);color:#eef1f8">Shake the pointer</button>
+      </div>
+      <svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="a11y-cf" x="0" y="0" width="100%" height="100%"><feColorMatrix type="matrix" values="{{cfValues}}"></feColorMatrix></filter><filter id="a11y-eye" x="0" y="0" width="100%" height="100%"><feColorMatrix type="matrix" values="{{eyeValues}}"></feColorMatrix></filter></svg>
+      <div role="img" aria-label="{{previewLabel}}" style="position:relative;height:620px;border-radius:16px;overflow:hidden">
+        <div style="{{screenStyle}}">
+          <div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(140deg,#0b1f45 0%,#2c1f5c 55%,#5c2a3a 100%)"></div>
+          <div aria-hidden="true" style="position:absolute;left:-60px;top:80px;width:360px;height:320px;border-radius:50%;background:#1F6FD1;filter:blur(80px);opacity:.5"></div>
+          <div style="{{winStyle}}">
+            <div style="height:40px;flex:none;display:flex;align-items:center;gap:8px;padding:0 14px"><span style="width:12px;height:12px;border-radius:4px;background:#FF5A52"></span><span style="width:12px;height:12px;border-radius:4px;background:#F5B83D"></span><span style="width:12px;height:12px;border-radius:4px;background:#2FBF5B"></span><strong style="{{titleText}}">Trip photos</strong></div>
+            <div style="flex:1;min-height:0;display:flex;gap:8px;padding:0 8px 8px">
+              <aside style="{{sideStyle}}"><span style="{{sideHead}}">Places</span><sc-for list="{{places}}" as="p" hint-placeholder-count="4"><span style="{{p.style}}">{{p.name}}</span></sc-for></aside>
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;padding:6px 8px">
+                <div style="display:flex;gap:12px">
+                  <div style="{{photoStyle}}"><div style="position:absolute;inset:0;background:linear-gradient(180deg,#ffb36b 0%,#ff7a59 38%,#5e3b7a 70%,#1d2a52 100%)"></div><div style="position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(180deg,#2b4f3a,#14281f)"></div><div style="position:absolute;left:62%;top:22%;width:34px;height:34px;border-radius:50%;background:#ffe8b0"></div></div>
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
+                    <strong style="{{h2Text}}">Lisbon, at sunset</strong>
+                    <span style="{{bodyText}}">The tram climbs the hill as the light turns orange. 42 photos, taken on 12 December.</span>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{chips}}" as="k" hint-placeholder-count="3"><span style="{{k.style}}"><span style="{{k.dot}}">{{k.mark}}</span>{{k.text}}</span></sc-for></div>
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:4px"><span style="{{smallText}}">Storage this week</span><div style="display:flex;align-items:flex-end;gap:6px;height:70px"><sc-for list="{{bars}}" as="b" hint-placeholder-count="7"><span style="{{b.style}}"></span></sc-for></div><span style="{{smallText}}">Green: added · Red: removed</span></div>
+                <div style="position:relative;flex:1;min-height:0;display:flex;gap:6px">
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;overflow:hidden"><sc-for list="{{files}}" as="f" hint-placeholder-count="5"><span style="{{f.style}}">{{f.name}}</span></sc-for></div>
+                  <sc-if value="{{scrollShown}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{scrollTrack}}"><span style="{{scrollThumb}}"></span></span></sc-if>
+                </div>
+                <div style="display:flex;gap:8px;justify-content:flex-end"><span style="{{secBtn}}">Share…</span><span style="{{priBtn}}">Open in Images</span></div>
+              </div>
+            </div>
+          </div>
+          <sc-if value="{{dialogShown}}" hint-placeholder-val="{{ false }}"><div style="{{dialogStyle}}"><strong style="{{h2Text}}">Export 42 photos?</strong><span style="{{bodyText}}">They will be saved to Pictures.</span><div style="display:flex;gap:8px;justify-content:flex-end"><span style="{{secBtn}}">Cancel</span><span style="{{priBtn}}">Export</span></div></div></sc-if>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="{{cursorPx}}" height="{{cursorPx}}" style="{{cursorStyle}}"><path d="M5 3l13.5 11-6.3.4 3.8 6.6-2.7 1.5-3.8-6.7L5 20z" fill="{{cursorFill}}" stroke="{{cursorEdge}}" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px">
+        <div style="flex:1;border-radius:12px;background:#141a2c;border:1px solid rgba(255,255,255,.08);padding:10px 12px;display:flex;flex-direction:column;gap:4px">
+          <span style="font-size:12px;font-weight:600">What apps are told</span>
+          <sc-for list="{{told}}" as="t" hint-placeholder-count="4"><span class="mono" style="{{t.style}}">{{t.text}}</span></sc-for>
+        </div>
+        <div style="flex:1;border-radius:12px;background:#141a2c;border:1px solid rgba(255,255,255,.08);padding:10px 12px;display:flex;flex-direction:column;gap:4px">
+          <span style="font-size:12px;font-weight:600">What the compositor does</span>
+          <sc-for list="{{drawn}}" as="t" hint-placeholder-count="4"><span class="mono" style="color:#c9d0e2">{{t}}</span></sc-for>
+        </div>
+      </div>
+      <sc-if value="{{warn}}" hint-placeholder-val="{{ false }}"><div role="alert" style="padding:8px 12px;border-radius:10px;background:rgba(245,184,61,.12);border:1px solid rgba(245,184,61,.45);font-size:12.5px">{{warnText}}</div></sc-if>
+    </section>
+  </div>
+  <div role="status" class="mono" style="color:#a4acc0;height:14px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>Apps are told, not guessed</strong><span>Contrast and reduced motion go out through the Settings portal, text size and pointer size through the toolkit keys apps already read, so GTK, Qt, Firefox and Chromium follow without a line of eQuanticOS code.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>The compositor does the rest</strong><span>Invert and colour filters are one colour matrix on the final frame; smart invert leaves alone the surfaces whose content type says photo or video.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>A filter is checked with the eye it is for</strong><span>“Seen by” runs the preview through the deficiency it simulates, so red–green correction is judged by how far apart red and green land, not by how it looks to a typical eye.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Motion that stays still</strong><span>Reduce motion turns zooms and slides into crossfades of the same length: the state change is kept, the movement goes.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>Never colour alone</strong><span>Differentiate without colour adds a shape to every state and a pattern to the chart, as WCAG 1.4.1 asks of every board.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>A pointer that can be found</strong><span>Sizes from 24 to 96 px, outline and fill chosen apart and kept apart, and a shake that grows it for as long as it moves.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1460}}'>
+// Colour vision: simulation matrices for full dichromacy (Machado, Oliveira and Fernandes, 2009, severity 1.0), in linear RGB,
+// and the shift that moves what an eye cannot tell apart into channels it can (the daltonize idea).
+const SIM = {
+  protan: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+  deutan: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.011820, 0.042940, 0.968881]],
+  tritan: [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.303900]]
+};
+const SHIFT = { protan: [[0, 0, 0], [0.7, 1, 0], [0.7, 0, 1]], deutan: [[0, 0, 0], [0.7, 1, 0], [0.7, 0, 1]], tritan: [[1, 0, 0.7], [0, 1, 0.7], [0, 0, 0]] };
+const I3 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+const mul = (a, b) => a.map((r) => [0, 1, 2].map((j) => r[0] * b[0][j] + r[1] * b[1][j] + r[2] * b[2][j]));
+const lin = (a, b, t) => a.map((r, i) => r.map((v, j) => v + (b[i][j] - v) * t));
+const sub = (a, b) => a.map((r, i) => r.map((v, j) => v - b[i][j]));
+const add = (a, b) => a.map((r, i) => r.map((v, j) => v + b[i][j]));
+const apply = (m, c) => m.map((r) => r[0] * c[0] + r[1] * c[1] + r[2] * c[2]);
+// The system's colour filter, as a 3 × 3 matrix: t = intensity from 0 to 1.
+const filterMatrix = (type, t, hue) => {
+  if (type === 'grey') return lin(I3, [[0.2126, 0.7152, 0.0722], [0.2126, 0.7152, 0.0722], [0.2126, 0.7152, 0.0722]], t);
+  if (type === 'tint') { const h = hue / 360 * Math.PI * 2; const c = [0.75 + 0.25 * Math.cos(h), 0.75 + 0.25 * Math.cos(h - 2.094), 0.75 + 0.25 * Math.cos(h + 2.094)]; return lin(I3, [[c[0], 0, 0], [0, c[1], 0], [0, 0, c[2]]], t); }
+  return add(I3, mul(SHIFT[type], sub(I3, SIM[type])).map((r) => r.map((v) => v * t)));
+};
+const fe = (m) => m.map((r) => r.map((v) => v.toFixed(4)).join(' ') + ' 0 0').join(' ') + ' 0 0 0 1 0';
+const FILTERS = [['grey', 'Greyscale'], ['protan', 'Red–green (protanopia)'], ['deutan', 'Green–red (deuteranopia)'], ['tritan', 'Blue–yellow (tritanopia)'], ['tint', 'Colour tint']];
+const EYES = [['typical', 'Typical'], ['protan', 'Protanopia'], ['deutan', 'Deuteranopia'], ['tritan', 'Tritanopia']];
+const SIZES = [24, 32, 48, 64, 96];
+const FILLS = [['#0E1324', 'Ink'], ['#FFFFFF', 'White'], ['#F5D90A', 'Yellow'], ['#1F6FD1', 'Blue']];
+const EDGES = [['#FFFFFF', 'White'], ['#0E1324', 'Ink'], ['#F5D90A', 'Yellow']];
+const DEF = { invert: 'off', contrast: false, transparency: false, motion: false, nocolour: false, text: 100, scrollbars: false, pointer: 0, fill: '#0E1324', edge: '#FFFFFF', shake: true, filter: false, ftype: 'deutan', intensity: 100, hue: 30 };
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = Object.assign({}, DEF, { eye: 'typical', dialog: 0, shaking: false, status: 'Everything at its default' });
+  }
+  componentWillUnmount() { clearTimeout(this.shakeT); }
+  focusLater(id) { this.lastFocus = id; if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById(id); if (el) el.focus(); }, 30); }
+  renderVals() {
+    const st = this.state;
+    const set = (k, v, words) => this.setState({ [k]: v, status: words });
+    // A radio group is one Tab stop; the arrows move and select inside it.
+    const arrows = (ids, current, select, prefix) => (e) => {
+      const i = ids.indexOf(current), n = ids.length, k = e.key;
+      const j = k === 'ArrowRight' || k === 'ArrowDown' ? (i + 1) % n : k === 'ArrowLeft' || k === 'ArrowUp' ? (i + n - 1) % n : -1;
+      if (j < 0) return;
+      if (e.preventDefault) e.preventDefault();
+      select(ids[j]); this.focusLater(prefix + ids[j].replace('#', ''));
+    };
+    const opts = (list, key, prefix, swatch) => list.map(([v, l]) => ({ v, l, id: prefix + v.replace('#', ''), tab: st[key] === v ? '0' : '-1', checked: st[key] === v ? 'true' : 'false',
+      style: swatch ? 'background:' + v + ';border:' + (st[key] === v ? '3px solid #66A9EA' : '1px solid rgba(255,255,255,.36)') : st[key] === v ? 'background:#1F6FD1;color:#fff' : 'background:transparent;color:#eef1f8',
+      pick: () => set(key, v, l + ' chosen') }));
+    const segKey = (list, key, prefix) => arrows(list.map((x) => x[0]), st[key], (v) => set(key, v, list.find((x) => x[0] === v)[1] + ' chosen'), prefix);
+    const rowStyle = (i, n) => 'display:flex;align-items:center;gap:14px;min-height:50px;padding:8px 14px;box-sizing:border-box;' + (i < n - 1 ? 'border-bottom:1px solid rgba(255,255,255,.07)' : '');
+    const toggle = (key, label, hint) => ({ isToggle: true, label, hint, hasHint: !!hint, checked: st[key] ? 'true' : 'false',
+      swStyle: 'background:' + (st[key] ? '#1F6FD1' : 'rgba(255,255,255,.36)') + ';justify-content:' + (st[key] ? 'flex-end' : 'flex-start'),
+      toggle: () => set(key, !st[key], label + (st[key] ? ' off' : ' on')) });
+    const slider = (key, label, hint, min, max, step, valText, conv) => ({ isSlider: true, label, hint, hasHint: !!hint, min: String(min), max: String(max), step: String(step), value: String(st[key]), valText,
+      change: (e) => set(key, conv ? conv(Number(e.target.value)) : Number(e.target.value), label + ' ' + e.target.value) });
+    const cardsRaw = [
+      { name: 'Display', rows: [
+        { isSeg: true, label: 'Invert colours', hint: 'Smart leaves photos and video as they are', hasHint: true, opts: opts([['off', 'Off'], ['smart', 'Smart'], ['classic', 'Classic']], 'invert', 'av-inv-'), segKey: segKey([['off', 'Off'], ['smart', 'Smart'], ['classic', 'Classic']], 'invert', 'av-inv-') },
+        toggle('contrast', 'Increase contrast', 'Stronger edges and text, in every app that follows the portal'),
+        toggle('transparency', 'Reduce transparency', 'Glass becomes solid'),
+        toggle('motion', 'Reduce motion', 'Crossfades instead of zooms and slides'),
+        toggle('nocolour', 'Differentiate without colour', 'States get a shape, charts a pattern')
+      ] },
+      { name: 'Text', rows: [
+        slider('text', 'Text size', 'In every app; layouts reflow, nothing is zoomed', 100, 200, 10, st.text + ' %'),
+        toggle('scrollbars', 'Always show scrollbars', 'Instead of only while scrolling')
+      ] },
+      { name: 'Pointer', rows: [
+        slider('pointer', 'Pointer size', 'Drawn by the compositor, for every app', 0, 4, 1, SIZES[st.pointer] + ' px'),
+        { isSwatch: true, label: 'Outline colour', hasHint: false, opts: opts(EDGES, 'edge', 'av-edge-', true), segKey: segKey(EDGES, 'edge', 'av-edge-') },
+        { isSwatch: true, label: 'Fill colour', hasHint: false, opts: opts(FILLS, 'fill', 'av-fill-', true), segKey: segKey(FILLS, 'fill', 'av-fill-') },
+        toggle('shake', 'Shake to find', 'Grows while it moves back and forth, for as long as it moves')
+      ] },
+      { name: 'Colour filters', rows: [
+        toggle('filter', 'Colour filters', 'One colour matrix over the whole screen'),
+        { isSelect: true, label: 'Filter', hasHint: false, value: st.ftype, opts: FILTERS.map(([v, l]) => ({ v, l })), change: (e) => set('ftype', e.target.value, 'Filter: ' + FILTERS.find((x) => x[0] === e.target.value)[1]) },
+        slider('intensity', 'Intensity', '', 0, 100, 10, st.intensity + ' %')
+      ].concat(st.ftype === 'tint' ? [slider('hue', 'Tint', 'For visual stress: a calmer colour over everything', 0, 350, 10, st.hue + '°')] : []) }
+    ];
+    const cards = cardsRaw.map((c) => ({ name: c.name, rows: c.rows.map((r, i) => Object.assign({ isToggle: false, isSeg: false, isSlider: false, isSelect: false, isSwatch: false, hasHint: false }, r, { rowStyle: rowStyle(i, c.rows.length) })) }));
+    // The preview, styled as apps and the compositor would style it.
+    const hc = st.contrast, solid = st.transparency, k = st.text / 100;
+    const fs = (n) => 'font-size:' + Math.round(n * k * 10) / 10 + 'px';
+    const text = hc ? '#FFFFFF' : '#EEF1F8', sub = hc ? '#D6DBE8' : '#A4ACC0', line = hc ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.10)';
+    const cf = st.filter ? fe(filterMatrix(st.ftype, st.intensity / 100, st.hue)) : fe(I3);
+    const eye = st.eye === 'typical' ? I3 : SIM[st.eye];
+    const filters = [st.invert === 'classic' ? 'invert(1)' : st.invert === 'smart' ? 'invert(1) hue-rotate(180deg)' : '', st.filter ? 'url(#a11y-cf)' : '', st.eye !== 'typical' ? 'url(#a11y-eye)' : ''].filter(Boolean).join(' ');
+    const chips = [['#2FBF5B', 'Synced', '✓'], ['#FF5A52', 'Conflict', '!'], ['#F5B83D', 'Uploading', '↑']];
+    const bars = [[40, 1], [62, 1], [24, 0], [55, 1], [30, 0], [70, 1], [18, 0]];
+    const told = [
+      ['org.freedesktop.appearance contrast', hc ? '1  more contrast' : '0  no preference', hc],
+      ['org.freedesktop.appearance reduced-motion', st.motion ? '1  reduce' : '0  no preference', st.motion],
+      ['text-scaling-factor', (st.text / 100).toFixed(2), st.text !== 100],
+      ['cursor-size', String(SIZES[st.pointer]), st.pointer !== 0]
+    ];
+    const drawn = [
+      'invert: ' + (st.invert === 'off' ? 'off' : st.invert === 'smart' ? 'smart, skips photo and video surfaces' : 'classic, every pixel'),
+      'colour matrix: ' + (st.filter ? FILTERS.find((x) => x[0] === st.ftype)[1].toLowerCase() + ' at ' + st.intensity + ' %' : 'identity'),
+      'glass: ' + (solid ? 'solid, no blur pass' : 'blur and saturate behind panels'),
+      'pointer: ' + SIZES[st.pointer] + ' px, fill ' + FILLS.find((x) => x[0] === st.fill)[1].toLowerCase() + ', outline ' + EDGES.find((x) => x[0] === st.edge)[1].toLowerCase()
+    ];
+    const same = st.fill === st.edge;
+    const cursor = SIZES[st.pointer] * (st.shaking ? 3 : 1);
+    return {
+      cards,
+      eyes: opts(EYES, 'eye', 'av-eye-'), eyeKey: segKey(EYES, 'eye', 'av-eye-'),
+      cfValues: cf, eyeValues: fe(eye),
+      previewLabel: 'Preview of a window as the settings draw it' + (st.eye !== 'typical' ? ', as seen with ' + EYES.find((x) => x[0] === st.eye)[1].toLowerCase() : ''),
+      screenStyle: 'position:absolute;inset:0;overflow:hidden;filter:' + (filters || 'none'),
+      winStyle: 'position:absolute;left:36px;top:30px;right:36px;bottom:30px;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;color:' + text + ';background:' + (solid ? '#141A2C' : 'rgba(20,26,44,.78)') + ';border:' + (hc ? '2px solid rgba(255,255,255,.7)' : '1px solid rgba(255,255,255,.14)') + ';box-shadow:0 30px 70px rgba(0,0,0,.5)' + (solid ? '' : ';-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%)'),
+      titleText: 'margin-left:8px;' + fs(13),
+      sideStyle: 'width:150px;flex:none;border-radius:10px;padding:8px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;background:' + (solid ? '#1B2234' : 'rgba(255,255,255,.08)') + ';border:1px solid ' + line,
+      sideHead: fs(11) + ';font-weight:600;color:' + sub + ';padding:2px 6px',
+      places: ['Home', 'Pictures', 'Trip photos', 'Trash'].map((n) => ({ name: n, style: fs(12.5) + ';padding:5px 6px;border-radius:6px;' + (n === 'Trip photos' ? 'background:#1F6FD1;color:#fff' : '') })),
+      photoStyle: 'position:relative;width:190px;height:128px;flex:none;border-radius:10px;overflow:hidden;' + (st.invert === 'smart' ? 'filter:invert(1) hue-rotate(180deg)' : ''),
+      h2Text: fs(16) + ';font-weight:700',
+      bodyText: fs(13) + ';line-height:1.45;color:' + sub,
+      smallText: fs(11.5) + ';color:' + sub,
+      chips: chips.map(([c, t, m]) => ({ text: t, mark: st.nocolour ? m : '',
+        style: 'display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 5px;border-radius:11px;background:rgba(255,255,255,.08);border:1px solid ' + line + ';' + fs(12),
+        dot: 'width:14px;height:14px;border-radius:50%;background:' + c + ';color:#0E1324;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center' })),
+      bars: bars.map(([h, up]) => ({ style: 'flex:1;height:' + h + 'px;border-radius:3px 3px 0 0;background:' + (up ? '#2FBF5B' : '#FF5A52') + (st.nocolour && !up ? ';background-image:repeating-linear-gradient(45deg,rgba(14,19,36,.55) 0 3px,transparent 3px 7px)' : '') })),
+      files: ['IMG_0412.jpg', 'IMG_0413.jpg', 'IMG_0418.jpg', 'Tram at dusk.jpg', 'Miradouro.jpg'].map((n, i) => ({ name: n, style: fs(12.5) + ';padding:4px 8px;border-radius:6px;' + (i === 1 ? 'background:rgba(255,255,255,.08)' : '') + (hc ? ';border-bottom:1px solid ' + line : '') })),
+      scrollShown: st.scrollbars,
+      scrollTrack: 'width:8px;flex:none;border-radius:4px;background:' + (hc ? 'rgba(255,255,255,.3)' : 'rgba(255,255,255,.12)') + ';position:relative',
+      scrollThumb: 'position:absolute;left:0;right:0;top:0;height:45%;border-radius:4px;background:' + (hc ? '#FFFFFF' : 'rgba(255,255,255,.5)'),
+      secBtn: 'padding:7px 13px;border-radius:8px;' + fs(12.5) + ';font-weight:600;background:rgba(255,255,255,.12);' + (hc ? 'border:1px solid #fff' : ''),
+      priBtn: 'padding:7px 13px;border-radius:8px;' + fs(12.5) + ';font-weight:600;background:#1F6FD1;color:#fff' + (hc ? ';border:1px solid #fff' : ''),
+      dialogShown: st.dialog > 0,
+      dialogStyle: 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:300px;padding:16px 18px;border-radius:18px;display:flex;flex-direction:column;gap:8px;color:' + text + ';background:' + (solid ? '#1a2036' : 'rgba(26,32,54,.88)') + ';border:1px solid ' + (hc ? '#fff' : 'rgba(255,255,255,.18)') + ';box-shadow:0 30px 70px rgba(0,0,0,.55);animation:' + (st.motion ? 'a11yFade' : 'a11yZoomIn') + ' 200ms ease-out both',
+      openDialog: () => this.setState({ dialog: st.dialog > 0 ? 0 : 1, status: st.dialog > 0 ? 'Dialog closed' : st.motion ? 'The dialog fades in, 200 ms, no movement' : 'The dialog zooms in, 200 ms' }),
+      cursorPx: String(cursor),
+      cursorStyle: 'position:absolute;left:58%;top:64%;transition:width .15s,height .15s',
+      cursorFill: st.fill, cursorEdge: st.edge,
+      shake: () => {
+        if (!st.shake) return this.setState({ status: 'Shake to find is off: the pointer stays its size' });
+        clearTimeout(this.shakeT);
+        this.shakeT = setTimeout(() => this.setState({ shaking: false }), 1200);
+        this.setState({ shaking: true, status: 'Shaking: the pointer grows to ' + SIZES[st.pointer] * 3 + ' px, and shrinks once it stops' });
+      },
+      told: told.map(([k2, v, on]) => ({ text: k2 + '  ' + v, style: 'color:' + (on ? '#7fd69b' : '#a4acc0') })),
+      drawn,
+      warn: same, warnText: 'Outline and fill are the same colour: on that colour the pointer disappears. Choose another outline.',
+      status: st.status
+    };
+  }
+}
+</script>
+</body>
+</html>
