@@ -129,6 +129,10 @@ pub struct DisplayStep {
     /// the same step moves it first, with the button still down.
     #[serde(default)]
     pub release: bool,
+    /// Keys held down through the step's drag or click, by QEMU's key names (`alt`, `shift`,
+    /// `ctrl`): pressed just before it, released just after it.
+    #[serde(default)]
+    pub keys: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -769,5 +773,9 @@ mod tests {
         assert!(held.hold && !held.release);
         let release: DisplayStep = toml::from_str("wait = \"ARMED\"\nrelease = true\n").unwrap();
         assert!(release.release);
+        assert!(release.keys.is_empty());
+        let keys: DisplayStep =
+            toml::from_str("wait = \"READY\"\npointer = [0.5, 0.2]\ndrag_to = [0.6, 0.2]\nkeys = [\"alt\"]\n").unwrap();
+        assert_eq!(keys.keys, ["alt"]);
     }
 }

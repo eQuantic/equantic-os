@@ -152,6 +152,13 @@ struct Aim {
     preview: Option<(MemoryRenderBuffer, Rectangle<i32, Logical>)>,
 }
 
+/// The lines a dragged window's sides are pulled onto: a vertical one at an x, a horizontal one at a y.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct Guides {
+    x: Option<i32>,
+    y: Option<i32>,
+}
+
 /// The first press of a possible double-click on a bar.
 struct BarPress {
     surface: WlSurface,
@@ -247,6 +254,12 @@ pub struct State {
     /// The snap target under the dragged window's pointer, and what was last reported of its preview.
     aim: Option<Aim>,
     reported_preview: Option<(Target, Rectangle<i32, Logical>)>,
+    /// The lines a dragged window's sides were pulled onto, a vertical and a horizontal one, and what
+    /// was last reported of them.
+    guides: Guides,
+    reported_guides: Guides,
+    /// The guides' pictures, vertical and across, for the work area they span.
+    guide_pictures: Option<(Rectangle<i32, Logical>, MemoryRenderBuffer, MemoryRenderBuffer)>,
     /// Pointer motion from input since the last reported position.
     pub pointer_moved: bool,
     ready: bool,
@@ -283,6 +296,8 @@ struct Shown {
     dock: Option<Vec<String>>,
     /// The snap preview: its target and the target's rectangle.
     preview: Option<(Target, Rectangle<i32, Logical>)>,
+    /// The guides shown.
+    guides: Guides,
 }
 
 impl State {
@@ -405,6 +420,9 @@ impl State {
             drag_outs: HashMap::new(),
             aim: None,
             reported_preview: None,
+            guides: Guides::default(),
+            reported_guides: Guides::default(),
+            guide_pictures: None,
             pointer_moved: false,
             ready: false,
         })
@@ -455,6 +473,12 @@ impl State {
         let location = pointer.current_location();
         let dock_rect = self.dock_rect();
         let front = self.top_window();
+        let area = self.screen_area();
+        if self.guides != Guides::default() && self.guide_pictures.as_ref().is_none_or(|(a, ..)| *a != area) {
+            let vertical = text::buffer(&snap::guide(area.size.h, true));
+            let across = text::buffer(&snap::guide(area.size.w, false));
+            self.guide_pictures = Some((area, vertical, across));
+        }
         let renderer = &mut self.screen.renderer;
         let (image, hotspot) = match grip.and_then(|(_, edges)| self.resize_pointers.get(&edges.direction())) {
             Some((buffer, hotspot)) => (buffer, *hotspot),
@@ -519,6 +543,27 @@ impl State {
                 None,
                 Kind::Unspecified,
             )?));
+        }
+        // The guides of a dragged window's pulled sides, above every window, across the work area.
+        if self.guides != Guides::default() {
+            if let Some((_, vertical, across)) = self.guide_pictures.as_ref() {
+                let glow = snap::GUIDE_GLOW;
+                let lines = [
+                    self.guides.x.map(|x| (vertical, Point::<i32, Logical>::from((x - glow, area.loc.y)))),
+                    self.guides.y.map(|y| (across, Point::<i32, Logical>::from((area.loc.x, y - glow)))),
+                ];
+                for (buffer, at) in lines.into_iter().flatten() {
+                    elements.push(FrameElement::Memory(MemoryRenderBufferRenderElement::from_buffer(
+                        renderer,
+                        at.to_f64().to_physical(1.0),
+                        buffer,
+                        None,
+                        None,
+                        None,
+                        Kind::Unspecified,
+                    )?));
+                }
+            }
         }
         // The snap preview, under the window being dragged, which is the front one, and above the
         // others.
@@ -585,7 +630,8 @@ impl State {
         let dock = self.dock.look().map(|l| l.tiles.iter().map(|t| t.name.clone()).collect());
         let held = self.moving.iter().cloned().chain(self.resizing.iter().filter(|(_, r)| r.held).map(|(s, _)| s.clone()));
         let preview = self.aim.as_ref().and_then(|a| a.preview.as_ref().map(|(_, rect)| (a.target, *rect)));
-        let shown = Shown { windows: self.snapshot(), held: held.collect(), pointer, top, dock, preview };
+        let guides = self.guides;
+        let shown = Shown { windows: self.snapshot(), held: held.collect(), pointer, top, dock, preview, guides };
         if self.screen.draw(&elements, DESKTOP)? {
             self.in_flight = Some(shown);
         } else {
@@ -755,6 +801,13 @@ impl State {
                 marks::mark(&format!("EQUANTICOS_DOCK apps=\"{}\"", names.join(", ")));
             }
             self.reported_dock = shown.dock;
+        }
+        if shown.guides != self.reported_guides {
+            if shown.guides != Guides::default() {
+                let at = |v: Option<i32>| v.map_or("none".to_string(), |v| v.to_string());
+                marks::mark(&format!("EQUANTICOS_GUIDES x={} y={}", at(shown.guides.x), at(shown.guides.y)));
+            }
+            self.reported_guides = shown.guides;
         }
         if shown.preview != self.reported_preview {
             if let Some((target, rect)) = shown.preview {
@@ -1390,19 +1443,52 @@ impl State {
             self.drag_outs.insert(surface.clone(), out);
             self.restore(window);
         }
+        // Alt drags freely: no snap target, no pull.
+        let free = self.seat.get_keyboard().is_some_and(|k| k.modifier_state().alt);
+        let area = self.screen_area();
+        let area = [area.loc.x, area.loc.y, area.size.w, area.size.h];
+        let target = if free { None } else { snap::target_at(self.screen.mode.size.w, topbar::HEIGHT, area, at.x, at.y) };
+        let mut guides = Guides::default();
         let Some(drag) = self.drag.as_ref() else { return };
         if drag.waiting {
             if let Some(out) = self.drag_outs.get_mut(&surface) {
                 out.pointer = at;
             }
         } else {
-            let to = (at - drag.offset).to_i32_round();
+            let mut to = (at - drag.offset).to_i32_round();
+            if target.is_none() && !free {
+                let size = window.geometry().size;
+                let rect = self.shape_rect(window, Rectangle::new(to, size));
+                let others: Vec<[i32; 4]> = self
+                    .space
+                    .elements()
+                    .filter(|w| *w != window && w.toplevel().is_some_and(|t| self.placed.contains(t.wl_surface()) && !frame::maximised(t)))
+                    .filter_map(|w| {
+                        let r = self.shape_rect(w, Rectangle::new(self.space.element_location(w)?, w.geometry().size));
+                        Some([r.loc.x, r.loc.y, r.size.w, r.size.h])
+                    })
+                    .collect();
+                let pulled = snap::pull([rect.loc.x, rect.loc.y, rect.size.w, rect.size.h], area, &others);
+                to += Point::from((pulled.at[0] - rect.loc.x, pulled.at[1] - rect.loc.y));
+                guides = Guides { x: pulled.x, y: pulled.y };
+            }
             self.move_window(window, to);
         }
-        let area = self.screen_area();
-        let area = [area.loc.x, area.loc.y, area.size.w, area.size.h];
-        let target = snap::target_at(self.screen.mode.size.w, topbar::HEIGHT, area, at.x, at.y);
+        if guides != self.guides {
+            self.guides = guides;
+            self.request_redraw();
+        }
         self.aim(target);
+    }
+
+    /// The rectangle a window's shape fills, for its content at `content`: the framed window's, its
+    /// bar and edge included, or the content's for a window that draws its own frame.
+    fn shape_rect(&self, window: &Window, content: Rectangle<i32, Logical>) -> Rectangle<i32, Logical> {
+        if window.toplevel().is_some_and(|t| self.frames.contains_key(t.wl_surface())) {
+            frame::outer_rect(content)
+        } else {
+            content
+        }
     }
 
     /// The button came up on a dragged window: it snaps to the target armed under the pointer, if
@@ -1410,6 +1496,7 @@ impl State {
     pub fn drag_released(&mut self) {
         let drag = self.drag.take();
         self.moving = None;
+        self.guides = Guides::default();
         let aim = self.aim.take();
         if let Some(timer) = aim.as_ref().and_then(|a| a.timer) {
             self.handle.remove(timer);

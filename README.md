@@ -193,8 +193,10 @@ pointer is over them: dragging one resizes the window, the other sides staying
 where they were. Dragged by its bar to the screen's edges, a window snaps: the
 top edge maximises it, a side gives that half of the work area, and a side near
 a corner that quarter, previewed once the pointer has stayed there 150 ms;
-dragged again, it comes back out at its own size. A client that does not ask
-draws its own frame, as the protocol says.
+dragged again, it comes back out at its own size. Near the work area's sides or
+another window's, a dragged window is pulled onto them, a guide showing the
+line it took; with Alt held it is not pulled and does not snap. A client that
+does not ask draws its own frame, as the protocol says.
 
 The compositor draws the top bar of the design canvas (board 07) across the top
 of the screen, above every window: the eQuantic symbol, the active app's name
@@ -234,7 +236,8 @@ and the click must reach the GL client. It reads the dock with its three apps,
 switches between two of them from it, closes the dma-buf window through its
 close control, snaps the software window to the left half and the top-right
 quarter, reading each preview with the drag held, and drags it back out,
-minimises it and brings it back from its tile,
+pulls it against the left side, reading the guide, and drags it off with Alt
+held, minimises it and brings it back from its tile,
 maximises it and restores it with a double-click on its bar, and `boot-check`
 must report that each client
 received what it was sent (`[[test.display]]` in `images/desktop/image.toml`).
@@ -312,5 +315,8 @@ of them ships in the image.
 
 - Milestone 8g: windows snap to the screen's edges, halves and quarters, with a
   preview, and come back out.
+
+- Milestone 8h: a dragged window is pulled onto the edges near it, with a
+  guide, and Alt drags it freely.
 
 Next: the rest of the shell (the launcher, the glass).

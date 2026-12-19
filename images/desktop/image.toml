@@ -46,6 +46,8 @@ cmdline = "equanticos.test=1"
 # through its close control, snaps the software window to the left half and to
 # the top-right quarter and drags it back out, minimises it and brings it back
 # from the dock, maximises it and restores it with a double-click on its bar.
+# Between the snaps and the minimise, it is dragged near the left side, pulled
+# onto it with a guide shown, and dragged off it with Alt held, unpulled.
 # The screen is 1280x800, with the 28 px top bar across its top and the dock
 # along its bottom: its 72 px bar 14 px above the bottom edge, and the 14 px
 # above it reserved too, so windows are centred in the work area from y=28 to
@@ -291,14 +293,51 @@ pixels = [
 pointer = [0.75, 0.055]
 drag_to = [0.5, 0.205]
 
-# Back at its own size: minimise it through its minimise control, the middle
-# one, 37 px in from its bar's left.
+# Back at its own size. Dragged by its bar to 5 px from the work area's left
+# side (its frame's left at x=4), and held: the side is pulled onto the work
+# area's, the frame's left at x=0.
 [[test.display]]
 wait = "EQUANTICOS_WINDOW_UNSNAPPED app_id=eqos-probe-client geometry=320,180,640x400"
 pixels = [
     { at = [0.5, 0.475], rgb = "#80b85c" },
     { at = [0.0, 0.0], offset = [1100, 150], rgb = "#0f2540" },
 ]
+pointer = [0.5, 0.205]
+drag_to = [0.25390625, 0.205]
+hold = true
+
+# The guide shows the line the side took: 1 px of accent-300 down the work
+# area's left side, seen below the window, over the desktop.
+[[test.display]]
+wait = "EQUANTICOS_GUIDES x=0 y=none"
+pixels = [
+    { at = [0.0, 0.0], offset = [0, 650], rgb = "#66a9ea" },
+    { at = [0.0, 0.0], offset = [0, 60], rgb = "#66a9ea" },   # down from the top bar
+]
+release = true
+
+# Released against the side: the content at x=1, inside the frame's edge. Then
+# 4 px back to the right with Alt held: nothing pulls it.
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_MOVED app_id=eqos-probe-client geometry=1,180,640x400"
+pixels = [
+    { at = [0.0, 0.0], offset = [3, 400], rgb = "#80b85c" },
+]
+pointer = [0.25078125, 0.205]
+drag_to = [0.25390625, 0.205]
+keys = ["alt"]
+
+# Where the pointer left it, 5 px from the side. Then back to 320,180 for the
+# steps after.
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_MOVED app_id=eqos-probe-client geometry=5,180,640x400"
+pointer = [0.25390625, 0.205]
+drag_to = [0.5, 0.205]
+
+# Minimise it through its minimise control, the middle one, 37 px in from its
+# bar's left.
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_MOVED app_id=eqos-probe-client geometry=320,180,640x400"
 pointer = [0.28359375, 0.205]
 click = "left"
 
