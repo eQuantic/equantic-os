@@ -8,8 +8,13 @@ eQuanticOS desktop UI and its design system, eQuantic Glass, are designed:
 canvas stays in the account where it was started.
 
 The canvas is where the design is drawn and tried; this folder is where it is
-kept, reviewed and diffed. The files under `project/` are byte-for-byte the
-canvas's own files at the version named in `MANIFEST.sha256`.
+kept, reviewed and diffed, and it is the source of truth. The design may be
+drawn in either canvas, the one above or the first one (artifact
+`3aa59d16-f5bc-4397-9a42-cd0aaca6b26f`), whichever the account in use can
+reach: that canvas is first brought up to date from this folder, and what is
+drawn on it comes back here in the same session. The first canvas keeps its
+own asset URLs; every other file under `project/` is byte-for-byte the files of
+the canvas and version named in `MANIFEST.sha256`.
 
 ## What is here
 
