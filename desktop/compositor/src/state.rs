@@ -13,7 +13,7 @@ use crate::{
     topbar::{self, TopBar},
 };
 use eqos_chrome::{
-    Colour, Text, bar,
+    Colour, Picture, Text, assist, bar,
     snap::{self, Sides, Target},
     grip::{self, Direction, Edges},
     text::Style,
@@ -100,6 +100,34 @@ pub enum Hit {
     Client(Window, WlSurface, Point<f64, Logical>),
     /// A framed window's grip: the band of a side, or a corner's L, and the sides it moves.
     Grip(Window, Edges),
+    /// The snap assist's card, and the choice whose pill is there.
+    Assist(Option<AssistChoice>),
+}
+
+/// A pill of the snap assist's card: a window to fill the free half, or "Not now".
+#[derive(Clone, Debug, PartialEq)]
+pub enum AssistChoice {
+    Window(WlSurface),
+    NotNow,
+}
+
+/// The snap assist, open once a window has snapped to a half: the free half dimmed, and a card in it
+/// offering the other windows.
+struct Assist {
+    /// The window that snapped, and the half left free.
+    snapped: WlSurface,
+    side: Target,
+    /// The windows offered, in the card's order, and their names.
+    windows: Vec<WlSurface>,
+    names: Vec<String>,
+    /// The free half, and what dims it.
+    half: Rectangle<i32, Logical>,
+    dim: MemoryRenderBuffer,
+    /// The card's picture and place, and its pills' places on the screen.
+    card: MemoryRenderBuffer,
+    card_rect: Rectangle<i32, Logical>,
+    items: Vec<Rectangle<i32, Logical>>,
+    not_now: Rectangle<i32, Logical>,
 }
 
 /// A window being resized: the sides moved, and its content where the drag began.
@@ -109,6 +137,14 @@ pub struct Resizing {
     /// The button is down. After it comes up, the window is kept here until its client lets the
     /// resizing state go, so that its last sizes are laid out like the others.
     pub held: bool,
+    /// The window across the shared edge, resized with this one: it gives up the room this one takes.
+    pub link: Option<WlSurface>,
+}
+
+/// How far a side moved, for a window whose side `near` (left or top) or far one was dragged from a
+/// size of `initial` to `size`: positive to the right or down.
+fn side_shift(near: bool, initial: i32, size: i32) -> i32 {
+    if near { initial - size } else { size - initial }
 }
 
 /// The smallest a framed window's content is made: room for its bar's three controls and a title,
@@ -260,8 +296,15 @@ pub struct State {
     reported_guides: Guides,
     /// The guides' pictures, vertical and across, for the work area they span.
     guide_pictures: Option<(Rectangle<i32, Logical>, MemoryRenderBuffer, MemoryRenderBuffer)>,
+    /// The window a drag snapped to a half, whose snap assist opens once it shows there; the snap
+    /// assist; and what was last reported of it.
+    assist_after: Option<WlSurface>,
+    assist: Option<Assist>,
+    reported_assist: Option<(Target, Vec<String>)>,
     /// Pointer motion from input since the last reported position.
     pub pointer_moved: bool,
+    /// Alt, Ctrl, Shift and the logo key as last reported: down or not.
+    pub modifiers: [bool; 4],
     ready: bool,
 }
 
@@ -298,6 +341,8 @@ struct Shown {
     preview: Option<(Target, Rectangle<i32, Logical>)>,
     /// The guides shown.
     guides: Guides,
+    /// The snap assist shown: its free half and the names it offers.
+    assist: Option<(Target, Vec<String>)>,
 }
 
 impl State {
@@ -423,7 +468,11 @@ impl State {
             guides: Guides::default(),
             reported_guides: Guides::default(),
             guide_pictures: None,
+            assist_after: None,
+            assist: None,
+            reported_assist: None,
             pointer_moved: false,
+            modifiers: [false; 4],
             ready: false,
         })
     }
@@ -565,6 +614,20 @@ impl State {
                 }
             }
         }
+        // The snap assist: its card, and the free half dimmed under it, above every window.
+        if let Some(a) = self.assist.as_ref() {
+            for (buffer, at, size) in [(&a.card, a.card_rect.loc, None), (&a.dim, a.half.loc, Some(a.half.size))] {
+                elements.push(FrameElement::Memory(MemoryRenderBufferRenderElement::from_buffer(
+                    renderer,
+                    at.to_f64().to_physical(1.0),
+                    buffer,
+                    None,
+                    None,
+                    size,
+                    Kind::Unspecified,
+                )?));
+            }
+        }
         // The snap preview, under the window being dragged, which is the front one, and above the
         // others.
         let mut preview = match self.aim.as_ref().and_then(|a| a.preview.as_ref()) {
@@ -631,7 +694,8 @@ impl State {
         let held = self.moving.iter().cloned().chain(self.resizing.iter().filter(|(_, r)| r.held).map(|(s, _)| s.clone()));
         let preview = self.aim.as_ref().and_then(|a| a.preview.as_ref().map(|(_, rect)| (a.target, *rect)));
         let guides = self.guides;
-        let shown = Shown { windows: self.snapshot(), held: held.collect(), pointer, top, dock, preview, guides };
+        let assist = self.assist.as_ref().map(|a| (a.side, a.names.clone()));
+        let shown = Shown { windows: self.snapshot(), held: held.collect(), pointer, top, dock, preview, guides, assist };
         if self.screen.draw(&elements, DESKTOP)? {
             self.in_flight = Some(shown);
         } else {
@@ -802,6 +866,16 @@ impl State {
             }
             self.reported_dock = shown.dock;
         }
+        if shown.assist != self.reported_assist {
+            match &shown.assist {
+                Some((side, names)) => {
+                    let names: Vec<String> = names.iter().map(|n| marks::clean(n)).collect();
+                    marks::mark(&format!("EQUANTICOS_SNAP_ASSIST side={} apps=\"{}\"", side.name(), names.join(", ")));
+                }
+                None => marks::mark("EQUANTICOS_SNAP_ASSIST closed"),
+            }
+            self.reported_assist = shown.assist;
+        }
         if shown.guides != self.reported_guides {
             if shown.guides != Guides::default() {
                 let at = |v: Option<i32>| v.map_or("none".to_string(), |v| v.to_string());
@@ -962,6 +1036,17 @@ impl State {
         if let Some(hit) = placed().next().and_then(|(window, _, loc)| client(window, loc, WindowSurfaceType::POPUP)) {
             return Some(hit);
         }
+        if let Some(a) = self.assist.as_ref().filter(|a| a.card_rect.to_f64().contains(pos)) {
+            let on = |r: &Rectangle<i32, Logical>| r.to_f64().contains(pos);
+            let choice = a
+                .items
+                .iter()
+                .zip(&a.windows)
+                .find(|(r, _)| on(r))
+                .map(|(_, w)| AssistChoice::Window(w.clone()))
+                .or_else(|| on(&a.not_now).then_some(AssistChoice::NotNow));
+            return Some(Hit::Assist(choice));
+        }
         if let Some(rect) = self.dock_rect().filter(|r| r.to_f64().contains(pos)) {
             let at = pos - rect.loc.to_f64();
             return Some(Hit::Dock(dock::tile_at(self.dock.apps.len(), at.x.floor() as i32, at.y.floor() as i32)));
@@ -1004,7 +1089,7 @@ impl State {
     pub fn surface_under(&self, pos: Point<f64, Logical>) -> Option<(WlSurface, Point<f64, Logical>)> {
         match self.hit(pos)? {
             Hit::Client(_, surface, origin) => Some((surface, origin)),
-            Hit::Bar(..) | Hit::TopBar | Hit::Dock(_) | Hit::Grip(..) => None,
+            Hit::Bar(..) | Hit::TopBar | Hit::Dock(_) | Hit::Grip(..) | Hit::Assist(_) => None,
         }
     }
 
@@ -1171,16 +1256,62 @@ impl State {
             return false;
         }
         let Some(loc) = self.space.element_location(window) else { return false };
-        // A snapped window resized floats at its new size: its tiled states go with the first size.
+        let surface = toplevel.wl_surface().clone();
+        self.float(window);
+        let initial = Rectangle::new(loc, window.geometry().size);
+        // A side shared with another window moves that window's side too.
+        let link = self.shared_neighbour(window, edges).and_then(|neighbour| {
+            let other = neighbour.toplevel()?.wl_surface().clone();
+            let at = self.space.element_location(&neighbour)?;
+            self.float(&neighbour);
+            let opposite = Edges { left: edges.right, right: edges.left, top: edges.bottom, bottom: edges.top };
+            let initial = Rectangle::new(at, neighbour.geometry().size);
+            self.resizing.insert(other.clone(), Resizing { edges: opposite, initial, held: true, link: None });
+            Some(other)
+        });
+        self.resizing.insert(surface, Resizing { edges, initial, held: true, link });
+        self.close_assist();
+        self.assist_after = None;
+        self.request_redraw();
+        true
+    }
+
+    /// A snapped window resized floats at its new size: its tiled states go with the first size.
+    fn float(&mut self, window: &Window) {
+        let Some(toplevel) = window.toplevel() else { return };
         let surface = toplevel.wl_surface().clone();
         if self.laid_out_snapped.remove(&surface).is_some() | self.snaps.remove(&surface).is_some() {
             self.restore_to.remove(&surface);
             toplevel.with_pending_state(|s| set_tiled(&mut s.states, Sides::default()));
         }
-        let initial = Rectangle::new(loc, window.geometry().size);
-        self.resizing.insert(toplevel.wl_surface().clone(), Resizing { edges, initial, held: true });
-        self.request_redraw();
-        true
+    }
+
+    /// The window across `edges` of `window`, when exactly one side is dragged and another window's
+    /// opposite side touches it: within 2 px, the frames' 1 px edges included, along more than 40 px.
+    fn shared_neighbour(&self, window: &Window, edges: Edges) -> Option<Window> {
+        let sides = [edges.left, edges.right, edges.top, edges.bottom].iter().filter(|s| **s).count();
+        if sides != 1 {
+            return None;
+        }
+        let me = self.shape_rect(window, Rectangle::new(self.space.element_location(window)?, window.geometry().size));
+        let span = |a0: i32, a1: i32, b0: i32, b1: i32| a1.min(b1) - a0.max(b0);
+        self.space
+            .elements()
+            .rev()
+            .filter(|w| *w != window && w.toplevel().is_some_and(|t| self.placed.contains(t.wl_surface()) && !frame::maximised(t)))
+            .find(|w| {
+                let Some(at) = self.space.element_location(w) else { return false };
+                let o = self.shape_rect(w, Rectangle::new(at, w.geometry().size));
+                let (mx, my, mr, mb) = (me.loc.x, me.loc.y, me.loc.x + me.size.w, me.loc.y + me.size.h);
+                let (ox, oy, or, ob) = (o.loc.x, o.loc.y, o.loc.x + o.size.w, o.loc.y + o.size.h);
+                let across = span(my, mb, oy, ob) > 40;
+                let along = span(mx, mr, ox, or) > 40;
+                (edges.right && (ox - mr).abs() <= 2 && across)
+                    || (edges.left && (or - mx).abs() <= 2 && across)
+                    || (edges.bottom && (oy - mb).abs() <= 2 && along)
+                    || (edges.top && (ob - my).abs() <= 2 && along)
+            })
+            .cloned()
     }
 
     /// Sets the size the pointer gives a window being resized, `delta` from the press: within the
@@ -1188,9 +1319,54 @@ impl State {
     /// to the client after the batch of input (`after_dispatch`), and the window is laid out when the
     /// client commits it (`lay_out`).
     pub fn resize_to(&mut self, window: &Window, delta: Point<i32, Logical>) {
-        let Some(toplevel) = window.toplevel() else { return };
+        let Some(toplevel) = window.toplevel().cloned() else { return };
         let Some(resizing) = self.resizing.get(toplevel.wl_surface()).filter(|r| r.held) else { return };
-        let (edges, initial) = (resizing.edges, resizing.initial);
+        let (edges, initial, link) = (resizing.edges, resizing.initial, resizing.link.clone());
+        let mine = self.resized(&toplevel, edges, initial, delta);
+        // A shared edge: the line between the two moves as far as both windows allow.
+        let partner = link.and_then(|surface| {
+            let other = self.window_for(&surface)?.toplevel()?.clone();
+            let r = self.resizing.get(&surface)?;
+            Some((other, r.edges, r.initial))
+        });
+        let Some((other, other_edges, other_initial)) = partner else {
+            self.ask_size(&toplevel, mine);
+            return;
+        };
+        let theirs = self.resized(&other, other_edges, other_initial, delta);
+        let shift = |e: Edges, i: Rectangle<i32, Logical>, size: (i32, i32)| {
+            if e.left || e.right {
+                side_shift(e.left, i.size.w, size.0)
+            } else {
+                side_shift(e.top, i.size.h, size.1)
+            }
+        };
+        let (a, b) = (shift(edges, initial, mine), shift(other_edges, other_initial, theirs));
+        let line = if a.abs() <= b.abs() { a } else { b };
+        let along = if edges.left || edges.right { Point::from((line, 0)) } else { Point::from((0, line)) };
+        let mine = self.resized(&toplevel, edges, initial, along);
+        let theirs = self.resized(&other, other_edges, other_initial, along);
+        self.ask_size(&toplevel, mine);
+        self.ask_size(&other, theirs);
+    }
+
+    /// Asks a window being resized for `size`, with the resizing state.
+    fn ask_size(&self, toplevel: &smithay::wayland::shell::xdg::ToplevelSurface, size: (i32, i32)) {
+        toplevel.with_pending_state(|s| {
+            s.states.set(xdg_toplevel::State::Resizing);
+            s.size = Some(size.into());
+        });
+    }
+
+    /// The size the pointer gives a window resized by `edges` from `initial`, `delta` from the press:
+    /// within its client's limits and the compositor's floor, its bar below the top bar.
+    fn resized(
+        &self,
+        toplevel: &smithay::wayland::shell::xdg::ToplevelSurface,
+        edges: Edges,
+        initial: Rectangle<i32, Logical>,
+        delta: Point<i32, Logical>,
+    ) -> (i32, i32) {
         let grow = |near: bool, far: bool, d: i32| if near { -d } else if far { d } else { 0 };
         let mut w = initial.size.w + grow(edges.left, edges.right, delta.x);
         let mut h = initial.size.h + grow(edges.top, edges.bottom, delta.y);
@@ -1211,11 +1387,7 @@ impl State {
             let top = topbar::HEIGHT + if frame::wanted(toplevel) { BAR } else { 0 };
             h = h.min((initial.loc.y + initial.size.h - top).max(min_h));
         }
-        let size = (w.max(min_w), h.max(min_h));
-        toplevel.with_pending_state(|s| {
-            s.states.set(xdg_toplevel::State::Resizing);
-            s.size = Some(size.into());
-        });
+        (w.max(min_w), h.max(min_h))
     }
 
     /// The button came up: the client is told the drag is over, and the window's geometry is
@@ -1223,8 +1395,14 @@ impl State {
     pub fn resize_released(&mut self, window: &Window) {
         let Some(toplevel) = window.toplevel() else { return };
         let surface = toplevel.wl_surface().clone();
+        let mut link = None;
         if let Some(resizing) = self.resizing.get_mut(&surface) {
             resizing.held = false;
+            link = resizing.link.take();
+        }
+        // The window across a shared edge is let go with it.
+        if let Some(other) = link.and_then(|s| self.window_for(&s)) {
+            self.resize_released(&other);
         }
         toplevel.with_pending_state(|s| {
             s.states.unset(xdg_toplevel::State::Resizing);
@@ -1382,10 +1560,17 @@ impl State {
                 self.refresh_hover();
             }
             self.laid_out_maximised.remove(&surface);
+            if self.assist_after.as_ref() == Some(&surface) && matches!(target, Target::Left | Target::Right) {
+                self.assist_after = None;
+                self.open_assist(&surface, target);
+            }
             self.laid_out_snapped.insert(surface, target);
         } else if !tiled(toplevel)
             && (self.laid_out_maximised.remove(&surface) | self.laid_out_snapped.remove(&surface).is_some())
         {
+            if self.assist.as_ref().is_some_and(|a| a.snapped == surface) {
+                self.close_assist();
+            }
             // Back where it was, once its client has let every state go: a commit still tiled is a
             // frame drawn before it saw the restore. A window that started maximised was never
             // anywhere else, so it is centred, at the size its client chose. One dragged out goes
@@ -1414,6 +1599,8 @@ impl State {
         let Some(loc) = self.space.element_location(window) else { return false };
         let surface = toplevel.wl_surface().clone();
         let free = !frame::maximised(toplevel) && !self.laid_out_snapped.contains_key(&surface);
+        self.close_assist();
+        self.assist_after = None;
         self.drag = Some(Drag { surface: surface.clone(), press: at, offset: at - loc.to_f64(), free, waiting: false });
         self.moving = Some(surface);
         true
@@ -1505,6 +1692,10 @@ impl State {
         if let (Some(drag), Some(target)) = (drag, armed) {
             if let Some(window) = self.window_for(&drag.surface) {
                 self.snap(&window, target);
+                // A half: the other windows are offered for the other half once it shows there.
+                if matches!(target, Target::Left | Target::Right) {
+                    self.assist_after = Some(drag.surface.clone());
+                }
             }
         }
         // The drag's end is reported once a frame shows it, even when nothing else changes.
@@ -1540,6 +1731,97 @@ impl State {
         aim.timer = None;
         aim.preview = Some((text::buffer(&snap::preview(rect.size.w, rect.size.h)), rect));
         self.request_redraw();
+    }
+
+    /// Opens the snap assist for the half `target` left free by `snapped`: the other windows in the
+    /// space, the front one first. With none, or with a window already snapped to that half or to
+    /// one of its quarters, nothing opens.
+    fn open_assist(&mut self, snapped: &WlSurface, target: Target) {
+        let side = if target == Target::Left { Target::Right } else { Target::Left };
+        let quarters = if side == Target::Left {
+            [Target::Left, Target::TopLeft, Target::BottomLeft]
+        } else {
+            [Target::Right, Target::TopRight, Target::BottomRight]
+        };
+        let filled = self.laid_out_snapped.iter().any(|(surface, t)| {
+            surface != snapped
+                && quarters.contains(t)
+                && self.space.elements().any(|w| w.toplevel().is_some_and(|tl| tl.wl_surface() == surface))
+        });
+        if filled {
+            return;
+        }
+        let windows: Vec<Window> = self
+            .space
+            .elements()
+            .rev()
+            .filter(|w| w.toplevel().is_some_and(|t| t.wl_surface() != snapped && self.placed.contains(t.wl_surface())))
+            .cloned()
+            .collect();
+        if windows.is_empty() {
+            return;
+        }
+        let mut items = Vec::with_capacity(windows.len());
+        let mut surfaces = Vec::with_capacity(windows.len());
+        for window in &windows {
+            let Some(surface) = window.toplevel().map(|t| t.wl_surface().clone()) else { continue };
+            let name = self.apps.name(&app_id(&surface), &title(&surface));
+            let seed = self.window_apps.get(&surface).map(|k| k.colour_seed()).unwrap_or_default();
+            items.push(assist::Item { name, colour: dock::colour_for(&seed) });
+            surfaces.push(surface);
+        }
+        let card = assist::card(&items, &mut self.fonts);
+        let half = self.target_rect(side);
+        let (w, h) = (card.picture.width, card.picture.height);
+        let at = Point::from((half.loc.x + (half.size.w - w) / 2, half.loc.y + (half.size.h - h) / 2));
+        let place = |[x, y, w, h]: [i32; 4]| Rectangle::new(at + Point::from((x, y)), (w, h).into());
+        let mut dim = Picture::new(1, 1);
+        dim.paint(assist::DIM, |_, _| 1.0);
+        self.assist = Some(Assist {
+            snapped: snapped.clone(),
+            side,
+            names: items.into_iter().map(|i| i.name).collect(),
+            windows: surfaces,
+            half,
+            dim: text::buffer(&dim),
+            card: text::buffer(&card.picture),
+            card_rect: Rectangle::new(at, (w, h).into()),
+            items: card.items.into_iter().map(place).collect(),
+            not_now: place(card.not_now),
+        });
+        self.request_redraw();
+    }
+
+    /// Closes the snap assist, if it is open.
+    pub fn close_assist(&mut self) {
+        if self.assist.take().is_some() {
+            self.request_redraw();
+        }
+    }
+
+    /// Whether the snap assist is open.
+    pub fn assist_open(&self) -> bool {
+        self.assist.is_some()
+    }
+
+    /// The snap assist's choice whose pill is under `pos`.
+    pub fn assist_choice_under(&self, pos: Point<f64, Logical>) -> Option<AssistChoice> {
+        match self.hit(pos)? {
+            Hit::Assist(choice) => choice,
+            _ => None,
+        }
+    }
+
+    /// A pill of the snap assist was clicked: its window fills the free half and comes forward, or
+    /// "Not now" closes the card.
+    pub fn assist_choose(&mut self, choice: AssistChoice) {
+        let Some(assist) = self.assist.take() else { return };
+        self.request_redraw();
+        let AssistChoice::Window(surface) = choice else { return };
+        if let Some(window) = self.window_for(&surface) {
+            self.snap(&window, assist.side);
+            self.focus_window(Some(&window), SERIAL_COUNTER.next_serial());
+        }
     }
 
     /// A target's rectangle in the work area: the framed window's, its bar included.
@@ -1600,6 +1882,12 @@ impl State {
             self.space.unmap_elem(&window);
         }
         self.minimised.retain(|(w, _)| w.toplevel().is_some_and(|t| t.wl_surface() != surface));
+        if self.assist.as_ref().is_some_and(|a| a.snapped == *surface || a.windows.contains(surface)) {
+            self.close_assist();
+        }
+        if self.assist_after.as_ref() == Some(surface) {
+            self.assist_after = None;
+        }
         if let Some(key) = self.window_apps.remove(surface) {
             self.forget_app_if_empty(&key);
         }

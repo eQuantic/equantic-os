@@ -7,8 +7,13 @@
 //! - `Resize` resizes a window by a side or a corner, from its grips or for a client that asked with
 //!   `xdg_toplevel.resize`.
 //! - `DockPress` holds a dock's tile pressed, and brings its app forward on release over the tile.
+//! - `AssistPress` holds a pill of the snap assist pressed, and acts on release over the same pill.
 
-use crate::{dock::AppKey, frame::Control, state::State};
+use crate::{
+    dock::AppKey,
+    frame::Control,
+    state::{AssistChoice, State},
+};
 use smithay::{
     desktop::Window,
     input::pointer::{
@@ -279,6 +284,64 @@ impl PointerGrab<State> for DockPress {
 
     fn unset(&mut self, data: &mut State) {
         data.dock_pressed = None;
+        data.request_redraw();
+    }
+}
+
+/// A pill of the snap assist held down, acting on release over the same pill. Moving off cancels, as
+/// with a titlebar's control.
+pub struct AssistPress {
+    pub start: GrabStartData<State>,
+    pub choice: AssistChoice,
+}
+
+impl PointerGrab<State> for AssistPress {
+    fn motion(
+        &mut self,
+        data: &mut State,
+        handle: &mut PointerInnerHandle<'_, State>,
+        _focus: Option<(WlSurface, Point<f64, Logical>)>,
+        event: &MotionEvent,
+    ) {
+        handle.motion(data, None, event);
+    }
+
+    fn relative_motion(
+        &mut self,
+        data: &mut State,
+        handle: &mut PointerInnerHandle<'_, State>,
+        _focus: Option<(WlSurface, Point<f64, Logical>)>,
+        event: &RelativeMotionEvent,
+    ) {
+        handle.relative_motion(data, None, event);
+    }
+
+    fn button(&mut self, data: &mut State, handle: &mut PointerInnerHandle<'_, State>, event: &ButtonEvent) {
+        handle.button(data, event);
+        if handle.current_pressed().is_empty() {
+            let act = data.assist_choice_under(handle.current_location()).as_ref() == Some(&self.choice);
+            handle.unset_grab(self, data, event.serial, event.time, true);
+            if act {
+                data.assist_choose(self.choice.clone());
+            }
+        }
+    }
+
+    fn axis(&mut self, data: &mut State, handle: &mut PointerInnerHandle<'_, State>, details: AxisFrame) {
+        handle.axis(data, details)
+    }
+
+    fn frame(&mut self, data: &mut State, handle: &mut PointerInnerHandle<'_, State>) {
+        handle.frame(data);
+    }
+
+    pass_gestures!();
+
+    fn start_data(&self) -> &GrabStartData<State> {
+        &self.start
+    }
+
+    fn unset(&mut self, data: &mut State) {
         data.request_redraw();
     }
 }

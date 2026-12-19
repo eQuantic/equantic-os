@@ -2,7 +2,7 @@
 //! focused window.
 
 use crate::{
-    grabs::{DockPress, Move, Press, Resize},
+    grabs::{AssistPress, DockPress, Move, Press, Resize},
     state::{Hit, State},
 };
 use smithay::{
@@ -11,7 +11,7 @@ use smithay::{
         PointerAxisEvent, PointerButtonEvent, PointerMotionEvent,
     },
     input::{
-        keyboard::FilterResult,
+        keyboard::{FilterResult, Keysym},
         pointer::{AxisFrame, ButtonEvent, Focus, GrabStartData, MotionEvent, PointerHandle, RelativeMotionEvent},
     },
     utils::{Logical, Point, SERIAL_COUNTER, Serial},
@@ -26,10 +26,33 @@ impl State {
             InputEvent::Keyboard { event } => {
                 let serial = SERIAL_COUNTER.next_serial();
                 let time = Event::time_msec(&event);
+                let pressed = event.state() == smithay::backend::input::KeyState::Pressed;
                 if let Some(keyboard) = self.seat.get_keyboard() {
-                    keyboard.input::<(), _>(self, event.key_code(), event.state(), serial, time, |_, _, _| {
-                        FilterResult::Forward
+                    // Escape closes the snap assist, and the focused window never sees that press
+                    // (nor, Smithay keeps track, its release).
+                    keyboard.input::<(), _>(self, event.key_code(), event.state(), serial, time, |state, _, key| {
+                        if pressed && state.assist_open() && key.modified_sym() == Keysym::Escape {
+                            state.close_assist();
+                            FilterResult::Intercept(())
+                        } else {
+                            FilterResult::Forward
+                        }
                     });
+                    // A test waits for the compositor to have seen a modifier before it drags with
+                    // it: the keyboard and the pointer are two devices, read in turn.
+                    let m = keyboard.modifier_state();
+                    let now = [m.alt, m.ctrl, m.shift, m.logo];
+                    if now != self.modifiers {
+                        self.modifiers = now;
+                        let at = |down: bool| if down { "down" } else { "up" };
+                        crate::marks::mark(&format!(
+                            "EQUANTICOS_MODIFIERS alt={} ctrl={} shift={} logo={}",
+                            at(m.alt),
+                            at(m.ctrl),
+                            at(m.shift),
+                            at(m.logo)
+                        ));
+                    }
                 }
             }
             InputEvent::PointerMotion { event } => {
@@ -122,7 +145,12 @@ impl State {
     /// tile.
     fn press(&mut self, pointer: &PointerHandle<State>, button: u32, time: u32, serial: Serial) {
         let location = pointer.current_location();
-        match self.hit(location) {
+        let hit = self.hit(location);
+        // The snap assist closes on a press anywhere but its card, which then goes where it would.
+        if self.assist_open() && !matches!(hit, Some(Hit::Assist(_))) {
+            self.close_assist();
+        }
+        match hit {
             Some(Hit::Client(window, ..)) => self.focus_window(Some(&window), serial),
             // The top bar keeps the keyboard where it is: its menus act on the active app.
             Some(Hit::TopBar) => {}
@@ -133,6 +161,12 @@ impl State {
                 self.request_redraw();
                 let start = GrabStartData { focus: None, button, location };
                 pointer.set_grab(self, DockPress { start, key }, serial, Focus::Clear);
+            }
+            // The snap assist's card keeps the keyboard where it is; a pill acts on release over it.
+            Some(Hit::Assist(choice)) => {
+                let Some(choice) = choice.filter(|_| button == BTN_LEFT) else { return };
+                let start = GrabStartData { focus: None, button, location };
+                pointer.set_grab(self, AssistPress { start, choice }, serial, Focus::Clear);
             }
             None => self.focus_window(None, serial),
             // A grip resizes the window it frames, raised and given the keyboard first.
