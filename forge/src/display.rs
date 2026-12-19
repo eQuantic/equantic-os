@@ -15,10 +15,6 @@ const DRAG_STEPS: u32 = 10;
 /// 25 ms for a bouncing switch and drops them, so a double-click sent at once arrives as one click.
 const CLICK_HOLD: Duration = Duration::from_millis(50);
 const CLICK_GAP: Duration = Duration::from_millis(150);
-/// Keys held through a drag or a click go down this long before it and come up this long after it.
-/// The keyboard and the pointer are two devices: a compositor that reads input late takes each
-/// device's queued events in turn, so a key sent just before a drag can reach it after the drag.
-const KEY_LEAD: Duration = Duration::from_millis(600);
 /// A check is tried on this many screenshots, this far apart, before it fails: the guest has just
 /// said it drew, and the host side may lag a frame behind.
 const TRIES: usize = 10;
@@ -37,6 +33,8 @@ pub struct Screen {
     steps: usize,
     /// The left button is down: an earlier step's drag held it for a later one to release.
     held: bool,
+    /// Keys an earlier step put down, for a later one to let go.
+    keys: Vec<String>,
 }
 
 /// A screenshot: width, height and RGB bytes, row by row.
@@ -57,6 +55,7 @@ impl Screen {
             last: None,
             steps: 0,
             held: false,
+            keys: Vec::new(),
         }
     }
 
@@ -109,29 +108,27 @@ impl Screen {
         if self.held && (step.drag_to.is_some() || step.click.is_some()) {
             bail!("the left button is held by an earlier step's hold: release it first");
         }
-        if !step.keys.is_empty() {
-            if step.drag_to.is_none() && step.click.is_none() {
-                bail!("keys are held through a drag or a click: the step has neither");
+        // Keys go up and down between steps, so that a later step can wait for the guest to have
+        // seen them before it drags or clicks: the keyboard and the pointer are two devices, and a
+        // guest that reads input late may take a key sent just before a drag after the drag.
+        for key in &step.keys_up {
+            if !self.keys.contains(key) {
+                bail!("keys_up: {key:?} is not down: an earlier step's keys_down puts a key down");
             }
-            if step.hold {
-                bail!("keys cannot be held past their step: a held drag takes none");
-            }
-            for key in &step.keys {
-                self.key(key, true)?;
-            }
-            std::thread::sleep(KEY_LEAD);
-            done.push(format!("{} held", step.keys.join("+")));
-        }
-        // The keys come up whatever the drag or the click did: a key left down would change every
-        // step after it.
-        let acted = self.drag(step, &mut done).and_then(|()| self.click(step, &mut done));
-        if !step.keys.is_empty() {
-            std::thread::sleep(KEY_LEAD);
-        }
-        for key in step.keys.iter().rev() {
             self.key(key, false)?;
+            self.keys.retain(|k| k != key);
+            done.push(format!("{key} up"));
         }
-        acted?;
+        for key in &step.keys_down {
+            if self.keys.contains(key) {
+                bail!("keys_down: {key:?} is already down");
+            }
+            self.key(key, true)?;
+            self.keys.push(key.clone());
+            done.push(format!("{key} down"));
+        }
+        self.drag(step, &mut done)?;
+        self.click(step, &mut done)?;
         if done.is_empty() {
             done.push("seen".into());
         }

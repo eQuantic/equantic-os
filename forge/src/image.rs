@@ -129,10 +129,14 @@ pub struct DisplayStep {
     /// the same step moves it first, with the button still down.
     #[serde(default)]
     pub release: bool,
-    /// Keys held down through the step's drag or click, by QEMU's key names (`alt`, `shift`,
-    /// `ctrl`): pressed just before it, released just after it.
+    /// After the check, the move and a release: let go of keys an earlier step's `keys_down` put
+    /// down, by QEMU's key names (`alt`, `shift`, `ctrl`).
     #[serde(default)]
-    pub keys: Vec<String>,
+    pub keys_up: Vec<String>,
+    /// Then put these keys down, before the step's drag or click, and keep them down for a later
+    /// step's `keys_up`: the step after can wait for the guest to show it has seen them.
+    #[serde(default)]
+    pub keys_down: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -773,9 +777,10 @@ mod tests {
         assert!(held.hold && !held.release);
         let release: DisplayStep = toml::from_str("wait = \"ARMED\"\nrelease = true\n").unwrap();
         assert!(release.release);
-        assert!(release.keys.is_empty());
-        let keys: DisplayStep =
-            toml::from_str("wait = \"READY\"\npointer = [0.5, 0.2]\ndrag_to = [0.6, 0.2]\nkeys = [\"alt\"]\n").unwrap();
-        assert_eq!(keys.keys, ["alt"]);
+        assert!(release.keys_down.is_empty() && release.keys_up.is_empty());
+        let down: DisplayStep = toml::from_str("wait = \"READY\"\nkeys_down = [\"alt\"]\n").unwrap();
+        assert_eq!(down.keys_down, ["alt"]);
+        let up: DisplayStep = toml::from_str("wait = \"MOVED\"\nkeys_up = [\"alt\"]\n").unwrap();
+        assert_eq!(up.keys_up, ["alt"]);
     }
 }
