@@ -98,8 +98,10 @@ Each line taken is shown while the drag lasts:
 - **Look.** A vertical guide runs down the work area and a horizontal one across it, 1 px of
   accent-300 with a glow. The glow is CSS's `box-shadow: 0 0 6px`: a Gaussian of sigma 3, 13 % at
   1 px, out to 9 px.
-- **Place.** The guides are drawn above every window and under the top bar and the dock, as the
-  board's z-index puts them.
+- **Place.** A guide goes on the pulled side's own outermost pixel: a left or top side's line is its
+  first pixel, and a right or bottom side's line is one past its last, so that guide goes one pixel
+  in, where it stays on the screen at the screen's right edge. The guides are drawn above every window
+  and under the top bar and the dock, as the board's z-index puts them.
 - **Pictures.** Two pictures are made once for the work area, vertical and across, and placed at the
   line.
 

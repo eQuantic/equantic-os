@@ -129,8 +129,10 @@ pub fn target_at(width: i32, top_bar: i32, area: [i32; 4], x: f64, y: f64) -> Op
     })
 }
 
-/// Where a dragged window's frame lands, pulled: its top-left corner, and the lines it took, a
-/// vertical one at `x` and a horizontal one at `y`.
+/// Where a dragged window's frame lands, pulled: its top-left corner, and where the guides of the
+/// lines it took go, a vertical one at `x` and a horizontal one at `y`. A guide is drawn on the pulled
+/// side's own outermost pixel: a right or bottom side's line is one past it, and at the screen's right
+/// edge would fall off the screen.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Pull {
     pub at: [i32; 2],
@@ -156,7 +158,8 @@ pub fn pull(rect: [i32; 4], area: [i32; 4], others: &[[i32; 4]]) -> Pull {
     if let Some((line, side)) = pulled_y {
         y = if side { line - h } else { line };
     }
-    Pull { at: [x, y], x: pulled_x.map(|(line, _)| line), y: pulled_y.map(|(line, _)| line) }
+    let guide = |(line, far): (i32, bool)| if far { line - 1 } else { line };
+    Pull { at: [x, y], x: pulled_x.map(guide), y: pulled_y.map(guide) }
 }
 
 /// The line one of a window's two sides, at `near` and `far`, is pulled onto, and whether it is the
@@ -265,9 +268,9 @@ mod tests {
         // 9 px away: free.
         assert_eq!(pull([9, 148, 642, 433], AREA, &[]), Pull { at: [9, 148], x: None, y: None });
         // The right side 3 px from the right edge: pulled out to it.
-        assert_eq!(pull([635, 148, 642, 433], AREA, &[]).at, [638, 148]);
+        assert_eq!(pull([635, 148, 642, 433], AREA, &[]), Pull { at: [638, 148], x: Some(1279), y: None }, "its guide on the screen's last column");
         // Its bottom 4 px above the work area's: pulled down onto it.
-        assert_eq!(pull([300, 263, 642, 433], AREA, &[]), Pull { at: [300, 267], x: None, y: Some(700) });
+        assert_eq!(pull([300, 263, 642, 433], AREA, &[]), Pull { at: [300, 267], x: None, y: Some(699) });
     }
 
     #[test]
@@ -276,7 +279,7 @@ mod tests {
         // The window's right side 5 px from the other's left: pulled against it.
         assert_eq!(pull([50, 150, 645, 200], AREA, &[other]).at, [55, 150]);
         // Below the other, but within 40 px across: still level, still pulled.
-        assert_eq!(pull([50, 430, 645, 200], AREA, &[other]).x, Some(700));
+        assert_eq!(pull([50, 430, 645, 200], AREA, &[other]).x, Some(699));
         // 41 px below it: not level, free.
         assert_eq!(pull([50, 441, 645, 200], AREA, &[other]).x, None);
         // Its top 3 px below the other's bottom, and level across: pulled up against it.
@@ -288,7 +291,7 @@ mod tests {
         // The left side 6 px from x = 0 and the right side 2 px from another window's left: the right
         // side, nearer, wins.
         let other = [658, 100, 200, 600];
-        assert_eq!(pull([6, 150, 650, 200], AREA, &[other]), Pull { at: [8, 150], x: Some(658), y: None });
+        assert_eq!(pull([6, 150, 650, 200], AREA, &[other]), Pull { at: [8, 150], x: Some(657), y: None });
         // A tie goes to the near side.
         let other = [661, 100, 200, 600];
         assert_eq!(pull([3, 150, 655, 200], AREA, &[other]).x, Some(0));
