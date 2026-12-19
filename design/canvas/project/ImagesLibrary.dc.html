@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Images · library</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.nav{width:100%;height:28px;border:0;border-radius:7px;display:flex;align-items:center;gap:10px;padding:0 8px;font:400 13px Inter,system-ui,sans-serif;cursor:pointer;text-align:left;color:#EEF1F8;background:transparent}
+.opt{height:26px;padding:0 12px;border:0;border-radius:13px;font:500 12px Inter,system-ui,sans-serif;cursor:pointer}
+.ib{height:30px;min-width:30px;border:0;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;font:500 12px Inter,system-ui,sans-serif;color:#EEF1F8;cursor:pointer;background:rgba(255,255,255,.08)}
+.fld{height:30px;box-sizing:border-box;border-radius:15px;border:1px solid rgba(255,255,255,.36);background:#0b1020;color:#EEF1F8;font:400 13px Inter,system-ui,sans-serif;padding:0 12px 0 30px}
+.th{position:relative;border:0;padding:0;cursor:pointer;overflow:hidden;background:#1B2234;display:block}
+.card{position:relative;border:0;padding:0;cursor:pointer;overflow:hidden;border-radius:14px;background:#1B2234;display:block;text-align:left;color:#fff}
+.nav:focus-visible,.opt:focus-visible,.ib:focus-visible,.fld:focus-visible,.th:focus-visible,.card:focus-visible,.grid:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
+.ph{position:absolute;inset:0;overflow:hidden}
+.ph span{position:absolute}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</helmet>
+<div style="width:1440px;height:1280px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;display:flex;align-items:baseline;gap:12px;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Images<span style="font-size:15px;font-weight:500;color:#a4acc0;letter-spacing:0">the library</span></h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Go from years to months to days, search for “beach”, “Ana” or “August”, select with the keys, mark a favourite with F, delete and undo, and open Recently deleted.</p>
+  </div>
+
+  <section aria-label="Images" style="position:relative;height:900px;border-radius:18px;background:#141A2C;border:1px solid rgba(255,255,255,.10);box-shadow:0 40px 90px rgba(0,0,0,.5);display:flex;flex-direction:column;overflow:hidden">
+    <div style="height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px">
+      <span aria-hidden="true" style="width:13px;height:13px;border-radius:4px;background:#FF5A52"></span><span aria-hidden="true" style="width:13px;height:13px;border-radius:4px;background:#F5B83D"></span><span aria-hidden="true" style="width:13px;height:13px;border-radius:4px;background:#2FBF5B"></span>
+      <div style="margin-left:150px;display:flex;flex-direction:column;gap:1px;min-width:0"><strong style="font-size:14px">{{title}}</strong><span style="font-size:11.5px;color:#a4acc0">{{subtitle}}</span></div>
+      <span style="flex:1"></span>
+      <sc-if value="{{showViews}}" hint-placeholder-val="{{ true }}"><div role="radiogroup" aria-label="Show" onKeyDown="{{viewKey}}" style="display:flex;gap:2px;padding:2px;border-radius:15px;background:rgba(255,255,255,.08)"><sc-for list="{{views}}" as="o" hint-placeholder-count="4"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.l}}</button></sc-for></div></sc-if>
+      <sc-if value="{{showZoom}}" hint-placeholder-val="{{ true }}"><div style="display:flex;gap:2px"><button class="ib" aria-label="Smaller" onClick="{{zoomOut}}">−</button><button class="ib" aria-label="Larger" onClick="{{zoomIn}}">+</button></div></sc-if>
+      <button class="ib" aria-label="Information" aria-pressed="{{infoStr}}" onClick="{{toggleInfo}}" style="{{infoBtn}}">i</button>
+      <button class="ib" aria-label="{{favLabel}}" onClick="{{favSel}}" disabled="{{noSel}}" style="{{favBtn}}">♥</button>
+      <div style="position:relative;width:220px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" style="position:absolute;left:11px;top:8px"><circle cx="6" cy="6" r="4.2" fill="none" stroke="#a4acc0" stroke-width="1.5"/><path d="m9.2 9.2 3 3" stroke="#a4acc0" stroke-width="1.5" stroke-linecap="round"/></svg><input class="fld" type="search" aria-label="Search photos" placeholder="Search" value="{{q}}" onChange="{{setQ}}" style="width:100%"></div>
+    </div>
+    <div style="flex:1;min-height:0;display:flex;gap:8px;padding:0 8px 8px">
+      <aside aria-label="Library and albums" style="width:200px;flex:none;border-radius:10px;padding:8px;box-sizing:border-box;background:rgba(255,255,255,.06);display:flex;flex-direction:column;gap:1px">
+        <sc-for list="{{nav}}" as="n" hint-placeholder-count="12">
+          <sc-if value="{{n.isHead}}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;color:#a4acc0;padding:10px 8px 4px">{{n.name}}</span></sc-if>
+          <sc-if value="{{n.isItem}}" hint-placeholder-val="{{ true }}"><button class="nav" aria-current="{{n.current}}" onClick="{{n.pick}}" style="{{n.style}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" style="flex:none"><path d="{{n.icon}}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="flex:1">{{n.name}}</span><span style="font-size:11px;color:#a4acc0">{{n.count}}</span></button></sc-if>
+        </sc-for>
+      </aside>
+      <div class="grid" tabindex="0" role="grid" aria-label="{{gridLabel}}" aria-multiselectable="true" onKeyDown="{{gridKey}}" style="flex:1;min-width:0;overflow:auto;padding:6px 10px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+        <sc-if value="{{none}}" hint-placeholder-val="{{ false }}"><div role="status" style="margin:60px auto;max-width:360px;text-align:center;display:flex;flex-direction:column;gap:6px"><strong style="font-size:16px">{{noneTitle}}</strong><span style="font-size:13px;line-height:19px;color:#a4acc0">{{noneText}}</span></div></sc-if>
+        <sc-if value="{{isCards}}" hint-placeholder-val="{{ false }}">
+          <div style="{{cardGrid}}">
+            <sc-for list="{{cards}}" as="c" hint-placeholder-count="6">
+              <button class="card" aria-label="{{c.label}}" onClick="{{c.open}}" style="{{c.style}}">
+                <div class="ph"><sc-for list="{{c.layers}}" as="l" hint-placeholder-count="5"><span style="{{l.s}}"></span></sc-for></div>
+                <span aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(180deg,transparent,rgba(0,0,0,.62))"></span>
+                <span style="position:absolute;left:14px;bottom:30px;font-size:20px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.4)">{{c.title}}</span>
+                <span style="position:absolute;left:14px;bottom:12px;font-size:11.5px;font-weight:600;letter-spacing:.03em">{{c.sub}}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{isThumbs}}" hint-placeholder-val="{{ true }}">
+          <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+            <div role="rowgroup" aria-label="{{g.label}}" style="display:flex;flex-direction:column;gap:6px">
+              <sc-if value="{{g.hasHead}}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:baseline;gap:8px"><strong style="font-size:15px">{{g.head}}</strong><span style="font-size:12px;color:#a4acc0">{{g.place}}</span></div></sc-if>
+              <div role="row" style="{{thumbGrid}}">
+                <sc-for list="{{g.items}}" as="p" hint-placeholder-count="8">
+                  <button class="th" role="gridcell" id="{{p.id}}" tabindex="{{p.tab}}" aria-selected="{{p.selected}}" aria-label="{{p.label}}" onClick="{{p.click}}" style="{{p.style}}">
+                    <div class="ph"><sc-for list="{{p.layers}}" as="l" hint-placeholder-count="5"><span style="{{l.s}}"></span></sc-for></div>
+                    <sc-if value="{{p.fav}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute;left:6px;bottom:4px;color:#fff;font-size:12px;text-shadow:0 1px 2px rgba(0,0,0,.6)">♥</span></sc-if>
+                    <sc-if value="{{p.isVideo}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute;right:6px;bottom:4px;color:#fff;font-size:11px;font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.6)">{{p.dur}}</span></sc-if>
+                    <sc-if value="{{p.isSel}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute;right:6px;top:6px;width:18px;height:18px;border-radius:50%;background:#1F6FD1;border:2px solid #fff;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center">✓</span></sc-if>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+        </sc-if>
+        <sc-if value="{{isTrash}}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06)"><span style="flex:1;font-size:12.5px;color:#c9d0e2">Photos stay here for 30 days, then go for good. Nothing here counts towards memories or search.</span><button class="ib" onClick="{{recover}}" disabled="{{noSel}}">Recover</button><button class="ib" onClick="{{forget}}" disabled="{{noSel}}" style="color:#FF8A84">Delete for ever…</button></div></sc-if>
+      </div>
+      <sc-if value="{{infoShown}}" hint-placeholder-val="{{ false }}">
+        <aside aria-label="Information" style="width:250px;flex:none;border-radius:10px;padding:12px;box-sizing:border-box;background:#1B2234;display:flex;flex-direction:column;gap:8px;font-size:12.5px">
+          <strong style="font-size:14px">{{infoTitle}}</strong>
+          <sc-for list="{{infoRows}}" as="r" hint-placeholder-count="6"><div style="display:flex;flex-direction:column;gap:1px"><span style="font-size:11px;color:#a4acc0">{{r.k}}</span><span>{{r.v}}</span></div></sc-for>
+        </aside>
+      </sc-if>
+    </div>
+    <sc-if value="{{toastShown}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 10px 10px 16px;border-radius:16px;background:rgba(238,241,248,.96);color:#0E1324;font-size:13px;box-shadow:0 12px 32px rgba(0,0,0,.45)"><span>{{toast}}</span><button class="ib" onClick="{{undo}}" style="height:28px;background:rgba(14,19,36,.08);color:#0050A0">Undo</button></div>
+    </sc-if>
+  </section>
+  <div role="status" class="mono" style="color:#a4acc0;height:14px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>Your files, indexed</strong><span>Photos stay files in Pictures, where Acervo and every app see them; the library is an index and thumbnails, rebuilt from the files if it is lost.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>Years, months, days, all</strong><span>Each level opens the next; the grid zooms from 3 to 10 columns, and the keys move, extend (Shift) and add to (Ctrl) the selection.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Search in plain words</strong><span>Places, people, months and what is in a photo (“beach”, “snow”, “cat”), recognised on this computer.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Delete without fear</strong><span>Delete moves to Recently deleted with Undo; photos stay 30 days; only Delete for ever asks.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>One favourite key</strong><span>F or the heart marks a favourite, for one photo or a selection; Favourites is a place in the sidebar, not an album to keep.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>Information on demand</strong><span>The panel says when, where, who and with what camera; for a selection, how many and over what dates.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1280}}'>
+// Drawn photos: layered shapes, no real person or place. h shifts the hue so no two look alike.
+const L = (s) => ({ s });
+const sky = (a, b) => L('inset:0;background:linear-gradient(180deg,' + a + ',' + b + ')');
+const SKINS = ['#8d5a3b', '#c68a62', '#e2b48f', '#6b4430', '#f0c9a5'];
+const HAIR = ['#1d1410', '#3b2a1e', '#6b4b2e', '#2a2a2a', '#8a6a3a'];
+const KINDS = {
+  beach: (h) => [sky('hsl(' + (200 + h) + ',70%,68%)', 'hsl(195,60%,84%)'), L('left:0;right:0;top:46%;height:20%;background:linear-gradient(180deg,#2a9fb0,#1f7f95)'), L('left:0;right:0;top:66%;bottom:0;background:linear-gradient(180deg,#e9d3a1,#d8bb85)'), L('left:' + (60 + h % 20) + '%;top:12%;width:14%;aspect-ratio:1;border-radius:50%;background:#fff6d6')],
+  sunset: (h) => [sky('hsl(' + (20 + h % 20) + ',90%,64%)', '#5b3a7a'), L('left:42%;top:46%;width:18%;aspect-ratio:1;border-radius:50%;background:#ffd28a'), L('left:-10%;right:-10%;top:60%;bottom:-20%;border-radius:50% 50% 0 0;background:#2a1f3d')],
+  mountain: (h) => [sky('hsl(' + (205 + h % 15) + ',65%,62%)', '#cfe6f8'), L('left:8%;right:22%;top:28%;bottom:0;clip-path:polygon(50% 0,100% 100%,0 100%);background:#6b7488'), L('left:8%;right:22%;top:28%;bottom:52%;clip-path:polygon(50% 0,80% 100%,20% 100%);background:#f4f7fb'), L('left:0;right:0;top:78%;bottom:0;background:#3f7d4a')],
+  city: (h) => [sky('#1d2a52', 'hsl(' + (10 + h % 30) + ',72%,66%)'), L('left:0;right:0;top:42%;bottom:0;clip-path:polygon(0 30%,12% 30%,12% 0,26% 0,26% 22%,40% 22%,40% 8%,55% 8%,55% 35%,70% 35%,70% 12%,84% 12%,84% 28%,100% 28%,100% 100%,0 100%);background:#191e31'), L('left:0;right:0;top:56%;bottom:8%;background:repeating-linear-gradient(0deg,transparent 0 9px,rgba(255,214,140,.5) 9px 11px);opacity:.7')],
+  forest: (h) => [sky('#a8d8c8', '#e6f2df'), L('left:0;right:0;top:32%;bottom:0;clip-path:polygon(0 20%,8% 0,16% 25%,25% 5%,33% 22%,42% 2%,50% 24%,58% 6%,67% 22%,75% 0,84% 26%,92% 6%,100% 20%,100% 100%,0 100%);background:hsl(' + (130 + h % 20) + ',38%,30%)'), L('left:0;right:0;top:82%;bottom:0;background:#4a3a2a')],
+  night: (h) => [sky('#0b1430', '#24305e'), L('left:' + (55 + h % 25) + '%;top:14%;width:12%;aspect-ratio:1;border-radius:50%;background:#f3efd8'), L('inset:0;background:radial-gradient(1.5px 1.5px at 18% 28%,#fff,transparent),radial-gradient(1.5px 1.5px at 38% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 72% 40%,#fff,transparent),radial-gradient(1.5px 1.5px at 85% 22%,#fff,transparent),radial-gradient(1.5px 1.5px at 28% 50%,#fff,transparent)'), L('left:0;right:0;top:74%;bottom:0;background:#0a0f20')],
+  snow: (h) => [sky('#c9dbe9', '#eef3f8'), L('left:-10%;right:30%;top:40%;bottom:0;border-radius:50% 50% 0 0;background:#f7f9fc'), L('left:35%;right:-15%;top:52%;bottom:0;border-radius:50% 50% 0 0;background:#e8eef6'), L('left:20%;top:58%;width:6%;height:20%;clip-path:polygon(50% 0,100% 100%,0 100%);background:#2f5a46')],
+  lake: (h) => [sky('#86bfe8', '#dff0fb'), L('left:-5%;right:40%;top:30%;bottom:40%;clip-path:polygon(40% 0,100% 100%,0 100%);background:#5d6f86'), L('left:30%;right:-5%;top:36%;bottom:40%;clip-path:polygon(55% 0,100% 100%,0 100%);background:#4c5d73'), L('left:0;right:0;top:60%;bottom:0;background:linear-gradient(180deg,#3b7fa8,#2a5f80)')],
+  flowers: (h) => [sky('#7fb26a', '#4f8a45'), L('inset:0;background:radial-gradient(circle at 25% 35%,hsl(' + (330 + h) + ',80%,70%) 0 9%,transparent 10%),radial-gradient(circle at 62% 28%,#ffd65a 0 8%,transparent 9%),radial-gradient(circle at 48% 66%,hsl(' + (300 + h) + ',70%,72%) 0 10%,transparent 11%),radial-gradient(circle at 80% 70%,#fff3f0 0 7%,transparent 8%)')],
+  food: (h) => [sky('#c9a882', '#a8845e'), L('left:18%;top:14%;width:64%;aspect-ratio:1;border-radius:50%;background:#f7f4ee'), L('left:30%;top:28%;width:40%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 40%,#e2553b 0 22%,transparent 23%),radial-gradient(circle at 62% 58%,#7bb55a 0 20%,transparent 21%),radial-gradient(circle at 35% 66%,#f2c14e 0 18%,transparent 19%),#ead7b6')],
+  pet: (h) => [sky('#d9d2c7', '#b9ada0'), L('left:22%;top:46%;width:60%;height:46%;border-radius:50%;background:hsl(' + (h % 40) + ',10%,' + (30 + h % 30) + '%)'), L('left:30%;top:22%;width:34%;aspect-ratio:1;border-radius:50%;background:hsl(' + (h % 40) + ',10%,' + (30 + h % 30) + '%)'), L('left:31%;top:14%;width:32%;height:16%;clip-path:polygon(0 100%,15% 0,35% 100%,65% 100%,85% 0,100% 100%);background:hsl(' + (h % 40) + ',10%,' + (30 + h % 30) + '%)')],
+  portrait: (h, who) => [sky('hsl(' + (h * 7 % 360) + ',35%,62%)', 'hsl(' + (h * 7 % 360) + ',30%,44%)'), L('left:16%;right:16%;top:66%;bottom:-24%;border-radius:50% 50% 0 0;background:hsl(' + ((h * 13 + 200) % 360) + ',45%,40%)'), L('left:34%;top:24%;width:32%;aspect-ratio:1;border-radius:50%;background:' + SKINS[who % 5]), L('left:32%;top:19%;width:36%;height:17%;border-radius:50% 50% 35% 35%;background:' + HAIR[who % 5])],
+  screen: () => [sky('#1B2234', '#141A2C'), L('left:8%;right:8%;top:10%;height:10%;border-radius:4px;background:#2A3247'), L('left:8%;right:40%;top:28%;height:6%;border-radius:3px;background:#5D6680'), L('left:8%;right:20%;top:40%;height:6%;border-radius:3px;background:#3a4256'), L('left:8%;right:55%;top:52%;height:22%;border-radius:6px;background:#1F6FD1')]
+};
+const PEOPLE = { ana: ['Ana Lima', 0], rui: ['Rui Costa', 1], marta: ['Marta Silva', 2], leo: ['Leo Lima', 3] };
+const CAMERAS = ['Phone · main camera, f/1.8', 'Phone · wide, f/2.2', 'Camera · 35 mm, f/2'];
+// The library: days, each with its place and what was taken. Fictional people, public places.
+const DAYS = [
+  ['2026-11-29', 'Home', ['portrait:ana', 'food', 'pet', 'portrait:leo', 'video:portrait:leo']],
+  ['2026-10-12', 'Sintra', ['forest', 'mountain', 'portrait:rui', 'forest']],
+  ['2026-08-04', 'Algarve', ['beach', 'sunset', 'portrait:ana', 'food']],
+  ['2026-08-03', 'Algarve', ['beach', 'beach', 'portrait:rui', 'video:beach', 'sunset', 'portrait:leo']],
+  ['2026-04-18', 'Seville', ['city', 'flowers', 'city', 'portrait:marta']],
+  ['2026-03-02', 'Home', ['screen', 'screen']],
+  ['2025-12-24', 'Home', ['night', 'food', 'portrait:leo', 'pet', 'portrait:ana']],
+  ['2025-07-21', 'Edinburgh', ['city', 'lake', 'portrait:ana']],
+  ['2025-07-20', 'Edinburgh', ['city', 'mountain', 'night']],
+  ['2025-02-14', 'Serra da Estrela', ['snow', 'snow', 'portrait:rui', 'mountain']],
+  ['2024-09-07', 'Lisbon', ['city', 'sunset', 'portrait:marta', 'food', 'beach']],
+  ['2024-05-01', 'Home', ['flowers', 'pet', 'portrait:leo']]
+];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const PHOTOS = [];
+DAYS.forEach(([date, place, kinds], d) => kinds.forEach((k, i) => {
+  const parts = k.split(':'); const video = parts[0] === 'video'; if (video) parts.shift();
+  const kind = parts[0], who = parts[1] || null;
+  const n = PHOTOS.length;
+  PHOTOS.push({ id: 'p' + n, kind, who, video, dur: video ? '0:' + (12 + n % 40) : '', date, place, time: (9 + (i * 3 + d) % 11) + ':' + String((i * 17 + d * 7) % 60).padStart(2, '0'), h: (n * 37) % 60, camera: kind === 'screen' ? 'Screenshot' : CAMERAS[n % 3], fav: [2, 9, 15, 27, 33].includes(n) });
+}));
+const layersOf = (p) => KINDS[p.kind](p.h, p.who ? PEOPLE[p.who][1] : 0);
+const fmtDay = (iso) => { const d = new Date(iso + 'T12:00:00Z'); return WD[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()].slice(0, 3) + ' ' + d.getUTCFullYear(); };
+const monthKey = (iso) => iso.slice(0, 7);
+const monthName = (key) => MONTHS[Number(key.slice(5)) - 1] + ' ' + key.slice(0, 4);
+// What a photo answers to in search: its place, its people, its month, and what it shows.
+const WORDS = { beach: 'beach sea sand', sunset: 'sunset sky evening', mountain: 'mountain hill', city: 'city street buildings', forest: 'forest trees', night: 'night moon stars', snow: 'snow winter', lake: 'lake water mountain', flowers: 'flowers garden', food: 'food dinner', pet: 'cat pet biscoito', portrait: 'person portrait', screen: 'screenshot screen' };
+const words = (p) => (p.place + ' ' + MONTHS[Number(p.date.slice(5, 7)) - 1] + ' ' + p.date.slice(0, 4) + ' ' + WORDS[p.kind] + ' ' + (p.who ? PEOPLE[p.who][0] : '') + (p.video ? ' video' : '')).toLowerCase();
+const ICONS = { library: 'M2 3h12v10H2zM2 10l3-3 3 3 2-2 4 4', memories: 'M3 3h10v10H3zM6 6l4 2-4 2z', people: 'M8 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM3 14a5 5 0 0 1 10 0', places: 'M8 14s-5-4.5-5-8a5 5 0 0 1 10 0c0 3.5-5 8-5 8zM8 7.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3', favourites: 'M8 13.5S2.5 10 2.5 6A2.8 2.8 0 0 1 8 4.8 2.8 2.8 0 0 1 13.5 6c0 4-5.5 7.5-5.5 7.5z', videos: 'M2 4h9v8H2zM11 7l3-2v6l-3-2', screenshots: 'M2 5V3h2M12 3h2v2M14 11v2h-2M4 13H2v-2M6 8h4', trash: 'M3 4h10M6 4V2.5h4V4M4.5 4l.8 9.5h5.4l.8-9.5', album: 'M2.5 4h11v9h-11zM4.5 2.5h7' };
+const SECTIONS = [['library', 'Library'], ['memories', 'Memories', 'board 53'], ['people', 'People & pets', 'board 53'], ['places', 'Places', 'board 53'], ['favourites', 'Favourites'], ['videos', 'Videos'], ['screenshots', 'Screenshots'], ['trash', 'Recently deleted']];
+const ALBUMS = [['algarve', 'Algarve 2026', (p) => p.place === 'Algarve'], ['garden', 'At home', (p) => p.place === 'Home' && p.kind !== 'screen']];
+const VIEWS = [['years', 'Years'], ['months', 'Months'], ['days', 'Days'], ['all', 'All']];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { place: 'library', view: 'days', year: null, month: '2026-08', cols: 6, q: '', sel: ['p13'], anchor: 'p13', cursor: 'p13', fav: Object.fromEntries(PHOTOS.filter((p) => p.fav).map((p) => [p.id, true])), deleted: {}, info: true, toast: null, undo: null, status: 'August 2026, by day' };
+  }
+  componentWillUnmount() { clearTimeout(this.toastT); }
+  focusLater(id) { this.lastFocus = id; if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById(id); if (el) el.focus(); }, 30); }
+  // The photos the current place shows, before search.
+  base(st) {
+    const live = PHOTOS.filter((p) => !st.deleted[p.id]);
+    if (st.place === 'trash') return PHOTOS.filter((p) => st.deleted[p.id]);
+    if (st.place === 'favourites') return live.filter((p) => st.fav[p.id]);
+    if (st.place === 'videos') return live.filter((p) => p.video);
+    if (st.place === 'screenshots') return live.filter((p) => p.kind === 'screen');
+    const album = ALBUMS.find((a) => a[0] === st.place);
+    if (album) return live.filter(album[2]);
+    return live;
+  }
+  renderVals() {
+    const st = this.state;
+    const q = st.q.trim().toLowerCase();
+    // Search looks through the whole library, wherever it was typed; Recently deleted is never searched.
+    const found = q ? PHOTOS.filter((p) => !st.deleted[p.id] && q.split(/\s+/).every((w) => words(p).includes(w))) : this.base(st);
+    const library = st.place === 'library' && !q;
+    const view = library ? st.view : 'all';
+    const inMonth = view === 'days' && st.month ? found.filter((p) => monthKey(p.date) === st.month) : found;
+    const shown = view === 'days' ? inMonth : found;
+    const order = shown.map((p) => p.id);
+    const selSet = new Set(st.sel);
+    const thumb = (p) => ({ id: 'img-' + p.id, tab: p.id === st.cursor ? '0' : '-1', selected: selSet.has(p.id) ? 'true' : 'false', isSel: selSet.has(p.id),
+      label: (p.video ? 'Video, ' : p.kind === 'screen' ? 'Screenshot, ' : 'Photo, ') + (p.who ? PEOPLE[p.who][0] + ', ' : '') + p.place + ', ' + fmtDay(p.date) + (st.fav[p.id] ? ', favourite' : ''),
+      layers: layersOf(p), fav: !!st.fav[p.id], isVideo: p.video, dur: p.dur,
+      style: 'aspect-ratio:1;width:100%;border-radius:' + (st.cols > 7 ? 4 : 8) + 'px;' + (selSet.has(p.id) ? 'box-shadow:0 0 0 3px #1F6FD1' : ''),
+      click: (e) => this.pick(st, p.id, order, e || {}) });
+    // Years and months are cards that open the next level.
+    const byYear = {}; found.forEach((p) => { (byYear[p.date.slice(0, 4)] = byYear[p.date.slice(0, 4)] || []).push(p); });
+    const byMonth = {}; found.filter((p) => !st.year || p.date.startsWith(st.year)).forEach((p) => { (byMonth[monthKey(p.date)] = byMonth[monthKey(p.date)] || []).push(p); });
+    const cover = (list) => list.find((p) => st.fav[p.id]) || list[0];
+    const cards = view === 'years' ? Object.keys(byYear).sort().reverse().map((y) => ({ title: y, sub: byYear[y].length + ' ITEMS · ' + [...new Set(byYear[y].map((p) => p.place))].filter((x) => x !== 'Home').slice(0, 3).join(', ').toUpperCase(), label: y + ', ' + byYear[y].length + ' items', layers: layersOf(cover(byYear[y])), style: 'height:260px', open: () => this.setState({ view: 'months', year: y, status: y + ': its months' }) }))
+      : view === 'months' ? Object.keys(byMonth).sort().reverse().map((m) => ({ title: [...new Set(byMonth[m].map((p) => p.place))].join(' · '), sub: monthName(m).toUpperCase() + ' · ' + byMonth[m].length + ' ITEMS', label: monthName(m) + ', ' + byMonth[m].length + ' items', layers: layersOf(cover(byMonth[m])), style: 'height:200px', open: () => this.setState({ view: 'days', month: m, status: monthName(m) + ', by day' }) })) : [];
+    const groups = view === 'days'
+      ? [...new Set(shown.map((p) => p.date))].map((d) => ({ hasHead: true, head: fmtDay(d), place: shown.find((p) => p.date === d).place, label: fmtDay(d), items: shown.filter((p) => p.date === d).map(thumb) }))
+      : [{ hasHead: false, head: '', place: '', label: 'All photos', items: shown.map(thumb) }];
+    const selected = PHOTOS.filter((p) => selSet.has(p.id));
+    const one = selected.length === 1 ? selected[0] : null;
+    const placeName = (SECTIONS.find((s) => s[0] === st.place) || ALBUMS.find((a) => a[0] === st.place) || [0, ''])[1];
+    const live = PHOTOS.filter((p) => !st.deleted[p.id]);
+    const counts = { library: live.length, favourites: live.filter((p) => st.fav[p.id]).length, videos: live.filter((p) => p.video).length, screenshots: live.filter((p) => p.kind === 'screen').length, trash: PHOTOS.length - live.length };
+    const allFav = selected.length > 0 && selected.every((p) => st.fav[p.id]);
+    return {
+      title: q ? 'Search' : st.place === 'library' ? (view === 'years' ? 'Library' : view === 'months' ? (st.year || 'All years') : view === 'days' ? monthName(st.month) : 'All photos') : placeName,
+      subtitle: q ? found.length + ' found for “' + st.q.trim() + '”' : (st.place === 'library' ? live.filter((p) => !p.video).length + ' photos, ' + live.filter((p) => p.video).length + ' videos' : found.length + ' items'),
+      showViews: library, showZoom: view === 'all' || view === 'days',
+      views: VIEWS.map(([v, l]) => ({ l, id: 'lib-view-' + v, tab: view === v ? '0' : '-1', checked: view === v ? 'true' : 'false', style: view === v ? 'background:#1F6FD1;color:#fff' : 'background:transparent;color:#eef1f8',
+        pick: () => this.setState({ view: v, year: null, status: l }) })),
+      viewKey: (e) => {
+        const i = VIEWS.findIndex((x) => x[0] === view), k = e.key;
+        const j = k === 'ArrowRight' ? Math.min(3, i + 1) : k === 'ArrowLeft' ? Math.max(0, i - 1) : -1;
+        if (j < 0) return; if (e.preventDefault) e.preventDefault();
+        this.setState({ view: VIEWS[j][0], year: null, status: VIEWS[j][1] }); this.focusLater('lib-view-' + VIEWS[j][0]);
+      },
+      zoomOut: () => this.setState({ cols: Math.min(10, st.cols + 1), status: Math.min(10, st.cols + 1) + ' columns' }),
+      zoomIn: () => this.setState({ cols: Math.max(3, st.cols - 1), status: Math.max(3, st.cols - 1) + ' columns' }),
+      infoStr: st.info ? 'true' : 'false', infoBtn: st.info ? 'background:#1F6FD1;color:#fff' : '',
+      toggleInfo: () => this.setState({ info: !st.info }),
+      noSel: selected.length === 0, favLabel: allFav ? 'Remove from favourites' : 'Add to favourites', favBtn: allFav ? 'color:#FF8A84' : '',
+      favSel: () => this.toggleFav(st, selected),
+      q: st.q, setQ: (e) => this.setState({ q: e.target.value, status: e.target.value ? 'Searching the whole library' : 'Search cleared' }),
+      nav: [].concat(SECTIONS.map(([id, name, where]) => ({ isHead: false, isItem: true, name, icon: ICONS[id], count: counts[id] != null ? String(counts[id]) : '', current: st.place === id ? 'true' : 'false',
+        style: st.place === id ? 'background:#1F6FD1;color:#fff' : '',
+        pick: () => where ? this.setState({ status: name + ' is on ' + where }) : this.setState({ place: id, sel: [], q: '', status: name }) })),
+        [{ isHead: true, isItem: false, name: 'Albums' }],
+        ALBUMS.map(([id, name, f]) => ({ isHead: false, isItem: true, name, icon: ICONS.album, count: String(live.filter(f).length), current: st.place === id ? 'true' : 'false', style: st.place === id ? 'background:#1F6FD1;color:#fff' : '', pick: () => this.setState({ place: id, sel: [], q: '', status: name }) }))),
+      gridLabel: 'Photos, ' + (q ? 'search results' : placeName),
+      none: shown.length === 0 && cards.length === 0,
+      noneTitle: st.place === 'trash' ? 'Nothing deleted' : q ? 'Nothing found' : 'Nothing here yet',
+      noneText: st.place === 'trash' ? 'Deleted photos wait here for 30 days.' : q ? 'Search knows places, people, months and what is in a photo, like “beach”, “snow” or “cat”.' : 'Photos land here as you take and import them.',
+      isCards: (view === 'years' || view === 'months') && cards.length > 0, isThumbs: (view === 'days' || view === 'all') && shown.length > 0,
+      cardGrid: 'display:grid;grid-template-columns:repeat(' + (view === 'years' ? 2 : 3) + ',minmax(0,1fr));gap:12px',
+      cards, groups,
+      thumbGrid: 'display:grid;grid-template-columns:repeat(' + st.cols + ',minmax(0,1fr));gap:' + (st.cols > 7 ? 3 : 6) + 'px',
+      gridKey: (e) => this.key(st, e, order, selected),
+      isTrash: st.place === 'trash' && shown.length > 0,
+      recover: () => { const deleted = Object.assign({}, st.deleted); st.sel.forEach((id) => delete deleted[id]); this.setState({ deleted, sel: [], status: st.sel.length + ' recovered' }); },
+      forget: () => this.setState({ status: 'Delete for ever asks first, and cannot be undone: board 54' }),
+      infoShown: st.info,
+      infoTitle: one ? (one.video ? 'Video' : one.kind === 'screen' ? 'Screenshot' : 'Photo') : selected.length ? selected.length + ' selected' : 'Nothing selected',
+      infoRows: one ? [{ k: 'Taken', v: fmtDay(one.date) + ', ' + one.time }, { k: 'Where', v: one.place }, { k: 'Who', v: one.who ? PEOPLE[one.who][0] : one.kind === 'pet' ? 'Biscoito' : 'Nobody named' }, { k: 'With', v: one.camera }, { k: 'File', v: 'Pictures/' + one.date.slice(0, 4) + '/IMG_' + (4000 + PHOTOS.indexOf(one)) + (one.video ? '.mp4' : one.kind === 'screen' ? '.png' : '.heic') }, { k: 'Favourite', v: st.fav[one.id] ? 'Yes' : 'No' }]
+        : selected.length ? [{ k: 'From', v: fmtDay(selected.map((p) => p.date).sort()[0]) }, { k: 'To', v: fmtDay(selected.map((p) => p.date).sort().slice(-1)[0]) }, { k: 'Places', v: [...new Set(selected.map((p) => p.place))].join(', ') }] : [{ k: 'Tip', v: 'Select a photo to see when, where and with what it was taken.' }],
+      toastShown: !!st.toast, toast: st.toast || '',
+      undo: () => { if (!st.undo) return; clearTimeout(this.toastT); const deleted = Object.assign({}, st.deleted); st.undo.forEach((id) => delete deleted[id]); this.setState({ deleted, sel: st.undo, toast: null, undo: null, status: 'Back where they were' }); },
+      status: st.status
+    };
+  }
+  // Click selects one; Ctrl adds or removes; Shift selects the range from the anchor.
+  pick(st, id, order, e) {
+    if (e.shiftKey && st.anchor && order.includes(st.anchor)) { const a = order.indexOf(st.anchor), b = order.indexOf(id); const sel = order.slice(Math.min(a, b), Math.max(a, b) + 1); return this.setState({ sel, cursor: id, status: sel.length + ' selected' }); }
+    if (e.ctrlKey || e.metaKey) { const sel = st.sel.includes(id) ? st.sel.filter((x) => x !== id) : st.sel.concat([id]); return this.setState({ sel, anchor: id, cursor: id, status: sel.length + ' selected' }); }
+    this.setState({ sel: [id], anchor: id, cursor: id, status: 'Selected; Space opens it in the viewer (board 52)' });
+  }
+  toggleFav(st, selected) {
+    if (!selected.length) return;
+    const on = !selected.every((p) => st.fav[p.id]);
+    const fav = Object.assign({}, st.fav); selected.forEach((p) => { if (on) fav[p.id] = true; else delete fav[p.id]; });
+    this.setState({ fav, status: selected.length + (on ? ' added to' : ' removed from') + ' Favourites' });
+  }
+  key(st, e, order, selected) {
+    const k = e.key, cols = st.cols;
+    const i = Math.max(0, order.indexOf(st.cursor));
+    const move = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[k];
+    if (move != null && order.length) {
+      if (e.preventDefault) e.preventDefault();
+      const j = Math.max(0, Math.min(order.length - 1, i + move)), id = order[j];
+      this.focusLater('img-' + id);
+      // An anchor the grid no longer shows (another place, a search) starts from where the cursor is.
+      if (e.shiftKey) { const a = order.includes(st.anchor) ? order.indexOf(st.anchor) : i; const sel = order.slice(Math.min(a, j), Math.max(a, j) + 1); return this.setState({ cursor: id, sel, status: sel.length + ' selected' }); }
+      return this.setState({ cursor: id, sel: [id], anchor: id, status: 'Selected' });
+    }
+    if ((k === 'a' || k === 'A') && (e.ctrlKey || e.metaKey)) { if (e.preventDefault) e.preventDefault(); return this.setState({ sel: order.slice(), status: 'All ' + order.length + ' selected' }); }
+    if (k === 'f' || k === 'F') return this.toggleFav(st, selected);
+    if (k === ' ' || k === 'Enter') { if (e.preventDefault) e.preventDefault(); return this.setState({ status: selected.length ? 'Opens in the viewer: board 52' : 'Select a photo first' }); }
+    if ((k === 'Delete' || k === 'Backspace') && selected.length && st.place !== 'trash') {
+      const deleted = Object.assign({}, st.deleted); selected.forEach((p) => { deleted[p.id] = true; });
+      clearTimeout(this.toastT); this.toastT = setTimeout(() => this.setState({ toast: null, undo: null }), 8000);
+      return this.setState({ deleted, sel: [], undo: selected.map((p) => p.id), toast: selected.length === 1 ? '1 photo moved to Recently deleted' : selected.length + ' photos moved to Recently deleted', status: 'Deleted without asking: Undo, or Recently deleted for 30 days' });
+    }
+    if (k === 'Escape') return this.setState({ sel: [], status: 'Nothing selected' });
+  }
+}
+</script>
+</body>
+</html>

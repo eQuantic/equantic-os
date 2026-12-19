@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Images · research</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:20px 22px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card strong{font-size:14px}.card .src{font-size:11.5px;color:#a4acc0}.card .says{font-size:12.5px;line-height:18px;color:#c9d0e2}.card .so{font-size:12.5px;line-height:18px;color:#66A9EA}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:7px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="width:1440px;height:1980px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Images · research</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">What upstream already offers a photos app, how Apple, Google, Microsoft, GNOME, KDE, Shotwell, Fotema and Immich built theirs, how the library is kept, and decisions D70 to D75.</p>
+  </div>
+
+  <section class="panel" aria-label="Prior art">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Prior art</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:17%">Who</th><th scope="col" style="width:47%">What they provide or do</th><th scope="col">What eQuanticOS takes, or does differently</th></tr></thead>
+      <tbody>
+        <sc-for list="{{prior}}" as="r" hint-placeholder-count="11"><tr><th scope="row" style="font-weight:600">{{r.who}}</th><td>{{r.does}}</td><td>{{r.takes}}</td></tr></sc-for>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel" aria-label="How the library is kept">
+    <h2 style="margin:0;font-size:17px;font-weight:600">How the library is kept</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:16%">What</th><th scope="col" style="width:44%">Where</th><th scope="col">Why</th></tr></thead>
+      <tbody>
+        <sc-for list="{{kept}}" as="r" hint-placeholder-count="7"><tr><th scope="row" style="font-weight:500">{{r.what}}</th><td>{{r.where}}</td><td>{{r.why}}</td></tr></sc-for>
+      </tbody>
+    </table>
+  </section>
+
+  <div style="display:flex;gap:24px">
+    <section class="panel" aria-label="Measurements" style="flex:1">
+      <h2 style="margin:0;font-size:17px;font-weight:600">Measurements</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:42%">Part</th><th scope="col">Value</th></tr></thead>
+        <tbody><sc-for list="{{sizes}}" as="r" hint-placeholder-count="7"><tr><th scope="row" style="font-weight:500">{{r.k}}</th><td>{{r.v}}</td></tr></sc-for></tbody>
+      </table>
+    </section>
+    <section aria-label="Theory" style="flex:1.4;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+      <sc-for list="{{theory}}" as="c" hint-placeholder-count="4"><div class="card"><strong>{{c.title}}</strong><span class="src">{{c.src}}</span><span class="says">{{c.says}}</span><span class="so">{{c.so}}</span></div></sc-for>
+    </section>
+  </div>
+
+  <section class="panel" aria-label="Decisions">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Decisions · continue the log on board 05</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:6%">#</th><th scope="col" style="width:54%">Decision</th><th scope="col" style="width:26%">Because</th><th scope="col" style="width:14%">Status</th></tr></thead>
+      <tbody><sc-for list="{{decisions}}" as="d" hint-placeholder-count="6"><tr><th scope="row">{{d.n}}</th><td>{{d.text}}</td><td>{{d.why}}</td><td style="color:#F5B83D">Proposed</td></tr></sc-for></tbody>
+    </table>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1980}}'>
+const row = (who, does, takes) => ({ who, does, takes });
+const PRIOR = [
+  row('Upstream · decoding', 'glycin decodes each format in its own sandboxed process (bwrap, seccomp, no network), handing pixels back in sealed memory; Loupe, Nautilus and Fotema use it', 'Every picture decoded the same way, out of the app'),
+  row('Upstream · index', 'LocalSearch, the desktop index, already extracts dates, camera and GPS from photos and answers SPARQL; GNOME Photos built its library on it', 'Read what the files say from it; keep only what Images adds'),
+  row('Upstream · thumbnails, trash', 'The freedesktop Thumbnail Managing Standard (128 to 1024 px, named from the file’s URI) and Trash Specification, shared by every file manager', 'Images and Acervo share both'),
+  row('Upstream · cameras, maps', 'libgphoto2 (PTP) and libmtp read cameras and phones; the OpenStreetMap tile servers forbid bulk and offline use and ask each app for its own source', 'Import through both; map tiles from a source we run or contract'),
+  row('Apple · Photos', 'Library, Memories, People & Pets, Map; faces recognised on the device; Recently Deleted for 30 days; location left out when a setting says so', 'Its shape, and the analysis on the computer; location off per share'),
+  row('Google · Photos, Microsoft · Photos', 'Google: search by what is in a photo, memories above the grid, people and dates that can be hidden. Microsoft: one gallery of the PC and its clouds, with a viewer and an editor', 'Plain-word search done here; one app for viewing and the library'),
+  row('GNOME · Loupe, Photos', 'Loupe views one picture, with crop since GNOME 48, and is Fedora’s default since 39; Photos kept edits as a GEGL graph in a sidecar file, and left GNOME’s core apps in 45, unmaintained', 'A viewer and a library in one app; edits in a sidecar, as Photos did'),
+  row('KDE · Gwenview, Koko, digiKam', 'Gwenview views and imports; Koko groups by time and by place, naming places offline from GeoNames; digiKam recognises faces with small models on the computer', 'Offline place names; faces from small local models'),
+  row('Shotwell, Fotema', 'Shotwell: events and non-destructive edits in its database, face recognition out of process. Fotema: a GNOME-style gallery on glycin, with a map and faces found on the computer', 'Faces in a separate process, as both do'),
+  row('Immich', 'A self-hosted Google Photos (AGPL): faces clustered as they arrive, search by meaning, places named from GeoNames on the server, its own map tiles', 'The same features, the server being this computer')
+];
+const KEPT = [
+  { what: 'The photos', where: 'Files in Pictures and the folders you add, never moved or renamed', why: 'Every app sees them; nothing is locked in a library file' },
+  { what: 'What the files say', where: 'LocalSearch, the desktop index: dates, camera, size, GPS', why: 'Indexed once, for search and Acervo alike' },
+  { what: 'What Images adds', where: 'Its own database in ~/.local/share/images: labels, favourites, memories', why: 'Rebuilt from the files and their sidecars' },
+  { what: 'Edits', where: 'An XMP sidecar beside the photo, with the crop and the adjustments', why: 'The original is never written; edits survive the database' },
+  { what: 'Faces and names', where: 'Only in Images’ database, only after a yes', why: 'Biometric data never leaves in a file or a share' },
+  { what: 'Thumbnails, deleted photos', where: '~/.cache/thumbnails; the Trash, 30 days', why: 'Shared with Acervo; one place to get things back' },
+  { what: 'Place names', where: 'GeoNames cities, shipped with the app, matched to the nearest town', why: 'Search by place without a network' }
+];
+const SIZES = [
+  { k: 'Grid', v: '3 to 10 columns · 6 by default' }, { k: 'Thumbnails', v: '256 px (large), 512 px (x-large) for zoomed grids' },
+  { k: 'Viewer zoom', v: '100 to 400 % · fitted on every new photo' }, { k: 'Edit sliders', v: '−100 to +100, steps of 5 · straighten ±15°' },
+  { k: 'Undo toast', v: '8 s' }, { k: 'Recently deleted', v: '30 days' }, { k: 'Memory slide', v: '6 s drift · 0.9 s crossfade with Reduce motion' }
+];
+const THEORY = [
+  { title: 'People keep photos by time', src: 'Rodden and Wood, CHI 2003', says: 'People rarely name or file their photos; they find them by when they were taken and the event around them.', so: 'So the library is time first, with days and trips made for them.' },
+  { title: 'Finding fails more than keeping', src: 'Whittaker, Bergman and Clough, 2010', says: 'Asked to find photos they knew they had, 18 parents failed on 28 of 71: 39 %.', so: 'So search answers places, people, months and what is in a photo.' },
+  { title: 'A face can be special data', src: 'GDPR, Art. 9 and Recital 51', says: 'Facial images processed to identify a person are biometric data, a special category; the household exemption covers the owner, not whoever provides the means.', so: 'So faces are grouped on the computer, after a yes, and never reach us.' },
+  { title: 'Undo beats Are you sure', src: 'Raskin, The Humane Interface, 2000', says: 'Confirmations become habit and are clicked through; a reliable undo protects without interrupting.', so: 'So Delete undoes; only Delete for ever asks (D59).' }
+];
+const DECISIONS = [
+  { n: 'D70', text: 'One app, Images, opens any picture from Acervo and keeps the library of the folders you choose, Pictures by default; the photos stay files, what they say comes from LocalSearch, and Images’ own database holds only what it adds', why: 'Photos outlive apps; index once' },
+  { n: 'D71', text: 'Edits are a recipe in an XMP sidecar beside the photo, applied when shown or exported; the original is never written, and Revert works at any time', why: 'Nothing is lost by editing' },
+  { n: 'D72', text: 'Pictures are decoded through glycin, each format in its own sandboxed process', why: 'A picture is input from anyone' },
+  { n: 'D73', text: 'Faces are grouped only after a yes, by small models in a separate process on this computer; groups and names stay in Images’ database, never in a file or a share, and turning it off deletes them; memories and content search also run here', why: 'Biometric data stays with its owner' },
+  { n: 'D74', text: 'Location shows here and is left out of each share unless switched on; place names come from GeoNames shipped with the app; map tiles come from a source eQuanticOS runs or contracts, fetched only while the map is open', why: 'Where you live is private; OSM’s servers are not for apps' },
+  { n: 'D75', text: 'Delete goes to the Trash shared with Acervo, for 30 days, with Undo; import never deletes from the phone or camera unless asked', why: 'One way to get things back' }
+];
+class Component extends DCLogic {
+  renderVals() { return { prior: PRIOR, kept: KEPT, sizes: SIZES, theory: THEORY, decisions: DECISIONS }; }
+}
+</script>
+</body>
+</html>
