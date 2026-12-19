@@ -121,6 +121,14 @@ pub struct DisplayStep {
     /// After the move: press the left button, move the pointer to this point (fractions of the
     /// screen, like `pointer`) in steps, and release it.
     pub drag_to: Option<[f64; 2]>,
+    /// With `drag_to`: keep the button down at the end of the drag, for a later step to check the
+    /// screen while it is held and to release it.
+    #[serde(default)]
+    pub hold: bool,
+    /// After the move: release the left button an earlier step's `hold` kept down. A `pointer` in
+    /// the same step moves it first, with the button still down.
+    #[serde(default)]
+    pub release: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -751,5 +759,15 @@ mod tests {
         assert_eq!(step.clicks, 2);
         let plain: DisplayStep = toml::from_str("wait = \"READY\"\nclick = \"left\"\n").unwrap();
         assert_eq!((plain.drag_to, plain.clicks), (None, 1));
+        assert!(!plain.hold && !plain.release);
+    }
+
+    #[test]
+    fn a_display_step_reads_a_held_drag_and_its_release() {
+        let held: DisplayStep =
+            toml::from_str("wait = \"READY\"\npointer = [0.5, 0.2]\ndrag_to = [0.0, 0.4]\nhold = true\n").unwrap();
+        assert!(held.hold && !held.release);
+        let release: DisplayStep = toml::from_str("wait = \"ARMED\"\nrelease = true\n").unwrap();
+        assert!(release.release);
     }
 }
