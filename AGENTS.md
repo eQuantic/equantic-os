@@ -2,8 +2,9 @@
 
 The working agreement for every agent in this repository, and the way into the rest of it.
 
-The project guide is [CLAUDE.md](CLAUDE.md): the rules every build keeps, the working agreement and
-the commands. Read it before changing anything, whatever agent you are; the documentation is the
+The project guide is [CLAUDE.md](CLAUDE.md): the rules every build and every design keep (Apple's
+Human Interface Guidelines first), the working agreement and the commands. Read it before changing
+anything, whatever agent you are; the documentation is the
 [wiki](https://github.com/eQuantic/equantic-os/wiki).
 
 The section below is the same text as the Workflow section of `CLAUDE.md`, byte for byte.

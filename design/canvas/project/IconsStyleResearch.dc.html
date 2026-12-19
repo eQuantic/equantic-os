@@ -24,7 +24,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 <div style="width:1440px;height:1600px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:22px">
   <div style="display:flex;align-items:baseline;gap:20px">
     <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Icons · style research</h1>
-    <p style="margin:0;font-size:14px;color:#a4acc0">What freedesktop and Flathub already expect of an app icon, how GNOME, KDE, Apple, Google, Microsoft and elementary draw theirs, what research measured, and decisions D76 to D79, taken when style C was chosen on board 56.</p>
+    <p style="margin:0;font-size:14px;color:#a4acc0">What freedesktop and Flathub already expect of an app icon, how GNOME, KDE, Apple, Google, Microsoft and elementary draw theirs, what research measured, and decisions D76 to D79: Apple’s two families, layered plates for apps and objects for documents, folders and devices.</p>
   </div>
 
   <section class="panel" aria-label="Prior art">
@@ -66,33 +66,33 @@ const PRIOR = [
   row('GNOME · HIG, app icons', 'Drawn in 128 px without filling it; simple geometric objects that are not flat: a top and a front, the front darker, light from directly above, no shadow outside the silhouette; a base palette; a symbolic version of every app icon.', 'Style C follows it: a face and the body below it, light from above, no outside shadow, a symbolic icon for tinted. Our grid stays 64 with board 43’s keylines.'),
   row('KDE · Breeze colourful icons', 'App icons are always colourful and not flat: elevation, shadows and lighting, the Breeze palette, 48 px as the baseline, 4 px margins (2 px at 32).', 'Depth, as in C; the margins are our keylines.'),
   row('Flathub · quality guidelines', 'A square SVG or a 256 px PNG; it must work on light and dark backgrounds and read small; no baked-in shadows or glows; in line with contemporary styles, GNOME’s and KDE’s named; a custom style may sit inside a square or a circle.', 'The icons apps arrive with are objects already, so C lets them stand as shipped. Every C icon holds on light and on dark, as Flathub asks.'),
-  row('Apple · macOS 26', 'A background and foreground layers rendered with Liquid Glass; default, dark, clear and tinted appearances, generated when not supplied. Every app icon is fitted to one rounded square, and one of another shape shrinks onto a grey square.', 'The layers are the idea behind B. Not the forced shape, which practitioners blame for icons that are harder to tell apart; Rogue Amoeba reports the first macOS 27 betas drop Liquid Glass from Apple’s own icons, and calls them sharper.'),
+  row('Apple · HIG, app icons and icons', 'App icons: square layers of 1024 px that the system masks to its rounded square, a background and up to four foreground groups, with highlights, translucency and shadows applied by the system, never drawn in; default, dark, clear and tinted appearances, generated when not supplied. Documents: a page with its corner folded, which the system composes from a background, a centre image and the extension, so documents are never mistaken for apps; folders and drives are the system’s own objects.', 'Both families, as Apple splits them (Rules of the design): B for apps, objects for documents, folders and devices. Not the grey plate a shipped icon of another shape is shrunk onto, which practitioners blame for icons that are harder to tell apart.'),
   row('Google · Android adaptive icons', 'A background and a foreground of 108 dp that the launcher masks; a monochrome layer for themed icons since Android 13, themed automatically since Android 16 QPR 2.', 'One colour per app as the tinted source. On Linux that layer exists already: the symbolic icon.'),
   row('Microsoft · Windows 11 app icons', 'Each icon its own silhouette, seen straight on; gradients subtle, in one or two steps, as a hint of light from the top left; layers flat and facing the viewer; no gradients in high contrast.', 'Straight-on objects with their own outline, as C, with subtle light; ours comes from directly above, as GNOME’s.'),
   row('elementary OS · HIG', 'Six sizes, each drawn for the size it is seen at; a thin outline 30 % darker than the icon’s colour; light and shadow where a part is inset or raised.', 'Small sizes drawn (D63). No outline: the body below the face gives the edge.')
 ];
 const BUILD = [
-  { k: 'Grid', v: '64 units with board 43’s keylines: circle 52, square 48, portrait 44 × 56, landscape 56 × 44' },
-  { k: 'Face and body', v: 'The body shows 3 units below the face: about 2 px at the dock’s 44 px, where GNOME’s 4 px at 128 shows 1.4' },
-  { k: 'Light', v: 'From directly above: the face whitens by 22 % at its top, fading out by 60 % of its height' },
-  { k: 'Shadow, glass', v: 'None outside the outline; no blur, glass or translucency in the icon' },
-  { k: 'Contrast', v: 'Some part holds 3 : 1 on light (#E7ECF5), and some part on dark (#0E1324)' },
-  { k: 'Tinted', v: 'The symbolic icon, in one colour: on the 24 grid of D61, 3.2 units on 64' },
-  { k: 'Sizes', v: '16 and 24 drawn for their size; 32 to 256 from the 64 drawing, in hicolor’s folders' }
+  { k: 'App icons (B)', v: 'Board 43’s rounded square on the 64 grid; a background and up to four foreground groups in one SVG, by group id; the glyph inside the keylines' },
+  { k: 'Applied by the shell', v: 'Light from above on the background, a light rim, a soft shadow under each foreground group; never drawn into the file' },
+  { k: 'Appearances', v: 'Dark: a dark background, the foreground kept. Clear: a glass background, the foreground in white. Tinted: one colour, from the layers' },
+  { k: 'Documents', v: 'A page with its top-right corner folded; an app gives a background, a centre image (half the page) and a short term, or the system uses its glyph and the extension' },
+  { k: 'Folders, devices (C)', v: 'Objects with their own outline, a face and the body 3 units below it, lit from directly above, no shadow outside' },
+  { k: 'Contrast', v: 'A glyph holds 3 : 1 on its plate; an object holds 3 : 1 with some part on light and on dark' },
+  { k: 'Sizes', v: 'App icons scale down as Apple’s do; documents and objects are drawn again at 16 and 24 (D63)' }
 ];
 const THEORY = [
   { title: 'Realistic icons were found faster', src: 'Burmistrov, Zlokazova, Izmalkova and Leonova, INTERACT 2015', says: 'A search for flat icons took about twice as long as for realistic ones, with a higher cognitive load in the eye tracking. Twenty participants: a direction more than a measure.', so: 'So the icons get depth: B or C, not A.' },
   { title: 'Detail slows search; contrast sets icons apart', src: 'McDougall, de Bruijn and Curry, 2000', says: 'Concreteness helps people grasp an icon at first; complexity keeps slowing search after the icons are learnt; icons stand apart through visual and semantic contrast together.', so: 'So simple objects with their own outline, not illustrations.' },
-  { title: 'One shape leaves colour to do the work', src: 'Rogue Amoeba, 2026; Kafasis, 2025, as Engst summed it up in TidBITS: practice, not a controlled study', says: 'With every macOS 26 icon fitted to one rounded square, colour became the main cue, which fails for colour-blind people and for apps with similar palettes, and icons were harder to tell apart small.', so: 'So the outline carries identity, and board 56 checks without colour.' },
+  { title: 'One shape leaves colour to do the work', src: 'Rogue Amoeba, 2026; Kafasis, 2025, as Engst summed it up in TidBITS: practice, not a controlled study', says: 'With every macOS 26 icon fitted to one rounded square, colour became the main cue, which fails for colour-blind people and for apps with similar palettes, and icons were harder to tell apart small.', so: 'So each app’s glyph carries its own silhouette inside the plate, and board 56 checks without colour.' },
   { title: 'Simulating colour vision', src: 'Machado, Oliveira and Fernandes, IEEE TVCG 2009', says: 'A physiological model of colour vision deficiency, with a matrix per type and severity, applied in linear RGB.', so: 'Board 56’s Colour-blind check uses its deuteranopia matrix, one of the red–green deficiencies, the most common kind.' }
 ];
-// Style C was chosen on 2026-12-19: these four are decided, and D60’s plate is replaced.
+// Revised on 2026-12-19 to Apple’s two families (Rules of the design): these four are decided.
 const WAITS = 'Decided';
 const DECISIONS = [
-  { n: 'D76', text: 'App icons are simple objects, each with its own outline inside board 43’s keylines, a face and the body below it, seen straight on. It replaces D60’s single plate; the glyphs keep their metaphors.', why: 'The outline tells apps apart, and shipped icons already look this way', status: WAITS },
-  { n: 'D77', text: 'Light from directly above, the body 3 units below the face, no shadow outside the outline, and no glass, blur or translucency in an icon; each icon holds 3 : 1 with some part on light and with some part on dark.', why: 'Opaque icons read on the glass of the bars', status: WAITS },
-  { n: 'D78', text: 'No dark variant: an object holds on both. The tinted appearance draws each app’s symbolic icon in the accent, ours on D61’s grid; an app that ships none keeps its colours.', why: 'freedesktop already has -symbolic, and GNOME asks every app for one', status: WAITS },
-  { n: 'D79', text: 'Shipped icons are shown as they come, never shrunk onto a plate; an app that ships none gets its initial on a tile, in a colour drawn from its name (D60’s rule).', why: 'No “icon jail”, and every app keeps its identity', status: WAITS }
+  { n: 'D76', text: 'App icons are layered plates, as Apple’s: board 43’s rounded square, a background and up to four foreground groups in one SVG, the groups named so the shell can tell them; the shell applies the light, the rim and the shadow, and the file draws none of them. D60’s plate stays, now in layers.', why: 'Apple’s design first; one family in the dock', status: WAITS },
+  { n: 'D77', text: 'Documents are a page with its top-right corner folded. An app may give a background, a centre image and a short term; for a type it gives nothing for, the system composes the page from the app’s glyph and the extension, as macOS does.', why: 'A document never looks like an app', status: WAITS },
+  { n: 'D78', text: 'Folders, drives and devices are objects (style C): their own outline, a face and the body below it, lit from directly above, drawn again at 16 and 24 (D63).', why: 'Apple draws them as objects; a folder never looks like an app', status: WAITS },
+  { n: 'D79', text: 'Appearances come from the layers: dark keeps the foreground on a dark background, clear puts it in white on glass, tinted in one colour. Shipped icons are shown as they come, never shrunk onto a plate; an app that ships none gets its initial on a plate, in a colour drawn from its name (D60).', why: 'One drawing, every appearance; no “icon jail”', status: WAITS }
 ];
 
 class Component extends DCLogic {

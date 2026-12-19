@@ -27,6 +27,10 @@ Before a mechanism is designed, ask in order, and read each answer in documentat
 | App icons | GNOME's and KDE's guidelines, elementary, and Flathub's rules for the icons apps ship; Apple, Google and Microsoft set the bar |
 | Networking | the three distributions' own choices, and what the peers above ship |
 
+How the system looks and behaves asks Apple first: its Human Interface Guidelines are where a design
+of the shell, the apps or the icons starts (`CLAUDE.md`, Rules of the design), and the questions
+above then apply to the mechanisms under it.
+
 Their answers have been tested by more machines and more people than eQuanticOS will see for years.
 Reading their source is how we find the questions they already answered, the cases they found the
 hard way, and the shape that survived.

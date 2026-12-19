@@ -33,6 +33,9 @@ The boards use the symbols through the canvas's asset URLs:
 | `/_blob/62fef1ac718720f6ceec4b9fcd474b1a` | `assets/logo-white-symbol.svg` |
 | `/_blob/529489f972cd89e33e9623086d0caa5d` | `assets/logo-symbol.svg` |
 
+Every design here starts from Apple's Human Interface Guidelines, as `CLAUDE.md`'s Rules of the
+design ask: what Apple does is followed unless a board says why not.
+
 Boards are design-canvas artboards (`<x-dc>` markup with a small logic class),
 not standalone pages: their runtime comes from the canvas. Open them in the
 canvas to see and use them.
