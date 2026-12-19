@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accessibility · zoom and screen reader</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.card{border-radius:12px;background:#1B2234;border:1px solid rgba(255,255,255,.08);overflow:hidden}
+.r{display:flex;align-items:center;gap:12px;min-height:46px;padding:7px 14px;box-sizing:border-box;border-bottom:1px solid rgba(255,255,255,.07)}
+.r:last-child{border-bottom:0}
+.r .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:13.5px}
+.r .h{font-size:12px;line-height:16px;color:#a4acc0}
+.sw{width:40px;height:24px;border-radius:12px;border:0;padding:3px;cursor:pointer;display:flex;flex:none;box-sizing:border-box}
+.sw span{width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.opt{height:26px;padding:0 11px;border:0;border-radius:13px;font:500 12px Inter,system-ui,sans-serif;cursor:pointer}
+.sel{height:30px;border-radius:8px;padding:0 8px;font:400 13px Inter,system-ui,sans-serif;background:#0b1020;color:#eef1f8;border:1px solid rgba(255,255,255,.36);max-width:250px}
+.pill{height:30px;padding:0 12px;border:0;border-radius:8px;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer;background:rgba(255,255,255,.12);color:#eef1f8}
+.rng{width:150px;accent-color:#1F6FD1}
+.sw:focus-visible,.opt:focus-visible,.sel:focus-visible,.pill:focus-visible,.rng:focus-visible,.pv:focus-visible,.fld:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1360px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Accessibility · zoom and screen reader</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Move the pointer over the left preview to zoom where it points; Tab through the dialog on the right and read what the screen reader says.</p>
+  </div>
+
+  <div style="display:flex;gap:20px;align-items:flex-start">
+    <section aria-label="Zoom" style="width:644px;flex:none;display:flex;flex-direction:column;gap:12px">
+      <h2 style="margin:0;font-size:20px;font-weight:600">Zoom</h2>
+      <div class="card">
+        <div class="r"><div class="t">Zoom<span class="h">Super Alt 8 turns it on and off anywhere</span></div><button class="sw" role="switch" aria-checked="{{zoomStr}}" aria-label="Zoom" onClick="{{toggleZoom}}" style="{{zoomSw}}"><span></span></button></div>
+        <div class="r"><div class="t">Mode</div><div role="radiogroup" aria-label="Zoom mode" onKeyDown="{{modeKey}}" style="display:flex;gap:2px;padding:2px;border-radius:15px;background:rgba(255,255,255,.08)"><sc-for list="{{modes}}" as="o" hint-placeholder-count="3"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.l}}</button></sc-for></div></div>
+        <div class="r"><div class="t">Magnification<span class="h">Super Alt = and Super Alt −, or Super and scroll</span></div><input class="rng" type="range" aria-label="Magnification" aria-valuetext="{{zText}}" min="1" max="8" step="0.5" value="{{z}}" onChange="{{setZ}}"><span class="mono" style="width:36px;text-align:right;color:#c9d0e2">{{zText}}</span></div>
+        <div class="r"><div class="t">Follow the keyboard focus and the text cursor<span class="h">Otherwise it follows the pointer alone</span></div><button class="sw" role="switch" aria-checked="{{followStr}}" aria-label="Follow the keyboard focus and the text cursor" onClick="{{toggleFollow}}" style="{{followSw}}"><span></span></button></div>
+      </div>
+      <div class="pv" tabindex="0" role="img" aria-label="{{zoomLabel}}" onMouseMove="{{onMove}}" onKeyDown="{{zoomKey}}" style="position:relative;width:644px;height:400px;border-radius:14px;overflow:hidden;background:#0b1020;cursor:none">
+        <div style="{{baseStyle}}">
+          <sc-for list="{{scene}}" as="s" hint-placeholder-count="12"><div style="{{s.style}}">{{s.text}}</div></sc-for>
+        </div>
+        <sc-if value="{{lensShown}}" hint-placeholder-val="{{ false }}">
+          <div style="{{lensStyle}}"><div style="{{lensInner}}"><sc-for list="{{scene}}" as="s" hint-placeholder-count="12"><div style="{{s.style}}">{{s.text}}</div></sc-for></div></div>
+        </sc-if>
+        <sc-if value="{{dockShown}}" hint-placeholder-val="{{ false }}">
+          <div style="{{dockStyle}}"><div style="{{dockInner}}"><sc-for list="{{scene}}" as="s" hint-placeholder-count="12"><div style="{{s.style}}">{{s.text}}</div></sc-for></div></div>
+        </sc-if>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" style="{{ptrStyle}}"><path d="M5 3l13.5 11-6.3.4 3.8 6.6-2.7 1.5-3.8-6.7L5 20z" fill="#0E1324" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center"><button class="pill" onClick="{{tabNext}}">Tab to the next field</button><span class="mono">{{focusText}}</span></div>
+    </section>
+
+    <section aria-label="Screen reader" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">
+      <h2 style="margin:0;font-size:20px;font-weight:600">Screen reader</h2>
+      <div class="card">
+        <div class="r"><div class="t">Screen reader<span class="h">Orca. Super Alt S turns it on and off, at login too</span></div><button class="sw" role="switch" aria-checked="{{srStr}}" aria-label="Screen reader" onClick="{{toggleSr}}" style="{{srSw}}"><span></span></button></div>
+        <div class="r"><div class="t">Voice<span class="h">Speech Dispatcher, on this computer; nothing is sent away</span></div><select class="sel" aria-label="Voice" value="{{voice}}" onChange="{{setVoice}}"><sc-for list="{{voices}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></div>
+        <div class="r"><div class="t">Speed</div><input class="rng" type="range" aria-label="Speed" aria-valuetext="{{rateText}}" min="100" max="450" step="25" value="{{rate}}" onChange="{{setRate}}"><span class="mono" style="width:64px;text-align:right;color:#c9d0e2">{{rateText}}</span></div>
+        <div class="r"><div class="t">Detail</div><div role="radiogroup" aria-label="Detail" onKeyDown="{{detailKey}}" style="display:flex;gap:2px;padding:2px;border-radius:15px;background:rgba(255,255,255,.08)"><sc-for list="{{details}}" as="o" hint-placeholder-count="2"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.l}}</button></sc-for></div></div>
+        <div class="r"><div class="t">Speak typed</div><div role="radiogroup" aria-label="Speak typed" onKeyDown="{{echoKey}}" style="display:flex;gap:2px;padding:2px;border-radius:15px;background:rgba(255,255,255,.08)"><sc-for list="{{echoes}}" as="o" hint-placeholder-count="3"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.l}}</button></sc-for></div></div>
+        <div class="r"><div class="t">Braille<span class="h">BRLTTY finds a display on USB or Bluetooth</span></div><span style="font-size:12.5px;color:#a4acc0">No display connected</span></div>
+        <div class="r"><div class="t">Read aloud<span class="h">Super Alt R reads the selected text in this voice, without the screen reader</span></div><button class="pill" onClick="{{readAloud}}">Read the selection</button></div>
+      </div>
+      <div style="display:flex;gap:12px">
+        <div style="position:relative;flex:1;min-width:0;height:236px;border-radius:14px;background:linear-gradient(140deg,#0b1f45,#2c1f5c);overflow:hidden">
+          <div role="group" aria-label="A dialog to read" style="position:absolute;left:16px;right:16px;top:16px;padding:14px 16px;border-radius:16px;background:#1a2036;border:1px solid rgba(255,255,255,.18);display:flex;flex-direction:column;gap:8px">
+            <strong style="font-size:14px">Save changes to “Budget 2027.ods”?</strong>
+            <span style="font-size:12px;line-height:17px;color:#c9d0e2">If you don’t save, changes from the last 5 minutes are lost.</span>
+            <label style="display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:#c9d0e2">Save as<input class="fld" value="{{name}}" onChange="{{setName}}" onFocus="{{focusName}}" style="{{nameStyle}}"></label>
+            <div style="display:flex;gap:8px;justify-content:flex-end"><sc-for list="{{buttons}}" as="b" hint-placeholder-count="3"><span style="{{b.style}}">{{b.label}}</span></sc-for></div>
+          </div>
+        </div>
+        <div style="width:200px;flex:none;display:flex;flex-direction:column;gap:6px">
+          <button class="pill" onClick="{{srTab}}">Tab</button>
+          <button class="pill" onClick="{{srBack}}">Shift Tab</button>
+          <button class="pill" onClick="{{srActivate}}">Space</button>
+          <button class="pill" onClick="{{srTitle}}">Orca T: the title</button>
+          <button class="pill" aria-pressed="{{hearStr}}" onClick="{{toggleHear}}">{{hearText}}</button>
+        </div>
+      </div>
+      <div role="log" aria-label="Speech viewer" style="border-radius:12px;background:#0b1020;border:1px solid rgba(255,255,255,.10);padding:10px 12px;display:flex;flex-direction:column;gap:5px;min-height:120px">
+        <span class="mono" style="color:#c9d0e2">Speech viewer · what Orca says, newest last</span>
+        <sc-for list="{{said}}" as="l" hint-placeholder-count="4"><span style="{{l.style}}">{{l.text}}</span></sc-for>
+        <sc-if value="{{silent}}" hint-placeholder-val="{{ false }}"><span style="font-size:12.5px;color:#a4acc0">The screen reader is off: nothing is spoken.</span></sc-if>
+      </div>
+    </section>
+  </div>
+  <div role="status" class="mono" style="color:#a4acc0;height:14px">{{status}}</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px">
+    <div class="pt"><b>1</b><div><strong>Zoom is the compositor’s</strong><span>It scales the final frame, so every app is magnified alike, the pointer and the top bar included; the lens and the dock are the same frame drawn twice.</span></div></div>
+    <div class="pt"><b>2</b><div><strong>It goes where you are</strong><span>The view follows the pointer, and with the option on, the keyboard focus and the text cursor, which apps report through the accessibility bus.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>Orca hears keys first</strong><span>The compositor offers the keyboard monitor GNOME and KDE offer, so Orca’s own keys work on Wayland and the rest reach the app.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Brief by default</strong><span>Role and name, then state: “Save, button”. Detailed adds where it is and what keys do, for the first weeks.</span></div></div>
+    <div class="pt"><b>5</b><div><strong>Voices stay here</strong><span>eSpeak NG ships with the system; natural voices are a download that runs on this computer, and no text leaves it.</span></div></div>
+    <div class="pt"><b>6</b><div><strong>On before anyone signs in</strong><span>Super Alt S works at the login screen and in the installer, which speak from the first screen.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1360}}'>
+const W = 644, H = 400, LENS = 96, DOCK = 150;
+// The scene the zoom magnifies: a form, laid out on the preview's own grid.
+const SCENE = [
+  { k: 'title', x: 0, y: 0, w: 644, h: 36, text: 'Contact the library' },
+  { k: 'h', x: 24, y: 52, w: 600, h: 24, text: 'Renew a loan' },
+  { k: 'p', x: 24, y: 80, w: 600, h: 18, text: 'Books can be renewed twice, for three weeks each time, unless someone else is waiting.' },
+  { k: 'label', x: 24, y: 116, w: 280, h: 16, text: 'Name' },
+  { k: 'field', id: 'name', x: 24, y: 134, w: 280, h: 30, text: 'Ana Lima' },
+  { k: 'label', x: 330, y: 116, w: 280, h: 16, text: 'Email' },
+  { k: 'field', id: 'email', x: 330, y: 134, w: 290, h: 30, text: 'ana@example.org' },
+  { k: 'label', x: 24, y: 180, w: 280, h: 16, text: 'Message' },
+  { k: 'field', id: 'message', x: 24, y: 198, w: 596, h: 92, text: 'I would like to renew “The Years” until the end of January.' },
+  { k: 'small', x: 24, y: 300, w: 420, h: 16, text: 'We answer within two working days.' },
+  { k: 'button', id: 'send', x: 516, y: 330, w: 104, h: 34, text: 'Send' },
+  { k: 'link', x: 24, y: 340, w: 200, h: 18, text: 'Opening hours' }
+];
+const FOCUSABLE = ['name', 'email', 'message', 'send'];
+const VOICES = [['espeak', 'eSpeak NG · English'], ['natural', 'Natural voice · English (download)'], ['espeak-pt', 'eSpeak NG · Português']];
+const BUTTONS = ['Don’t save', 'Cancel', 'Save'];
+// What Orca says for each stop of the dialog, brief and detailed.
+const STOPS = [
+  { id: 'name', brief: (n) => 'Save as, edit, ' + n, detail: (n) => 'Save as, edit text, ' + n + '. Type to change the name.' },
+  { id: 'dont', brief: () => 'Don’t save, button', detail: () => 'Don’t save, button, 1 of 3. Press Space to close without saving.' },
+  { id: 'cancel', brief: () => 'Cancel, button', detail: () => 'Cancel, button, 2 of 3. Press Space to go back to the document.' },
+  { id: 'save', brief: () => 'Save, button', detail: () => 'Save, button, 3 of 3, default. Press Space or Return to save.' }
+];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { zoom: true, mode: 'lens', z: 3, follow: true, px: 420, py: 150, focus: -1, sr: true, voice: 'espeak', rate: 200, detail: 'brief', echo: 'words', stop: -1, name: 'Budget 2027.ods', said: [], hear: false, status: 'Zoom on, as a lens at 3×; the screen reader is on' };
+  }
+  focusLater(id) { this.lastFocus = id; if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById(id); if (el) el.focus(); }, 30); }
+  // Adds what Orca says to the viewer, and speaks it in the browser when asked to.
+  say(st, text, extra) {
+    if (!st.sr) return this.setState(Object.assign({ status: 'Nothing spoken: the screen reader is off' }, extra || {}));
+    const said = st.said.concat([text]).slice(-5);
+    if (st.hear && typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined') { const u = new SpeechSynthesisUtterance(text); u.rate = st.rate / 200; window.speechSynthesis.speak(u); }
+    this.setState(Object.assign({ said, status: 'Orca: ' + text }, extra || {}));
+  }
+  renderVals() {
+    const st = this.state;
+    const arrows = (ids, current, select, prefix) => (e) => {
+      const i = ids.indexOf(current), n = ids.length, k = e.key;
+      const j = k === 'ArrowRight' || k === 'ArrowDown' ? (i + 1) % n : k === 'ArrowLeft' || k === 'ArrowUp' ? (i + n - 1) % n : -1;
+      if (j < 0) return;
+      if (e.preventDefault) e.preventDefault();
+      select(ids[j]); this.focusLater(prefix + ids[j]);
+    };
+    const opts = (list, key, prefix, words) => list.map(([v, l]) => ({ l, id: prefix + v, tab: st[key] === v ? '0' : '-1', checked: st[key] === v ? 'true' : 'false', style: st[key] === v ? 'background:#1F6FD1;color:#fff' : 'background:transparent;color:#eef1f8', pick: () => this.setState({ [key]: v, status: words + ': ' + l }) }));
+    const groupKey = (list, key, prefix, words) => arrows(list.map((x) => x[0]), st[key], (v) => this.setState({ [key]: v, status: words + ': ' + list.find((x) => x[0] === v)[1] }), prefix);
+    const sw = (on) => 'background:' + (on ? '#1F6FD1' : 'rgba(255,255,255,.36)') + ';justify-content:' + (on ? 'flex-end' : 'flex-start');
+    // Where the zoom looks: the focused field when following focus, else the pointer.
+    const f = st.follow && st.focus >= 0 ? SCENE.find((s) => s.id === FOCUSABLE[st.focus]) : null;
+    const cx = f ? f.x + f.w / 2 : st.px, cy = f ? f.y + f.h / 2 : st.py;
+    const z = st.zoom ? st.z : 1;
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const view = (w, h) => ({ tx: clamp(w / 2 - cx * z, w - W * z, 0), ty: clamp(h / 2 - cy * z, h - H * z, 0) });
+    const full = st.zoom && st.mode === 'full', lens = st.zoom && st.mode === 'lens', dock = st.zoom && st.mode === 'dock';
+    const v = view(W, H), vd = view(W, DOCK);
+    const sceneStyle = (s) => {
+      const base = 'position:absolute;left:' + s.x + 'px;top:' + s.y + 'px;width:' + s.w + 'px;height:' + s.h + 'px;box-sizing:border-box;';
+      const focused = s.id && st.focus >= 0 && FOCUSABLE[st.focus] === s.id;
+      if (s.k === 'title') return base + 'display:flex;align-items:center;padding:0 14px;background:#1B2234;font-size:13px;font-weight:600;border-bottom:1px solid rgba(255,255,255,.08)';
+      if (s.k === 'h') return base + 'font-size:18px;font-weight:700';
+      if (s.k === 'p') return base + 'font-size:12.5px;color:#c9d0e2';
+      if (s.k === 'label') return base + 'font-size:11.5px;font-weight:600;color:#c9d0e2';
+      if (s.k === 'small') return base + 'font-size:11.5px;color:#a4acc0';
+      if (s.k === 'link') return base + 'font-size:12.5px;color:#66A9EA;text-decoration:underline';
+      if (s.k === 'button') return base + 'display:flex;align-items:center;justify-content:center;border-radius:8px;background:#1F6FD1;color:#fff;font-size:13px;font-weight:600' + (focused ? ';outline:2px solid #66A9EA;outline-offset:2px' : '');
+      return base + 'padding:7px 10px;border-radius:8px;background:#0b1020;border:1px solid rgba(255,255,255,.36);font-size:12.5px' + (focused ? ';outline:2px solid #66A9EA;outline-offset:2px' : '');
+    };
+    const dockScale = (H - DOCK) / H;
+    const stopText = (i) => { const s = STOPS[i]; return (st.detail === 'brief' ? s.brief : s.detail)(st.name); };
+    const move = (d) => { const i = st.stop < 0 ? (d > 0 ? 0 : STOPS.length - 1) : (st.stop + d + STOPS.length) % STOPS.length; this.say(st, stopText(i), { stop: i }); };
+    return {
+      zoomStr: st.zoom ? 'true' : 'false', zoomSw: sw(st.zoom), toggleZoom: () => this.setState({ zoom: !st.zoom, status: 'Zoom ' + (st.zoom ? 'off' : 'on') }),
+      modes: opts([['full', 'Full screen'], ['lens', 'Lens'], ['dock', 'Docked']], 'mode', 'zr-mode-', 'Zoom mode'),
+      modeKey: groupKey([['full', 'Full screen'], ['lens', 'Lens'], ['dock', 'Docked']], 'mode', 'zr-mode-', 'Zoom mode'),
+      z: String(st.z), zText: st.z.toFixed(1) + '×', setZ: (e) => this.setState({ z: Number(e.target.value), status: 'Magnification ' + Number(e.target.value).toFixed(1) + '×' }),
+      followStr: st.follow ? 'true' : 'false', followSw: sw(st.follow), toggleFollow: () => this.setState({ follow: !st.follow, status: st.follow ? 'Zoom follows the pointer alone' : 'Zoom follows the focus and the text cursor too' }),
+      zoomLabel: 'A form, ' + (st.zoom ? (st.mode === 'full' ? 'magnified ' + st.z + ' times over the whole screen' : st.mode === 'lens' ? 'with a lens ' + st.z + ' times' : 'with a docked view ' + st.z + ' times') : 'not magnified'),
+      onMove: (e) => { const r = e.currentTarget.getBoundingClientRect(); this.setState({ px: clamp(Math.round(e.clientX - r.left), 0, W), py: clamp(Math.round(e.clientY - r.top), 0, H) }); },
+      zoomKey: (e) => {
+        if (e.key === '+' || e.key === '=') { if (e.preventDefault) e.preventDefault(); this.setState({ z: Math.min(8, st.z + 0.5), status: 'Magnification ' + Math.min(8, st.z + 0.5).toFixed(1) + '×' }); }
+        else if (e.key === '-') { if (e.preventDefault) e.preventDefault(); this.setState({ z: Math.max(1, st.z - 0.5), status: 'Magnification ' + Math.max(1, st.z - 0.5).toFixed(1) + '×' }); }
+      },
+      scene: SCENE.map((s) => ({ text: s.k === 'field' || s.k === 'button' || s.text ? s.text : '', style: sceneStyle(s) })),
+      baseStyle: 'position:absolute;left:0;top:0;width:' + W + 'px;height:' + H + 'px;background:#141A2C;transform-origin:0 0;transform:' + (full ? 'translate(' + v.tx + 'px,' + v.ty + 'px) scale(' + z + ')' : dock ? 'translate(' + (W * (1 - dockScale) / 2) + 'px,' + DOCK + 'px) scale(' + dockScale + ')' : 'none'),
+      lensShown: lens,
+      lensStyle: 'position:absolute;left:' + (st.px - LENS) + 'px;top:' + (st.py - LENS) + 'px;width:' + 2 * LENS + 'px;height:' + 2 * LENS + 'px;border-radius:50%;overflow:hidden;border:3px solid #66A9EA;box-shadow:0 10px 30px rgba(0,0,0,.6);background:#141A2C',
+      lensInner: 'position:absolute;left:0;top:0;width:' + W + 'px;height:' + H + 'px;background:#141A2C;transform-origin:0 0;transform:translate(' + (LENS - cx * z) + 'px,' + (LENS - cy * z) + 'px) scale(' + z + ')',
+      dockShown: dock,
+      dockStyle: 'position:absolute;left:0;top:0;width:' + W + 'px;height:' + DOCK + 'px;overflow:hidden;border-bottom:3px solid #66A9EA;background:#141A2C',
+      dockInner: 'position:absolute;left:0;top:0;width:' + W + 'px;height:' + H + 'px;background:#141A2C;transform-origin:0 0;transform:translate(' + vd.tx + 'px,' + vd.ty + 'px) scale(' + z + ')',
+      ptrStyle: 'position:absolute;left:' + st.px + 'px;top:' + st.py + 'px;pointer-events:none',
+      tabNext: () => { const i = (st.focus + 1) % FOCUSABLE.length; this.setState({ focus: i, status: 'Focus on ' + FOCUSABLE[i] + (st.follow && st.zoom ? ': the zoom goes there' : '') }); },
+      focusText: st.focus >= 0 ? 'Focus: ' + FOCUSABLE[st.focus] + (st.follow ? ' (followed)' : ' (not followed)') : 'Focus: none yet',
+      srStr: st.sr ? 'true' : 'false', srSw: sw(st.sr),
+      toggleSr: () => st.sr ? this.setState({ sr: false, said: st.said.concat(['Screen reader off']).slice(-5), status: 'Screen reader off' }) : this.setState({ sr: true, said: st.said.concat(['Screen reader on']).slice(-5), status: 'Screen reader on' }),
+      voice: st.voice, voices: VOICES.map(([v2, l]) => ({ v: v2, l })), setVoice: (e) => this.setState({ voice: e.target.value, status: 'Voice: ' + VOICES.find((x) => x[0] === e.target.value)[1] }),
+      rate: String(st.rate), rateText: st.rate + ' wpm', setRate: (e) => this.setState({ rate: Number(e.target.value), status: 'Speed ' + e.target.value + ' words a minute' }),
+      details: opts([['brief', 'Brief'], ['detailed', 'Detailed']], 'detail', 'zr-detail-', 'Detail'),
+      detailKey: groupKey([['brief', 'Brief'], ['detailed', 'Detailed']], 'detail', 'zr-detail-', 'Detail'),
+      echoes: opts([['none', 'Nothing'], ['letters', 'Letters'], ['words', 'Words']], 'echo', 'zr-echo-', 'Speak typed'),
+      echoKey: groupKey([['none', 'Nothing'], ['letters', 'Letters'], ['words', 'Words']], 'echo', 'zr-echo-', 'Speak typed'),
+      readAloud: () => { const text = 'Books can be renewed twice, for three weeks each time, unless someone else is waiting.'; const said = st.said.concat(['Read aloud: ' + text]).slice(-5); this.setState({ said, status: 'Read aloud works with the screen reader off too' }); },
+      name: st.name, nameStyle: 'height:28px;box-sizing:border-box;border-radius:7px;padding:0 8px;font:400 12.5px Inter,system-ui,sans-serif;background:#0b1020;color:#eef1f8;border:1px solid rgba(255,255,255,.36)' + (st.stop === 0 ? ';outline:2px solid #66A9EA;outline-offset:2px' : ''),
+      focusName: () => { if (st.stop !== 0) this.say(st, stopText(0), { stop: 0 }); },
+      // Typing echoes letters or whole words, as Orca's key echo does.
+      setName: (e) => {
+        const next = e.target.value, prev = st.name;
+        if (!st.sr || st.echo === 'none' || next.length <= prev.length) return this.setState({ name: next });
+        const ch = next.slice(prev.length);
+        if (st.echo === 'letters') return this.say(st, ch === ' ' ? 'space' : ch, { name: next });
+        if (/\s/.test(ch)) { const word = next.trim().split(/\s+/).pop(); return this.say(st, word, { name: next }); }
+        this.setState({ name: next });
+      },
+      buttons: BUTTONS.map((l, i) => ({ label: l, style: 'padding:6px 11px;border-radius:8px;font-size:12px;font-weight:600;' + (i === 2 ? 'background:#1F6FD1;color:#fff' : 'background:rgba(255,255,255,.12)') + (st.stop === i + 1 ? ';outline:2px solid #66A9EA;outline-offset:2px' : '') })),
+      srTab: () => move(1), srBack: () => move(-1),
+      srActivate: () => st.stop > 0 ? this.say(st, BUTTONS[st.stop - 1] + ' pressed' + (st.stop === 3 ? '. Saved' : st.stop === 1 ? '. Closed without saving' : '. Back to the document'), { stop: -1 }) : this.say(st, st.stop === 0 ? 'Space typed in Save as' : 'Nothing has the focus yet: press Tab'),
+      srTitle: () => this.say(st, 'Save changes? Dialog. Save changes to “' + st.name + '”? If you don’t save, changes from the last 5 minutes are lost.'),
+      hearStr: st.hear ? 'true' : 'false', hearText: st.hear ? 'Hearing it in this browser' : 'Hear it in this browser',
+      toggleHear: () => this.setState({ hear: !st.hear, status: st.hear ? 'Speech viewer only' : 'Your browser speaks what Orca would say' }),
+      said: st.said.map((t, i) => ({ text: t, style: 'font-size:13px;line-height:18px;' + (i === st.said.length - 1 ? 'color:#eef1f8;font-weight:600' : 'color:#a4acc0') })),
+      silent: !st.sr && st.said.length === 0,
+      status: st.status
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -281,7 +281,7 @@
       "y": 0
     },
     "Theory.dc.html": {
-      "h": 2240,
+      "h": 2320,
       "page": "research",
       "title": "05 · Theory and decisions",
       "w": 1440,
@@ -605,6 +605,50 @@
       "w": 1440,
       "x": 3040,
       "y": 4560
+    },
+    "A11yOverview.dc.html": {
+      "h": 1240,
+      "is_interactive": true,
+      "page": "app-settings",
+      "title": "46 · Accessibility · overview",
+      "w": 1440,
+      "x": 0,
+      "y": 2160
+    },
+    "A11yVision.dc.html": {
+      "h": 1460,
+      "is_interactive": true,
+      "page": "app-settings",
+      "title": "47 · Accessibility · vision",
+      "w": 1440,
+      "x": 1520,
+      "y": 2160
+    },
+    "A11yZoomReader.dc.html": {
+      "h": 1360,
+      "is_interactive": true,
+      "page": "app-settings",
+      "title": "48 · Accessibility · zoom and screen reader",
+      "w": 1440,
+      "x": 3040,
+      "y": 2160
+    },
+    "A11yHearingMotor.dc.html": {
+      "h": 1500,
+      "is_interactive": true,
+      "page": "app-settings",
+      "title": "49 · Accessibility · hearing, motor and speech",
+      "w": 1440,
+      "x": 4560,
+      "y": 2160
+    },
+    "A11yResearch.dc.html": {
+      "h": 2280,
+      "page": "app-settings",
+      "title": "50 · Accessibility · variants and research",
+      "w": 1440,
+      "x": 6080,
+      "y": 2160
     }
   },
   "createdOnFiles": {
@@ -796,6 +840,14 @@
       "x": 0,
       "y": 4260,
       "page": "system"
+    },
+    "t20": {
+      "kind": "title1",
+      "maxW": 7520,
+      "text": "Accessibility",
+      "x": 0,
+      "y": 1860,
+      "page": "app-settings"
     }
   },
   "order": [
@@ -829,6 +881,11 @@
     "Settings.dc.html",
     "SettingsVariants.dc.html",
     "SettingsResearch.dc.html",
+    "A11yOverview.dc.html",
+    "A11yVision.dc.html",
+    "A11yZoomReader.dc.html",
+    "A11yHearingMotor.dc.html",
+    "A11yResearch.dc.html",
     "Acervo.dc.html",
     "AcervoVariants.dc.html",
     "AcervoResearch.dc.html",
