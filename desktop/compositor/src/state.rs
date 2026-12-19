@@ -1330,9 +1330,13 @@ impl State {
             }
             self.laid_out_maximised.remove(&surface);
             self.laid_out_snapped.insert(surface, target);
-        } else if self.laid_out_maximised.remove(&surface) | self.laid_out_snapped.remove(&surface).is_some() {
-            // Back where it was; a window that started maximised was never anywhere else, so it is
-            // centred, at the size its client chose. One dragged out goes under the pointer.
+        } else if !tiled(toplevel)
+            && (self.laid_out_maximised.remove(&surface) | self.laid_out_snapped.remove(&surface).is_some())
+        {
+            // Back where it was, once its client has let every state go: a commit still tiled is a
+            // frame drawn before it saw the restore. A window that started maximised was never
+            // anywhere else, so it is centred, at the size its client chose. One dragged out goes
+            // under the pointer.
             let before = self.restore_to.remove(&surface);
             let to = match self.drag_outs.remove(&surface) {
                 Some(out) => {
