@@ -136,7 +136,7 @@ const STOPS = [
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { zoom: true, mode: 'lens', z: 3, follow: true, px: 420, py: 150, focus: -1, sr: true, voice: 'espeak', rate: 200, detail: 'brief', echo: 'words', stop: -1, name: 'Budget 2027.ods', said: [], hear: false, status: 'Zoom on, as a lens at 3×; the screen reader is on' };
+    this.state = { zoom: true, mode: 'lens', z: 3, follow: true, lead: 'pointer', px: 420, py: 150, focus: -1, sr: true, voice: 'espeak', rate: 200, detail: 'brief', echo: 'words', stop: -1, name: 'Budget 2027.ods', said: [], hear: false, status: 'Zoom on, as a lens at 3×; the screen reader is on' };
   }
   focusLater(id) { this.lastFocus = id; if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById(id); if (el) el.focus(); }, 30); }
   // Adds what Orca says to the viewer, and speaks it in the browser when asked to.
@@ -158,8 +158,8 @@ class Component extends DCLogic {
     const opts = (list, key, prefix, words) => list.map(([v, l]) => ({ l, id: prefix + v, tab: st[key] === v ? '0' : '-1', checked: st[key] === v ? 'true' : 'false', style: st[key] === v ? 'background:#1F6FD1;color:#fff' : 'background:transparent;color:#eef1f8', pick: () => this.setState({ [key]: v, status: words + ': ' + l }) }));
     const groupKey = (list, key, prefix, words) => arrows(list.map((x) => x[0]), st[key], (v) => this.setState({ [key]: v, status: words + ': ' + list.find((x) => x[0] === v)[1] }), prefix);
     const sw = (on) => 'background:' + (on ? '#1F6FD1' : 'rgba(255,255,255,.36)') + ';justify-content:' + (on ? 'flex-end' : 'flex-start');
-    // Where the zoom looks: the focused field when following focus, else the pointer.
-    const f = st.follow && st.focus >= 0 ? SCENE.find((s) => s.id === FOCUSABLE[st.focus]) : null;
+    // Where the zoom looks: whichever moved last, the pointer or (when following it) the keyboard focus.
+    const f = st.follow && st.lead === 'focus' && st.focus >= 0 ? SCENE.find((s) => s.id === FOCUSABLE[st.focus]) : null;
     const cx = f ? f.x + f.w / 2 : st.px, cy = f ? f.y + f.h / 2 : st.py;
     const z = st.zoom ? st.z : 1;
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -188,22 +188,22 @@ class Component extends DCLogic {
       z: String(st.z), zText: st.z.toFixed(1) + '×', setZ: (e) => this.setState({ z: Number(e.target.value), status: 'Magnification ' + Number(e.target.value).toFixed(1) + '×' }),
       followStr: st.follow ? 'true' : 'false', followSw: sw(st.follow), toggleFollow: () => this.setState({ follow: !st.follow, status: st.follow ? 'Zoom follows the pointer alone' : 'Zoom follows the focus and the text cursor too' }),
       zoomLabel: 'A form, ' + (st.zoom ? (st.mode === 'full' ? 'magnified ' + st.z + ' times over the whole screen' : st.mode === 'lens' ? 'with a lens ' + st.z + ' times' : 'with a docked view ' + st.z + ' times') : 'not magnified'),
-      onMove: (e) => { const r = e.currentTarget.getBoundingClientRect(); this.setState({ px: clamp(Math.round(e.clientX - r.left), 0, W), py: clamp(Math.round(e.clientY - r.top), 0, H) }); },
+      onMove: (e) => { const r = e.currentTarget.getBoundingClientRect(); this.setState({ lead: 'pointer', px: clamp(Math.round(e.clientX - r.left), 0, W), py: clamp(Math.round(e.clientY - r.top), 0, H) }); },
       zoomKey: (e) => {
         if (e.key === '+' || e.key === '=') { if (e.preventDefault) e.preventDefault(); this.setState({ z: Math.min(8, st.z + 0.5), status: 'Magnification ' + Math.min(8, st.z + 0.5).toFixed(1) + '×' }); }
         else if (e.key === '-') { if (e.preventDefault) e.preventDefault(); this.setState({ z: Math.max(1, st.z - 0.5), status: 'Magnification ' + Math.max(1, st.z - 0.5).toFixed(1) + '×' }); }
       },
-      scene: SCENE.map((s) => ({ text: s.k === 'field' || s.k === 'button' || s.text ? s.text : '', style: sceneStyle(s) })),
+      scene: SCENE.map((s) => ({ text: s.text, style: sceneStyle(s) })),
       baseStyle: 'position:absolute;left:0;top:0;width:' + W + 'px;height:' + H + 'px;background:#141A2C;transform-origin:0 0;transform:' + (full ? 'translate(' + v.tx + 'px,' + v.ty + 'px) scale(' + z + ')' : dock ? 'translate(' + (W * (1 - dockScale) / 2) + 'px,' + DOCK + 'px) scale(' + dockScale + ')' : 'none'),
       lensShown: lens,
-      lensStyle: 'position:absolute;left:' + (st.px - LENS) + 'px;top:' + (st.py - LENS) + 'px;width:' + 2 * LENS + 'px;height:' + 2 * LENS + 'px;border-radius:50%;overflow:hidden;border:3px solid #66A9EA;box-shadow:0 10px 30px rgba(0,0,0,.6);background:#141A2C',
+      lensStyle: 'position:absolute;left:' + (cx - LENS) + 'px;top:' + (cy - LENS) + 'px;width:' + 2 * LENS + 'px;height:' + 2 * LENS + 'px;border-radius:50%;overflow:hidden;border:3px solid #66A9EA;box-shadow:0 10px 30px rgba(0,0,0,.6);background:#141A2C',
       lensInner: 'position:absolute;left:0;top:0;width:' + W + 'px;height:' + H + 'px;background:#141A2C;transform-origin:0 0;transform:translate(' + (LENS - cx * z) + 'px,' + (LENS - cy * z) + 'px) scale(' + z + ')',
       dockShown: dock,
       dockStyle: 'position:absolute;left:0;top:0;width:' + W + 'px;height:' + DOCK + 'px;overflow:hidden;border-bottom:3px solid #66A9EA;background:#141A2C',
       dockInner: 'position:absolute;left:0;top:0;width:' + W + 'px;height:' + H + 'px;background:#141A2C;transform-origin:0 0;transform:translate(' + vd.tx + 'px,' + vd.ty + 'px) scale(' + z + ')',
       ptrStyle: 'position:absolute;left:' + st.px + 'px;top:' + st.py + 'px;pointer-events:none',
-      tabNext: () => { const i = (st.focus + 1) % FOCUSABLE.length; this.setState({ focus: i, status: 'Focus on ' + FOCUSABLE[i] + (st.follow && st.zoom ? ': the zoom goes there' : '') }); },
-      focusText: st.focus >= 0 ? 'Focus: ' + FOCUSABLE[st.focus] + (st.follow ? ' (followed)' : ' (not followed)') : 'Focus: none yet',
+      tabNext: () => { const i = (st.focus + 1) % FOCUSABLE.length; this.setState({ focus: i, lead: 'focus', status: 'Focus on ' + FOCUSABLE[i] + (st.follow && st.zoom ? ': the zoom goes there' : '') }); },
+      focusText: st.focus >= 0 ? 'Focus: ' + FOCUSABLE[st.focus] + (!st.follow ? ' (not followed)' : st.lead === 'focus' ? ' (followed)' : ' (the pointer moved since)') : 'Focus: none yet',
       srStr: st.sr ? 'true' : 'false', srSw: sw(st.sr),
       toggleSr: () => st.sr ? this.setState({ sr: false, said: st.said.concat(['Screen reader off']).slice(-5), status: 'Screen reader off' }) : this.setState({ sr: true, said: st.said.concat(['Screen reader on']).slice(-5), status: 'Screen reader on' }),
       voice: st.voice, voices: VOICES.map(([v2, l]) => ({ v: v2, l })), setVoice: (e) => this.setState({ voice: e.target.value, status: 'Voice: ' + VOICES.find((x) => x[0] === e.target.value)[1] }),

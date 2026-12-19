@@ -37,7 +37,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
       <div aria-hidden="true" style="position:absolute;left:620px;top:-60px;width:460px;height:420px;border-radius:50%;background:#a23bff;filter:blur(120px);opacity:.22"></div>
       <div style="position:absolute;left:0;right:0;top:0;height:30px;display:flex;align-items:center;gap:14px;padding:0 14px;background:rgba(11,16,32,.72);font-size:12px;color:#eef1f8;z-index:2">
         <strong style="font-weight:600">Settings</strong><span style="flex:1"></span>
-        <sc-if value="{{topIcon}}" hint-placeholder-val="{{ false }}"><button aria-label="Accessibility menu" onClick="{{openPanel}}" style="width:22px;height:22px;border:0;border-radius:6px;background:rgba(255,255,255,.14);color:#eef1f8;padding:0;cursor:pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path d="M8 2.2v.1M3 5.5h10M8 5.5v4M8 9.5l-2.5 4M8 9.5l2.5 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></sc-if>
+        <sc-if value="{{topIcon}}" hint-placeholder-val="{{ false }}"><button id="a11y-top-btn" aria-label="Accessibility menu" onClick="{{openPanel}}" style="width:22px;height:22px;border:0;border-radius:6px;background:rgba(255,255,255,.14);color:#eef1f8;padding:0;cursor:pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path d="M8 2.2v.1M3 5.5h10M8 5.5v4M8 9.5l-2.5 4M8 9.5l2.5 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></sc-if>
         <span class="mono" style="color:#eef1f8">Wed 16 10:12</span>
       </div>
 
@@ -90,7 +90,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
         <div role="dialog" aria-label="Accessibility shortcuts" onKeyDown="{{panelKey}}" style="position:absolute;right:40px;top:40px;width:300px;padding:14px;border-radius:20px;background:rgba(28,34,54,.92);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:0 24px 60px rgba(0,0,0,.55);z-index:5;display:flex;flex-direction:column;gap:10px">
           <div style="display:flex;align-items:center"><strong style="flex:1;font-size:14px">Accessibility</strong><span class="mono" style="color:#c9d0e2">Super U</span></div>
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
-            <sc-for list="{{quick}}" as="k" hint-placeholder-count="4"><button class="qt" aria-pressed="{{k.on}}" onClick="{{k.toggle}}" style="{{k.style}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16"><path d="{{k.icon}}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>{{k.label}}</button></sc-for>
+            <sc-for list="{{quick}}" as="k" hint-placeholder-count="4"><button class="qt" id="{{k.id}}" aria-pressed="{{k.on}}" onClick="{{k.toggle}}" style="{{k.style}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16"><path d="{{k.icon}}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>{{k.label}}</button></sc-for>
           </div>
           <button class="pill" onClick="{{closePanel}}" style="background:rgba(255,255,255,.12);color:#eef1f8">Accessibility Settings…</button>
         </div>
@@ -101,7 +101,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
       <section style="border-radius:16px;background:#141a2c;border:1px solid rgba(255,255,255,.08);padding:16px;display:flex;flex-direction:column;gap:10px">
         <strong style="font-size:15px">The shortcut panel</strong>
         <span style="font-size:12.5px;line-height:18px;color:#c9d0e2">Super U opens it anywhere, the login screen included. It holds the switches someone needs in a hurry; which ones is chosen here.</span>
-        <button class="pill" aria-expanded="{{panelStr}}" onClick="{{togglePanel}}" style="background:#1F6FD1;color:#fff;align-self:flex-start">{{panelButton}}</button>
+        <button class="pill" id="a11y-panel-btn" aria-expanded="{{panelStr}}" onClick="{{togglePanel}}" style="background:#1F6FD1;color:#fff;align-self:flex-start">{{panelButton}}</button>
         <div role="group" aria-label="Shown in the panel" style="display:flex;flex-direction:column">
           <sc-for list="{{choices}}" as="c" hint-placeholder-count="8"><button class="chk" role="checkbox" aria-checked="{{c.on}}" onClick="{{c.toggle}}"><span style="{{c.box}}">{{c.mark}}</span>{{c.label}}</button></sc-for>
         </div>
@@ -194,6 +194,8 @@ class Component extends DCLogic {
     super(props);
     this.state = { q: '', open: 'display', panel: false, top: true, on: { reader: false, zoom: false, invert: false, filters: false, contrast: false, motion: false, sticky: false, osk: false }, inPanel: { reader: true, zoom: true, invert: true, filters: true, contrast: false, motion: false, sticky: true, osk: false }, status: 'Display & text is open' };
   }
+  // Moves the keyboard focus once the next render is on screen; the tests read lastFocus.
+  focusLater(id) { this.lastFocus = id; if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById(id); if (el) el.focus(); }, 30); }
   // What each row says on its right, from the shared values.
   stateOf(r, st) {
     if (r.later) return 'After 1.0';
@@ -226,11 +228,12 @@ class Component extends DCLogic {
       openTitle: open ? open.label : '',
       openText: open ? open.where : '',
       panelShown: st.panel, panelStr: st.panel ? 'true' : 'false', panelButton: st.panel ? 'Close the panel' : 'Press Super U',
-      togglePanel: () => this.setState({ panel: !st.panel, status: st.panel ? 'Panel closed' : 'Super U: the shortcut panel' }),
-      openPanel: () => this.setState({ panel: true, status: 'The top bar opens the same panel' }),
-      closePanel: () => this.setState({ panel: false, open: 'shortcut', status: 'Accessibility Settings' }),
-      panelKey: (e) => { if (e.key === 'Escape') this.setState({ panel: false, status: 'Panel closed' }); },
-      quick: quickIds.map(([id, label]) => ({ label, icon: QICON[id], on: st.on[id] ? 'true' : 'false',
+      // The panel takes the focus when it opens, on its first switch, and gives it back to what opened it.
+      togglePanel: () => { this.setState({ panel: !st.panel, opener: 'a11y-panel-btn', status: st.panel ? 'Panel closed' : 'Super U: the shortcut panel' }); this.focusLater(st.panel ? 'a11y-panel-btn' : 'a11y-q-' + quickIds[0][0]); },
+      openPanel: () => { this.setState({ panel: true, opener: 'a11y-top-btn', status: 'The top bar opens the same panel' }); this.focusLater('a11y-q-' + quickIds[0][0]); },
+      closePanel: () => { this.setState({ panel: false, open: 'shortcut', status: 'Accessibility Settings' }); this.focusLater(st.opener || 'a11y-panel-btn'); },
+      panelKey: (e) => { if (e.key === 'Escape') { this.setState({ panel: false, status: 'Panel closed' }); this.focusLater(st.opener || 'a11y-panel-btn'); } },
+      quick: quickIds.map(([id, label]) => ({ label, id: 'a11y-q-' + id, icon: QICON[id], on: st.on[id] ? 'true' : 'false',
         style: st.on[id] ? 'background:#1F6FD1;color:#fff' : 'background:rgba(255,255,255,.10);color:#eef1f8',
         toggle: () => this.setState({ on: Object.assign({}, st.on, { [id]: !st.on[id] }), status: label + (st.on[id] ? ' off' : ' on') + ', here and in Settings' }) })),
       choices: QUICK.map(([id, label]) => ({ label, on: st.inPanel[id] ? 'true' : 'false', mark: st.inPanel[id] ? '✓' : '',
