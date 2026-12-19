@@ -21,7 +21,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 .t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
 </style>
 </helmet>
-<div style="width:1440px;height:1540px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:22px">
+<div style="width:1440px;height:1580px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:22px">
   <div style="display:flex;align-items:baseline;gap:20px">
     <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Icons · research</h1>
     <p style="margin:0;font-size:14px;color:#a4acc0">Prior art first: what the freedesktop specifications and Wayland already define, how GNOME, KDE, Apple, Microsoft and Google draw theirs, then measurements and decisions D60 to D63.</p>
@@ -89,7 +89,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
     <table class="t">
       <thead><tr><th scope="col" style="width:6%">#</th><th scope="col" style="width:52%">Decision</th><th scope="col" style="width:28%">Because</th><th scope="col" style="width:14%">Status</th></tr></thead>
       <tbody>
-        <tr><th scope="row">D60</th><td>Every app icon on one plate (rounded square, radius 22 %) on a 64 grid with four keylines, a colour from the palette and a white or ink glyph; an app with no icon gets its initial on a colour drawn from its name</td><td>One family in the dock; no generic gears</td><td style="color:#F5B83D">Proposed</td></tr>
+        <tr><th scope="row">D60</th><td>Every app icon on one plate (rounded square, radius 22 %) on a 64 grid with four keylines, a colour from the palette and a white or ink glyph; an app with no icon gets its initial on a colour drawn from its name</td><td>One family in the dock; no generic gears</td><td style="color:#a4acc0">Replaced by D76 (board 57)</td></tr>
         <tr><th scope="row">D61</th><td>Symbols on a 24 grid, stroke 1.5, round ends, recoloured with the text, named by the freedesktop Icon Naming Specification, in an “eqos” theme that inherits hicolor</td><td>Apps already ask by these names</td><td style="color:#F5B83D">Proposed</td></tr>
         <tr><th scope="row">D62</th><td>Cursors named as cursor-shape-v1 and CSS name them, drawn by the compositor dark with a white edge at 24, 32 and 48 px, and an Xcursor theme for X11 apps; pointer only for links</td><td>Seen on any background; one set everywhere</td><td style="color:#F5B83D">Proposed</td></tr>
         <tr><th scope="row">D63</th><td>Small sizes are drawn: at 16 and 24 app glyphs drop detail, and symbols are checked at 16 on the pixel grid</td><td>Scaled-down art blurs</td><td style="color:#F5B83D">Proposed</td></tr>
@@ -98,7 +98,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
   </section>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1540}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1580}}'>
 class Component extends DCLogic {
   renderVals() { return {}; }
 }

@@ -24,7 +24,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 <div style="width:1440px;height:1600px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:22px">
   <div style="display:flex;align-items:baseline;gap:20px">
     <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Icons · style research</h1>
-    <p style="margin:0;font-size:14px;color:#a4acc0">What freedesktop and Flathub already expect of an app icon, how GNOME, KDE, Apple, Google, Microsoft and elementary draw theirs, what research measured, and decisions D76 to D79, which wait for your choice on board 56.</p>
+    <p style="margin:0;font-size:14px;color:#a4acc0">What freedesktop and Flathub already expect of an app icon, how GNOME, KDE, Apple, Google, Microsoft and elementary draw theirs, what research measured, and decisions D76 to D79, taken when style C was chosen on board 56.</p>
   </div>
 
   <section class="panel" aria-label="Prior art">
@@ -54,7 +54,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
     <h2 style="margin:0;font-size:17px;font-weight:600">Decisions · continue the log on board 05</h2>
     <table class="t">
       <thead><tr><th scope="col" style="width:6%">#</th><th scope="col" style="width:54%">Decision</th><th scope="col" style="width:24%">Because</th><th scope="col" style="width:16%">Status</th></tr></thead>
-      <tbody><sc-for list="{{decisions}}" as="d" hint-placeholder-count="4"><tr><th scope="row">{{d.n}}</th><td>{{d.text}}</td><td>{{d.why}}</td><td style="color:#F5B83D">{{d.status}}</td></tr></sc-for></tbody>
+      <tbody><sc-for list="{{decisions}}" as="d" hint-placeholder-count="4"><tr><th scope="row">{{d.n}}</th><td>{{d.text}}</td><td>{{d.why}}</td><td style="{{d.statusStyle}}">{{d.status}}</td></tr></sc-for></tbody>
     </table>
   </section>
 </div>
@@ -86,16 +86,17 @@ const THEORY = [
   { title: 'One shape leaves colour to do the work', src: 'Rogue Amoeba, 2026; Kafasis, 2025, as Engst summed it up in TidBITS: practice, not a controlled study', says: 'With every macOS 26 icon fitted to one rounded square, colour became the main cue, which fails for colour-blind people and for apps with similar palettes, and icons were harder to tell apart small.', so: 'So the outline carries identity, and board 56 checks without colour.' },
   { title: 'Simulating colour vision', src: 'Machado, Oliveira and Fernandes, IEEE TVCG 2009', says: 'A physiological model of colour vision deficiency, with a matrix per type and severity, applied in linear RGB.', so: 'Board 56’s Colour-blind check uses its deuteranopia matrix, one of the red–green deficiencies, the most common kind.' }
 ];
-const WAITS = 'Proposed · your choice';
+// Style C was chosen on 2026-12-19: these four are decided, and D60’s plate is replaced.
+const WAITS = 'Decided';
 const DECISIONS = [
-  { n: 'D76', text: 'App icons are simple objects, each with its own outline inside board 43’s keylines, a face and the body below it, seen straight on. Once chosen it replaces D60’s single plate; the glyphs keep their metaphors.', why: 'The outline tells apps apart, and shipped icons already look this way', status: WAITS },
+  { n: 'D76', text: 'App icons are simple objects, each with its own outline inside board 43’s keylines, a face and the body below it, seen straight on. It replaces D60’s single plate; the glyphs keep their metaphors.', why: 'The outline tells apps apart, and shipped icons already look this way', status: WAITS },
   { n: 'D77', text: 'Light from directly above, the body 3 units below the face, no shadow outside the outline, and no glass, blur or translucency in an icon; each icon holds 3 : 1 with some part on light and with some part on dark.', why: 'Opaque icons read on the glass of the bars', status: WAITS },
   { n: 'D78', text: 'No dark variant: an object holds on both. The tinted appearance draws each app’s symbolic icon in the accent, ours on D61’s grid; an app that ships none keeps its colours.', why: 'freedesktop already has -symbolic, and GNOME asks every app for one', status: WAITS },
   { n: 'D79', text: 'Shipped icons are shown as they come, never shrunk onto a plate; an app that ships none gets its initial on a tile, in a colour drawn from its name (D60’s rule).', why: 'No “icon jail”, and every app keeps its identity', status: WAITS }
 ];
 
 class Component extends DCLogic {
-  renderVals() { return { prior: PRIOR, build: BUILD, theory: THEORY, decisions: DECISIONS }; }
+  renderVals() { return { prior: PRIOR, build: BUILD, theory: THEORY, decisions: DECISIONS.map((d) => Object.assign({ statusStyle: 'color:' + (d.status === 'Decided' ? '#7ee2a8' : '#F5B83D') }, d)) }; }
 }
 </script>
 </body>
