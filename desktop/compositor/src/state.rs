@@ -14,6 +14,7 @@ use crate::{
 };
 use eqos_chrome::{
     Colour, Text, bar,
+    snap::{self, Sides, Target},
     grip::{self, Direction, Edges},
     text::Style,
 };
@@ -31,7 +32,11 @@ use smithay::{
     desktop::{PopupManager, Space, Window, WindowSurfaceType},
     input::{Seat, SeatState, keyboard::XkbConfig},
     reexports::{
-        calloop::{EventLoop, Interest, Mode as CalloopMode, PostAction, generic::Generic},
+        calloop::{
+            EventLoop, Interest, LoopHandle, Mode as CalloopMode, PostAction, RegistrationToken,
+            generic::Generic,
+            timer::{TimeoutAction, Timer},
+        },
         wayland_protocols::xdg::shell::server::xdg_toplevel,
         wayland_server::{
             Display, DisplayHandle, Resource,
@@ -115,6 +120,38 @@ const MIN_SIZE: (i32, i32) = (160, 80);
 const GRIP_LINE: i32 = 2;
 const GRIP_COLOUR: Colour = Colour::rgb(0x66, 0xa9, 0xea);
 
+/// A window dragged by its bar.
+struct Drag {
+    surface: WlSurface,
+    /// Where the press was.
+    press: Point<f64, Logical>,
+    /// The pointer from the window's content's top-left corner.
+    offset: Point<f64, Logical>,
+    /// The window follows the pointer: it was never snapped or maximised, or it was dragged out.
+    free: bool,
+    /// Dragged out of a snap or maximise, and waiting for its client to take its own size back on:
+    /// it stays where it is until then.
+    waiting: bool,
+}
+
+/// Where a window dragged out of a snap or maximise goes once its client takes its own size back on:
+/// under the pointer, with the point of its bar the pointer held kept in proportion.
+struct DragOut {
+    /// The fraction of the window's width the pointer held, and how far below the content's top.
+    fraction: f64,
+    offset_y: f64,
+    /// Where the pointer was last.
+    pointer: Point<f64, Logical>,
+}
+
+/// The snap target under a dragged window's pointer: its timer until it arms, and its preview once
+/// it has, with the target's rectangle.
+struct Aim {
+    target: Target,
+    timer: Option<RegistrationToken>,
+    preview: Option<(MemoryRenderBuffer, Rectangle<i32, Logical>)>,
+}
+
 /// The first press of a possible double-click on a bar.
 struct BarPress {
     surface: WlSurface,
@@ -124,6 +161,8 @@ struct BarPress {
 
 pub struct State {
     pub start: Instant,
+    /// The event loop's handle, for timers.
+    handle: LoopHandle<'static, State>,
     pub display: DisplayHandle,
     pub space: Space<Window>,
     pub popups: PopupManager,
@@ -196,6 +235,18 @@ pub struct State {
     window_apps: HashMap<WlSurface, AppKey>,
     /// Minimised windows, out of the space, each with where its content was: the newest last.
     minimised: Vec<(Window, Point<i32, Logical>)>,
+    /// Windows snapped to a half or a quarter, or asked to be, and their target.
+    snaps: HashMap<WlSurface, Target>,
+    /// Windows laid out snapped, after their client took the target's size on, and the target they
+    /// are shown at until their client takes another size on.
+    laid_out_snapped: HashMap<WlSurface, Target>,
+    /// The window being dragged by its bar.
+    drag: Option<Drag>,
+    /// Windows dragged out of a snap or maximise, waiting for their own size.
+    drag_outs: HashMap<WlSurface, DragOut>,
+    /// The snap target under the dragged window's pointer, and what was last reported of its preview.
+    aim: Option<Aim>,
+    reported_preview: Option<(Target, Rectangle<i32, Logical>)>,
     /// Pointer motion from input since the last reported position.
     pub pointer_moved: bool,
     ready: bool,
@@ -210,6 +261,8 @@ struct Report {
     decoration: &'static str,
     maximised: bool,
     minimised: bool,
+    /// The target it is snapped to.
+    snapped: Option<Target>,
 }
 
 impl Report {
@@ -228,6 +281,8 @@ struct Shown {
     top: Option<(String, String)>,
     /// The names of the dock's apps.
     dock: Option<Vec<String>>,
+    /// The snap preview: its target and the target's rectangle.
+    preview: Option<(Target, Rectangle<i32, Logical>)>,
 }
 
 impl State {
@@ -298,6 +353,7 @@ impl State {
 
         Ok(State {
             start: Instant::now(),
+            handle: handle.clone(),
             display: dh,
             space,
             popups: PopupManager::default(),
@@ -343,6 +399,12 @@ impl State {
             dock_pressed: None,
             window_apps: HashMap::new(),
             minimised: Vec::new(),
+            snaps: HashMap::new(),
+            laid_out_snapped: HashMap::new(),
+            drag: None,
+            drag_outs: HashMap::new(),
+            aim: None,
+            reported_preview: None,
             pointer_moved: false,
             ready: false,
         })
@@ -458,7 +520,24 @@ impl State {
                 Kind::Unspecified,
             )?));
         }
-        for window in self.space.elements().rev() {
+        // The snap preview, under the window being dragged, which is the front one, and above the
+        // others.
+        let mut preview = match self.aim.as_ref().and_then(|a| a.preview.as_ref()) {
+            Some((buffer, rect)) => Some(FrameElement::Memory(MemoryRenderBufferRenderElement::from_buffer(
+                renderer,
+                (rect.loc + Point::from((snap::PREVIEW_INSET, snap::PREVIEW_INSET))).to_f64().to_physical(1.0),
+                buffer,
+                None,
+                None,
+                None,
+                Kind::Unspecified,
+            )?)),
+            None => None,
+        };
+        for (i, window) in self.space.elements().rev().enumerate() {
+            if i > 0 {
+                elements.extend(preview.take());
+            }
             let Some(loc) = self.space.element_location(window) else { continue };
             let Some(toplevel) = window.toplevel() else { continue };
             let surface = toplevel.wl_surface();
@@ -497,6 +576,7 @@ impl State {
                 elements.push(FrameElement::Shader(painted.element().clone()));
             }
         }
+        elements.extend(preview.take());
         elements.push(FrameElement::Memory(label));
 
         let pointer = self.pointer_moved.then(|| location.to_i32_round());
@@ -504,7 +584,8 @@ impl State {
         let top = self.top_bar.look().map(|l| (l.app.clone(), l.clock.clone()));
         let dock = self.dock.look().map(|l| l.tiles.iter().map(|t| t.name.clone()).collect());
         let held = self.moving.iter().cloned().chain(self.resizing.iter().filter(|(_, r)| r.held).map(|(s, _)| s.clone()));
-        let shown = Shown { windows: self.snapshot(), held: held.collect(), pointer, top, dock };
+        let preview = self.aim.as_ref().and_then(|a| a.preview.as_ref().map(|(_, rect)| (a.target, *rect)));
+        let shown = Shown { windows: self.snapshot(), held: held.collect(), pointer, top, dock, preview };
         if self.screen.draw(&elements, DESKTOP)? {
             self.in_flight = Some(shown);
         } else {
@@ -613,6 +694,7 @@ impl State {
                     decoration: if frame::wanted(toplevel) { "server" } else { "client" },
                     maximised: frame::maximised(toplevel),
                     minimised,
+                    snapped: self.laid_out_snapped.get(&surface).copied(),
                 };
                 Some((surface, report))
             })
@@ -642,14 +724,17 @@ impl State {
                 Some(before) if before.minimised != now.minimised => {
                     if now.minimised { "MINIMISED" } else { "UNMINIMISED" }
                 }
+                Some(before) if now.snapped.is_some() && before.snapped != now.snapped => "SNAPPED",
                 Some(before) if before.maximised != now.maximised => {
                     if now.maximised { "MAXIMISED" } else { "RESTORED" }
                 }
+                Some(before) if before.snapped.is_some() && now.snapped.is_none() => "UNSNAPPED",
                 Some(before) if before.geometry.size != now.geometry.size => "RESIZED",
                 Some(before) if before.geometry.loc != now.geometry.loc => "MOVED",
                 Some(_) => continue,
             };
-            marks::mark(&format!("EQUANTICOS_WINDOW_{what} app_id={} geometry={}", now.app_id, now.geometry()));
+            let target = now.snapped.filter(|_| what == "SNAPPED").map(|t| format!(" target={}", t.name())).unwrap_or_default();
+            marks::mark(&format!("EQUANTICOS_WINDOW_{what} app_id={}{target} geometry={}", now.app_id, now.geometry()));
             self.reported.insert(surface, now);
         }
         let gone: Vec<WlSurface> = self.reported.keys().filter(|s| !present.contains(*s)).cloned().collect();
@@ -670,6 +755,20 @@ impl State {
                 marks::mark(&format!("EQUANTICOS_DOCK apps=\"{}\"", names.join(", ")));
             }
             self.reported_dock = shown.dock;
+        }
+        if shown.preview != self.reported_preview {
+            if let Some((target, rect)) = shown.preview {
+                let Rectangle { loc, size } = rect;
+                marks::mark(&format!(
+                    "EQUANTICOS_SNAP_PREVIEW target={} geometry={},{},{}x{}",
+                    target.name(),
+                    loc.x,
+                    loc.y,
+                    size.w,
+                    size.h
+                ));
+            }
+            self.reported_preview = shown.preview;
         }
         if let Some(p) = shown.pointer {
             marks::mark(&format!("EQUANTICOS_POINTER x={} y={}", p.x, p.y));
@@ -1019,6 +1118,12 @@ impl State {
             return false;
         }
         let Some(loc) = self.space.element_location(window) else { return false };
+        // A snapped window resized floats at its new size: its tiled states go with the first size.
+        let surface = toplevel.wl_surface().clone();
+        if self.laid_out_snapped.remove(&surface).is_some() | self.snaps.remove(&surface).is_some() {
+            self.restore_to.remove(&surface);
+            toplevel.with_pending_state(|s| set_tiled(&mut s.states, Sides::default()));
+        }
         let initial = Rectangle::new(loc, window.geometry().size);
         self.resizing.insert(toplevel.wl_surface().clone(), Resizing { edges, initial, held: true });
         self.request_redraw();
@@ -1147,13 +1252,17 @@ impl State {
     pub fn maximise(&mut self, window: &Window) {
         let Some(toplevel) = window.toplevel() else { return };
         let surface = toplevel.wl_surface().clone();
-        if !self.laid_out_maximised.contains(&surface) && !self.restore_to.contains_key(&surface) {
+        let laid_out = self.laid_out_maximised.contains(&surface) || self.laid_out_snapped.contains_key(&surface);
+        if !laid_out && !self.restore_to.contains_key(&surface) {
             if let Some(loc) = self.space.element_location(window) {
-                self.restore_to.insert(surface, Rectangle::new(loc, window.geometry().size));
+                self.restore_to.insert(surface.clone(), Rectangle::new(loc, window.geometry().size));
             }
         }
+        self.snaps.remove(&surface);
+        self.drag_outs.remove(&surface);
         let area = self.work_area(window);
         toplevel.with_pending_state(|s| {
+            set_tiled(&mut s.states, Sides::default());
             s.states.set(xdg_toplevel::State::Maximized);
             s.size = Some(area.size);
         });
@@ -1162,13 +1271,15 @@ impl State {
         }
     }
 
-    /// Asks the client for its size from before it was maximised. The window moves back when the
-    /// client lets the state go (`lay_out`).
+    /// Asks the client for its size from before it was maximised or snapped. The window moves back
+    /// when the client lets the state go (`lay_out`).
     pub fn restore(&mut self, window: &Window) {
         let Some(toplevel) = window.toplevel() else { return };
+        self.snaps.remove(toplevel.wl_surface());
         let before = self.restore_to.get(toplevel.wl_surface()).copied();
         toplevel.with_pending_state(|s| {
             s.states.unset(xdg_toplevel::State::Maximized);
+            set_tiled(&mut s.states, Sides::default());
             s.size = before.map(|r| r.size);
         });
         if toplevel.is_initial_configure_sent() {
@@ -1209,17 +1320,182 @@ impl State {
                 self.space.map_element(window.clone(), area.loc, false);
                 self.refresh_hover();
             }
+            self.laid_out_snapped.remove(&surface);
             self.laid_out_maximised.insert(surface);
-        } else if self.laid_out_maximised.remove(&surface) {
-            // Back where it was; a window that started maximised was never anywhere else, so it is
-            // centred, at the size its client chose.
-            let to = match self.restore_to.remove(&surface) {
-                Some(before) => before.loc,
-                None => self.centred(window),
+        } else if let Some(target) = self.snaps.get(&surface).copied().filter(|_| tiled(toplevel)) {
+            let to = self.snapped_content(window, target).loc;
+            if self.space.element_location(window) != Some(to) {
+                self.space.map_element(window.clone(), to, false);
+                self.refresh_hover();
+            }
+            self.laid_out_maximised.remove(&surface);
+            self.laid_out_snapped.insert(surface, target);
+        } else if !tiled(toplevel)
+            && (self.laid_out_maximised.remove(&surface) | self.laid_out_snapped.remove(&surface).is_some())
+        {
+            // Back where it was, once its client has let every state go: a commit still tiled is a
+            // frame drawn before it saw the restore. A window that started maximised was never
+            // anywhere else, so it is centred, at the size its client chose. One dragged out goes
+            // under the pointer.
+            let before = self.restore_to.remove(&surface);
+            let to = match self.drag_outs.remove(&surface) {
+                Some(out) => {
+                    let offset = Point::from((out.fraction * f64::from(window.geometry().size.w), out.offset_y));
+                    if let Some(drag) = self.drag.as_mut().filter(|d| d.surface == surface) {
+                        drag.offset = offset;
+                        drag.waiting = false;
+                    }
+                    (out.pointer - offset).to_i32_round()
+                }
+                None => before.map(|r| r.loc).unwrap_or_else(|| self.centred(window)),
             };
-            self.space.map_element(window.clone(), to, false);
+            self.move_window(window, to);
             self.refresh_hover();
         }
+    }
+
+    /// Starts dragging `window` by its bar, the pointer pressed at `at`. A snapped or maximised
+    /// window stays until it is dragged out.
+    pub fn start_move(&mut self, window: &Window, at: Point<f64, Logical>) -> bool {
+        let Some(toplevel) = window.toplevel() else { return false };
+        let Some(loc) = self.space.element_location(window) else { return false };
+        let surface = toplevel.wl_surface().clone();
+        let free = !frame::maximised(toplevel) && !self.laid_out_snapped.contains_key(&surface);
+        self.drag = Some(Drag { surface: surface.clone(), press: at, offset: at - loc.to_f64(), free, waiting: false });
+        self.moving = Some(surface);
+        true
+    }
+
+    /// The pointer moved to `at` while `window` is dragged by its bar: the window follows it, comes
+    /// out of a snap or maximise once dragged 3 px, and the pointer aims at a snap target.
+    pub fn drag_moved(&mut self, window: &Window, at: Point<f64, Logical>) {
+        let Some(toplevel) = window.toplevel() else { return };
+        let surface = toplevel.wl_surface().clone();
+        // A window that closed while it was dragged stays closed: the grab outlives it until the
+        // button is released.
+        if !self.placed.contains(&surface) {
+            return;
+        }
+        let Some(drag) = self.drag.as_mut().filter(|d| d.surface == surface) else { return };
+        if !drag.free {
+            let moved = at - drag.press;
+            if moved.x.abs() < snap::DRAG_OUT && moved.y.abs() < snap::DRAG_OUT {
+                return;
+            }
+            let width = f64::from(window.geometry().size.w.max(1));
+            let fraction = (drag.offset.x / width).clamp(0.0, 1.0);
+            let out = DragOut { fraction, offset_y: drag.offset.y, pointer: at };
+            drag.free = true;
+            drag.waiting = true;
+            self.drag_outs.insert(surface.clone(), out);
+            self.restore(window);
+        }
+        let Some(drag) = self.drag.as_ref() else { return };
+        if drag.waiting {
+            if let Some(out) = self.drag_outs.get_mut(&surface) {
+                out.pointer = at;
+            }
+        } else {
+            let to = (at - drag.offset).to_i32_round();
+            self.move_window(window, to);
+        }
+        let area = self.screen_area();
+        let area = [area.loc.x, area.loc.y, area.size.w, area.size.h];
+        let target = snap::target_at(self.screen.mode.size.w, topbar::HEIGHT, area, at.x, at.y);
+        self.aim(target);
+    }
+
+    /// The button came up on a dragged window: it snaps to the target armed under the pointer, if
+    /// one is.
+    pub fn drag_released(&mut self) {
+        let drag = self.drag.take();
+        self.moving = None;
+        let aim = self.aim.take();
+        if let Some(timer) = aim.as_ref().and_then(|a| a.timer) {
+            self.handle.remove(timer);
+        }
+        let armed = aim.filter(|a| a.preview.is_some()).map(|a| a.target);
+        if let (Some(drag), Some(target)) = (drag, armed) {
+            if let Some(window) = self.window_for(&drag.surface) {
+                self.snap(&window, target);
+            }
+        }
+        // The drag's end is reported once a frame shows it, even when nothing else changes.
+        self.request_redraw();
+    }
+
+    /// Aims at `target`, or at none: a new target arms after the pointer has stayed on it 150 ms.
+    fn aim(&mut self, target: Option<Target>) {
+        if self.aim.as_ref().map(|a| a.target) == target {
+            return;
+        }
+        if let Some(timer) = self.aim.take().and_then(|a| a.timer) {
+            self.handle.remove(timer);
+        }
+        self.request_redraw();
+        let Some(target) = target else { return };
+        let timer = Timer::from_duration(Duration::from_millis(snap::ARM_MS));
+        let token = self
+            .handle
+            .insert_source(timer, move |_, _, state| {
+                state.arm(target);
+                TimeoutAction::Drop
+            })
+            .map_err(|e| tracing::warn!("snap timer: {e}"))
+            .ok();
+        self.aim = Some(Aim { target, timer: token, preview: None });
+    }
+
+    /// The pointer stayed on `target`: it arms, and its preview shows.
+    fn arm(&mut self, target: Target) {
+        let rect = self.target_rect(target);
+        let Some(aim) = self.aim.as_mut().filter(|a| a.target == target) else { return };
+        aim.timer = None;
+        aim.preview = Some((text::buffer(&snap::preview(rect.size.w, rect.size.h)), rect));
+        self.request_redraw();
+    }
+
+    /// A target's rectangle in the work area: the framed window's, its bar included.
+    fn target_rect(&self, target: Target) -> Rectangle<i32, Logical> {
+        let area = self.screen_area();
+        let [x, y, w, h] = target.rect([area.loc.x, area.loc.y, area.size.w, area.size.h]);
+        Rectangle::new((x, y).into(), (w, h).into())
+    }
+
+    /// Where a window snapped to `target` has its content: the target's rectangle below its own bar.
+    fn snapped_content(&self, window: &Window, target: Target) -> Rectangle<i32, Logical> {
+        let rect = self.target_rect(target);
+        let top = if window.toplevel().is_some_and(frame::wanted) { BAR } else { 0 };
+        Rectangle::new((rect.loc.x, rect.loc.y + top).into(), (rect.size.w, rect.size.h - top).into())
+    }
+
+    /// Asks the client to fill `target`, with the `tiled` states of the sides it touches; the top
+    /// edge maximises. The window moves there when the client takes the size on (`lay_out`).
+    pub fn snap(&mut self, window: &Window, target: Target) {
+        let Some(toplevel) = window.toplevel() else { return };
+        let surface = toplevel.wl_surface().clone();
+        self.drag_outs.remove(&surface);
+        if target == Target::Maximise {
+            self.maximise(window);
+            return;
+        }
+        let laid_out = self.laid_out_maximised.contains(&surface) || self.laid_out_snapped.contains_key(&surface);
+        if !laid_out && !self.restore_to.contains_key(&surface) {
+            if let Some(loc) = self.space.element_location(window) {
+                self.restore_to.insert(surface.clone(), Rectangle::new(loc, window.geometry().size));
+            }
+        }
+        let content = self.snapped_content(window, target);
+        let sides = target.sides();
+        toplevel.with_pending_state(|s| {
+            s.states.unset(xdg_toplevel::State::Maximized);
+            set_tiled(&mut s.states, sides);
+            s.size = Some(content.size);
+        });
+        if toplevel.is_initial_configure_sent() {
+            toplevel.send_pending_configure();
+        }
+        self.snaps.insert(surface, target);
     }
 
     /// Recomputes which controls the pointer is over, after windows moved under a still pointer.
@@ -1244,6 +1520,9 @@ impl State {
         self.frames.remove(surface);
         self.restore_to.remove(surface);
         self.laid_out_maximised.remove(surface);
+        self.snaps.remove(surface);
+        self.laid_out_snapped.remove(surface);
+        self.drag_outs.remove(surface);
         self.resizing.remove(surface);
         self.buffer_kinds.remove(surface);
         self.refresh_hover();
@@ -1262,6 +1541,35 @@ impl State {
             .find(|w| w.toplevel().is_some_and(|t| t.wl_surface() == surface) && self.placed.contains(surface))
             .cloned()
     }
+}
+
+/// Sets the `tiled` states of `sides`, and unsets the others.
+fn set_tiled(states: &mut smithay::wayland::shell::xdg::ToplevelStateSet, sides: Sides) {
+    for (state, on) in [
+        (xdg_toplevel::State::TiledLeft, sides.left),
+        (xdg_toplevel::State::TiledRight, sides.right),
+        (xdg_toplevel::State::TiledTop, sides.top),
+        (xdg_toplevel::State::TiledBottom, sides.bottom),
+    ] {
+        if on {
+            states.set(state);
+        } else {
+            states.unset(state);
+        }
+    }
+}
+
+/// Whether the client's committed state is tiled on any side: it took a snap's size on.
+fn tiled(toplevel: &smithay::wayland::shell::xdg::ToplevelSurface) -> bool {
+    let states = &toplevel.current_state().states;
+    [
+        xdg_toplevel::State::TiledLeft,
+        xdg_toplevel::State::TiledRight,
+        xdg_toplevel::State::TiledTop,
+        xdg_toplevel::State::TiledBottom,
+    ]
+    .into_iter()
+    .any(|state| states.contains(state))
 }
 
 /// A window's popups, drawn where they open from it: never cut, since a menu may reach past it.

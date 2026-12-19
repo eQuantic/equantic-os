@@ -1,7 +1,8 @@
 //! Pointer grabs: while the button is down, motion and the release come to the compositor wherever
 //! the pointer goes.
 //!
-//! - `Move` drags a window by its bar, or for a client that asked with `xdg_toplevel.move`.
+//! - `Move` drags a window by its bar, or for a client that asked with `xdg_toplevel.move`, out of
+//!   a snap or maximise and into one at the screen's edges.
 //! - `Press` holds a control pressed, and acts on release over the same control.
 //! - `Resize` resizes a window by a side or a corner, from its grips or for a client that asked with
 //!   `xdg_toplevel.resize`.
@@ -49,12 +50,11 @@ macro_rules! pass_gestures {
     };
 }
 
-/// A window follows the pointer by the distance it moved from the press.
+/// A window follows the pointer, as `State::drag_moved` places it, and snaps where it is released
+/// (`State::drag_released`).
 pub struct Move {
     pub start: GrabStartData<State>,
     pub window: Window,
-    /// Where the window's content was at the press.
-    pub origin: Point<i32, Logical>,
 }
 
 impl PointerGrab<State> for Move {
@@ -67,9 +67,7 @@ impl PointerGrab<State> for Move {
     ) {
         // No client gets the pointer while a window is dragged.
         handle.motion(data, None, event);
-        let delta = event.location - self.start.location;
-        let to = self.origin.to_f64() + delta;
-        data.move_window(&self.window, to.to_i32_round());
+        data.drag_moved(&self.window, event.location);
     }
 
     fn relative_motion(
@@ -104,9 +102,7 @@ impl PointerGrab<State> for Move {
     }
 
     fn unset(&mut self, data: &mut State) {
-        data.moving = None;
-        // The drag's end is reported once a frame shows it, even when nothing else changes.
-        data.request_redraw();
+        data.drag_released();
     }
 }
 

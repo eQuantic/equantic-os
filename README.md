@@ -190,8 +190,11 @@ app's tile in the dock, and close asks the client to close. A framed window has
 design's shadow, deeper when it is active; maximised, it meets the screen with
 square corners and no shadow. Its sides and corners are grips, lit when the
 pointer is over them: dragging one resizes the window, the other sides staying
-where they were. A client that does not ask draws its own frame, as the
-protocol says.
+where they were. Dragged by its bar to the screen's edges, a window snaps: the
+top edge maximises it, a side gives that half of the work area, and a side near
+a corner that quarter, previewed once the pointer has stayed there 150 ms;
+dragged again, it comes back out at its own size. A client that does not ask
+draws its own frame, as the protocol says.
 
 The compositor draws the top bar of the design canvas (board 07) across the top
 of the screen, above every window: the eQuantic symbol, the active app's name
@@ -229,7 +232,9 @@ the active bar and an inactive one), moves the pointer through QEMU's virtio
 tablet and checks the arrow under it, drags the GL window by its bar, clicks,
 and the click must reach the GL client. It reads the dock with its three apps,
 switches between two of them from it, closes the dma-buf window through its
-close control, minimises the software window and brings it back from its tile,
+close control, snaps the software window to the left half and the top-right
+quarter, reading each preview with the drag held, and drags it back out,
+minimises it and brings it back from its tile,
 maximises it and restores it with a double-click on its bar, and `boot-check`
 must report that each client
 received what it was sent (`[[test.display]]` in `images/desktop/image.toml`).
@@ -304,5 +309,8 @@ of them ships in the image.
 
 - Milestone 8f: the dock holds the open apps, brings one forward on a click,
   and takes minimised windows.
+
+- Milestone 8g: windows snap to the screen's edges, halves and quarters, with a
+  preview, and come back out.
 
 Next: the rest of the shell (the launcher, the glass).

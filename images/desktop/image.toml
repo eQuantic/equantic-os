@@ -43,7 +43,8 @@ cmdline = "equanticos.test=1"
 # one. The test reads them and their bars back from the screen, switches
 # between the dma-buf and GL apps from the dock, drags the GL window by its bar,
 # clicks it (the click must reach the GL client), closes the dma-buf window
-# through its close control, minimises the software window and brings it back
+# through its close control, snaps the software window to the left half and to
+# the top-right quarter and drags it back out, minimises it and brings it back
 # from the dock, maximises it and restores it with a double-click on its bar.
 # The screen is 1280x800, with the 28 px top bar across its top and the dock
 # along its bottom: its 72 px bar 14 px above the bottom edge, and the 14 px
@@ -230,10 +231,74 @@ pixels = [
 pointer = [0.2078125, 0.14375]
 drag_to = [0.246875, 0.18125]
 
-# Back at 320,180, 640x400: minimise it through its minimise control, the
-# middle one, 37 px in from its bar's left.
+# Back at 320,180, 640x400: drag it by its bar to the left edge and hold it
+# there, the button down.
 [[test.display]]
 wait = "EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,180,640x400"
+pointer = [0.5, 0.205]
+drag_to = [0.0, 0.4]
+hold = true
+
+# After 150 ms on the edge, the left half arms: its preview shows, the target
+# inset 6 px, accent-300 at 14 % (#1b3758 over the desktop) inside a 2 px rim
+# at 80 % (#558fc8), under the window held at the edge. The right half stays
+# plain. Releasing snaps the window there.
+[[test.display]]
+wait = "EQUANTICOS_SNAP_PREVIEW target=left geometry=0,28,640x672"
+pixels = [
+    { at = [0.0, 0.0], offset = [320, 34], rgb = "#558fc8" },   # the preview's rim
+    { at = [0.0, 0.0], offset = [560, 150], rgb = "#1b3758" },  # inside it
+    { at = [0.0, 0.0], offset = [900, 300], rgb = "#0f2540" },  # the other half
+]
+tolerance = 2
+release = true
+
+# Snapped: the window fills the left half below its bar, down to 14 px above
+# the dock. Then its bar is dragged out of the half and into the top-right
+# corner, held: the window takes its own size back under the pointer first.
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_SNAPPED app_id=eqos-probe-client target=left geometry=0,60,640x640"
+pixels = [
+    { at = [0.0, 0.0], offset = [320, 400], rgb = "#80b85c" },
+    { at = [0.0, 0.0], offset = [630, 690], rgb = "#80b85c" },
+    { at = [0.0, 0.0], offset = [1000, 400], rgb = "#0f2540" },
+]
+pointer = [0.25, 0.055]
+drag_to = [0.9999, 0.075]
+hold = true
+
+# At the right edge within 72 px of the work area's top: the top-right
+# quarter's preview.
+[[test.display]]
+wait = "EQUANTICOS_SNAP_PREVIEW target=top-right geometry=640,28,640x336"
+pixels = [
+    { at = [0.0, 0.0], offset = [700, 34], rgb = "#558fc8" },
+    { at = [0.0, 0.0], offset = [750, 200], rgb = "#1b3758" },
+    { at = [0.0, 0.0], offset = [750, 500], rgb = "#0f2540" },  # below the quarter
+]
+tolerance = 2
+release = true
+
+# In the quarter. Dragged out from the middle of its bar to (640, 164), it comes
+# back at 640x400 with the middle of its bar under the pointer: at 320,180,
+# where it was before it snapped.
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_SNAPPED app_id=eqos-probe-client target=top-right geometry=640,60,640x304"
+pixels = [
+    { at = [0.0, 0.0], offset = [960, 200], rgb = "#80b85c" },
+    { at = [0.0, 0.0], offset = [300, 500], rgb = "#0f2540" },
+]
+pointer = [0.75, 0.055]
+drag_to = [0.5, 0.205]
+
+# Back at its own size: minimise it through its minimise control, the middle
+# one, 37 px in from its bar's left.
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_UNSNAPPED app_id=eqos-probe-client geometry=320,180,640x400"
+pixels = [
+    { at = [0.5, 0.475], rgb = "#80b85c" },
+    { at = [0.0, 0.0], offset = [1100, 150], rgb = "#0f2540" },
+]
 pointer = [0.28359375, 0.205]
 click = "left"
 

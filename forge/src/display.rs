@@ -31,6 +31,8 @@ pub struct Screen {
     last: Option<Picture>,
     /// How many steps have run: the number of the next step's picture.
     steps: usize,
+    /// The left button is down: an earlier step's drag held it for a later one to release.
+    held: bool,
 }
 
 /// A screenshot: width, height and RGB bytes, row by row.
@@ -50,6 +52,7 @@ impl Screen {
             first: None,
             last: None,
             steps: 0,
+            held: false,
         }
     }
 
@@ -68,7 +71,8 @@ impl Screen {
         self
     }
 
-    /// Runs one step: checks its pixels, then moves the pointer, drags and clicks.
+    /// Runs one step: checks its pixels, then moves the pointer, releases a held button, drags and
+    /// clicks.
     /// Returns what was done, for the test's output.
     pub fn step(&mut self, step: &DisplayStep) -> Result<String> {
         self.steps += 1;
@@ -87,6 +91,20 @@ impl Screen {
             self.move_pointer(at)?;
             done.push(format!("pointer to {},{}", at[0], at[1]));
         }
+        if step.release {
+            if !self.held {
+                bail!("release needs a button an earlier step's hold kept down");
+            }
+            self.button("left", false)?;
+            self.held = false;
+            done.push("release".to_string());
+        }
+        if step.hold && step.drag_to.is_none() {
+            bail!("hold needs drag_to: it keeps the drag's button down");
+        }
+        if self.held && (step.drag_to.is_some() || step.click.is_some()) {
+            bail!("the left button is held by an earlier step's hold: release it first");
+        }
         if let Some(to) = step.drag_to {
             let Some(from) = step.pointer else {
                 bail!("drag_to needs pointer: the drag starts where the pointer is moved to");
@@ -98,8 +116,13 @@ impl Screen {
                 self.move_pointer([from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t])?;
                 std::thread::sleep(Duration::from_millis(20));
             }
-            self.button("left", false)?;
-            done.push(format!("drag to {},{}", to[0], to[1]));
+            if step.hold {
+                self.held = true;
+                done.push(format!("drag to {},{}, held", to[0], to[1]));
+            } else {
+                self.button("left", false)?;
+                done.push(format!("drag to {},{}", to[0], to[1]));
+            }
         }
         if let Some(button) = step.click {
             let name = match button {
