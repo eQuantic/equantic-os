@@ -1,0 +1,14 @@
+[Unit]
+Description=The eQuanticOS desktop session
+# A session's own target, as systemd.special(7) describes it: it binds graphical-session.target, so
+# services that belong to a graphical session run while it does, and it wants
+# xdg-desktop-autostart.target, which starts the apps systemd-xdg-autostart-generator made from
+# /etc/xdg/autostart. Neither of those can be started by hand.
+BindsTo=graphical-session.target
+Before=graphical-session.target
+Wants=graphical-session-pre.target
+After=graphical-session-pre.target
+Wants=xdg-desktop-autostart.target
+# Not optional: a target is ordered after what it wants, the apps after graphical-session.target,
+# and the cycle that closes makes systemd drop the autostart target's job without a word.
+Before=xdg-desktop-autostart.target

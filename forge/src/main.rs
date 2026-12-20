@@ -32,7 +32,12 @@ enum Cmd {
     /// Build an image: kernel plus initramfs, or a bootable disk.
     Image { image: String },
     /// Build an image and boot it with the console on this terminal.
-    Run { image: String },
+    Run {
+        image: String,
+        /// Give it a screen, a keyboard and a tablet too, shown over VNC.
+        #[arg(long)]
+        display: bool,
+    },
     /// Build an image, boot it headless and require its pass marker, then
     /// run its scenarios (disk images).
     Test {
@@ -71,10 +76,10 @@ fn main() -> Result<()> {
         Cmd::Image { image } => {
             image::Image::load(&root, &image)?.assemble(&repo, &layout)?;
         }
-        Cmd::Run { image } => {
+        Cmd::Run { image, display } => {
             let img = image::Image::load(&root, &image)?;
             let assembled = img.assemble(&repo, &layout)?;
-            boot::run(&assembled)?;
+            boot::run(&assembled, display)?;
         }
         Cmd::Test { image, only } => {
             let img = image::Image::load(&root, &image)?;

@@ -1,0 +1,23 @@
+[Unit]
+Description=Start the desktop session in its user manager
+# Test boots open their own windows, in the order the test drives them (boot-check).
+ConditionKernelCommandLine=!equanticos.test
+# Once the compositor is ready: its Wayland socket is up, and its session's user manager runs.
+Requires=eqos-compositor.service
+After=eqos-compositor.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# The session is root's (eqos-compositor.service). Its user manager learns the socket, then starts
+# the session's target, which brings up graphical-session.target and the autostart apps.
+Environment=XDG_RUNTIME_DIR=/run/user/0
+ExecStart=/usr/bin/systemctl --user set-environment WAYLAND_DISPLAY=wayland-0 XDG_SESSION_TYPE=wayland
+ExecStart=/usr/bin/systemctl --user start equanticos-session.target
+# systemd drops a job without a word to break an ordering cycle, and the session's target is then up
+# with no apps: the session is started only once the autostart target is, or this unit fails.
+ExecStart=/usr/bin/sh -c 'until systemctl --user is-active -q xdg-desktop-autostart.target; do sleep 1; done'
+TimeoutStartSec=60
+
+[Install]
+WantedBy=multi-user.target

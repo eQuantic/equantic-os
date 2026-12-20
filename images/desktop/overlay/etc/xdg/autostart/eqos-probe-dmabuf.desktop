@@ -1,0 +1,8 @@
+# Opened when the desktop's session starts, outside test boots, on top of the software probe's
+# window: a second window, handed over as a dma-buf, so the dock has two apps to switch between and
+# the snap assist one to offer. It stays until it is closed.
+[Desktop Entry]
+Type=Application
+Name=DMA-BUF Probe
+Exec=/usr/lib/equanticos/probe-dmabuf
+NoDisplay=true
