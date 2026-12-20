@@ -2,7 +2,7 @@
 //! per open app in the order the apps opened, and the label of the tile under the pointer.
 
 use crate::text;
-use eqos_chrome::{Text, dock};
+use eqos_chrome::{Text, dock, glass::Tint};
 use smithay::{
     backend::renderer::element::memory::MemoryRenderBuffer,
     reexports::wayland_server::{Resource, protocol::wl_surface::WlSurface},
@@ -45,8 +45,9 @@ pub struct Dock {
     pub apps: Vec<AppKey>,
     look: Option<Look>,
     pub buffer: MemoryRenderBuffer,
-    /// The label naming the tile under the pointer: the name, its picture and its size.
-    label: Option<(String, MemoryRenderBuffer, Size<i32, Logical>)>,
+    /// The label naming the tile under the pointer: the name and the tint it was drawn with, its
+    /// picture and its size.
+    label: Option<(String, Tint, MemoryRenderBuffer, Size<i32, Logical>)>,
 }
 
 impl Dock {
@@ -54,23 +55,33 @@ impl Dock {
         Dock { apps: Vec::new(), look: None, buffer: MemoryRenderBuffer::default(), label: None }
     }
 
-    /// Brings the pictures up to `look`.
-    pub fn update(&mut self, look: Look, fonts: &mut Text) {
-        if self.look.as_ref() == Some(&look) {
+    /// Brings the pictures up to `look`, and the label up to `label_tint`.
+    pub fn update(&mut self, look: Look, label_tint: Tint, fonts: &mut Text) {
+        let hovered = look.hover.and_then(|i| look.tiles.get(i)).map(|t| t.name.clone());
+        let label_drawn = |label: &Option<(String, Tint, _, _)>| match (label, &hovered) {
+            (Some((n, t, ..)), Some(name)) => n == name && *t == label_tint,
+            (None, None) => true,
+            _ => false,
+        };
+        if self.look.as_ref() == Some(&look) && label_drawn(&self.label) {
             return;
         }
-        self.buffer = text::buffer(&dock::draw(&look, fonts));
-        let hovered = look.hover.and_then(|i| look.tiles.get(i)).map(|t| t.name.clone());
-        self.label = match hovered {
-            Some(name) if self.label.as_ref().is_some_and(|(n, ..)| *n == name) => self.label.take(),
-            Some(name) => {
-                let picture = dock::label(&name, fonts, look.glass);
+        if self.look.as_ref() != Some(&look) {
+            self.buffer = text::buffer(&dock::draw(&look, fonts));
+        }
+        if !label_drawn(&self.label) {
+            self.label = hovered.map(|name| {
+                let picture = dock::label(&name, fonts, look.glass, label_tint);
                 let size = (picture.width, picture.height).into();
-                Some((name, text::buffer(&picture), size))
-            }
-            None => None,
-        };
+                (name, label_tint, text::buffer(&picture), size)
+            });
+        }
         self.look = Some(look);
+    }
+
+    /// The tint the label is drawn with, while it shows.
+    pub fn label_tint(&self) -> Option<Tint> {
+        self.label.as_ref().map(|(_, tint, ..)| *tint)
     }
 
     /// What the dock shows now.
@@ -80,7 +91,7 @@ impl Dock {
 
     /// The label to draw, and where it goes, on a dock at `rect`.
     pub fn label(&self, rect: Rectangle<i32, Logical>) -> Option<(&MemoryRenderBuffer, Rectangle<i32, Logical>)> {
-        let (_, buffer, size) = self.label.as_ref()?;
+        let (_, _, buffer, size) = self.label.as_ref()?;
         let i = self.look.as_ref()?.hover?;
         let centre = rect.loc.x + tile_x(i) + TILE / 2;
         let bottom = rect.loc.y + tile_y(true) - LABEL_GAP;

@@ -10,13 +10,17 @@
 //! and drawn back under the surface at full size by a `GlassElement`, saturated and cut to the
 //! surface's shape. The element's commit moves with each new blur, so a frame redraws the surface's
 //! glass when what is behind it changed, and only then.
+//!
+//! The bars' tint follows their backdrop (board 07's "Adaptive tint"): after a new blur, the reduced
+//! backdrop under the surface is read back, at most four times a second, and eqos-chrome's
+//! `Material::tint` gives the ink and the fill its picture is drawn with next.
 
-use eqos_chrome::glass::{self, Material};
+use eqos_chrome::glass::{self, Material, Tint};
 use smithay::{
     backend::{
         allocator::Fourcc,
         renderer::{
-            Bind, Color32F, Frame, Offscreen, Renderer, Texture,
+            Bind, Color32F, ExportMem, Frame, Offscreen, Renderer, Texture,
             damage::OutputDamageTracker,
             element::{
                 Element, Id, Kind, RenderElement, UnderlyingStorage,
@@ -28,7 +32,14 @@ use smithay::{
     },
     utils::{Buffer, Logical, Physical, Point, Rectangle, Scale, Size, Transform},
 };
-use std::{collections::HashMap, error::Error};
+use std::{
+    collections::HashMap,
+    error::Error,
+    time::{Duration, Instant},
+};
+
+/// A bar's backdrop is read at most four times a second, board 07's 4 Hz.
+const READ_EVERY: Duration = Duration::from_millis(250);
 
 const SHAPE: &str = include_str!("shaders/shape.glsl");
 const BLUR: &str = include_str!("shaders/blur.frag");
@@ -41,6 +52,8 @@ pub struct Pane {
     pub rect: Rectangle<i32, Logical>,
     pub radius: f32,
     pub material: Material,
+    /// Whether its tint follows what is behind it.
+    pub adaptive: bool,
 }
 
 /// The glass's shaders, and each surface's backdrop.
@@ -48,6 +61,9 @@ pub struct Glass {
     blur: GlesTexProgram,
     finish: GlesTexProgram,
     backdrops: HashMap<&'static str, Backdrop>,
+    /// A tint changed since it was last asked, and when a backdrop not read yet is next due.
+    changed: bool,
+    due: Option<Instant>,
 }
 
 /// What is behind one surface: its region, the tracker that draws it, the textures it is drawn and
@@ -63,6 +79,10 @@ struct Backdrop {
     drawn: bool,
     id: Id,
     commit: CommitCounter,
+    /// The tint read from it last, when it was read, and whether it was blurred again since.
+    tint: Option<Tint>,
+    read_at: Option<Instant>,
+    unread: bool,
 }
 
 impl Glass {
@@ -78,7 +98,7 @@ impl Glass {
             UniformName::new("clip", UniformType::_4f),
             UniformName::new("radius", UniformType::_1f),
         ])?;
-        Ok(Glass { blur, finish, backdrops: HashMap::new() })
+        Ok(Glass { blur, finish, backdrops: HashMap::new(), changed: false, due: None })
     }
 
     /// The glass under `pane`, from what is drawn `behind` it (front to back, as a frame's elements
@@ -116,8 +136,28 @@ impl Glass {
         if changed || !backdrop.drawn {
             backdrop.blur(renderer, &self.blur, &pane.material)?;
             backdrop.commit.increment();
+            backdrop.unread = true;
         }
         backdrop.drawn = true;
+
+        // The tint: read again once the backdrop changed, but not sooner than `READ_EVERY` after
+        // the last reading; until then, a reading is due.
+        if pane.adaptive && backdrop.unread {
+            let now = Instant::now();
+            match backdrop.read_at.map(|at| at + READ_EVERY).filter(|due| *due > now) {
+                Some(due) => self.due = Some(self.due.map_or(due, |d| d.min(due))),
+                None => {
+                    let reduced = rect_in_reduced(rect.size, margin);
+                    let tint = backdrop.read(renderer, reduced, &pane.material)?;
+                    if tint.is_some() && tint != backdrop.tint {
+                        backdrop.tint = tint;
+                        self.changed = true;
+                    }
+                    backdrop.read_at = Some(now);
+                    backdrop.unread = false;
+                }
+            }
+        }
 
         let reduced = |v: i32| f64::from(v) / f64::from(scale);
         let src = Rectangle::new(
@@ -141,6 +181,24 @@ impl Glass {
     pub fn keep_only(&mut self, names: &[&'static str]) {
         self.backdrops.retain(|name, _| names.contains(name));
     }
+
+    /// The tint read from what is behind the surface `name`, once it was read.
+    pub fn tint(&self, name: &str) -> Option<Tint> {
+        self.backdrops.get(name).and_then(|b| b.tint)
+    }
+
+    /// Whether a tint changed since the last call, and when a backdrop not read yet is due.
+    pub fn take_news(&mut self) -> (bool, Option<Instant>) {
+        (std::mem::take(&mut self.changed), self.due.take())
+    }
+}
+
+/// Where a surface of `size` is in its reduced backdrop: `margin` in, an eighth of its size, in
+/// whole pixels.
+fn rect_in_reduced(size: Size<i32, Physical>, margin: i32) -> Rectangle<i32, Buffer> {
+    let scale = glass::SCALE;
+    let up = |v: i32| (v + scale - 1) / scale;
+    Rectangle::new((margin / scale, margin / scale).into(), (up(size.w).max(1), up(size.h).max(1)).into())
 }
 
 impl Backdrop {
@@ -159,7 +217,23 @@ impl Backdrop {
             drawn: false,
             id: Id::new(),
             commit: CommitCounter::default(),
+            tint: None,
+            read_at: None,
+            unread: false,
         })
+    }
+
+    /// The tint for what the blurred backdrop shows within `reduced`, read back from the GPU:
+    /// the ink kept from the last reading within the hysteresis.
+    fn read(&self, renderer: &mut GlesRenderer, reduced: Rectangle<i32, Buffer>, material: &Material) -> Result<Option<Tint>, GlesError> {
+        let texture = &self.levels[glass::HALVINGS as usize];
+        let size = texture.size();
+        let Some(reduced) = reduced.intersection(Rectangle::from_size(size)) else { return Ok(None) };
+        let mapping = renderer.copy_texture(texture, reduced, Fourcc::Abgr8888)?;
+        let bytes = renderer.map_texture(&mapping)?;
+        let pixels = bytes.chunks_exact(4).map(|p| [p[0], p[1], p[2]]);
+        let previous = self.tint.map(|t| t.ink);
+        Ok(glass::read(pixels, material.saturation).map(|reading| material.tint(previous, &reading)))
     }
 
     /// Halves the backdrop down to its reduced size, then blurs it there, across and then down.
