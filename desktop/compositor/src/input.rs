@@ -259,6 +259,10 @@ fn window_key(sym: Keysym, logo: bool, alt: bool) -> Option<WindowKey> {
 impl State {
     /// Acts on a window key, on the window with the keyboard.
     fn window_key(&mut self, key: WindowKey) {
+        // A window being dragged or resized is the grab's until it is let go.
+        if self.holding_window() {
+            return;
+        }
         let Some(surface) = self.seat.get_keyboard().and_then(|k| k.current_focus()) else { return };
         match key {
             WindowKey::Menu => self.open_menu(&surface, false),

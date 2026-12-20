@@ -1381,6 +1381,8 @@ impl State {
         if !self.frames.contains_key(surface) || self.moving.is_some() {
             return;
         }
+        // A menu open on another window goes, and its linger with it, so that it cannot close this one.
+        self.close_menu();
         let behind = self.behind(surface);
         let names = behind.iter().map(|s| self.apps.name(&app_id(s), &title(s))).collect();
         let bar = frame::bar_rect(Rectangle::new(loc, window.geometry().size));
@@ -1478,6 +1480,11 @@ impl State {
         if let Some((_, token)) = self.menu_rest.take() {
             self.handle.remove(token);
         }
+    }
+
+    /// Whether a window is being dragged or resized: the window keys wait until it is let go.
+    pub fn holding_window(&self) -> bool {
+        self.moving.is_some() || self.resizing.values().any(|r| r.held)
     }
 
     /// Whether the window menu is open.
