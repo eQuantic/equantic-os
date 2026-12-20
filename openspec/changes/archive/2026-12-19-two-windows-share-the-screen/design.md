@@ -2,9 +2,18 @@
 
 ## Prior art
 
-Read on 2026-12-19, from `docs/PRIOR-ART.md`'s compositor and shell area, through each project's
-source. The GNOME and KDE files were read through GitLab's API, since their web pages refuse scripts.
+Read on 2026-12-19, from Apple's Human Interface Guidelines and then `docs/PRIOR-ART.md`'s
+compositor and shell area, through each project's source. The GNOME and KDE files were read through
+GitLab's API, since their web pages refuse scripts.
 
+- **Apple** first. The HIG's [Windows](https://developer.apple.com/design/human-interface-guidelines/windows)
+  and [Multitasking](https://developer.apple.com/design/human-interface-guidelines/multitasking)
+  pages describe resizing windows and the system's tiling controls, but neither an offer for the
+  free side nor a shared edge. macOS's windowed tiling documents neither
+  ([tiling](https://support.apple.com/guide/mac-help/mac-window-tiling-icons-keyboard-shortcuts-mchl9674d0b0/mac)).
+  **Split View** does both, in full screen: once one window takes a side, the other side shows the
+  other windows to click, and the separator between the two makes one side bigger and the other
+  smaller ([Split View](https://support.apple.com/guide/mac-help/use-apps-in-split-view-mchl4fbe2921/mac)).
 - **Upstream (Smithay)** has neither. A `Space` knows where windows are and xdg-shell carries the
   tiled states. Offering windows and pairing two resizes belong to the compositor's own drag and
   resize, which are already ours (`State::drag_released`, `State::resize_to`).
@@ -48,21 +57,19 @@ source. The GNOME and KDE files were read through GitLab's API, since their web 
   and the one chosen fills the free side. The windows snapped together form a snap group, and
   resizing their shared border resizes the windows on both sides
   ([Snap your windows](https://support.microsoft.com/en-us/windows/experience/snap-your-windows)).
-- **macOS**, the quality bar: its tiling documents neither
-  ([tiling](https://support.apple.com/guide/mac-help/mac-window-tiling-icons-keyboard-shortcuts-mchl9674d0b0/mac)).
-  Split View, in full screen, asks for the second app and has a separator that makes one side
-  bigger ([Split View](https://support.apple.com/guide/mac-help/use-apps-in-split-view-mchl4fbe2921/mac)).
 
 **What eQuanticOS does, and why:**
 
-- **An offer, as Windows and Tiling Assistant make.** Board 10 asks for "Snap Assist on drop".
-  GNOME, KWin and COSMIC leave the free half empty, and it is the gap the board names.
+- **An offer, as macOS's Split View makes, on the desktop.** Board 10 asks for "Snap Assist on
+  drop". Split View offers the other windows for the free side, but only in full screen; Windows
+  and Tiling Assistant make the same offer after a snap on the desktop, where eQuanticOS's halves
+  live. GNOME, KWin and COSMIC leave the free half empty, and it is the gap the board names.
 - **Only after a half, and only into a free one.** A quarter leaves an L of three quarters, not one
   rectangle, which Tiling Assistant's rule refuses too. When the other half, or one of its
   quarters, already holds a snapped window, there is nothing to fill: Windows and Tiling Assistant
   offer only free space.
-- **Names and colours, not thumbnails.** Each pill shows the app's name and the colour of its dock
-  tile, so the card and the dock agree. A name is cut past 320 px, as the dock's label is, and the
+- **Names and colours, not thumbnails yet.** Split View and Windows show the windows themselves.
+  Each pill shows the app's name and the colour of its dock tile, so the card and the dock agree. A name is cut past 320 px, as the dock's label is, and the
   card offers the front windows that fit in the half, 14 in the work area's 672 px, so it never
   leaves its half. Thumbnails need each window's picture scaled down, which a
   later slice of the shell can bring to the card, the dock and the switcher together.
@@ -71,13 +78,13 @@ source. The GNOME and KDE files were read through GitLab's API, since their web 
 - **Dismissed the ways Tiling Assistant is.** "Not now", Escape, a press outside the card, a new
   drag or resize, or the snapped window leaving its half or closing. Escape is taken from the
   focused window only while the card is open.
-- **A shared edge for any two windows whose sides meet**, not only tiles. Mutter pairs tiled
-  windows and KWin its tiles, but the magnetic edges of 8h already line floating windows up, and a
+- **A shared edge for any two windows whose sides meet**, not only tiles. It is Split View's
+  separator, on the desktop. Mutter pairs tiled windows and KWin its tiles, but the magnetic edges of 8h already line floating windows up, and a
   shared edge is what lining them up is for. The sides meet within 2 px, which covers the frames'
   1 px edges, along more than 40 px. The line stops where either window reaches its smallest size,
   Mutter's and KWin master's rule: Tiling Assistant's lack of one lets a neighbour be crushed.
-- **Both float at their new sizes**, as a resized snapped window already does (8g). Mutter, KWin
-  and Windows keep the pair tiled at the new fraction. Keeping it means remembering the pair, its
+- **Both float at their new sizes**, as a resized snapped window already does (8g). Split View,
+  Mutter, KWin and Windows keep the pair together at the new fraction. Keeping it means remembering the pair, its
   fraction and each window's size from before the snap, which is a window group: a later slice.
 - **The pair is chosen at the press.** A window that comes to meet the side during the drag does
   not join it, as in Mutter, which also takes the match when the grab starts.
