@@ -466,6 +466,22 @@ keys_up = ["alt"]
 pointer = [0.25390625, 0.205]
 drag_to = [0.5, 0.205]
 
+# Back at 320,180, the window is dragged 500 px down, its green under the dock,
+# the only window: the dock is one tile wide from x=604.
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_MOVED app_id=eqos-probe-client geometry=320,180,640x400"
+pointer = [0.5, 0.205]
+drag_to = [0.5, 0.83]
+
+# The dock's glass reads the green behind it and its tint follows: dark ink,
+# its dot dark, and a white fill from 40 %, enough for 4.5 : 1 on its darkest
+# pixel. Held to a reference picture. Then the window goes back up.
+[[test.display]]
+wait = "EQUANTICOS_GLASS surface=dock ink=dark"
+golden = { at = [604, 714], size = [72, 72], file = "images/desktop/golden/dock-tint.ppm" }
+pointer = [0.5, 0.83]
+drag_to = [0.5, 0.205]
+
 # Minimise it through its minimise control, the middle one, 37 px in from its
 # bar's left.
 [[test.display]]
