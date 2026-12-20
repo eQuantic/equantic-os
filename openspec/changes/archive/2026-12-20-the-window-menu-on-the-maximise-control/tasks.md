@@ -15,4 +15,4 @@
 ## 3. Documentation and the rest
 
 - [x] 3.1 Every image this change reaches passes `./eqos test`: desktop (only the desktop image holds the compositor)
-- [ ] 3.2 README, and the wiki in all five languages (Graphics, Testing, Images, Changelog, Roadmap), on the wiki branch `feat/the-window-menu-on-the-maximise-control`
+- [x] 3.2 README, and the wiki in all five languages (Graphics, Testing, Images, Changelog, Roadmap), on the wiki branch `feat/the-window-menu-on-the-maximise-control`
