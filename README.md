@@ -326,4 +326,7 @@ of them ships in the image.
 - Milestone 8j: the shell's controls stand on glass: the top bar, the dock
   and the snap assist's card blur and saturate what is behind them.
 
+- Milestone 8k: the glass's tint follows what is under the bars: their ink
+  turns dark over light content, and the fill keeps it at 4.5 : 1.
+
 Next: the rest of the shell (the launcher, the glass).
