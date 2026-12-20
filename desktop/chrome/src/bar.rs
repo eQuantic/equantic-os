@@ -19,7 +19,7 @@ pub const RADIUS: i32 = 12;
 const CORNER: f32 = RADIUS as f32;
 
 /// A control's square, and its corners' radius.
-const CONTROL: i32 = 14;
+pub const CONTROL: i32 = 14;
 const CONTROL_RADIUS: f32 = 4.0;
 /// From one control to the next: 14 px and a 10 px gap.
 const PITCH: i32 = 24;
@@ -93,7 +93,7 @@ impl Control {
     }
 
     /// Its square's top-left corner on the bar.
-    fn origin(self) -> (i32, i32) {
+    pub fn origin(self) -> (i32, i32) {
         (FIRST_X + self.index() * PITCH, CONTROL_Y)
     }
 }
