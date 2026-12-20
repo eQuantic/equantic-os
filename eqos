@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs forge inside the toolbox container, so the host needs only Docker.
-#   ./eqos list | build <recipe>... | image <image> | run <image> | test <image>
+#   ./eqos list | build <recipe>... | image <image> | run <image> [--display] | test <image>
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -33,14 +33,26 @@ if [ -n "$common_dir" ] && [ "$git_dir" != "$common_dir" ] && [ "$(basename "$co
 fi
 mkdir -p "$out"
 
+# `run --display` serves the image's screen over VNC on the toolbox's port 5900. It is published on
+# the host's loopback only, never its other interfaces, at EQOS_VNC_PORT: 5901 by default, since the
+# Mac's own Screen Sharing listens on 5900. Only then: two runs at once would both want the port.
+vnc_port="${EQOS_VNC_PORT:-5901}"
+publish=()
+if [ "${1:-}" = run ]; then
+    for arg in "$@"; do
+        if [ "$arg" = --display ]; then publish=(--publish "127.0.0.1:$vnc_port:5900"); fi
+    done
+fi
+
 # Builds run in a tmpfs: it is fast, case-sensitive (the host volume may not
 # be) and takes no disk space. Only sources and packages land in out/.
-exec docker run --rm ${tty[@]+"${tty[@]}"} \
+exec docker run --rm ${tty[@]+"${tty[@]}"} ${publish[@]+"${publish[@]}"} \
     --volume "$root:/eqos" \
     --volume "$out:/eqos/out" \
     --tmpfs "/work:exec,size=${EQOS_WORK_SIZE:-12g}" \
     --env FORGE_WORK=/work \
     --env FORGE_UPDATE_GOLDENS \
+    --env EQOS_VNC_PORT="$vnc_port" \
     --env CARGO_HOME=/eqos/out/cargo-home \
     --env CARGO_TARGET_DIR="$cargo_target" \
     --workdir /eqos \

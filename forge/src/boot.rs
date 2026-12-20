@@ -24,10 +24,22 @@ struct Boot<'a> {
     reboot: bool,
     /// systemd credentials for the guest: name and base64 value.
     credentials: Vec<(String, String)>,
-    /// A virtio-gpu display, a virtio keyboard and tablet, and a QMP socket
-    /// to read the screen and drive the input through.
-    qmp: Option<&'a Path>,
+    /// A screen, and who reaches it.
+    display: Option<Display<'a>>,
 }
+
+/// A virtio-gpu screen with a virtio keyboard and tablet, and how it is reached.
+enum Display<'a> {
+    /// By a test, through this QMP socket: it reads the screen and drives the input.
+    Qmp(&'a Path),
+    /// By a person, through a VNC server on the toolbox's port 5900, which asks
+    /// for the password held in this file.
+    Vnc(&'a Path),
+}
+
+/// The VNC server's display: 0, on the toolbox's port 5900 (VNC counts its displays from 5900).
+/// `./eqos` publishes that port on the host's loopback only, at `EQOS_VNC_PORT`.
+const VNC_DISPLAY: u16 = 0;
 
 fn qemu(image: &Assembled, boot: &Boot) -> Result<Command> {
     let mut cmd = Command::new("qemu-system-x86_64");
@@ -36,16 +48,29 @@ fn qemu(image: &Assembled, boot: &Boot) -> Result<Command> {
     if !boot.reboot {
         cmd.arg("-no-reboot");
     }
-    if let Some(socket) = boot.qmp {
+    if let Some(display) = &boot.display {
         // -nographic shows no window, but the device still has a screen
-        // that QMP's screendump reads. q35's default VGA would be the first
-        // screen, and the one screendump reads: virtio-gpu is the only one.
+        // that QMP's screendump and the VNC server read. q35's default VGA
+        // would be the first screen, and the one they read: virtio-gpu is the
+        // only one.
         cmd.args(["-vga", "none", "-device", "virtio-gpu-pci"])
-            // An absolute pointer, so a position the test sends is where the
-            // pointer lands; and a keyboard.
-            .args(["-device", "virtio-tablet-pci", "-device", "virtio-keyboard-pci"])
-            .arg("-qmp")
-            .arg(format!("unix:{},server=on,wait=off", socket.display()));
+            // An absolute pointer, so a position the test or the viewer sends
+            // is where the pointer lands; and a keyboard.
+            .args(["-device", "virtio-tablet-pci", "-device", "virtio-keyboard-pci"]);
+        match display {
+            Display::Qmp(socket) => {
+                cmd.arg("-qmp").arg(format!("unix:{},server=on,wait=off", socket.display()));
+            }
+            Display::Vnc(password) => {
+                // Every address of the toolbox: the published port reaches it on the container's
+                // own, and the host publishes it on its loopback only. The password comes from a
+                // file, so it is on no command line.
+                cmd.arg("-object")
+                    .arg(format!("secret,id=vnc-password,format=raw,file={}", password.display()))
+                    .arg("-vnc")
+                    .arg(format!("0.0.0.0:{VNC_DISPLAY},password-secret=vnc-password"));
+            }
+        }
     }
     match image {
         Assembled::Kernel {
@@ -94,20 +119,58 @@ fn qemu(image: &Assembled, boot: &Boot) -> Result<Command> {
     Ok(cmd)
 }
 
-/// Boots the image with the serial console on this terminal.
-pub fn run(image: &Assembled) -> Result<()> {
+/// Boots the image with the serial console on this terminal. With `display`, the image also gets a
+/// screen, a keyboard and a tablet, shown over VNC with a password made for this boot.
+pub fn run(image: &Assembled, display: bool) -> Result<()> {
+    // In the toolbox's own /tmp, for the reason test() keeps its QMP socket there; readable by
+    // nobody else.
+    let password_file = std::env::temp_dir().join(format!("forge-vnc-{}.secret", std::process::id()));
+    if display {
+        let password = vnc_password()?;
+        write_private(&password_file, password.as_bytes())?;
+        // What the host reaches: `./eqos` publishes the port there and says where.
+        let port = std::env::var("EQOS_VNC_PORT").unwrap_or_else(|_| (5900 + VNC_DISPLAY).to_string());
+        println!("  screen  vnc://localhost:{port}  password {password}");
+        println!("          macOS: open 'vnc://:{password}@localhost:{port}'");
+    }
     println!("  boot    (Ctrl-A X quits QEMU)");
     let boot = Boot {
         extra: "",
         scratch: false,
         reboot: true,
         credentials: Vec::new(),
-        qmp: None,
+        display: display.then_some(Display::Vnc(password_file.as_path())),
     };
-    let status = qemu(image, &boot)?.status().context("failed to start qemu")?;
+    let status = qemu(image, &boot)?.status().context("failed to start qemu");
+    let _ = std::fs::remove_file(&password_file);
+    let status = status?;
     if !status.success() {
         bail!("qemu exited with {status}");
     }
+    Ok(())
+}
+
+/// Eight characters, as many as VNC's password authentication reads, from the kernel's random
+/// source: lower-case letters and digits, without the ones that read alike (0 o 1 l).
+fn vnc_password() -> Result<String> {
+    const ALPHABET: &[u8] = b"abcdefghijkmnpqrstuvwxyz23456789";
+    let mut bytes = [0u8; 8];
+    std::io::Read::read_exact(&mut File::open("/dev/urandom")?, &mut bytes).context("no random bytes")?;
+    // 32 symbols: each byte's low five bits pick one, evenly.
+    Ok(bytes.iter().map(|b| ALPHABET[usize::from(b & 31)] as char).collect())
+}
+
+/// Writes a file only its owner can read.
+fn write_private(path: &Path, contents: &[u8]) -> Result<()> {
+    use std::os::unix::fs::OpenOptionsExt;
+    let _ = std::fs::remove_file(path);
+    let mut file = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(path)
+        .with_context(|| format!("cannot write {}", path.display()))?;
+    file.write_all(contents)?;
     Ok(())
 }
 
@@ -127,7 +190,7 @@ pub fn test(image: &Assembled, spec: &TestSpec) -> Result<()> {
         scratch: true,
         reboot: false,
         credentials: Vec::new(),
-        qmp: (!spec.display.is_empty()).then_some(socket.as_path()),
+        display: (!spec.display.is_empty()).then_some(Display::Qmp(socket.as_path())),
     };
     // Each screen step leaves its picture, marked with what it checked, and a page of them.
     let screens = image.dir().join("screens");
@@ -172,7 +235,7 @@ pub fn scenario(image: &Assembled, scenario: &Scenario, updates: &Path, tls: &Tl
             ("equanticos.update-url".into(), base64(format!("https://10.0.2.2:{PORT}/").as_bytes())),
             ("equanticos.test-ca".into(), base64(&std::fs::read(&tls.ca)?)),
         ],
-        qmp: None,
+        display: None,
     };
     let result = watch(
         qemu(image, &boot)?,
@@ -373,4 +436,80 @@ fn watch(
 fn kill(child: &mut Child) {
     let _ = child.kill();
     let _ = child.wait();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::PathBuf;
+
+    fn kernel() -> Assembled {
+        Assembled::Kernel {
+            dir: PathBuf::from("/out/images/desktop"),
+            kernel: PathBuf::from("/out/images/desktop/vmlinuz"),
+            initramfs: PathBuf::from("/out/images/desktop/initramfs.cpio.gz"),
+            cmdline: "console=ttyS0".into(),
+        }
+    }
+
+    fn args(display: Option<Display>) -> Vec<String> {
+        let boot = Boot { extra: "", scratch: false, reboot: true, credentials: Vec::new(), display };
+        let cmd = qemu(&kernel(), &boot).unwrap();
+        cmd.get_args().map(|a| a.to_string_lossy().into_owned()).collect()
+    }
+
+    /// The value after `flag`, for each time it appears.
+    fn values<'a>(args: &'a [String], flag: &str) -> Vec<&'a str> {
+        args.windows(2).filter(|w| w[0] == flag).map(|w| w[1].as_str()).collect()
+    }
+
+    #[test]
+    fn a_run_without_a_display_has_only_the_console() {
+        let args = args(None);
+        assert!(args.contains(&"-nographic".to_string()));
+        for flag in ["-vnc", "-qmp", "-device", "-object"] {
+            assert!(values(&args, flag).is_empty(), "{flag} in {args:?}");
+        }
+    }
+
+    #[test]
+    fn a_run_with_a_display_serves_virtio_gpu_over_vnc_with_a_password() {
+        let args = args(Some(Display::Vnc(Path::new("/tmp/forge-vnc-1.secret"))));
+        // The console stays on the terminal, and Ctrl-A X still quits.
+        assert!(args.contains(&"-nographic".to_string()));
+        assert_eq!(values(&args, "-vga"), ["none"]);
+        assert_eq!(values(&args, "-device"), ["virtio-gpu-pci", "virtio-tablet-pci", "virtio-keyboard-pci"]);
+        assert_eq!(values(&args, "-object"), ["secret,id=vnc-password,format=raw,file=/tmp/forge-vnc-1.secret"]);
+        assert_eq!(values(&args, "-vnc"), ["0.0.0.0:0,password-secret=vnc-password"]);
+        assert!(values(&args, "-qmp").is_empty());
+    }
+
+    #[test]
+    fn a_test_reads_the_same_screen_through_qmp_and_serves_no_vnc() {
+        let args = args(Some(Display::Qmp(Path::new("/tmp/forge-qmp-1.sock"))));
+        assert_eq!(values(&args, "-device"), ["virtio-gpu-pci", "virtio-tablet-pci", "virtio-keyboard-pci"]);
+        assert_eq!(values(&args, "-qmp"), ["unix:/tmp/forge-qmp-1.sock,server=on,wait=off"]);
+        assert!(values(&args, "-vnc").is_empty());
+    }
+
+    #[test]
+    fn the_vnc_password_is_eight_unambiguous_characters_made_anew() {
+        let first = vnc_password().unwrap();
+        assert_eq!(first.len(), 8);
+        assert!(first.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit()), "{first}");
+        assert!(!first.contains(['0', 'o', '1', 'l']), "{first}");
+        // 40 bits apiece: two the same would mean the source is not random.
+        assert_ne!(first, vnc_password().unwrap());
+    }
+
+    #[test]
+    fn the_password_file_is_its_owners_alone() {
+        use std::os::unix::fs::PermissionsExt;
+        let path = std::env::temp_dir().join(format!("forge-vnc-test-{}.secret", std::process::id()));
+        write_private(&path, b"abcdefgh").unwrap();
+        let mode = std::fs::metadata(&path).unwrap().permissions().mode() & 0o777;
+        assert_eq!(std::fs::read(&path).unwrap(), b"abcdefgh");
+        std::fs::remove_file(&path).unwrap();
+        assert_eq!(mode, 0o600);
+    }
 }
