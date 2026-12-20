@@ -15,7 +15,7 @@ const a = new A({});
 const wrapA = wrapFor(a);
 let arrowA;
 const av = () => wrapA(a.renderVals());
-assert(av().apps.length === 13, 'thirteen app icons');
+assert(av().apps.length === 12 && !av().apps.some((a) => /Browser/.test(a.name)), 'twelve app icons: no browser of our own, Firefox’s comes as it ships');
 assert(av().apps.every((x) => x.parts[0].d.startsWith('M14 0h36a14 14') && x.parts[0].isPath), 'every icon sits on the same plate, radius 14 on 64 (22 %)');
 // The glyph against its own plate: the first glyph part painted white or ink.
 av().apps.forEach((x) => {

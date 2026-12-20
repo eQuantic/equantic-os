@@ -36,7 +36,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
   <div style="display:flex;gap:18px">
     <section aria-label="App icons" style="{{groundStyle}}">
       <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">
-        <sc-for list="{{apps}}" as="a" hint-placeholder-count="13">
+        <sc-for list="{{apps}}" as="a" hint-placeholder-count="12">
           <button class="app" aria-pressed="{{a.selected}}" onClick="{{a.pick}}" style="{{a.style}}">
             <svg viewBox="0 0 64 64" width="72" height="72" role="img" aria-label="{{a.name}}"><sc-for list="{{a.parts}}" as="p" hint-placeholder-count="4"><sc-if value="{{p.isPath}}" hint-placeholder-val="{{ true }}"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{p.op}}"></path></sc-if><sc-if value="{{p.isText}}" hint-placeholder-val="{{ false }}"><text x="{{p.x}}" y="{{p.y}}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="{{p.size}}" fill="{{p.fill}}">{{p.text}}</text></sc-if></sc-for></svg>
             <span style="{{a.labelStyle}}">{{a.name}}</span>
@@ -44,7 +44,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
         </sc-for>
       </div>
       <div style="margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px">
-        <div role="list" aria-label="Dock" style="{{dockStyle}}"><sc-for list="{{apps}}" as="a" hint-placeholder-count="13"><svg role="listitem" viewBox="0 0 64 64" width="44" height="44" aria-label="{{a.name}}"><sc-for list="{{a.parts}}" as="p" hint-placeholder-count="4"><sc-if value="{{p.isPath}}" hint-placeholder-val="{{ true }}"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{p.op}}"></path></sc-if><sc-if value="{{p.isText}}" hint-placeholder-val="{{ false }}"><text x="{{p.x}}" y="{{p.y}}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="{{p.size}}" fill="{{p.fill}}">{{p.text}}</text></sc-if></sc-for></svg></sc-for></div>
+        <div role="list" aria-label="Dock" style="{{dockStyle}}"><sc-for list="{{apps}}" as="a" hint-placeholder-count="12"><svg role="listitem" viewBox="0 0 64 64" width="44" height="44" aria-label="{{a.name}}"><sc-for list="{{a.parts}}" as="p" hint-placeholder-count="4"><sc-if value="{{p.isPath}}" hint-placeholder-val="{{ true }}"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{p.op}}"></path></sc-if><sc-if value="{{p.isText}}" hint-placeholder-val="{{ false }}"><text x="{{p.x}}" y="{{p.y}}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="{{p.size}}" fill="{{p.fill}}">{{p.text}}</text></sc-if></sc-for></svg></sc-for></div>
         <span class="mono" style="{{dockCaption}}">In the dock, at 44 px: one shape, told apart by colour and glyph</span>
       </div>
     </section>
@@ -93,7 +93,8 @@ const gear = (cx, cy, ro, ri, n) => {
   }
   return d + 'z';
 };
-// Each app: id as apps ask for it, plate colour, glyph parts on the 64 grid, and a lighter version for 16 and 24 px.
+// Each app eQuanticOS builds: id as apps ask for it, plate colour, glyph parts on the 64 grid, and a lighter version for 16 and 24 px.
+// No browser of its own for now: the browser is Firefox, and its icon is shown as it ships (D79).
 const APPS = [
   { name: 'Acervo', id: 'org.equantic.Acervo', plate: '#B97A10', glyph: [p('M14 22a3 3 0 0 1 3-3h9l4 4h17a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3z', W), p('M14 29h36', 'none', '#B97A10', 2)], note: 'A folder with its tab, the shape people already read as files.' },
   { name: 'Calculator', id: 'org.equantic.Calculator', plate: '#3A4256', glyph: [p('M16 16h8v8h-8zM28 16h8v8h-8zM16 28h8v8h-8zM28 28h8v8h-8zM16 40h8v8h-8zM28 40h8v8h-8z', W), p('M40 16h8v20h-8z', '#F5A23D'), p('M40 40h8v8h-8z', '#F5A23D')], note: 'Keys in the keypad’s order, the operators in their warm colour.' },
@@ -102,7 +103,6 @@ const APPS = [
   { name: 'Settings', id: 'org.equantic.Settings', plate: '#5D6680', glyph: [p(gear(32, 32, 20, 15, 10), W), p(circle(32, 32, 7), '#5D6680')], note: 'A gear with ten teeth, its hole in the plate’s colour.' },
   { name: 'System Monitor', id: 'org.equantic.Monitor', plate: '#0E1324', glyph: [p('M12 44h40', 'none', 'rgba(255,255,255,.25)', 1.5), p('M12 32h40', 'none', 'rgba(255,255,255,.15)', 1.5), p('M12 42l8-4 6 2 7-16 7 10 6-6 6 2', 'none', '#2FBF5B', 4)], note: 'A busy line on a dark screen, the monitor’s summary graph.' },
   { name: 'Terminal', id: 'org.equantic.Terminal', plate: '#0E1324', glyph: [p('M18 22l10 10-10 10', 'none', '#ACF27F', 5), p('M32 44h14', 'none', W, 5)], note: 'The prompt in the brand’s lime and a cursor.' },
-  { name: 'Browser', id: 'org.equantic.Browser', plate: '#1F6FD1', glyph: [p(circle(32, 32, 19), 'none', W, 3.5), p('M32 13c-7 6-7 32 0 38M32 13c7 6 7 32 0 38', 'none', W, 3), p('M13 32h38', 'none', W, 3)], note: 'A globe, not a compass or a fox: the shape names the job.' },
   { name: 'Software', id: 'org.equantic.Software', plate: '#0050A0', glyph: [p('M32 12l18 9v22l-18 9-18-9V21z', W), p('M14 21l18 9 18-9M32 30v22', 'none', '#0050A0', 2.5)], note: 'A box, opened by the edges: apps and updates come in it.' },
   { name: 'Text Editor', id: 'org.equantic.TextEditor', plate: '#3F80CC', glyph: [p('M17 12h22l8 8v32H17z', W), p('M23 26h18M23 33h18M23 40h12', 'none', '#3F80CC', 2.5)], note: 'A page with its lines, the corner folded.' },
   { name: 'Images', id: 'org.equantic.Images', plate: '#9A6BF0', glyph: [p('M12 46l13-16 9 10 6-7 12 13z', W), p(circle(42, 22, 5), W)], note: 'Hills and a sun, read as a picture at any size.' },
@@ -118,7 +118,7 @@ const parts = (a, small) => [p(PLATE, a.plate), p(PLATE, 'none', a.dark ? 'rgba(
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { sel: 'Clock', ground: 'wallpaper', grid: false, fallback: 'Cloud sync', status: 'Thirteen apps, one plate' };
+    this.state = { sel: 'Clock', ground: 'wallpaper', grid: false, fallback: 'Cloud sync', status: 'Twelve apps, one plate' };
   }
   // Moves the keyboard focus once the next render is on screen; the tests read lastFocus.
   focusLater(id) { this.lastFocus = id; if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById(id); if (el) el.focus(); }, 30); }
