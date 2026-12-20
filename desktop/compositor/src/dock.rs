@@ -9,7 +9,7 @@ use smithay::{
     utils::{Logical, Point, Rectangle, Size},
 };
 
-pub use dock::{HEIGHT, LABEL_GAP, Look, MARGIN, TILE, Tile, colour_for, tile_at, tile_x, tile_y};
+pub use dock::{HEIGHT, LABEL_GAP, LABEL_RADIUS, Look, MARGIN, MATERIAL, RADIUS, TILE, Tile, colour_for, tile_at, tile_x, tile_y};
 
 /// What the dock takes from the bottom of the work area: its margin below, itself, and the margin
 /// above it, where a maximised window stops (board 09). Reserved whether or not the dock has tiles,
@@ -64,7 +64,7 @@ impl Dock {
         self.label = match hovered {
             Some(name) if self.label.as_ref().is_some_and(|(n, ..)| *n == name) => self.label.take(),
             Some(name) => {
-                let picture = dock::label(&name, fonts);
+                let picture = dock::label(&name, fonts, look.glass);
                 let size = (picture.width, picture.height).into();
                 Some((name, text::buffer(&picture), size))
             }
@@ -78,13 +78,13 @@ impl Dock {
         self.look.as_ref()
     }
 
-    /// The label to draw, and where its top-left corner goes, on a dock at `rect`.
-    pub fn label(&self, rect: Rectangle<i32, Logical>) -> Option<(&MemoryRenderBuffer, Point<i32, Logical>)> {
+    /// The label to draw, and where it goes, on a dock at `rect`.
+    pub fn label(&self, rect: Rectangle<i32, Logical>) -> Option<(&MemoryRenderBuffer, Rectangle<i32, Logical>)> {
         let (_, buffer, size) = self.label.as_ref()?;
         let i = self.look.as_ref()?.hover?;
         let centre = rect.loc.x + tile_x(i) + TILE / 2;
         let bottom = rect.loc.y + tile_y(true) - LABEL_GAP;
-        Some((buffer, (centre - size.w / 2, bottom - size.h).into()))
+        Some((buffer, Rectangle::new((centre - size.w / 2, bottom - size.h).into(), *size)))
     }
 }
 
