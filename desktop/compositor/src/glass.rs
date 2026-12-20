@@ -83,6 +83,8 @@ struct Backdrop {
     tint: Option<Tint>,
     read_at: Option<Instant>,
     unread: bool,
+    /// Reading it back failed once: its tint stays as it was, and its glass stays.
+    unreadable: bool,
 }
 
 impl Glass {
@@ -142,16 +144,24 @@ impl Glass {
 
         // The tint: read again once the backdrop changed, but not sooner than `READ_EVERY` after
         // the last reading; until then, a reading is due.
-        if pane.adaptive && backdrop.unread {
+        if pane.adaptive && backdrop.unread && !backdrop.unreadable {
             let now = Instant::now();
             match backdrop.read_at.map(|at| at + READ_EVERY).filter(|due| *due > now) {
                 Some(due) => self.due = Some(self.due.map_or(due, |d| d.min(due))),
                 None => {
                     let reduced = rect_in_reduced(rect.size, margin);
-                    let tint = backdrop.read(renderer, reduced, &pane.material)?;
-                    if tint.is_some() && tint != backdrop.tint {
-                        backdrop.tint = tint;
-                        self.changed = true;
+                    match backdrop.read(renderer, reduced, &pane.material) {
+                        Ok(tint) if tint.is_some() && tint != backdrop.tint => {
+                            backdrop.tint = tint;
+                            self.changed = true;
+                        }
+                        Ok(_) => {}
+                        // A driver that cannot read a texture back (OpenGL ES 2 has no pixel pack
+                        // buffer) loses the tint, not the glass, and says so once.
+                        Err(e) => {
+                            tracing::warn!("the tint under the {}: {e}; it stays as it is", pane.name);
+                            backdrop.unreadable = true;
+                        }
                     }
                     backdrop.read_at = Some(now);
                     backdrop.unread = false;
@@ -220,6 +230,7 @@ impl Backdrop {
             tint: None,
             read_at: None,
             unread: false,
+            unreadable: false,
         })
     }
 
