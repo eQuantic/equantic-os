@@ -1078,6 +1078,16 @@ what the apps people install already ship. Here: nothing is built yet; the desig
   app's woodpecker on a blue disc (`icons/apps/48/kate.svg` in
   [breeze-icons](https://invent.kde.org/frameworks/breeze-icons)); elementary's Code a cream page with
   braces over a dark page (`data/icons/128.svg` in [code](https://github.com/elementary/code)).
+- Photo apps, for Images' icon (board 67): macOS 27 ships Photos as a flower of eight overlapping
+  petals in the colours of a rainbow on a white plate (`AppIcon.icns` in `/System/Applications/Photos.app`,
+  looked at on macOS 27.2), Apple's own artwork, so only its idea, colour filling the plate, is taken;
+  GNOME's Image Viewer a picture of hills and a sun, blue to orange, on a stack of prints under a
+  magnifier (`data/icons/hicolor/scalable/apps/org.gnome.Loupe.svg` in
+  [loupe](https://gitlab.gnome.org/GNOME/loupe)); Breeze's `gwenview` a pink eye whose iris is a
+  picture of hills and a sun, and its `digikam` a camera lens (`icons/apps/48/` in
+  [breeze-icons](https://invent.kde.org/frameworks/breeze-icons)); elementary's Photos a stack of
+  prints, the front one a picture of a purple dusk with a palm and a low sun (`data/icons/128.svg` in
+  [photos](https://github.com/elementary/photos)).
 - Microsoft: [app icon design](https://learn.microsoft.com/windows/apps/design/iconography/app-icon-design)
   gives each icon its own silhouette, seen straight on, with subtle gradients in one or two steps
   hinting at light from the top left, and none in high contrast.
