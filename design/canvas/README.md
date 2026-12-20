@@ -21,7 +21,7 @@ the canvas and version named in `MANIFEST.sha256`.
 | Path | What it holds |
 |---|---|
 | `project/canvas.json` | The canvas index: pages, board positions and sizes, notes |
-| `project/*.dc.html` | One file per board (artboard), 83 in all |
+| `project/*.dc.html` | One file per board (artboard), 84 in all |
 | `assets/` | The eQuantic symbols the boards use |
 | `tests/` | Headless checks for every interactive board, and `run.js` to run them |
 | `MANIFEST.sha256` | The canvas version this replica was taken from, and a hash per file |
@@ -32,6 +32,9 @@ The boards use the symbols through the canvas's asset URLs:
 |---|---|
 | `/_blob/62fef1ac718720f6ceec4b9fcd474b1a` | `assets/logo-white-symbol.svg` |
 | `/_blob/529489f972cd89e33e9623086d0caa5d` | `assets/logo-symbol.svg` |
+
+Every design here starts from Apple's Human Interface Guidelines, as `CLAUDE.md`'s Rules of the
+design ask: what Apple does is followed unless a board says why not.
 
 Boards are design-canvas artboards (`<x-dc>` markup with a small logic class),
 not standalone pages: their runtime comes from the canvas. Open them in the
@@ -52,6 +55,7 @@ canvas to see and use them.
 | Design system | 45 · Icons · research | `project/IconsResearch.dc.html` |  |
 | Icons · study | 56 · Icons · style | `project/IconsStyle.dc.html` | yes |
 | Icons · study | 57 · Icons · style research | `project/IconsStyleResearch.dc.html` |  |
+| Icons · study | 58 · Icons · Acervo | `project/IconAcervo.dc.html` | yes |
 | Windows | 01 · Desktop scene | `project/Main.dc.html` |  |
 | Windows | 02 · Titlebar anatomy | `project/Titlebar.dc.html` |  |
 | Windows | 03 · Window controls | `project/Controls.dc.html` | yes |
@@ -125,7 +129,7 @@ canvas to see and use them.
 | Research | 04 · Sampling: how other systems do it | `project/Sampling.dc.html` |  |
 | Research | 05 · Theory and decisions | `project/Theory.dc.html` |  |
 
-The decision log (D1 to D79) is on `project/Theory.dc.html`; each research
+The decision log (D1 to D80) is on `project/Theory.dc.html`; each research
 board carries the sources and the decisions of its area.
 
 ## Checking the replica

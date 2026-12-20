@@ -1,8 +1,8 @@
 # CLAUDE.md
 
 eQuanticOS: a Linux distribution built from source with `forge` (Rust), aiming at macOS-level quality
-on a small set of reference hardware. This file is the project guide: the rules a build keeps, the
-working agreement (Workflow, below, the same text as in `AGENTS.md`) and the commands.
+on a small set of reference hardware. This file is the project guide: the rules a build and a design
+keep, the working agreement (Workflow, below, the same text as in `AGENTS.md`) and the commands.
 
 ## Read first
 
@@ -43,6 +43,17 @@ working agreement (Workflow, below, the same text as in `AGENTS.md`) and the com
   does, why, and what eQuanticOS does better or differently. Only the idea is taken, never code:
   eQuanticOS is MIT and most of what these distributions ship is GPL, so a `.spec`'s configure flags
   are a fact we may use, while a patch, a script or a unit file copied in brings another licence.
+
+## Rules of the design
+
+- **Apple's design comes first.** How eQuanticOS looks and behaves (the shell, the apps, icons,
+  motion, the words on screen) starts from Apple's Human Interface Guidelines, read in the
+  guidelines themselves: `https://developer.apple.com/design/human-interface-guidelines/<page>.md`
+  serves each page as Markdown. A design asks first what Apple does and follows it, unless it can say
+  why not; a difference is argued on its merits in the design's Prior art, never taken for taste,
+  and an earlier decision that differs keeps its reasons until it is revisited. Only the idea is
+  taken: never Apple's artwork, names or trademarks, and no screen copies a macOS one. What lies
+  under the design (how a thing is built, packaged or run) keeps the upstream-then-Fedora rule above.
 
 ## Workflow
 

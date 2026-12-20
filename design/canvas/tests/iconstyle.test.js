@@ -132,13 +132,16 @@ assert(v().styles.every((s) => s.layers.length === 1 && s.layers[0].name === 'As
   assert(v()[list][0].checked === 'true', list + ': other keys leave it');
 });
 assert(v().styles.every((s) => s.scores.length === 6 && s.scores.every((r) => ['Strong', 'Mixed', 'Weak'].includes(r.word) && r.lead === r.word + '. ')), 'every style is scored on the same six rows, in words as well as colour');
-assert(col('C').badge === 'Chosen' && col('A').badge.includes('D60'), 'C is the chosen style, and A is what D60 drew');
+assert(col('B').badge === 'Chosen for apps' && col('C').badge.startsWith('Chosen for folders') && col('A').badge === 'Board 43 today', 'B is chosen for apps and C for folders and devices, as Apple splits them; A is what board 43 draws');
 
 // Board 57's decisions are the ones board 56 points at, and the log on board 05 holds them.
 const R = new Function('DCLogic', load('IconsStyleResearch.dc.html') + '\nreturn Component;')(DCLogic);
 const rv = new R({}).renderVals();
-assert(rv.decisions.map((d) => d.n).join() === 'D76,D77,D78,D79' && rv.decisions.every((d) => d.status === 'Decided' && d.statusStyle === 'color:#7ee2a8'), 'board 57 holds D76 to D79, decided once C was chosen');
-assert(/D60<\/th>[\s\S]*?Replaced by D76/.test(read('IconsResearch.dc.html')) && /D76–D79[\s\S]*?Decided<\/td>/.test(read('Theory.dc.html')), 'board 45 marks D60’s plate replaced, and board 05 logs D76 to D79 as decided');
+assert(rv.decisions.map((d) => d.n).join() === 'D76,D77,D78,D79' && rv.decisions.every((d) => d.status === 'Decided' && d.statusStyle === 'color:#7ee2a8'), 'board 57 holds D76 to D79, decided');
+assert(/layered plates/.test(rv.decisions[0].text) && /corner folded/.test(rv.decisions[1].text) && /objects \(style C\)/.test(rv.decisions[2].text) && /never shrunk onto a plate/.test(rv.decisions[3].text), 'in Apple’s two families: plates for apps, a folded page for documents, objects for folders and devices, shipped icons as they come');
+assert(!rv.prior.some((r) => /tinted appearance draws the -symbolic|Style C follows it|C lets them stand/.test(r.takes)) && /comes from the layers/.test(rv.prior[0].takes), 'the prior art takes what the decisions say: tinted from the layers, C for folders and devices');
+assert(rv.prior.some((r) => r.who.startsWith('Apple · HIG')) && /D81[\s\S]*?Apple’s design comes first/.test(read('Theory.dc.html')), 'Apple’s guidelines lead the prior art, and board 05 logs the rule as D81');
+assert(/D60<\/th>[\s\S]*?Kept for apps, in layers/.test(read('IconsResearch.dc.html')) && /D76–D79[\s\S]*?Decided<\/td>/.test(read('Theory.dc.html')), 'board 45 keeps D60’s plate for apps, in layers, and board 05 logs D76 to D79 as decided');
 assert(markup.includes('D76 to D79 on board 57') && read('Theory.dc.html').includes('D76–D79'), 'board 56 points at them, and board 05 logs them');
 assert(rv.prior.length === 8 && rv.prior.every((r) => r.who && r.does && r.takes) && rv.theory.length === 4, 'prior art from eight sources, and four findings');
 
