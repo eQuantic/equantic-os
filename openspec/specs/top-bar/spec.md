@@ -10,7 +10,8 @@ it holds the area windows are placed and maximised in.
 
 The compositor SHALL draw a bar 28 px tall across the top of the screen, above every window: the
 eQuantic symbol on the left, the active app's name in Inter 13/600, and the clock on the right. The
-bar SHALL be Regular glass, its ink `#EEF1F8`.
+bar SHALL be Regular glass, its ink and symbol following its tint: light ink (`#EEF1F8`) with the
+white and lime symbol, or dark ink (`#0E1324`) with the colour symbol.
 
 #### Scenario: The bar is read back from the screen
 
@@ -21,8 +22,8 @@ bar SHALL be Regular glass, its ink `#EEF1F8`.
 
 #### Scenario: The symbol drifts from the design
 
-- **WHEN** the symbol eqos-chrome draws differs from the design canvas's SVG, or uses path data the
-  filler does not read
+- **WHEN** either symbol eqos-chrome draws differs from the design canvas's SVG, or uses path data
+  the filler does not read
 - **THEN** eqos-chrome's tests fail
 
 ### Requirement: The bar names the active app

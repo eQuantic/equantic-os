@@ -15,6 +15,7 @@ use crate::{
 };
 use eqos_chrome::{
     Colour, Picture, Text, assist, bar,
+    glass::Tint,
     snap::{self, Sides, Target},
     grip::{self, Direction, Edges},
     text::Style,
@@ -306,6 +307,10 @@ pub struct State {
     assist_after: Option<WlSurface>,
     assist: Option<Assist>,
     reported_assist: Option<(Target, Vec<String>)>,
+    /// The tints the glass surfaces were last reported with, and the timer that wakes the frame loop
+    /// when a backdrop is due to be read again.
+    reported_tints: HashMap<&'static str, Tint>,
+    tint_timer: Option<RegistrationToken>,
     /// Pointer motion from input since the last reported position.
     pub pointer_moved: bool,
     /// Alt, Ctrl, Shift and the logo key as last reported: down or not.
@@ -348,6 +353,8 @@ struct Shown {
     guides: Guides,
     /// The snap assist shown: its free half and the names it offers.
     assist: Option<(Target, Vec<String>)>,
+    /// The glass surfaces shown, with the tint each is drawn with.
+    tints: Vec<(&'static str, Tint)>,
 }
 
 impl State {
@@ -480,6 +487,8 @@ impl State {
             assist_after: None,
             assist: None,
             reported_assist: None,
+            reported_tints: HashMap::new(),
+            tint_timer: None,
             pointer_moved: false,
             modifiers: [false; 4],
             ready: false,
@@ -579,6 +588,7 @@ impl State {
             rect: Rectangle::from_size((width, topbar::HEIGHT).into()),
             radius: 0.0,
             material: topbar::MATERIAL,
+            adaptive: true,
         })];
         // The front window's popups, above the dock: a menu may reach past its window into the dock's
         // band. Every other window's stay with their window, under the windows above it.
@@ -591,7 +601,8 @@ impl State {
         if let Some(rect) = dock_rect {
             if let Some((buffer, label)) = self.dock.label(rect) {
                 let material = dock::MATERIAL;
-                panes.push((elements.len(), Pane { name: "dock-label", rect: label, radius: dock::LABEL_RADIUS, material }));
+                let pane = Pane { name: "dock-label", rect: label, radius: dock::LABEL_RADIUS, material, adaptive: true };
+                panes.push((elements.len(), pane));
                 elements.push(FrameElement::Memory(MemoryRenderBufferRenderElement::from_buffer(
                     renderer,
                     label.loc.to_f64().to_physical(1.0),
@@ -602,7 +613,8 @@ impl State {
                     Kind::Unspecified,
                 )?));
             }
-            panes.push((elements.len(), Pane { name: "dock", rect, radius: dock::RADIUS, material: dock::MATERIAL }));
+            let pane = Pane { name: "dock", rect, radius: dock::RADIUS, material: dock::MATERIAL, adaptive: true };
+            panes.push((elements.len(), pane));
             elements.push(FrameElement::Memory(MemoryRenderBufferRenderElement::from_buffer(
                 renderer,
                 rect.loc.to_f64().to_physical(1.0),
@@ -637,7 +649,9 @@ impl State {
         // The snap assist: its card, and the free half dimmed under it, above every window.
         if let Some(a) = self.assist.as_ref() {
             let material = assist::MATERIAL;
-            panes.push((elements.len(), Pane { name: "snap-assist", rect: a.card_rect, radius: assist::RADIUS, material }));
+            // Its own fill at 85 % keeps its ink light over anything.
+            let pane = Pane { name: "snap-assist", rect: a.card_rect, radius: assist::RADIUS, material, adaptive: false };
+            panes.push((elements.len(), pane));
             for (buffer, at, size) in [(&a.card, a.card_rect.loc, None), (&a.dim, a.half.loc, Some(a.half.size))] {
                 elements.push(FrameElement::Memory(MemoryRenderBufferRenderElement::from_buffer(
                     renderer,
@@ -710,6 +724,7 @@ impl State {
         elements.push(FrameElement::Memory(label));
         // Each glass surface's backdrop, drawn from what is behind its picture and put just behind
         // it: from the back, so that an insertion leaves the places still to come where they are.
+        let mut news = (false, None);
         if let Some(glass) = self.glass.as_mut() {
             panes.sort_by_key(|(at, _)| std::cmp::Reverse(*at));
             for (at, pane) in &panes {
@@ -719,6 +734,14 @@ impl State {
                 }
             }
             glass.keep_only(&panes.iter().map(|(_, pane)| pane.name).collect::<Vec<_>>());
+            news = glass.take_news();
+        }
+        // A tint read anew is drawn in the next frame; a backdrop due to be read wakes the loop.
+        if news.0 {
+            self.request_redraw();
+        }
+        if let Some(due) = news.1 {
+            self.read_tints_at(due);
         }
 
         let pointer = self.pointer_moved.then(|| location.to_i32_round());
@@ -729,7 +752,12 @@ impl State {
         let preview = self.aim.as_ref().and_then(|a| a.preview.as_ref().map(|(_, rect)| (a.target, *rect)));
         let guides = self.guides;
         let assist = self.assist.as_ref().map(|a| (a.side, a.names.clone()));
-        let shown = Shown { windows: self.snapshot(), held: held.collect(), pointer, top, dock, preview, guides, assist };
+        let mut tints: Vec<(&'static str, Tint)> = self.top_bar.look().map(|l| ("top-bar", l.tint)).into_iter().collect();
+        if let Some(look) = self.dock.look().filter(|l| !l.tiles.is_empty()) {
+            tints.push(("dock", look.tint));
+            tints.extend(self.dock.label_tint().filter(|_| look.hover.is_some()).map(|t| ("dock-label", t)));
+        }
+        let shown = Shown { windows: self.snapshot(), held: held.collect(), pointer, top, dock, preview, guides, assist, tints };
         if self.screen.draw(&elements, DESKTOP)? {
             self.in_flight = Some(shown);
         } else {
@@ -755,7 +783,8 @@ impl State {
             None => String::new(),
         };
         let glass = self.glass.is_some();
-        let look = topbar::Look { width: self.screen.mode.size.w, app, clock: self.top_bar.clock.clone(), glass };
+        let tint = self.glass.as_ref().and_then(|g| g.tint("top-bar")).unwrap_or(topbar::MATERIAL.resting());
+        let look = topbar::Look { width: self.screen.mode.size.w, app, clock: self.top_bar.clock.clone(), glass, tint };
         self.top_bar.update(look, &mut self.fonts);
     }
 
@@ -772,8 +801,10 @@ impl State {
             tiles.push(dock::Tile { name, colour, running: true });
         }
         let pressed = self.dock_pressed.as_ref().and_then(|key| self.dock.apps.iter().position(|k| k == key));
-        let look = dock::Look { tiles, hover: self.dock_hover, pressed, glass: self.glass.is_some() };
-        self.dock.update(look, &mut self.fonts);
+        let tint = |name| self.glass.as_ref().and_then(|g| g.tint(name)).unwrap_or(dock::MATERIAL.resting());
+        let (glass, dock_tint, label_tint) = (self.glass.is_some(), tint("dock"), tint("dock-label"));
+        let look = dock::Look { tiles, hover: self.dock_hover, pressed, glass, tint: dock_tint };
+        self.dock.update(look, label_tint, &mut self.fonts);
     }
 
     /// Where the dock is on the screen: none while it has no tiles.
@@ -901,6 +932,17 @@ impl State {
             }
             self.reported_dock = shown.dock;
         }
+        for (name, tint) in &shown.tints {
+            if self.reported_tints.get(name) != Some(tint) {
+                let Colour { r, g, b, a } = tint.fill;
+                marks::mark(&format!(
+                    "EQUANTICOS_GLASS surface={name} ink={} fill=#{r:02x}{g:02x}{b:02x}@{a:.2}",
+                    tint.ink.name()
+                ));
+            }
+        }
+        // A surface no longer shown is reported again when it comes back.
+        self.reported_tints = shown.tints.iter().copied().collect();
         if shown.assist != self.reported_assist {
             match &shown.assist {
                 Some((side, names)) => {
@@ -1576,7 +1618,17 @@ impl State {
             if self.space.element_location(window) != Some(to) {
                 self.space.map_element(window.clone(), to, false);
             }
-            if !resizing.held && !toplevel.current_state().states.contains(xdg_toplevel::State::Resizing) {
+            // Let go once the client has caught up: a commit of an older configure (the one that
+            // took a snapped window's tiled states away at the press) can come after the release,
+            // and the sizes asked after it still need the sides kept where they were.
+            let caught_up = with_states(&surface, |states| {
+                states
+                    .data_map
+                    .get::<XdgToplevelSurfaceData>()
+                    .is_none_or(|data| data.lock().is_ok_and(|d| d.pending_configures().is_empty()))
+            });
+            let resizing_state = toplevel.current_state().states.contains(xdg_toplevel::State::Resizing);
+            if !resizing.held && caught_up && !resizing_state {
                 self.resizing.remove(&surface);
             }
             self.request_redraw();
@@ -1759,6 +1811,24 @@ impl State {
             .map_err(|e| tracing::warn!("snap timer: {e}"))
             .ok();
         self.aim = Some(Aim { target, timer: token, preview: None });
+    }
+
+    /// Wakes the frame loop at `due`, when a glass surface's backdrop may be read again, unless a
+    /// wake is already set.
+    fn read_tints_at(&mut self, due: std::time::Instant) {
+        if self.tint_timer.is_some() {
+            return;
+        }
+        let timer = Timer::from_deadline(due);
+        self.tint_timer = self
+            .handle
+            .insert_source(timer, |_, _, state| {
+                state.tint_timer = None;
+                state.request_redraw();
+                TimeoutAction::Drop
+            })
+            .map_err(|e| tracing::warn!("tint timer: {e}"))
+            .ok();
     }
 
     /// The pointer stayed on `target`: it arms, and its preview shows.

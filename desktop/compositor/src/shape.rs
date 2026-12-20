@@ -263,7 +263,12 @@ impl RenderElement<GlesRenderer> for Clipped {
         if frame.transformation() != Transform::Normal {
             return self.inner.draw(frame, src, dst, damage, opaque_regions);
         }
+        // The cut is where the surface is drawn in this frame: on the screen, `dst` is where the
+        // surface is, but the glass draws what is behind it again offscreen, moved by its region's
+        // origin, and the cut moves with it.
+        let moved = dst.loc - self.inner.geometry(Scale::from(1.0)).loc;
         let Rectangle { loc, size } = self.clip;
+        let loc = loc + moved;
         let clip = [loc.x as f32, loc.y as f32, size.w as f32, size.h as f32];
         frame.override_default_tex_program(self.program.clone(), vec![
             Uniform::new("clip", clip),

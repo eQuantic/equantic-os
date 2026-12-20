@@ -5,7 +5,7 @@
 //! absolute time on the wall clock, a suspend does not leave the bar behind.
 
 use crate::{state::State, text};
-use eqos_chrome::{Text, symbol::Symbol, topbar};
+use eqos_chrome::{Text, glass::Ink, symbol::Symbol, topbar};
 use smithay::{
     backend::renderer::element::memory::MemoryRenderBuffer,
     reexports::calloop::{Interest, LoopHandle, Mode, PostAction, generic::Generic},
@@ -29,7 +29,9 @@ pub struct TopBar {
     /// The clock's text, formatted when the timer fires rather than on every frame.
     pub clock: String,
     pub buffer: MemoryRenderBuffer,
+    /// The symbol for light ink, white and lime, and for dark ink, in colour.
     symbol: Symbol,
+    colour_symbol: Symbol,
 }
 
 impl TopBar {
@@ -39,13 +41,15 @@ impl TopBar {
             clock: clock_now(),
             buffer: MemoryRenderBuffer::default(),
             symbol: Symbol::new(),
+            colour_symbol: Symbol::colour(),
         }
     }
 
     /// Brings the picture up to `look`.
     pub fn update(&mut self, look: Look, fonts: &mut Text) {
         if self.look.as_ref() != Some(&look) {
-            self.buffer = text::buffer(&topbar::draw(&look, fonts, &self.symbol));
+            let symbol = if look.tint.ink == Ink::Dark { &self.colour_symbol } else { &self.symbol };
+            self.buffer = text::buffer(&topbar::draw(&look, fonts, symbol));
             self.look = Some(look);
         }
     }

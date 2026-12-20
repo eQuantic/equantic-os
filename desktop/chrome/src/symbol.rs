@@ -1,11 +1,14 @@
-//! The eQuantic symbol, read from the design canvas's own SVG (`logo-white-symbol.svg`, copied into
-//! `assets/` because the desktop is built from `desktop/` alone), and drawn at any size.
+//! The eQuantic symbol, read from the design canvas's own SVGs (`logo-white-symbol.svg` for dark
+//! backgrounds and `logo-symbol.svg` for light ones, copied into `assets/` because the desktop is
+//! built from `desktop/` alone), and drawn at any size.
 
 use crate::path::{self, Path};
 use crate::picture::{Colour, Picture};
 
 /// The symbol, white and lime, for dark backgrounds.
 const SVG: &str = include_str!("../assets/eqos-symbol.svg");
+/// The symbol in colour, brand blue and green, for light ones.
+const COLOUR_SVG: &str = include_str!("../assets/eqos-symbol-colour.svg");
 
 /// The symbol's paths and their colours, and the size of the square they are drawn in.
 pub struct Symbol {
@@ -18,6 +21,11 @@ impl Symbol {
     /// build, and the tests catch it first.
     pub fn new() -> Self {
         Self::read(SVG).expect("the eQuantic symbol's SVG reads")
+    }
+
+    /// The symbol in colour, for a light background.
+    pub fn colour() -> Self {
+        Self::read(COLOUR_SVG).expect("the eQuantic colour symbol's SVG reads")
     }
 
     fn read(svg: &str) -> Result<Self, String> {
@@ -80,6 +88,16 @@ mod tests {
         // `desktop/` alone, which is why the copy exists.
         let canvas = include_str!("../../../design/canvas/assets/logo-white-symbol.svg");
         assert_eq!(SVG, canvas, "desktop/chrome/assets/eqos-symbol.svg drifted from the design canvas");
+        let canvas = include_str!("../../../design/canvas/assets/logo-symbol.svg");
+        assert_eq!(COLOUR_SVG, canvas, "desktop/chrome/assets/eqos-symbol-colour.svg drifted from the design canvas");
+    }
+
+    #[test]
+    fn the_colour_symbol_reads_brand_blue_and_green() {
+        let symbol = Symbol::colour();
+        assert_eq!(symbol.layers.len(), 2);
+        assert_eq!(symbol.layers[0].1, Colour::rgb(0x00, 0x50, 0xa0));
+        assert_eq!(symbol.layers[1].1, Colour::rgb(0x80, 0xb8, 0x5c));
     }
 
     #[test]
