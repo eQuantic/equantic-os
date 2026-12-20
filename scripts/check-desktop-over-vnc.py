@@ -284,14 +284,23 @@ class Console:
     def type(self, text):
         os.write(self.master, text.encode())
 
-    def stop(self):
-        """Ctrl-A X quits QEMU; a container still left then is killed."""
+    def stop(self, port):
+        """Ctrl-A X quits QEMU. A container still running then is killed: killing the docker client
+        alone would leave it, and the port with it, to the next run."""
         if self.proc.poll() is None:
             self.type("\x01x")
             try:
                 self.proc.wait(timeout=30)
             except subprocess.TimeoutExpired:
                 self.proc.kill()
+                self.proc.wait()
+        if port is not None:
+            left = subprocess.run(
+                ["docker", "ps", "-q", "--filter", f"publish={port}"], capture_output=True, text=True
+            ).stdout.split()
+            if left:
+                subprocess.run(["docker", "kill", *left], capture_output=True)
+                print(f"  stop    killed the container left on port {port}")
 
 
 class Checker:
@@ -372,6 +381,7 @@ def main():
         old.unlink()
 
     console = Console(evidence / "console.log")
+    port = None
     try:
         # Building and assembling come first, and may take long when a package changed.
         match, at = console.wait_for(ADDRESS.pattern, timeout=3600)
@@ -421,7 +431,7 @@ def main():
             fail(f"./eqos exited with {code} (log: {console.log.name})")
         print(f"PASS  screens and console log in {evidence}")
     finally:
-        console.stop()
+        console.stop(port)
 
 
 if __name__ == "__main__":
