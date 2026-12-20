@@ -25,6 +25,7 @@ const points = (d) => {
 };
 const box = (parts) => { const pts = parts.flatMap((q) => points(q.d)); const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; };
 
+const PLATE = 'M14 0h36a14 14 0 0 1 14 14v36a14 14 0 0 1-14 14H14A14 14 0 0 1 0 50V14A14 14 0 0 1 14 0z';
 const markup = read('IconAcervo.dc.html');
 const A = new Function('DCLogic', load('IconAcervo.dc.html') + '\nreturn Component;')(DCLogic);
 const c = new A({});
@@ -32,70 +33,74 @@ const wrap = wrapFor(c);
 const v = () => wrap(c.renderVals());
 const ev = (key) => ({ key, preventDefault: () => {} });
 const sketch = (key) => v().sketches.find((k) => k.id === 'ia-sketch-' + key);
+const fg = (parts) => parts.filter((q) => q.layer.startsWith('Foreground'));
 
 assert(v().peers.length === 5 && v().peers.map((r) => r.who.split(' ·')[0]).join() === 'macOS,Windows,GNOME,KDE,elementary', 'five file managers read first, described and not drawn');
-assert(markup.includes('four of five are blue'), 'the count under the table matches it: Finder’s face is blue too');
-assert(v().sketches.map((k) => k.verdict).join() === 'Goes,Goes,Stays' && sketch('drawer').checked === 'true', 'three sketches, and the drawer of folders is the one that stays');
+assert(markup.includes('four of five are blue') && v().peers[0].draws.includes('blue'), 'and the count under them is right: Finder’s face is blue too');
+assert(v().sketches.map((k) => k.verdict).join() === 'Goes,Goes,Stays' && sketch('drawer').checked === 'true', 'three glyphs, and the open drawer of folders is the one that stays');
 
-// Every sketch sits on the grid of board 43 and holds on light and on dark (D77).
+// Every glyph sits on board 43's plate, inside the square keyline, in flat colours (D76).
 ['folder', 'cabinet', 'drawer'].forEach((key) => {
-  const parts = sketch(key).parts.filter((q) => solid(q.fill));
-  const b = box(parts), w = b.x1 - b.x0, h = b.y1 - b.y0;
-  assert(b.x0 >= 4 && b.y0 >= 4 && b.x1 <= 60 && b.y1 <= 60 && (w > h ? w <= 56 && h <= 44 : w <= 44 && h <= 56), key + ': inside its keyline, ' + w + ' × ' + h);
-  const onLight = Math.max(...parts.map((q) => ratio(q.fill, '#E7ECF5'))), onDark = Math.max(...parts.map((q) => ratio(q.fill, '#0E1324')));
-  assert(onLight >= 3 && onDark >= 3, key + ': some part holds 3 : 1 on light (' + onLight.toFixed(1) + ') and on dark (' + onDark.toFixed(1) + ')');
-  assert(sketch(key).parts.some((q) => q.layer === 'Face') && sketch(key).parts.some((q) => q.layer === 'Body'), key + ': a face and the body below it (D76)');
+  const parts = sketch(key).parts;
+  assert(parts[0].d === PLATE && parts[0].layer === 'Background' && parts[0].fill === '#B97A10', key + ': on board 43’s plate, in Acervo’s amber');
+  const b = box(fg(parts));
+  assert(b.x0 >= 8 && b.y0 >= 8 && b.x1 <= 56 && b.y1 <= 56, key + ': its glyph inside the square keyline, ' + (b.x1 - b.x0) + ' × ' + (b.y1 - b.y0));
+  assert(parts.filter((q) => q.layer !== 'Shell').every((q) => !/url\(/.test(q.fill) && !/url\(/.test(q.stroke)), key + ': the file’s layers are flat colours; light, rim and shading are the shell’s');
 });
-// The drawer's outline: three tops standing apart above it, where a folder has one.
-const tops = sketch('drawer').parts.filter((q) => q.layer === 'Detail' && solid(q.fill) && box([q]).y0 < 30).map((q) => box([q])).sort((a, b) => a.x0 - b.x0);
-assert(tops.length === 3 && tops.every((t, i) => i === 0 || t.x0 - tops[i - 1].x1 >= 2), 'three folder tops above the drawer, at least 2 units apart');
-const front = box(sketch('drawer').parts.filter((q) => q.layer === 'Face'));
-assert(tops.every((t) => t.y0 < front.y0) && tops.every((t) => t.y1 > front.y0), 'they stand in the drawer, rising above its front');
-assert(sketch('drawer').parts.find((q) => q.part.startsWith('Blue')).fill === '#3F80CC' && sketch('drawer').parts.find((q) => q.part === 'Drawer front').fill === '#D9951E', 'blue folders in an amber drawer: Acervo keeps board 43’s colour');
+// The glyph holds 3 : 1 against what it sits on, in the default and dark appearances, so it reads in greyscale too.
+v().looks.filter((l) => l.name === 'Default' || l.name === 'Dark').forEach((l) => {
+  const plate = l.parts[0].fill;
+  const front = l.parts.find((q) => q.part === 'Drawer front').fill;
+  fg(l.parts).filter((q) => solid(q.fill) || solid(q.stroke)).forEach((q) => {
+    const col = solid(q.fill) ? q.fill : q.stroke, on = q.on === 'front' ? front : plate;
+    assert(ratio(col, on) >= 3, l.name + ' · ' + q.part + ': ' + ratio(col, on).toFixed(1) + ' : 1 on the ' + (q.on === 'front' ? 'front' : 'plate'));
+  });
+});
+// The drawer's three folder tops stand apart above it.
+const tops = sketch('drawer').parts.filter((q) => q.layer === 'Foreground 1').map((q) => box([q])).sort((a, b) => a.x0 - b.x0);
+const front = box(sketch('drawer').parts.filter((q) => q.part === 'Drawer front'));
+assert(tops.length === 3 && tops.every((t, i) => i === 0 || t.x0 - tops[i - 1].x1 >= 2), 'three folder tops, at least 2 units apart');
+assert(tops.every((t) => t.y0 < front.y0 && t.y1 > front.y0), 'standing in the drawer, rising above its front');
 
-// Construction.
-assert(v().selName === 'An open drawer of folders' && v().rows.length === sketch('drawer').parts.length && v().rows.every((r) => r.layer && r.part), 'every part of the drawer is listed, by layer');
-assert(v().rows.filter((r) => /^\d+\.\d · \d+\.\d$/.test(r.ratios)).length === v().rows.filter((r) => r.colour.startsWith('#')).length, 'each coloured part gives its contrast on light and on dark');
-assert(/52 × 43 units/.test(v().fitSays) && v().fitSays.includes('landscape keyline'), 'and the drawer says what it covers, and in which keyline');
+// Layers and appearances.
+assert(v().layers.map((l) => l.name).join() === 'Background,Foreground 1,Foreground 2,Shell: light, rim, shadow', 'a background, two foreground groups, and what the shell adds');
+assert(v().layers.reduce((n, l) => n + l.parts.length, 0) === v().selParts.length, 'every part is in one layer');
+assert(v().rows.length === v().selParts.filter((q) => q.layer !== 'Shell').length && v().rows.slice(1).every((r) => /^\d+\.\d : 1 on the (plate|front)$/.test(r.against)), 'each drawn part is listed with its contrast on what it sits on');
+assert(/44 × 34 units/.test(v().fitSays) && v().fitSays.includes('inside the square keyline'), 'and the board says what the glyph covers');
+assert(v().looks.map((l) => l.name).join() === 'Default,Dark,Clear,Tinted', 'four appearances, as Apple’s');
+const shape = (parts) => parts.map((q) => q.d).join('|');
+assert(v().looks.every((l) => shape(l.parts) === shape(v().selParts)), 'the same layers in every appearance: only their colours change');
+const tinted = v().looks.find((l) => l.name === 'Tinted');
+assert(fg(tinted.parts).filter((q) => q.part !== 'Handle slot').every((q) => q.fill === '#66A9EA' || /^rgba\(102,169,234,/.test(q.fill)), 'tinted draws the glyph in the accent alone');
+assert(/^rgba\(255,255,255,/.test(v().looks.find((l) => l.name === 'Clear').parts[0].fill), 'clear puts it on glass');
 assert(!v().grid && (v().toggleGrid(), v().grid && v().gridStr === 'true'), 'the grid and keylines can be shown');
-assert(v().symbols.map((s) => s.px).join() === '24,16' && v().symbols.every((s) => s.parts.every((q) => q.sw === 1.5 && q.stroke === '#66A9EA' && q.fill === 'none')), 'its symbolic icon: strokes of 1.5 on the 24 grid, in the accent (D61, D78)');
 
-// Small sizes: drawn on whole pixels, or the 64 drawing scaled.
-const at = (px) => v().ramp.find((r) => r.px === String(px));
-assert(v().ramp.map((r) => r.px).join() === '128,64,48,32,24,16', 'the ramp from 128 to 16');
-assert(at(16).box === '0 0 16 16' && at(24).box === '0 0 24 24' && at(32).box === '0 0 64 64', '16 and 24 are drawn on their own grid, 32 and up come from the 64 drawing');
-const straight = (px) => at(px).parts.filter((q) => solid(q.fill) && !/a/.test(q.d));
-assert([16, 24].every((px) => straight(px).every((q) => points(q.d).every(([x, y]) => Number.isInteger(x) && Number.isInteger(y)))), 'their straight-edged parts land on whole pixels');
-const topsAt = (px) => at(px).parts.filter((q) => q.layer === 'Detail' && solid(q.fill) && box([q]).y0 < px / 2).map((q) => box([q])).sort((a, b) => a.x0 - b.x0);
-assert([16, 24].every((px) => topsAt(px).length === 3 && topsAt(px).every((t, i) => i === 0 || t.x0 - topsAt(px)[i - 1].x1 >= 1)), 'and keep the three tops a pixel apart');
-v().smalls.find((o) => o.id === 'ia-small-scaled').pick();
-assert(at(16).box === '0 0 64 64' && at(16).cap === '16 scaled' && c.state.status.startsWith('Scaled'), 'Scaled shows the 64 drawing shrunk, and says so');
-v().smalls[0].pick();
-sketch('folder').pick();
-assert(at(16).box === '0 0 64 64' && at(16).cap === '16', 'a sketch that goes has no drawn small sizes');
-assert(c.state.status.includes('goes') && v().selName === 'A folder', 'picking a sketch tests it, and says whether it stays');
+// The folder Acervo shows: an object, not a plate (D78), drawn again at 16 and 24.
+const folder = v().folder;
+assert(folder.map((r) => r.cap).join() === '64,32,24 drawn,16 drawn' && folder[0].parts[0].d !== PLATE, 'the folder inside is an object at 64 and 32, drawn again at 24 and 16');
+assert(folder[2].box === '0 0 24 24' && folder[3].box === '0 0 16 16' && folder[3].parts.every((q) => points(q.d).every(([x, y]) => Number.isInteger(x) && Number.isInteger(y))), 'its 16 px lands on whole pixels');
+const fparts = folder[0].parts.filter((q) => solid(q.fill));
+assert(Math.max(...fparts.map((q) => ratio(q.fill, '#E7ECF5'))) >= 3 && Math.max(...fparts.map((q) => ratio(q.fill, '#0E1324'))) >= 3, 'and holds 3 : 1 with some part on light and on dark');
+assert(fparts.find((q) => q.part === 'Cover').fill === '#4A90DD', 'a blue folder, as the Mac’s');
 
-// The dock: Acervo beside its neighbours, and a folder stack.
+// The dock: apps are plates, the Downloads folder an object.
 assert(v().dock.map((a) => a.name).join() === 'Acervo,Settings,Images,Downloads', 'the dock holds Acervo, Settings, Images and the Downloads folder');
-const downloads = v().dock[3].parts;
-assert(downloads.length === sketch('folder').parts.length + 1 && sketch('folder').parts.every((q, i) => downloads[i].d === q.d), 'the Downloads folder is a folder with an arrow on it');
-assert(v().dockSays.includes('same shape'), 'beside it, the folder sketch is the same shape, and the board says so');
+assert(v().dock.slice(0, 3).every((a) => a.parts[0].d === PLATE) && v().dock[3].parts[0].d !== PLATE, 'three plates and one object: an app and a folder are never confused');
+sketch('folder').pick();
+assert(v().dock[0].parts === v().selParts || shape(v().dock[0].parts) === shape(sketch('folder').parts), 'the dock shows the glyph picked');
+assert(c.state.status.includes('goes'), 'and the status says a glyph that goes is shown for comparison');
 sketch('drawer').pick();
-assert(v().dock[0].parts === sketch('drawer').parts || JSON.stringify(v().dock[0].parts) === JSON.stringify(sketch('drawer').parts), 'the dock shows the sketch picked');
 
 // Checks filter the icons alone.
 const check = (id) => { v().checks.find((o) => o.id === 'ia-check-' + id).pick(); return v().iconFilter; };
-assert(check('squint').includes('blur(') && check('grey').includes('grayscale(1)') && check('deutan') === 'filter:url(#deutan)', 'squint, greyscale and colour-blind');
-assert(check('shape').endsWith('invert(1)') && (v().grounds.find((o) => o.id === 'ia-ground-light').pick(), v().iconFilter.endsWith('brightness(0)')), 'shape only draws white silhouettes on dark and black ones on light');
-assert(!v().groundStyle.includes('filter') && (markup.match(/style="\{\{iconFilter\}\}"/g) || []).length === 2, 'only the icons take the filter, never the ground or the dock');
-check('none');
-v().grounds[0].pick();
+assert(check('squint').includes('blur(') && check('grey') === 'filter:grayscale(1)' && check('deutan') === 'filter:url(#deutan)' && check('none') === '', 'squint, greyscale, colour-blind, or none');
+assert(!v().groundStyle.includes('filter') && (markup.match(/style="\{\{iconFilter\}\}"/g) || []).length === 3, 'only the icons take the filter: the ramp, the dock and the folder, never the ground');
 const ids = new Set([...markup.matchAll(/ id="([\w-]+)"/g)].map((m) => m[1]));
 const urls = new Set([...load('IconAcervo.dc.html').matchAll(/url\(#([\w-]+)\)/g)].map((m) => m[1]));
-assert([...urls].every((u) => ids.has(u)) && urls.has('cTop') && urls.has('deutan'), 'every gradient and filter it names is defined on the board');
+assert([...urls].every((u) => ids.has(u)) && ['bLight', 'bRim', 'bShade', 'bShadow', 'cTop', 'deutan'].every((u) => urls.has(u)), 'every gradient and filter it names is defined on the board');
 
 // Radio groups: one Tab stop, the arrows move and select.
-[['sketchKey', 'sketches', 'ia-sketch-'], ['groundKey', 'grounds', 'ia-ground-'], ['checkKey', 'checks', 'ia-check-'], ['smallKey', 'smalls', 'ia-small-']].forEach(([key, list]) => {
+[['sketchKey', 'sketches'], ['groundKey', 'grounds'], ['checkKey', 'checks']].forEach(([key, list]) => {
   const first = v()[list].find((o) => o.checked === 'true');
   v()[key](ev('ArrowRight'));
   const now = v()[list].find((o) => o.checked === 'true');
@@ -106,6 +111,6 @@ assert([...urls].every((u) => ids.has(u)) && urls.has('cTop') && urls.has('deuta
   assert(v()[list].find((o) => o.checked === 'true').id === first.id, list + ': other keys leave it');
 });
 
-assert(markup.includes('Proposed as D80') && /D80<\/th>[\s\S]*?Board 58/.test(read('Theory.dc.html')), 'D80 is proposed on the board and logged on board 05');
+assert(markup.includes('Proposed as D80') && /D80<\/th>[\s\S]*?layered amber plate[\s\S]*?Board 58/.test(read('Theory.dc.html')), 'D80 is proposed on the board and logged on board 05 as drawn');
 if (!BATCHED) require('child_process').execFileSync(process.execPath, [__filename], { env: Object.assign({}, process.env, { BATCHED: '1' }), stdio: 'inherit' });
 if (!BATCHED) console.log('ALL PASS');
