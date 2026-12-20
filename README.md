@@ -28,10 +28,35 @@ Silicon): the toolbox runs natively and cross-compiles to x86_64.
 ./eqos test minimal         # boot it headless; passes only on its marker
 ./eqos test disk --only rollback   # one test of an image: "boot" or a scenario
 ./eqos run minimal          # boot it with the console here (Ctrl-A X quits)
+./eqos run desktop --display   # and with a screen, shown over VNC
 ```
 
 In a git worktree, `./eqos` builds into the main checkout's `out/`: packages are
 stored by their build keys, so a worktree reuses everything already built.
+
+## Try the desktop
+
+```bash
+./eqos run desktop --display
+```
+
+Before the boot, forge prints the screen's address and a password made for this boot:
+
+```text
+  screen  vnc://localhost:5901  password k7mq2xae
+          macOS: open 'vnc://:k7mq2xae@localhost:5901'
+```
+
+The `open` line opens it in macOS's Screen Sharing; any VNC viewer will do. The image gets a
+virtio-gpu screen, a keyboard and a tablet, and QEMU serves the screen over VNC inside the toolbox.
+`./eqos` publishes that port on the host's `127.0.0.1` alone, at `EQOS_VNC_PORT` (5901 by default,
+since Screen Sharing itself holds 5900), and only for `run --display`. The serial console stays in
+the terminal, with its root shell, and `Ctrl-A X` quits.
+
+The desktop shows its top bar, its dock and two windows to try: drag one by its bar, snap it to a
+side or a corner, resize it from an edge, minimise it to the dock and back. Closing a window ends its
+app until the next boot. `scripts/check-desktop-over-vnc.py` boots it this way and checks it from the
+host over VNC.
 
 ## Layout
 
@@ -220,6 +245,13 @@ allocates one itself. It runs as
 `eqos-compositor.service` (`Type=notify`: ready once its first frame is on the
 screen), with its socket in the session's runtime directory,
 `/run/user/0/wayland-0`.
+
+Outside a test boot, the desktop session opens its autostart apps: once the compositor is ready,
+`equanticos-session.service` hands its socket to the session's user manager and starts
+`equanticos-session.target` there, which binds `graphical-session.target` and wants
+`xdg-desktop-autostart.target`. systemd's XDG autostart generator makes the apps from
+`/etc/xdg/autostart`, where the desktop image lists the software probe and the dma-buf probe, the
+second opening once the first has drawn, so it lands on top. Test boots start none of them.
 
 The `desktop` test requires the compositor to report `renderer=gles:`, and the
 label drawn in Inter with its region matching `images/desktop/golden/label.ppm`
