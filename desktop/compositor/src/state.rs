@@ -6,6 +6,7 @@ use crate::{
     cursor,
     dock::{self, AppKey, Dock},
     frame::{self, BAR, Control, Frame},
+    glass::{Glass, GlassElement, Pane},
     marks,
     screen::Screen,
     shape::{self, Clipped, Painted, Shaders},
@@ -74,6 +75,7 @@ render_elements! {
     Surface=WaylandSurfaceRenderElement<GlesRenderer>,
     Clipped=Clipped,
     Shader=PixelShaderElement,
+    Glass=GlassElement,
 }
 
 /// The label on the desktop: the system's name, in the interface's typeface.
@@ -223,6 +225,9 @@ pub struct State {
     fonts: Text,
     /// What draws a framed window's shape: its corners, its edge and its shadow.
     shaders: Shaders,
+    /// The glass under the top bar, the dock and the snap assist's card: none where its shaders do
+    /// not compile, and those surfaces are then the solid fallback.
+    glass: Option<Glass>,
     /// The label on the desktop, and where it is.
     label: text::Label,
     label_at: Point<i32, Logical>,
@@ -380,6 +385,9 @@ impl State {
         seat.add_pointer();
 
         let shaders = Shaders::compile(&mut screen.renderer).map_err(|e| format!("shaders: {e}"))?;
+        let glass = Glass::compile(&mut screen.renderer)
+            .map_err(|e| tracing::warn!("glass: {e}; the shell's surfaces stay solid"))
+            .ok();
         let mut fonts = Text::new(text::FONTS);
         let style = Style { family: "Inter", weight: eqos_chrome::text::Weight::SEMIBOLD, size: 20.0, rgb: [0xff; 3], tabular: false };
         let label = text::label(&mut fonts, LABEL, style);
@@ -426,6 +434,7 @@ impl State {
             hover_stale: false,
             fonts,
             shaders,
+            glass,
             label_at,
             label,
             compositor_state,
@@ -563,6 +572,14 @@ impl State {
             Kind::Unspecified,
         )?;
         let mut elements = vec![FrameElement::Memory(cursor), FrameElement::Memory(top_bar)];
+        // The surfaces on glass: where each picture is in the frame, and its pane.
+        let width = self.screen.mode.size.w;
+        let mut panes = vec![(1, Pane {
+            name: "top-bar",
+            rect: Rectangle::from_size((width, topbar::HEIGHT).into()),
+            radius: 0.0,
+            material: topbar::MATERIAL,
+        })];
         // The front window's popups, above the dock: a menu may reach past its window into the dock's
         // band. Every other window's stay with their window, under the windows above it.
         if let Some(window) = front.as_ref() {
@@ -572,10 +589,12 @@ impl State {
         }
         // The dock, above every window, and the label naming the tile under the pointer above it.
         if let Some(rect) = dock_rect {
-            if let Some((buffer, at)) = self.dock.label(rect) {
+            if let Some((buffer, label)) = self.dock.label(rect) {
+                let material = dock::MATERIAL;
+                panes.push((elements.len(), Pane { name: "dock-label", rect: label, radius: dock::LABEL_RADIUS, material }));
                 elements.push(FrameElement::Memory(MemoryRenderBufferRenderElement::from_buffer(
                     renderer,
-                    at.to_f64().to_physical(1.0),
+                    label.loc.to_f64().to_physical(1.0),
                     buffer,
                     None,
                     None,
@@ -583,6 +602,7 @@ impl State {
                     Kind::Unspecified,
                 )?));
             }
+            panes.push((elements.len(), Pane { name: "dock", rect, radius: dock::RADIUS, material: dock::MATERIAL }));
             elements.push(FrameElement::Memory(MemoryRenderBufferRenderElement::from_buffer(
                 renderer,
                 rect.loc.to_f64().to_physical(1.0),
@@ -616,6 +636,8 @@ impl State {
         }
         // The snap assist: its card, and the free half dimmed under it, above every window.
         if let Some(a) = self.assist.as_ref() {
+            let material = assist::MATERIAL;
+            panes.push((elements.len(), Pane { name: "snap-assist", rect: a.card_rect, radius: assist::RADIUS, material }));
             for (buffer, at, size) in [(&a.card, a.card_rect.loc, None), (&a.dim, a.half.loc, Some(a.half.size))] {
                 elements.push(FrameElement::Memory(MemoryRenderBufferRenderElement::from_buffer(
                     renderer,
@@ -686,6 +708,18 @@ impl State {
         }
         elements.extend(preview.take());
         elements.push(FrameElement::Memory(label));
+        // Each glass surface's backdrop, drawn from what is behind its picture and put just behind
+        // it: from the back, so that an insertion leaves the places still to come where they are.
+        if let Some(glass) = self.glass.as_mut() {
+            panes.sort_by_key(|(at, _)| std::cmp::Reverse(*at));
+            for (at, pane) in &panes {
+                match glass.element(renderer, pane, &elements[at + 1..], DESKTOP) {
+                    Ok(element) => elements.insert(at + 1, FrameElement::Glass(element)),
+                    Err(e) => tracing::warn!("the glass under the {}: {e}", pane.name),
+                }
+            }
+            glass.keep_only(&panes.iter().map(|(_, pane)| pane.name).collect::<Vec<_>>());
+        }
 
         let pointer = self.pointer_moved.then(|| location.to_i32_round());
         self.pointer_moved = false;
@@ -720,7 +754,8 @@ impl State {
             Some(surface) => self.apps.name(&app_id(&surface), &title(&surface)),
             None => String::new(),
         };
-        let look = topbar::Look { width: self.screen.mode.size.w, app, clock: self.top_bar.clock.clone() };
+        let glass = self.glass.is_some();
+        let look = topbar::Look { width: self.screen.mode.size.w, app, clock: self.top_bar.clock.clone(), glass };
         self.top_bar.update(look, &mut self.fonts);
     }
 
@@ -737,7 +772,7 @@ impl State {
             tiles.push(dock::Tile { name, colour, running: true });
         }
         let pressed = self.dock_pressed.as_ref().and_then(|key| self.dock.apps.iter().position(|k| k == key));
-        let look = dock::Look { tiles, hover: self.dock_hover, pressed };
+        let look = dock::Look { tiles, hover: self.dock_hover, pressed, glass: self.glass.is_some() };
         self.dock.update(look, &mut self.fonts);
     }
 
@@ -910,7 +945,7 @@ impl State {
             self.ready = true;
             let mode = self.screen.mode;
             marks::mark(&format!(
-                "EQUANTICOS_COMPOSITOR_READY output={} mode={}x{}@{} socket={} renderer={} session={}",
+                "EQUANTICOS_COMPOSITOR_READY output={} mode={}x{}@{} socket={} renderer={} session={} glass={}",
                 self.screen.connector_name,
                 mode.size.w,
                 mode.size.h,
@@ -918,7 +953,9 @@ impl State {
                 crate::SOCKET_NAME,
                 self.screen.renderer_name,
                 // The logind session its unit opened, which libseat took the devices through.
-                std::env::var("XDG_SESSION_ID").unwrap_or_else(|_| "none".into())
+                std::env::var("XDG_SESSION_ID").unwrap_or_else(|_| "none".into()),
+                // Blurred, or the solid fallback where the glass's shaders did not compile.
+                if self.glass.is_some() { "blur" } else { "solid" }
             ));
             marks::mark(&format!(
                 // The box is the text's, inside the picture's own margin.
@@ -1773,7 +1810,7 @@ impl State {
             items.push(assist::Item { name, colour: dock::colour_for(&seed) });
             surfaces.push(surface);
         }
-        let card = assist::card(&items, &mut self.fonts);
+        let card = assist::card(&items, &mut self.fonts, self.glass.is_some());
         let (w, h) = (card.picture.width, card.picture.height);
         let at = Point::from((half.loc.x + (half.size.w - w) / 2, half.loc.y + (half.size.h - h) / 2));
         let place = |[x, y, w, h]: [i32; 4]| Rectangle::new(at + Point::from((x, y)), (w, h).into());
