@@ -4,14 +4,15 @@
 //!
 //! The dock and its label are Thin glass: the compositor blurs and saturates what is behind them,
 //! and their pictures hold the fill, the 1 px edge, the rim and the tiles, or the solid fallback
-//! without the blur.
+//! without the blur. Their tint follows what is behind them: the fill, the running dots' ink and
+//! the label's.
 //!
 //! No app ships an icon yet, so a tile is the first letter of the app's name on one of the board's
 //! own tile colours, chosen by the app's id so that it keeps it.
 
 use crate::picture::{self, Colour, Picture};
 use crate::text::{self, Style, Text, Weight};
-use crate::glass::{self, Surface};
+use crate::glass::{self, Surface, Tint};
 
 /// The dock's height.
 pub const HEIGHT: i32 = 72;
@@ -31,7 +32,8 @@ pub const LIFT: i32 = 6;
 /// The running dot: its size, and how far its bottom is below the tile's.
 const DOT: f32 = 4.0;
 const DOT_BELOW: f32 = 8.0;
-const DOT_COLOUR: Colour = Colour::rgba(238, 241, 248, 0.8);
+/// The dot's ink at 80 %.
+const DOT_OPACITY: f32 = 0.8;
 /// The dock's glass, and its label's.
 pub const MATERIAL: glass::Material = glass::THIN;
 /// A pressed tile compresses, and darkens.
@@ -47,7 +49,6 @@ pub const LABEL_GAP: i32 = 16;
 pub const LABEL_RADIUS: f32 = 10.0;
 const LABEL_PAD: (i32, i32) = (10, 4);
 const LABEL_SIZE: f32 = 12.0;
-const LABEL_RGB: [u8; 3] = [0xee, 0xf1, 0xf8];
 /// The longest a label's text is drawn: a longer name, such as the title of a window that names no
 /// app, is cut with an ellipsis.
 pub const LABEL_MAX: f32 = 320.0;
@@ -81,6 +82,8 @@ pub struct Look {
     pub pressed: Option<usize>,
     /// Glass, or the solid fallback.
     pub glass: bool,
+    /// The fill and the ink, for what is behind the dock now.
+    pub tint: Tint,
 }
 
 /// The dock's width with `tiles` tiles; none without.
@@ -130,7 +133,10 @@ pub fn draw(look: &Look, fonts: &mut Text) -> Picture {
     if look.tiles.is_empty() {
         return dock;
     }
-    glass::paint(&mut dock, &Surface { material: MATERIAL, fill: None, radius: RADIUS, edge: true, glass: look.glass });
+    let Tint { ink: marks, fill } = look.tint;
+    glass::paint(&mut dock, &Surface { material: MATERIAL, fill: Some(fill), radius: RADIUS, edge: true, glass: look.glass, ink: marks });
+    let [r, g, b] = marks.rgb();
+    let dot_colour = Colour::rgba(r, g, b, DOT_OPACITY);
 
     for (i, tile) in look.tiles.iter().enumerate() {
         let raised = look.hover == Some(i) || look.pressed == Some(i);
@@ -161,21 +167,22 @@ pub fn draw(look: &Look, fonts: &mut Text) -> Picture {
         if tile.running {
             let bottom = y + size + DOT_BELOW;
             let dot = picture::rounded_rect(centre_x - DOT / 2.0, bottom - DOT, centre_x + DOT / 2.0, bottom, [DOT / 2.0; 4]);
-            dock.paint(DOT_COLOUR, dot);
+            dock.paint(dot_colour, dot);
         }
     }
     dock
 }
 
 /// The label that names the tile under the pointer: its text in thin glass, or solid without the
-/// blur, like the dock, cut with an ellipsis past `LABEL_MAX`.
-pub fn label(name: &str, fonts: &mut Text, glass: bool) -> Picture {
-    let style = Style { family: "Inter", weight: Weight::NORMAL, size: LABEL_SIZE, rgb: LABEL_RGB, tabular: false };
+/// blur, like the dock, cut with an ellipsis past `LABEL_MAX`, in the ink of its `tint`.
+pub fn label(name: &str, fonts: &mut Text, glass: bool, tint: Tint) -> Picture {
+    let Tint { ink, fill } = tint;
+    let style = Style { family: "Inter", weight: Weight::NORMAL, size: LABEL_SIZE, rgb: ink.rgb(), tabular: false };
     let text = fonts.render(name, style, Some(LABEL_MAX)).picture;
     let (ink_w, line) = (text.width - 2 * text::PAD, text.height - 2 * text::PAD);
     let (w, h) = (ink_w + 2 * LABEL_PAD.0 + 2, line + 2 * LABEL_PAD.1 + 2);
     let mut label = Picture::new(w, h);
-    glass::paint(&mut label, &Surface { material: MATERIAL, fill: None, radius: LABEL_RADIUS, edge: true, glass });
+    glass::paint(&mut label, &Surface { material: MATERIAL, fill: Some(fill), radius: LABEL_RADIUS, edge: true, glass, ink });
     label.draw(&text, 1 + LABEL_PAD.0 - text::PAD, 1 + LABEL_PAD.1 - text::PAD, 1.0);
     label
 }
@@ -208,7 +215,7 @@ mod tests {
 
     fn look(n: usize) -> Look {
         // The solid fallback, whose colours the tests read as they are.
-        Look { tiles: tiles(n), hover: None, pressed: None, glass: false }
+        Look { tiles: tiles(n), hover: None, pressed: None, glass: false, tint: MATERIAL.resting() }
     }
 
     /// A pixel as straight RGB, from the picture's premultiplied BGRA.
@@ -254,7 +261,7 @@ mod tests {
         // White at 8 %, premultiplied: the compositor's blur shows through the rest.
         assert_eq!(dock.pixel(66, 36), [20, 20, 20, 20], "between the tiles");
         assert!(dock.pixel(66, 1)[3] > dock.pixel(66, 36)[3], "the rim's highlight inside the edge");
-        let label = label("", &mut no_text(), true);
+        let label = label("", &mut no_text(), true, MATERIAL.resting());
         assert_eq!(label.pixel(label.width / 2, label.height / 2)[3], 20);
     }
 
@@ -312,7 +319,7 @@ mod tests {
 
     #[test]
     fn the_label_is_solid_and_padded() {
-        let label = label("", &mut no_text(), false);
+        let label = label("", &mut no_text(), false, MATERIAL.resting());
         // No font: the text is the empty picture's line, padded 4 and 10, inside the edge.
         assert_eq!(label.width, 1 + 2 * LABEL_PAD.0 + 2);
         assert_eq!(rgb(&label, label.width / 2, label.height / 2), [0x23, 0x28, 0x38]);

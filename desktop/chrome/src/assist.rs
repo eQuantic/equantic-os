@@ -6,7 +6,7 @@
 //! 28 and saturated 180 %, as Regular glass is, under the card's own colour at 85 %, inside the
 //! glass's 1 px edge and its rim. Without the blur, it is the solid fallback.
 
-use crate::glass::{self, Surface};
+use crate::glass::{self, Ink, Surface};
 use crate::picture::{self, Colour, Picture};
 use crate::text::{self, Style, Text, Weight};
 
@@ -83,7 +83,8 @@ pub fn card(items: &[Item], fonts: &mut Text, glass: bool) -> Card {
     let (w, h) = (2 * PAD + inner, 2 * PAD + title_h + rows * (GAP + PILL));
 
     let mut card = Picture::new(w, h);
-    glass::paint(&mut card, &Surface { material: MATERIAL, fill: None, radius: RADIUS, edge: true, glass });
+    // Its own fill at 85 % leaves the ink light over any backdrop.
+    glass::paint(&mut card, &Surface { material: MATERIAL, fill: None, radius: RADIUS, edge: true, glass, ink: Ink::Light });
     card.draw(&title, PAD - text::PAD, PAD - text::PAD, 1.0);
 
     let mut y = PAD + title_h + GAP;
