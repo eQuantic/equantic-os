@@ -1,4 +1,4 @@
-# artifact 3aa59d16-f5bc-4397-9a42-cd0aaca6b26f version 1797786035-0e8c (2026-12-20), the first canvas, brought up to date from this folder; de9ed33e-f191-453d-8057-c2883f2fb640 is behind until it is next brought up to date
+# artifact 3aa59d16-f5bc-4397-9a42-cd0aaca6b26f version 1797796629-e761 (2026-12-20), the first canvas, brought up to date from this folder; de9ed33e-f191-453d-8057-c2883f2fb640 is behind until it is next brought up to date
 582d3f5db24ba8208d0fda70529f143b94f6155cea2b50a1da328094c69b7141  project/A11yHearingMotor.dc.html
 93433c0b1eff0a92919a344712bf4b3c55b6367d7b7c7c8a044bb4c5b76eec57  project/A11yOverview.dc.html
 b06726ac520e6b75190c75ebf4e33ce352f7872adddf5de6666e27010e7b3a03  project/A11yResearch.dc.html
@@ -36,6 +36,7 @@ d7e53a3de76989074dd4b85bb93e844ad955b739ef43b06b18cd3c1a572fca37  project/IconCa
 39fccf585f79a8bddfa94a027f10cf62f0ab2bc52c08258965542d3b632dc718  project/IconSettings.dc.html
 860cda184361ca14789b0dae16dfcace1b0384d9d492389bd9ea09c957a624eb  project/IconSoftware.dc.html
 5efa380b3c314d0294cd725b0895fb489e63d0c10b3ab2b9ba569bf4ac364f0a  project/IconTerminal.dc.html
+2e836b5df68bedf492a85d1043066a358c3a8180388cf4c9022d1b0fefc704af  project/IconTextEditor.dc.html
 cb2c084547a9aa73d084a64b59c13d976926f0f39283de6dc16132fde0c27ced  project/IconsApps.dc.html
 8dd1ce347b75689962a86faa58fce5e1a8484efcc92d394a817d939a1a7f7e37  project/IconsResearch.dc.html
 b92ac845fe8b3eb6ff4e4cfca34b8fc0597044fdd712e49c63b005bf3f597746  project/IconsStyle.dc.html
@@ -86,10 +87,10 @@ c3377ea498f9b1d3b5ea9ca45b544590d2a4120f8783f272ef681295f848e9a8  project/ShellV
 1a9ed927a9c45a6ff0a16d9641c0ff3003c83cbfafd4d7c1abf1c95937f2fee1  project/Terminal.dc.html
 7a5986ab940675f47c4a92ae60fbb79f7636bb3ff6ac8cebf62f8315755dc566  project/TerminalResearch.dc.html
 6c2d04a8cb50c1cc141f9e57dc36ead86c84a61cbecb4454e08112a51cbe9834  project/TerminalVariants.dc.html
-679c660fd11979d24d3df7a131d3cebe93e4c4e135c040ac351f6b1eed8cb381  project/Theory.dc.html
+e4a51a40681bf7e72158e40ed709b15153fedb15c99835908737035b9b31e7c2  project/Theory.dc.html
 030333955772755c41bd12a4bc3a43993cd8cf6036945d26a815ce274623ecba  project/Titlebar.dc.html
 c62adfbb7a84c24194c2f1b6748af0d751f759c0ef03096f8dde2f10da4ef71b  project/Touch.dc.html
 ad8a4578ea4c8a0b85e5aa1b2524074f3905dc2f818547f7488d4cc3e383878b  project/WindowMenu.dc.html
-767f4dce9b9dcb910f1da3abd8a7c3ca5495a27124024a05ff535e784ce6fece  project/canvas.json
+d45c133195cfda1931fdde2234eb8a823a9779c2a5e620e84728e473122ba877  project/canvas.json
 bf58d5afdbaa42e684ff12bdc479c97d1f0714e3979f95869c5b59226a7b8edd  assets/logo-symbol.svg
 473902da74ee2c8ad559b8107047b023509358297ac11f7034d9e9cba4a8a699  assets/logo-white-symbol.svg
