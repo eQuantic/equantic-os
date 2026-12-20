@@ -1,0 +1,7 @@
+# Opened when the desktop's session starts, outside test boots: a window drawn in software, to move,
+# snap, resize, minimise and close. It stays until it is closed.
+[Desktop Entry]
+Type=Application
+Name=Software Probe
+Exec=/usr/lib/equanticos/probe-client --stay
+NoDisplay=true

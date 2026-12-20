@@ -105,6 +105,9 @@ jobs:
           exit $status
       - name: Python scripts compile
         run: python3 -m py_compile scripts/*.py .claude/hooks/*.py
+      # The desktop's check over VNC boots on a machine with Docker; its VNC password's DES runs here.
+      - name: The VNC check's password encryption
+        run: python3 scripts/check-desktop-over-vnc.py --self-test
       - name: The session hooks discriminate
         run: |
           python3 .claude/hooks/a-branch-is-named-for-its-change.py --self-test
