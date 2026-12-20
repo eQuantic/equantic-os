@@ -14,8 +14,9 @@ use crate::{
     topbar::{self, TopBar},
 };
 use eqos_chrome::{
-    Colour, Picture, Text, assist, bar,
+    Colour, Picture, Text, assist, bar, elevation,
     glass::Tint,
+    menu::{self as window_menu, Choice},
     snap::{self, Sides, Target},
     grip::{self, Direction, Edges},
     text::Style,
@@ -105,7 +106,36 @@ pub enum Hit {
     Grip(Window, Edges),
     /// The snap assist's card, and the choice whose pill is there.
     Assist(Option<AssistChoice>),
+    /// The window menu, and the choice whose row or tile is there.
+    Menu(Option<Choice>),
 }
+
+/// The window menu, open on a window: the windows right behind it and their names, where its
+/// window's maximise control is, and the menu as drawn.
+struct WindowMenu {
+    window: WlSurface,
+    /// Its window's name, and the windows right behind it, front first, with their names.
+    name: String,
+    behind: Vec<WlSurface>,
+    names: Vec<String>,
+    /// The maximise control's top-left corner, which the menu hangs under.
+    control: Point<i32, Logical>,
+    /// Whether the pointer has been on the menu or its control since it opened: one opened by
+    /// Super Z waits for the pointer before it lingers, so that it does not close on the way.
+    entered: bool,
+    look: window_menu::Look,
+    rect: Rectangle<i32, Logical>,
+    buffer: MemoryRenderBuffer,
+    choices: Vec<(Choice, Rectangle<i32, Logical>)>,
+    /// Where the choice under the pointer puts each window, outlined.
+    previews: Vec<(MemoryRenderBuffer, Rectangle<i32, Logical>)>,
+    shadow: Option<Painted>,
+}
+
+/// The pointer rests this long on a maximise control before the window menu opens, and the menu
+/// stays this long after the pointer leaves it: board 20's 400 and 300 ms.
+const MENU_REST: Duration = Duration::from_millis(400);
+const MENU_LINGER: Duration = Duration::from_millis(300);
 
 /// A pill of the snap assist's card: a window to fill the free half, or "Not now".
 #[derive(Clone, Debug, PartialEq)]
@@ -307,6 +337,13 @@ pub struct State {
     assist_after: Option<WlSurface>,
     assist: Option<Assist>,
     reported_assist: Option<(Target, Vec<String>)>,
+    /// The window menu; the timer that opens it once the pointer rested on a window's maximise
+    /// control, with that window; the one that closes it after the pointer left; and what was last
+    /// reported of it.
+    menu: Option<WindowMenu>,
+    menu_rest: Option<(WlSurface, RegistrationToken)>,
+    menu_linger: Option<RegistrationToken>,
+    reported_menu: Option<(String, Option<Choice>)>,
     /// The tints the glass surfaces were last reported with, and the timer that wakes the frame loop
     /// when a backdrop is due to be read again.
     reported_tints: HashMap<&'static str, Tint>,
@@ -353,6 +390,8 @@ struct Shown {
     guides: Guides,
     /// The snap assist shown: its free half and the names it offers.
     assist: Option<(Target, Vec<String>)>,
+    /// The window menu shown: its window's app_id and the choice under the pointer.
+    menu: Option<(String, Option<Choice>)>,
     /// The glass surfaces shown, with the tint each is drawn with.
     tints: Vec<(&'static str, Tint)>,
 }
@@ -487,6 +526,10 @@ impl State {
             assist_after: None,
             assist: None,
             reported_assist: None,
+            menu: None,
+            menu_rest: None,
+            menu_linger: None,
+            reported_menu: None,
             reported_tints: HashMap::new(),
             tint_timer: None,
             pointer_moved: false,
@@ -581,15 +624,38 @@ impl State {
             Kind::Unspecified,
         )?;
         let mut elements = vec![FrameElement::Memory(cursor), FrameElement::Memory(top_bar)];
+        // The window menu, above everything but the top bar and the pointer, on its glass and its
+        // shadow.
+        let mut menu_pane = None;
+        if let Some(m) = self.menu.as_ref() {
+            menu_pane = Some(elements.len());
+            elements.push(FrameElement::Memory(MemoryRenderBufferRenderElement::from_buffer(
+                renderer,
+                m.rect.loc.to_f64().to_physical(1.0),
+                &m.buffer,
+                None,
+                None,
+                None,
+                Kind::Unspecified,
+            )?));
+            if let Some(shadow) = m.shadow.as_ref() {
+                elements.push(FrameElement::Shader(shadow.element().clone()));
+            }
+        }
         // The surfaces on glass: where each picture is in the frame, and its pane.
         let width = self.screen.mode.size.w;
-        let mut panes = vec![(1, Pane {
+        let mut panes: Vec<(usize, Pane)> = menu_pane
+            .zip(self.menu.as_ref())
+            .map(|(at, m)| (at, Pane { name: "window-menu", rect: m.rect, radius: window_menu::RADIUS, material: window_menu::MATERIAL, adaptive: false }))
+            .into_iter()
+            .collect();
+        panes.push((1, Pane {
             name: "top-bar",
             rect: Rectangle::from_size((width, topbar::HEIGHT).into()),
             radius: 0.0,
             material: topbar::MATERIAL,
             adaptive: true,
-        })];
+        }));
         // The front window's popups, above the dock: a menu may reach past its window into the dock's
         // band. Every other window's stay with their window, under the windows above it.
         if let Some(window) = front.as_ref() {
@@ -660,6 +726,20 @@ impl State {
                     None,
                     None,
                     size,
+                    Kind::Unspecified,
+                )?));
+            }
+        }
+        // Where the window menu's choice under the pointer puts each window, above every window.
+        if let Some(m) = self.menu.as_ref() {
+            for (buffer, rect) in &m.previews {
+                elements.push(FrameElement::Memory(MemoryRenderBufferRenderElement::from_buffer(
+                    renderer,
+                    rect.loc.to_f64().to_physical(1.0),
+                    buffer,
+                    None,
+                    None,
+                    None,
                     Kind::Unspecified,
                 )?));
             }
@@ -752,12 +832,13 @@ impl State {
         let preview = self.aim.as_ref().and_then(|a| a.preview.as_ref().map(|(_, rect)| (a.target, *rect)));
         let guides = self.guides;
         let assist = self.assist.as_ref().map(|a| (a.side, a.names.clone()));
+        let menu = self.menu.as_ref().map(|m| (app_id(&m.window), m.look.hover));
         let mut tints: Vec<(&'static str, Tint)> = self.top_bar.look().map(|l| ("top-bar", l.tint)).into_iter().collect();
         if let Some(look) = self.dock.look().filter(|l| !l.tiles.is_empty()) {
             tints.push(("dock", look.tint));
             tints.extend(self.dock.label_tint().filter(|_| look.hover.is_some()).map(|t| ("dock-label", t)));
         }
-        let shown = Shown { windows: self.snapshot(), held: held.collect(), pointer, top, dock, preview, guides, assist, tints };
+        let shown = Shown { windows: self.snapshot(), held: held.collect(), pointer, top, dock, preview, guides, assist, tints, menu };
         if self.screen.draw(&elements, DESKTOP)? {
             self.in_flight = Some(shown);
         } else {
@@ -943,6 +1024,20 @@ impl State {
         }
         // A surface no longer shown is reported again when it comes back.
         self.reported_tints = shown.tints.iter().copied().collect();
+        if shown.menu != self.reported_menu {
+            match (&shown.menu, &self.reported_menu) {
+                (Some((id, hover)), before) => {
+                    if before.as_ref().is_none_or(|(b, _)| b != id) {
+                        marks::mark(&format!("EQUANTICOS_WINDOW_MENU app_id={} shown", marks::clean(id)));
+                    }
+                    if let Some(choice) = hover.filter(|h| before.as_ref().is_none_or(|(_, b)| b != &Some(*h))) {
+                        marks::mark(&format!("EQUANTICOS_WINDOW_MENU app_id={} hover={}", marks::clean(id), choice.name()));
+                    }
+                }
+                (None, _) => marks::mark("EQUANTICOS_WINDOW_MENU closed"),
+            }
+            self.reported_menu = shown.menu;
+        }
         if shown.assist != self.reported_assist {
             match &shown.assist {
                 Some((side, names)) => {
@@ -1098,6 +1193,9 @@ impl State {
         if pos.y < f64::from(topbar::HEIGHT) {
             return Some(Hit::TopBar);
         }
+        if let Some(m) = self.menu.as_ref().filter(|m| m.rect.to_f64().contains(pos)) {
+            return Some(Hit::Menu(m.choices.iter().find(|(_, r)| r.to_f64().contains(pos)).map(|(c, _)| *c)));
+        }
         let placed = || {
             self.space.elements().rev().filter_map(|window| {
                 let toplevel = window.toplevel().filter(|t| self.placed.contains(t.wl_surface()))?;
@@ -1168,7 +1266,7 @@ impl State {
     pub fn surface_under(&self, pos: Point<f64, Logical>) -> Option<(WlSurface, Point<f64, Logical>)> {
         match self.hit(pos)? {
             Hit::Client(_, surface, origin) => Some((surface, origin)),
-            Hit::Bar(..) | Hit::TopBar | Hit::Dock(_) | Hit::Grip(..) | Hit::Assist(_) => None,
+            Hit::Bar(..) | Hit::TopBar | Hit::Dock(_) | Hit::Grip(..) | Hit::Assist(_) | Hit::Menu(_) => None,
         }
     }
 
@@ -1200,6 +1298,271 @@ impl State {
             self.grip_hover = grip;
             self.dock_hover = tile;
             self.request_redraw();
+        }
+        self.rest_on_controls(pos);
+    }
+
+    /// The window menu and the pointer: resting 400 ms on a free window's maximise control opens it,
+    /// moving off before then does not; once open, it stays while the pointer is on it or on that
+    /// control, and closes 300 ms after the pointer left both. The choice under the pointer is lit.
+    fn rest_on_controls(&mut self, pos: Point<f64, Logical>) {
+        let hit = self.hit(pos);
+        let free = self.moving.is_none() && self.pressed.is_none() && self.resizing.values().all(|r| !r.held);
+        let resting = match &hit {
+            Some(Hit::Bar(window, Some(Control::Maximise))) if free => window.toplevel().map(|t| t.wl_surface().clone()),
+            _ => None,
+        };
+        if self.menu_rest.as_ref().map(|(s, _)| s) != resting.as_ref() {
+            if let Some((_, token)) = self.menu_rest.take() {
+                self.handle.remove(token);
+            }
+            if let Some(surface) = resting.clone().filter(|s| self.menu.as_ref().is_none_or(|m| m.window != *s)) {
+                let opening = surface.clone();
+                let timer = Timer::from_duration(MENU_REST);
+                if let Ok(token) = self.handle.insert_source(timer, move |_, _, state| {
+                    state.menu_rest = None;
+                    state.open_menu(&opening, true);
+                    TimeoutAction::Drop
+                }) {
+                    self.menu_rest = Some((surface, token));
+                }
+            }
+        }
+        let Some(m) = self.menu.as_mut() else { return };
+        let inside = matches!(hit, Some(Hit::Menu(_))) || resting.as_ref() == Some(&m.window);
+        m.entered |= inside;
+        let entered = m.entered;
+        let lit = m.look.hover;
+        if inside {
+            if let Some(token) = self.menu_linger.take() {
+                self.handle.remove(token);
+            }
+        } else if entered && self.menu_linger.is_none() {
+            let timer = Timer::from_duration(MENU_LINGER);
+            self.menu_linger = self
+                .handle
+                .insert_source(timer, |_, _, state| {
+                    state.menu_linger = None;
+                    state.close_menu();
+                    TimeoutAction::Drop
+                })
+                .map_err(|e| tracing::warn!("window menu timer: {e}"))
+                .ok();
+        }
+        let hover = match hit {
+            Some(Hit::Menu(choice)) => choice,
+            _ => None,
+        };
+        if hover != lit {
+            self.set_menu_hover(hover);
+        }
+    }
+
+    /// The windows right behind `surface`, front first.
+    fn behind(&self, surface: &WlSurface) -> Vec<WlSurface> {
+        self.space
+            .elements()
+            .rev()
+            .filter_map(|w| w.toplevel().map(|t| t.wl_surface().clone()))
+            .filter(|s| s != surface && self.placed.contains(s))
+            .collect()
+    }
+
+    /// Whether `surface` is snapped or maximised: placed, with a size to return to.
+    fn placed_by_layout(&self, surface: &WlSurface) -> bool {
+        self.laid_out_snapped.contains_key(surface) || self.laid_out_maximised.contains(surface)
+    }
+
+    /// Opens the window menu on `surface`'s window, under its maximise control, with the pointer
+    /// there (`entered`, after a rest) or elsewhere (Super Z).
+    pub fn open_menu(&mut self, surface: &WlSurface, entered: bool) {
+        let Some(window) = self.window_for(surface) else { return };
+        let Some(loc) = self.space.element_location(&window) else { return };
+        if !self.frames.contains_key(surface) || self.moving.is_some() {
+            return;
+        }
+        let behind = self.behind(surface);
+        let names = behind.iter().map(|s| self.apps.name(&app_id(s), &title(s))).collect();
+        let bar = frame::bar_rect(Rectangle::new(loc, window.geometry().size));
+        let (cx, cy) = Control::Maximise.origin();
+        let look = window_menu::Look {
+            restore: self.placed_by_layout(surface),
+            behind: behind.len(),
+            hover: None,
+            hint: window_menu::IDLE_HINT.into(),
+            glass: self.glass.is_some(),
+        };
+        self.menu = Some(WindowMenu {
+            window: surface.clone(),
+            name: self.apps.name(&app_id(surface), &title(surface)),
+            behind,
+            names,
+            control: bar.loc + Point::from((cx, cy)),
+            entered,
+            look,
+            rect: Rectangle::default(),
+            buffer: MemoryRenderBuffer::default(),
+            choices: Vec::new(),
+            previews: Vec::new(),
+            shadow: None,
+        });
+        self.draw_menu();
+    }
+
+    /// Draws the window menu for its look: the picture, where it hangs (26 px left of the control
+    /// and 6 px under it, kept 8 px inside the screen), its choices, its shadow and its previews.
+    fn draw_menu(&mut self) {
+        let previews = self.menu_previews();
+        let screen = self.screen.mode.size;
+        let Some(m) = self.menu.as_mut() else { return };
+        let drawn = window_menu::draw(&m.look, &mut self.fonts);
+        let (w, h) = (drawn.picture.width, drawn.picture.height);
+        let x = (m.control.x - 26).clamp(8, (screen.w - w - 8).max(8));
+        let y = (m.control.y + bar::CONTROL + 6).min((screen.h - h - 8).max(8));
+        m.rect = Rectangle::new((x, y).into(), (w, h).into());
+        m.buffer = text::buffer(&drawn.picture);
+        m.choices = drawn
+            .choices
+            .into_iter()
+            .map(|(choice, [cx, cy, cw, ch])| (choice, Rectangle::new((x + cx, y + cy).into(), (cw, ch).into())))
+            .collect();
+        shape::shadow(&mut m.shadow, &self.shaders, m.rect, window_menu::RADIUS as i32, elevation::MENU);
+        m.previews = previews;
+        self.request_redraw();
+    }
+
+    /// Where the window menu's choice under the pointer puts each window: its own window in accent,
+    /// the windows behind it dashed and named, each outlined 4 px inside where it lands.
+    fn menu_previews(&mut self) -> Vec<(MemoryRenderBuffer, Rectangle<i32, Logical>)> {
+        let Some(m) = self.menu.as_ref() else { return Vec::new() };
+        let Some(choice) = m.look.hover else { return Vec::new() };
+        let mut zones: Vec<(Rectangle<i32, Logical>, bool, String)> = Vec::new();
+        match choice {
+            Choice::Place(target) => zones.push((self.target_rect(target), true, m.name.clone())),
+            Choice::Arrange(arrangement) => {
+                for (i, target) in arrangement.targets().iter().enumerate() {
+                    let name = if i == 0 { Some(m.name.clone()) } else { m.names.get(i - 1).cloned() };
+                    if let Some(name) = name {
+                        zones.push((self.target_rect(*target), i == 0, name));
+                    }
+                }
+            }
+            Choice::Restore => {
+                if let Some(r) = self.restore_to.get(&m.window) {
+                    let framed = Rectangle::new((r.loc.x, r.loc.y - BAR).into(), (r.size.w, r.size.h + BAR).into());
+                    zones.push((framed, true, m.name.clone()));
+                }
+            }
+            Choice::Centre | Choice::Display => {}
+        }
+        zones
+            .into_iter()
+            .map(|(rect, main, name)| {
+                let inset = Rectangle::new(rect.loc + Point::from((4, 4)), (rect.size.w - 8, rect.size.h - 8).into());
+                let picture = window_menu::preview(inset.size.w, inset.size.h, main, Some(&name), &mut self.fonts);
+                (text::buffer(&picture), inset)
+            })
+            .collect()
+    }
+
+    /// Lights `hover` in the window menu, names it in the foot, and outlines where it puts windows.
+    fn set_menu_hover(&mut self, hover: Option<Choice>) {
+        let Some(m) = self.menu.as_mut() else { return };
+        m.look.hover = hover;
+        m.look.hint = hover.map_or(window_menu::IDLE_HINT.to_string(), |c| c.hint(&m.names));
+        self.draw_menu();
+    }
+
+    /// A press ends a rest on a maximise control: the click acts, and the menu does not open.
+    pub fn stop_resting(&mut self) {
+        if let Some((_, token)) = self.menu_rest.take() {
+            self.handle.remove(token);
+        }
+    }
+
+    /// Whether the window menu is open.
+    pub fn menu_open(&self) -> bool {
+        self.menu.is_some()
+    }
+
+    /// Closes the window menu, if it is open.
+    pub fn close_menu(&mut self) {
+        if let Some(token) = self.menu_linger.take() {
+            self.handle.remove(token);
+        }
+        if self.menu.take().is_some() {
+            self.request_redraw();
+        }
+    }
+
+    /// The window menu's choice under `pos`.
+    pub fn menu_choice_under(&self, pos: Point<f64, Logical>) -> Option<Choice> {
+        match self.hit(pos)? {
+            Hit::Menu(choice) => choice,
+            _ => None,
+        }
+    }
+
+    /// A choice of the window menu, taken: the menu closes, and its window is placed and keeps the
+    /// keyboard. Move to display, dimmed, does nothing and leaves the menu open.
+    pub fn menu_choose(&mut self, choice: Choice) {
+        if choice == Choice::Display {
+            return;
+        }
+        let Some(m) = self.menu.take() else { return };
+        if let Some(token) = self.menu_linger.take() {
+            self.handle.remove(token);
+        }
+        self.request_redraw();
+        self.place_window(&m.window, choice);
+    }
+
+    /// Does `choice` with `surface`'s window, from the window menu or its keys: the windows right
+    /// behind it for an arrangement, which waits until there are enough of them.
+    pub fn place_window(&mut self, surface: &WlSurface, choice: Choice) {
+        let Some(window) = self.window_for(surface) else { return };
+        match choice {
+            Choice::Restore if self.placed_by_layout(surface) => self.restore(&window),
+            Choice::Restore | Choice::Display => return,
+            Choice::Place(target) => self.snap(&window, target),
+            Choice::Arrange(arrangement) => {
+                let behind = self.behind(surface);
+                if behind.len() < arrangement.behind() {
+                    return;
+                }
+                let windows = std::iter::once(surface.clone()).chain(behind);
+                for (target, other) in arrangement.targets().iter().zip(windows) {
+                    if let Some(w) = self.window_for(&other) {
+                        self.snap(&w, *target);
+                    }
+                }
+            }
+            Choice::Centre => self.centre(&window),
+        }
+        self.focus_window(Some(&window), SERIAL_COUNTER.next_serial());
+        self.request_redraw();
+    }
+
+    /// Puts `window` in the middle of the work area at the size it has, or, when it is snapped or
+    /// maximised, at the size it returns to.
+    fn centre(&mut self, window: &Window) {
+        let Some(surface) = window.toplevel().map(|t| t.wl_surface().clone()) else { return };
+        let placed = self.placed_by_layout(&surface);
+        let Some(size) = (if placed { self.restore_to.get(&surface).map(|r| r.size) } else { Some(window.geometry().size) }) else {
+            return;
+        };
+        let top = if window.toplevel().is_some_and(frame::wanted) { BAR } else { 0 };
+        let area = self.screen_area();
+        let at = Point::from((
+            area.loc.x + (area.size.w - size.w) / 2,
+            area.loc.y + ((area.size.h - size.h - top) / 2).max(0) + top,
+        ));
+        if placed {
+            self.restore_to.insert(surface, Rectangle::new(at, size));
+            self.restore(window);
+        } else {
+            self.space.map_element(window.clone(), at, false);
+            self.refresh_hover();
         }
     }
 
@@ -1234,6 +1597,9 @@ impl State {
             return;
         };
         self.space.unmap_elem(window);
+        if self.menu.as_ref().is_some_and(|m| m.window == surface || m.behind.contains(&surface)) {
+            self.close_menu();
+        }
         // The space deactivates only the windows it holds: this one is told itself.
         window.set_activated(false);
         if toplevel.is_initial_configure_sent() {
@@ -1350,6 +1716,7 @@ impl State {
         });
         self.resizing.insert(surface, Resizing { edges, initial, held: true, link });
         self.close_assist();
+        self.close_menu();
         self.assist_after = None;
         self.request_redraw();
         true
@@ -1689,6 +2056,7 @@ impl State {
         let surface = toplevel.wl_surface().clone();
         let free = !frame::maximised(toplevel) && !self.laid_out_snapped.contains_key(&surface);
         self.close_assist();
+        self.close_menu();
         self.assist_after = None;
         self.drag = Some(Drag { surface: surface.clone(), press: at, offset: at - loc.to_f64(), free, waiting: false });
         self.moving = Some(surface);
@@ -1996,6 +2364,9 @@ impl State {
         }
         if self.assist_after.as_ref() == Some(surface) {
             self.assist_after = None;
+        }
+        if self.menu.as_ref().is_some_and(|m| m.window == *surface || m.behind.contains(surface)) {
+            self.close_menu();
         }
         if let Some(key) = self.window_apps.remove(surface) {
             self.forget_app_if_empty(&key);

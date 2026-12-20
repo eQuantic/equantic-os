@@ -2,8 +2,12 @@
 //! focused window.
 
 use crate::{
-    grabs::{AssistPress, DockPress, Move, Press, Resize},
+    grabs::{AssistPress, DockPress, MenuPress, Move, Press, Resize},
     state::{Hit, State},
+};
+use eqos_chrome::{
+    menu::{Arrangement, Choice},
+    snap::Target,
 };
 use smithay::{
     backend::input::{
@@ -28,14 +32,22 @@ impl State {
                 let time = Event::time_msec(&event);
                 let pressed = event.state() == smithay::backend::input::KeyState::Pressed;
                 if let Some(keyboard) = self.seat.get_keyboard() {
-                    // Escape closes the snap assist, and the focused window never sees that press
-                    // (nor, Smithay keeps track, its release).
-                    keyboard.input::<(), _>(self, event.key_code(), event.state(), serial, time, |state, _, key| {
-                        if pressed && state.assist_open() && key.modified_sym() == Keysym::Escape {
+                    // Escape closes the snap assist or the window menu, and the window menu's keys
+                    // act on the active window; the focused window never sees those presses (nor,
+                    // Smithay keeps track, their releases).
+                    keyboard.input::<(), _>(self, event.key_code(), event.state(), serial, time, |state, mods, key| {
+                        let sym = key.modified_sym();
+                        if pressed && sym == Keysym::Escape && (state.assist_open() || state.menu_open()) {
                             state.close_assist();
-                            FilterResult::Intercept(())
-                        } else {
-                            FilterResult::Forward
+                            state.close_menu();
+                            return FilterResult::Intercept(());
+                        }
+                        match window_key(sym, mods.logo, mods.alt).filter(|_| pressed) {
+                            Some(key) => {
+                                state.window_key(key);
+                                FilterResult::Intercept(())
+                            }
+                            None => FilterResult::Forward,
                         }
                     });
                     // A test waits for the compositor to have seen a modifier before it drags with
@@ -146,10 +158,15 @@ impl State {
     fn press(&mut self, pointer: &PointerHandle<State>, button: u32, time: u32, serial: Serial) {
         let location = pointer.current_location();
         let hit = self.hit(location);
-        // The snap assist closes on a press anywhere but its card, which then goes where it would.
+        // The snap assist closes on a press anywhere but its card, which then goes where it would;
+        // so does the window menu, and a press on its window's maximise control still maximises.
         if self.assist_open() && !matches!(hit, Some(Hit::Assist(_))) {
             self.close_assist();
         }
+        if self.menu_open() && !matches!(hit, Some(Hit::Menu(_))) {
+            self.close_menu();
+        }
+        self.stop_resting();
         match hit {
             Some(Hit::Client(window, ..)) => self.focus_window(Some(&window), serial),
             // The top bar keeps the keyboard where it is: its menus act on the active app.
@@ -161,6 +178,12 @@ impl State {
                 self.request_redraw();
                 let start = GrabStartData { focus: None, button, location };
                 pointer.set_grab(self, DockPress { start, key }, serial, Focus::Clear);
+            }
+            // The window menu keeps the keyboard where it is; a choice acts on release over it.
+            Some(Hit::Menu(choice)) => {
+                let Some(choice) = choice.filter(|_| button == BTN_LEFT) else { return };
+                let start = GrabStartData { focus: None, button, location };
+                pointer.set_grab(self, MenuPress { start, choice }, serial, Focus::Clear);
             }
             // The snap assist's card keeps the keyboard where it is; a pill acts on release over it.
             Some(Hit::Assist(choice)) => {
@@ -198,6 +221,50 @@ impl State {
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/// What a key held with Super does to the active window: board 20's keys.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WindowKey {
+    /// Opens the window menu (Super Z).
+    Menu,
+    Choose(Choice),
+}
+
+/// The window key for `sym` with Super (`logo`) and Alt held as they are; none without Super.
+fn window_key(sym: Keysym, logo: bool, alt: bool) -> Option<WindowKey> {
+    if !logo {
+        return None;
+    }
+    let choose = |c| Some(WindowKey::Choose(c));
+    match (sym, alt) {
+        (Keysym::Left, false) => choose(Choice::Place(Target::Left)),
+        (Keysym::Right, false) => choose(Choice::Place(Target::Right)),
+        (Keysym::Up, true) => choose(Choice::Place(Target::Top)),
+        (Keysym::Down, true) => choose(Choice::Place(Target::Bottom)),
+        (Keysym::Up, false) => choose(Choice::Arrange(Arrangement::Fill)),
+        (Keysym::Down, false) => choose(Choice::Restore),
+        (Keysym::_2, true) => choose(Choice::Arrange(Arrangement::Two)),
+        (Keysym::_3, true) => choose(Choice::Arrange(Arrangement::Three)),
+        (Keysym::_4, true) => choose(Choice::Arrange(Arrangement::Four)),
+        (Keysym::c | Keysym::C, false) => choose(Choice::Centre),
+        (Keysym::z | Keysym::Z, false) => Some(WindowKey::Menu),
+        _ => None,
+    }
+}
+
+impl State {
+    /// Acts on a window key, on the window with the keyboard.
+    fn window_key(&mut self, key: WindowKey) {
+        let Some(surface) = self.seat.get_keyboard().and_then(|k| k.current_focus()) else { return };
+        match key {
+            WindowKey::Menu => self.open_menu(&surface, false),
+            WindowKey::Choose(choice) => {
+                self.close_menu();
+                self.place_window(&surface, choice);
             }
         }
     }

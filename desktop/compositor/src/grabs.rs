@@ -8,7 +8,9 @@
 //!   `xdg_toplevel.resize`.
 //! - `DockPress` holds a dock's tile pressed, and brings its app forward on release over the tile.
 //! - `AssistPress` holds a pill of the snap assist pressed, and acts on release over the same pill.
+//! - `MenuPress` holds a choice of the window menu pressed, and acts on release over the same choice.
 
+use eqos_chrome::menu::Choice;
 use crate::{
     dock::AppKey,
     frame::Control,
@@ -323,6 +325,64 @@ impl PointerGrab<State> for AssistPress {
             handle.unset_grab(self, data, event.serial, event.time, true);
             if act {
                 data.assist_choose(self.choice.clone());
+            }
+        }
+    }
+
+    fn axis(&mut self, data: &mut State, handle: &mut PointerInnerHandle<'_, State>, details: AxisFrame) {
+        handle.axis(data, details)
+    }
+
+    fn frame(&mut self, data: &mut State, handle: &mut PointerInnerHandle<'_, State>) {
+        handle.frame(data);
+    }
+
+    pass_gestures!();
+
+    fn start_data(&self) -> &GrabStartData<State> {
+        &self.start
+    }
+
+    fn unset(&mut self, data: &mut State) {
+        data.request_redraw();
+    }
+}
+
+/// A choice of the window menu held down, acting on release over the same choice. Moving off
+/// cancels, as with a titlebar's control.
+pub struct MenuPress {
+    pub start: GrabStartData<State>,
+    pub choice: Choice,
+}
+
+impl PointerGrab<State> for MenuPress {
+    fn motion(
+        &mut self,
+        data: &mut State,
+        handle: &mut PointerInnerHandle<'_, State>,
+        _focus: Option<(WlSurface, Point<f64, Logical>)>,
+        event: &MotionEvent,
+    ) {
+        handle.motion(data, None, event);
+    }
+
+    fn relative_motion(
+        &mut self,
+        data: &mut State,
+        handle: &mut PointerInnerHandle<'_, State>,
+        _focus: Option<(WlSurface, Point<f64, Logical>)>,
+        event: &RelativeMotionEvent,
+    ) {
+        handle.relative_motion(data, None, event);
+    }
+
+    fn button(&mut self, data: &mut State, handle: &mut PointerInnerHandle<'_, State>, event: &ButtonEvent) {
+        handle.button(data, event);
+        if handle.current_pressed().is_empty() {
+            let act = data.menu_choice_under(handle.current_location()) == Some(self.choice);
+            handle.unset_grab(self, data, event.serial, event.time, true);
+            if act {
+                data.menu_choose(self.choice);
             }
         }
     }
