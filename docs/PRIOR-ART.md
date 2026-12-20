@@ -1048,6 +1048,14 @@ what the apps people install already ship. Here: nothing is built yet; the desig
   two sliders on a dark panel (`icons/apps/48/systemsettings.svg` in
   [breeze-icons](https://invent.kde.org/frameworks/breeze-icons)); elementary's Settings silver gears
   on a dark plate (`data/icons/128.svg` in [settings](https://github.com/elementary/settings)).
+- System monitors, for System Monitor's icon (board 63): macOS 27 ships a green line spiking like a
+  heartbeat over a dark green grid on a black plate (`AppIcon.icns` in
+  `/System/Applications/Utilities/Activity Monitor.app`, looked at on macOS 27.2); GNOME's System
+  Monitor a screen in a white case with a yellow spike (`data/icons/public/hicolor/scalable/apps/org.gnome.SystemMonitor.svg`
+  in [gnome-system-monitor](https://gitlab.gnome.org/GNOME/gnome-system-monitor)); Breeze's
+  `utilities-system-monitor` a green area graph on a dark panel (`icons/apps/48/utilities-system-monitor.svg`
+  in [breeze-icons](https://invent.kde.org/frameworks/breeze-icons)); elementary's a cyan heartbeat on a
+  dark blue screen (`apps/128/utilities-system-monitor.svg` in [icons](https://github.com/elementary/icons)).
 - Microsoft: [app icon design](https://learn.microsoft.com/windows/apps/design/iconography/app-icon-design)
   gives each icon its own silhouette, seen straight on, with subtle gradients in one or two steps
   hinting at light from the top left, and none in high contrast.
