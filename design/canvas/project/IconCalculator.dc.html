@@ -148,8 +148,9 @@ const TINT = '#66A9EA';
 
 // Each appearance gives the same parts other colours (D79): the plate and each role of the glyph.
 const LOOKS = {
-  default: { name: 'Default', plate: '#E4E8F0', light: 1, roles: { device: '#1B2236', display: '#8F98AE', digit: '#C9D0E2', op: '#66A9EA', eq: '#1F6FD1' } },
-  dark: { name: 'Dark', plate: '#1B2236', light: 0.6, roles: { device: '#8F98AE', display: '#3A4256', digit: '#1B2236', op: '#123A6B', eq: '#0B2E5E' } },
+  default: { name: 'Default', plate: '#E4E8F0', light: 1, roles: { device: '#1B2236', display: '#8F98AE', digit: '#C9D0E2', op: '#3F80CC', eq: '#1F6FD1' } },
+  // Dark keeps the operator column apart from the digits by lightness too, so it survives greyscale.
+  dark: { name: 'Dark', plate: '#1B2236', light: 0.6, roles: { device: '#C9D0E2', display: '#5D6680', digit: '#3A4256', op: '#1F6FD1', eq: '#0B2E5E' } },
   clear: { name: 'Clear', plate: 'rgba(255,255,255,.16)', light: 0.4, roles: { device: 'rgba(255,255,255,.9)', display: 'rgba(14,19,36,.35)', digit: 'rgba(14,19,36,.28)', op: 'rgba(14,19,36,.5)', eq: 'rgba(14,19,36,.7)' } },
   tinted: { name: 'Tinted', plate: '#141B2E', light: 0.6, roles: { device: TINT, display: 'rgba(20,27,46,.55)', digit: 'rgba(20,27,46,.35)', op: 'rgba(20,27,46,.6)', eq: 'rgba(20,27,46,.8)' } }
 };

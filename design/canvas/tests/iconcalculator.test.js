@@ -60,7 +60,8 @@ v().looks.filter((l) => l.name === 'Default' || l.name === 'Dark').forEach((l) =
 const keys = fg(sketch('calculator').parts).filter((q) => /key$/.test(q.part));
 assert(keys.length === 9 && keys.map((q) => q.part.split(' ')[0]).join() === 'Digit,Digit,Operator,Digit,Digit,Operator,Digit,Digit,Equals', 'nine keys: two columns of digits and a column of operators ending in equals');
 assert(keys.every((q) => (q.d.match(/a2 2/g) || []).length === 4), 'every key a rounded square, as eQuanticOS’s controls (D1), never a circle');
-assert(['#C9D0E2', '#66A9EA', '#1F6FD1'].join() === ['Digit key', 'Operator key', 'Equals key'].map((n) => keys.find((q) => q.part === n).fill).join(), 'digits light, operators the accent tint, equals brand blue, as the Calculator app');
+assert(['#C9D0E2', '#3F80CC', '#1F6FD1'].join() === ['Digit key', 'Operator key', 'Equals key'].map((n) => keys.find((q) => q.part === n).fill).join(), 'digits light, operators the accent tint, equals brand blue, as the Calculator app');
+v().looks.filter((l) => l.name === 'Default' || l.name === 'Dark').forEach((l) => { const f = (n) => l.parts.find((q) => q.part === n).fill; const r = ratio(f('Operator key'), f('Digit key')); assert(r >= 2, l.name + ': the operator column stands apart from the digits by lightness too, ' + r.toFixed(1) + ' : 1, so it survives greyscale'); });
 const display = box(sketch('calculator').parts.filter((q) => q.part === 'Display'));
 assert(keys.every((q) => box([q]).y0 > display.y1), 'the display sits above every key: it is what says it answers');
 
