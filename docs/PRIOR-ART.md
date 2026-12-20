@@ -1070,6 +1070,14 @@ what the apps people install already ship. Here: nothing is built yet; the desig
   shopping bag with a white arrow (`icons/apps/48/muondiscover.svg`, which `plasmadiscover` links to, in
   [breeze-icons](https://invent.kde.org/frameworks/breeze-icons)); elementary's AppCenter a shop front
   with a purple awning (`data/icons/app/128.svg` in [appcenter](https://github.com/elementary/appcenter)).
+- Text editors, for Text Editor's icon (board 66): macOS 27 ships ruled paper filling the plate, grey
+  rules and a red margin line with nothing written (`AppIcon.icns` in
+  `/System/Applications/TextEdit.app`, looked at on macOS 27.2); GNOME's Text Editor a page with a
+  blue header and its corner turned, an orange pencil across it (`data/icons/org.gnome.TextEditor.svg`
+  in [gnome-text-editor](https://gitlab.gnome.org/GNOME/gnome-text-editor)); Breeze's `kate` the
+  app's woodpecker on a blue disc (`icons/apps/48/kate.svg` in
+  [breeze-icons](https://invent.kde.org/frameworks/breeze-icons)); elementary's Code a cream page with
+  braces over a dark page (`data/icons/128.svg` in [code](https://github.com/elementary/code)).
 - Microsoft: [app icon design](https://learn.microsoft.com/windows/apps/design/iconography/app-icon-design)
   gives each icon its own silhouette, seen straight on, with subtle gradients in one or two steps
   hinting at light from the top left, and none in high contrast.
