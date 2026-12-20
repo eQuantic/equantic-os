@@ -2,9 +2,11 @@
 //! other half dims and a card in it offers the other windows, "Fill the other side", one pill per
 //! window with its app's colour and name, and "Not now".
 //!
-//! Until the glass comes, the card is the design's own colour over the dimmed half, inside the
-//! glass's 1 px edge, as the dock is.
+//! The card is glass, as board 10 draws it with the design's glass class: what is behind it blurred
+//! 28 and saturated 180 %, as Regular glass is, under the card's own colour at 85 %, inside the
+//! glass's 1 px edge and its rim. Without the blur, it is the solid fallback.
 
+use crate::glass::{self, Surface};
 use crate::picture::{self, Colour, Picture};
 use crate::text::{self, Style, Text, Weight};
 
@@ -14,9 +16,13 @@ pub const DIM: Colour = Colour::rgba(11, 16, 32, 0.35);
 /// The card: padded 16, rows 10 apart, corners of 16.
 const PAD: i32 = 16;
 const GAP: i32 = 10;
-const RADIUS: f32 = 16.0;
-const BACKGROUND: Colour = Colour::rgba(28, 34, 54, 0.85);
-const EDGE: Colour = Colour::rgba(255, 255, 255, 0.18);
+pub const RADIUS: f32 = 16.0;
+/// The card's glass: board 10's class, Regular's blur and rim, with the card's own fill.
+pub const MATERIAL: glass::Material = glass::Material {
+    fill: Colour::rgba(28, 34, 54, 0.85),
+    shade: Some(Colour::rgba(0, 0, 0, 0.18)),
+    ..glass::REGULAR
+};
 /// The title, Inter 13/600.
 const TITLE: &str = "Fill the other side";
 const TITLE_SIZE: f32 = 13.0;
@@ -58,8 +64,8 @@ pub fn most(height: i32) -> usize {
     usize::try_from((height - 2 * PAD - title) / (GAP + PILL) - 1).unwrap_or(0)
 }
 
-/// The card offering `items`, in that order.
-pub fn card(items: &[Item], fonts: &mut Text) -> Card {
+/// The card offering `items`, in that order, on glass or, without the blur, solid.
+pub fn card(items: &[Item], fonts: &mut Text, glass: bool) -> Card {
     let title_style = Style { family: "Inter", weight: Weight::SEMIBOLD, size: TITLE_SIZE, rgb: INK, tabular: false };
     let title = fonts.render(TITLE, title_style, None).picture;
     let pill_style = |rgb| Style { family: "Inter", weight: Weight::MEDIUM, size: PILL_SIZE, rgb, tabular: false };
@@ -77,11 +83,7 @@ pub fn card(items: &[Item], fonts: &mut Text) -> Card {
     let (w, h) = (2 * PAD + inner, 2 * PAD + title_h + rows * (GAP + PILL));
 
     let mut card = Picture::new(w, h);
-    let (fw, fh) = (w as f32, h as f32);
-    let outer = picture::rounded_rect(0.0, 0.0, fw, fh, [RADIUS; 4]);
-    card.paint(BACKGROUND, &outer);
-    let inside = picture::rounded_rect(1.0, 1.0, fw - 1.0, fh - 1.0, [RADIUS - 1.0; 4]);
-    card.paint(EDGE, picture::minus(&outer, &inside));
+    glass::paint(&mut card, &Surface { material: MATERIAL, fill: None, radius: RADIUS, edge: true, glass });
     card.draw(&title, PAD - text::PAD, PAD - text::PAD, 1.0);
 
     let mut y = PAD + title_h + GAP;
@@ -124,7 +126,7 @@ mod tests {
 
     #[test]
     fn the_card_lays_its_pills_out_one_under_the_other() {
-        let card = card(&items(2), &mut no_text());
+        let card = card(&items(2), &mut no_text(), true);
         // No fonts: each text is the empty picture's 1 px and its line.
         assert_eq!(card.items.len(), 2);
         assert_eq!(card.items[0][0], PAD);
@@ -137,7 +139,7 @@ mod tests {
 
     #[test]
     fn the_card_is_its_colour_inside_its_edge() {
-        let card = card(&items(1), &mut no_text());
+        let card = card(&items(1), &mut no_text(), true);
         assert_eq!(card.picture.pixel(0, 0)[3], 0, "its corner is rounded");
         let (inside, alpha) = rgba(&card.picture, card.picture.width / 2, 8);
         assert_eq!((inside, alpha), ([28, 34, 54], 217));
@@ -156,15 +158,15 @@ mod tests {
     fn a_card_offers_only_the_windows_that_fit_in_its_half() {
         // The work area's 672 px: 16 + 17 + 15 rows of 40 + 16 = 649, "Not now" among them.
         assert_eq!(most(672), 14);
-        let full = card(&items(most(672)), &mut no_text());
+        let full = card(&items(most(672)), &mut no_text(), true);
         assert!(full.picture.height <= 672, "{} px tall", full.picture.height);
-        assert!(card(&items(most(672) + 1), &mut no_text()).picture.height > 672 - GAP);
+        assert!(card(&items(most(672) + 1), &mut no_text(), true).picture.height > 672 - GAP);
         assert_eq!(most(40), 0);
     }
 
     #[test]
     fn with_no_window_the_card_offers_only_not_now() {
-        let card = card(&[], &mut no_text());
+        let card = card(&[], &mut no_text(), true);
         assert!(card.items.is_empty());
         // No fonts: the title is the empty picture's line, 17 px for 13 px text.
         assert_eq!(card.not_now, [PAD, PAD + 17 + GAP, PILL_PAD + 1 + PILL_PAD, PILL]);
