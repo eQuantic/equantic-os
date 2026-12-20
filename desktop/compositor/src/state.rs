@@ -1576,7 +1576,17 @@ impl State {
             if self.space.element_location(window) != Some(to) {
                 self.space.map_element(window.clone(), to, false);
             }
-            if !resizing.held && !toplevel.current_state().states.contains(xdg_toplevel::State::Resizing) {
+            // Let go once the client has caught up: a commit of an older configure (the one that
+            // took a snapped window's tiled states away at the press) can come after the release,
+            // and the sizes asked after it still need the sides kept where they were.
+            let caught_up = with_states(&surface, |states| {
+                states
+                    .data_map
+                    .get::<XdgToplevelSurfaceData>()
+                    .is_none_or(|data| data.lock().is_ok_and(|d| d.pending_configures().is_empty()))
+            });
+            let resizing_state = toplevel.current_state().states.contains(xdg_toplevel::State::Resizing);
+            if !resizing.held && caught_up && !resizing_state {
                 self.resizing.remove(&surface);
             }
             self.request_redraw();
