@@ -1062,6 +1062,14 @@ what the apps people install already ship. Here: nothing is built yet; the desig
   frame (`data/org.gnome.Console.svg` in [console](https://gitlab.gnome.org/GNOME/console)); Breeze's
   `utilities-terminal` one large white chevron on a dark panel (`icons/apps/48/utilities-terminal.svg`
   in [breeze-icons](https://invent.kde.org/frameworks/breeze-icons)).
+- Software stores, for Software's icon (board 65): macOS 27 ships a white letter A built of a pencil,
+  a brush and a ruler on a blue plate (`AppIcon.icns` in `/System/Applications/App Store.app`, looked
+  at on macOS 27.2); GNOME Software a white shopping bag holding three coloured app shapes
+  (`data/icons/hicolor/scalable/org.gnome.Software.svg` in
+  [gnome-software](https://gitlab.gnome.org/GNOME/gnome-software)); Breeze's `plasmadiscover` a blue
+  shopping bag with a white arrow (`icons/apps/48/muondiscover.svg`, which `plasmadiscover` links to, in
+  [breeze-icons](https://invent.kde.org/frameworks/breeze-icons)); elementary's AppCenter a shop front
+  with a purple awning (`data/icons/app/128.svg` in [appcenter](https://github.com/elementary/appcenter)).
 - Microsoft: [app icon design](https://learn.microsoft.com/windows/apps/design/iconography/app-icon-design)
   gives each icon its own silhouette, seen straight on, with subtle gradients in one or two steps
   hinting at light from the top left, and none in high contrast.

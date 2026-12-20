@@ -21,7 +21,7 @@ the canvas and version named in `MANIFEST.sha256`.
 | Path | What it holds |
 |---|---|
 | `project/canvas.json` | The canvas index: pages, board positions and sizes, notes |
-| `project/*.dc.html` | One file per board (artboard), 90 in all |
+| `project/*.dc.html` | One file per board (artboard), 91 in all |
 | `assets/` | The eQuantic symbols the boards use |
 | `tests/` | Headless checks for every interactive board, and `run.js` to run them |
 | `MANIFEST.sha256` | The canvas version this replica was taken from, and a hash per file |
@@ -62,6 +62,7 @@ canvas to see and use them.
 | Icons · study | 62 · Icons · Settings | `project/IconSettings.dc.html` | yes |
 | Icons · study | 63 · Icons · System Monitor | `project/IconMonitor.dc.html` | yes |
 | Icons · study | 64 · Icons · Terminal | `project/IconTerminal.dc.html` | yes |
+| Icons · study | 65 · Icons · Software | `project/IconSoftware.dc.html` | yes |
 | Windows | 01 · Desktop scene | `project/Main.dc.html` |  |
 | Windows | 02 · Titlebar anatomy | `project/Titlebar.dc.html` |  |
 | Windows | 03 · Window controls | `project/Controls.dc.html` | yes |
@@ -135,7 +136,7 @@ canvas to see and use them.
 | Research | 04 · Sampling: how other systems do it | `project/Sampling.dc.html` |  |
 | Research | 05 · Theory and decisions | `project/Theory.dc.html` |  |
 
-The decision log (D1 to D87) is on `project/Theory.dc.html`; each research
+The decision log (D1 to D88) is on `project/Theory.dc.html`; each research
 board carries the sources and the decisions of its area.
 
 ## Checking the replica

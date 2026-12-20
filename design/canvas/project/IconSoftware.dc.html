@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Icons · Software</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0}
+.opt{height:28px;padding:0 12px;border:0;border-radius:14px;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.grp{display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08)}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:18px 20px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel h2{margin:0;font-size:17px;font-weight:600}
+.sk{display:flex;flex-direction:column;gap:8px;border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:12px;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer;min-width:0}
+.opt:focus-visible,.sk:focus-visible,.tg:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
+.tg{height:28px;padding:0 12px;border:0;border-radius:14px;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.t{width:100%;border-collapse:separate;border-spacing:0;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px;overflow:clip}
+.t th,.t td{text-align:left;vertical-align:top;padding:6px 10px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1420px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+    <defs>
+      <linearGradient id="bLight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".30"></stop><stop offset=".5" stop-color="#ffffff" stop-opacity="0"></stop><stop offset="1" stop-color="#000000" stop-opacity=".16"></stop></linearGradient>
+      <linearGradient id="bRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"></stop><stop offset=".35" stop-color="#ffffff" stop-opacity="0"></stop></linearGradient>
+      <linearGradient id="bShade" x1="0" y1="0" x2="0" y2="1"><stop offset=".4" stop-color="#0E1324" stop-opacity="0"></stop><stop offset="1" stop-color="#0E1324" stop-opacity=".14"></stop></linearGradient>
+      <linearGradient id="cTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".22"></stop><stop offset=".6" stop-color="#ffffff" stop-opacity="0"></stop></linearGradient>
+      <filter id="bShadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.2" flood-color="#0E1324" flood-opacity=".35"></feDropShadow></filter>
+      <filter id="deutan" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.367 0.861 -0.228 0 0  0.280 0.673 0.047 0 0  -0.012 0.043 0.969 0 0  0 0 0 1 0"></feColorMatrix></filter>
+    </defs>
+  </svg>
+
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Icons · Software</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Software’s app icon as a layered plate (D76), after the icon Apple ships: a white glyph on the system’s blue plate. What it must say and how others draw theirs, three glyphs, its layers and appearances, and how it reads. Pick a glyph to test it.</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:20px">
+    <section class="panel" aria-label="What it must say">
+      <h2>What it must say</h2>
+      <span style="font-size:12.5px;line-height:18px;color:#c9d0e2">Software finds, installs and updates apps. The icon must say “get apps here” at a glance, stand apart from Acervo’s folder and Images’ picture beside it, and still read at 16 px.</span>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:30%">Who</th><th scope="col">Draws its software store as</th></tr></thead>
+        <tbody><sc-for list="{{peers}}" as="r" hint-placeholder-count="4"><tr><th scope="row" style="font-weight:600">{{r.who}}</th><td>{{r.draws}}</td></tr></sc-for></tbody>
+      </table>
+      <span style="font-size:12.5px;line-height:18px;color:#66A9EA">Three of four draw a shop: a bag or a shop front. Apple draws the tools apps are made with, white on its system blue. This icon follows Apple’s white glyph on the system’s blue plate (Rules of the design), with a parcel in place of Apple’s own A.</span>
+    </section>
+
+    <section class="panel" aria-label="Glyphs">
+      <h2>Three glyphs on its plate</h2>
+      <div role="radiogroup" aria-label="Glyph to test" onKeyDown="{{sketchKey}}" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+        <sc-for list="{{sketches}}" as="k" hint-placeholder-count="3">
+          <button class="sk" role="radio" id="{{k.id}}" tabindex="{{k.tab}}" aria-checked="{{k.checked}}" onClick="{{k.pick}}" style="{{k.style}}">
+            <div style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"><sc-for list="{{k.parts}}" as="p" hint-placeholder-count="36"><sc-if value="{{p.isPath}}" hint-placeholder-val="{{ true }}"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{p.op}}" filter="{{p.filter}}"></path></sc-if><sc-if value="{{p.isText}}" hint-placeholder-val="{{ false }}"><text x="{{p.x}}" y="{{p.y}}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="{{p.size}}" fill="{{p.fill}}" opacity="{{p.op}}">{{p.text}}</text></sc-if></sc-for></svg><div style="display:flex;flex-direction:column;gap:4px"><strong style="font-size:14px">{{k.name}}</strong><span style="{{k.verdictStyle}}">{{k.verdict}}</span></div></div>
+            <span style="font-size:12px;line-height:17px;color:#c9d0e2">{{k.why}}</span>
+          </button>
+        </sc-for>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel" aria-label="Layers and appearances">
+    <div style="display:flex;align-items:center;gap:12px"><h2>Layers · {{selName}}</h2><button class="tg" aria-pressed="{{gridStr}}" onClick="{{toggleGrid}}" style="{{gridStyle}}">Show grid and keylines</button></div>
+    <div style="display:flex;gap:24px;align-items:flex-start">
+      <div style="position:relative;width:256px;height:256px;flex:none;border-radius:14px;background:#e7ecf5">
+        <svg viewBox="0 0 64 64" width="256" height="256" role="img" aria-label="{{selName}} at 256 px"><sc-for list="{{selParts}}" as="p" hint-placeholder-count="10"><sc-if value="{{p.isPath}}" hint-placeholder-val="{{ true }}"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{p.op}}" filter="{{p.filter}}"></path></sc-if><sc-if value="{{p.isText}}" hint-placeholder-val="{{ false }}"><text x="{{p.x}}" y="{{p.y}}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="{{p.size}}" fill="{{p.fill}}" opacity="{{p.op}}">{{p.text}}</text></sc-if></sc-for></svg>
+        <sc-if value="{{grid}}" hint-placeholder-val="{{ false }}">
+          <svg viewBox="0 0 64 64" width="256" height="256" aria-hidden="true" style="position:absolute;inset:0"><path d="M0 8H64M0 16H64M0 24H64M0 32H64M0 40H64M0 48H64M0 56H64M8 0V64M16 0V64M24 0V64M32 0V64M40 0V64M48 0V64M56 0V64" stroke="rgba(255,90,82,.30)" stroke-width=".15" fill="none"></path><path d="M6 32a26 26 0 1 0 52 0a26 26 0 1 0 -52 0" stroke="#FF5A52" stroke-width=".3" fill="none"></path><path d="M8 8h48v48H8z" stroke="#FF5A52" stroke-width=".3" fill="none"></path><path d="M10 4h44v56H10z" stroke="#1F6FD1" stroke-width=".3" fill="none"></path><path d="M4 10h56v44H4z" stroke="#1F6FD1" stroke-width=".3" fill="none"></path></svg>
+        </sc-if>
+      </div>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;gap:12px">
+          <sc-for list="{{layers}}" as="l" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:92px"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" style="background:repeating-conic-gradient(#20283c 0 25%,#171d2e 0 50%) 0 0/12px 12px;border-radius:10px"><sc-for list="{{l.parts}}" as="p" hint-placeholder-count="36"><sc-if value="{{p.isPath}}" hint-placeholder-val="{{ true }}"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{p.op}}" filter="{{p.filter}}"></path></sc-if><sc-if value="{{p.isText}}" hint-placeholder-val="{{ false }}"><text x="{{p.x}}" y="{{p.y}}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="{{p.size}}" fill="{{p.fill}}" opacity="{{p.op}}">{{p.text}}</text></sc-if></sc-for></svg><span style="font-size:11px;color:#a4acc0;text-align:center">{{l.name}}</span></div></sc-for>
+        </div>
+        <table class="t">
+          <thead><tr><th scope="col" style="width:20%">Layer</th><th scope="col" style="width:30%">Part</th><th scope="col" style="width:22%">Colour</th><th scope="col">Against</th></tr></thead>
+          <tbody><sc-for list="{{rows}}" as="r" hint-placeholder-count="7"><tr><td>{{r.layer}}</td><td>{{r.part}}</td><td><span style="display:inline-flex;align-items:center;gap:6px"><span aria-hidden="true" style="{{r.swatch}}"></span><span class="mono" style="color:#c9d0e2">{{r.colour}}</span></span></td><td class="mono" style="color:#c9d0e2">{{r.against}}</td></tr></sc-for></tbody>
+        </table>
+        <span style="font-size:12.5px;line-height:18px;color:#c9d0e2">{{fitSays}}</span>
+      </div>
+      <div style="width:300px;flex:none;display:flex;flex-direction:column;gap:10px">
+        <strong style="font-size:13px">Its appearances, from the same layers</strong>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+          <sc-for list="{{looks}}" as="a" hint-placeholder-count="4"><div style="{{a.style}}"><svg viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="{{a.label}}"><sc-for list="{{a.parts}}" as="p" hint-placeholder-count="36"><sc-if value="{{p.isPath}}" hint-placeholder-val="{{ true }}"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{p.op}}" filter="{{p.filter}}"></path></sc-if><sc-if value="{{p.isText}}" hint-placeholder-val="{{ false }}"><text x="{{p.x}}" y="{{p.y}}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="{{p.size}}" fill="{{p.fill}}" opacity="{{p.op}}">{{p.text}}</text></sc-if></sc-for></svg><span style="{{a.captionStyle}}">{{a.name}}</span></div></sc-for>
+        </div>
+        <span style="font-size:12px;line-height:17px;color:#c9d0e2">The layers stay the same, only their colours change, as Apple asks: dark keeps the foreground on a dark plate, clear puts it in white on glass, tinted in one colour (D79).</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Reading tests">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 style="margin-right:8px">Reading tests</h2>
+      <span class="lbl">Behind</span>
+      <div class="grp" role="radiogroup" aria-label="Background" onKeyDown="{{groundKey}}"><sc-for list="{{grounds}}" as="o" hint-placeholder-count="3"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+      <span class="lbl" style="margin-left:6px">Check</span>
+      <div class="grp" role="radiogroup" aria-label="Check" onKeyDown="{{checkKey}}"><sc-for list="{{checks}}" as="o" hint-placeholder-count="4"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+    </div>
+    <div style="{{groundStyle}}">
+      <div style="display:flex;align-items:flex-end;gap:18px">
+        <sc-for list="{{ramp}}" as="r" hint-placeholder-count="6"><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><svg viewBox="0 0 64 64" width="{{r.px}}" height="{{r.px}}" role="img" aria-label="{{r.label}}" style="{{iconFilter}}"><sc-for list="{{r.parts}}" as="p" hint-placeholder-count="36"><sc-if value="{{p.isPath}}" hint-placeholder-val="{{ true }}"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{p.op}}" filter="{{p.filter}}"></path></sc-if><sc-if value="{{p.isText}}" hint-placeholder-val="{{ false }}"><text x="{{p.x}}" y="{{p.y}}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="{{p.size}}" fill="{{p.fill}}" opacity="{{p.op}}">{{p.text}}</text></sc-if></sc-for></svg><span class="mono" style="{{capStyle}}">{{r.px}}</span></div></sc-for>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+        <div role="list" aria-label="Dock" style="{{dockStyle}}"><sc-for list="{{dock}}" as="a" hint-placeholder-count="4"><div role="listitem" style="display:flex;flex-direction:column;align-items:center;gap:3px"><svg viewBox="0 0 64 64" width="44" height="44" role="img" aria-label="{{a.name}}" style="{{iconFilter}}"><sc-for list="{{a.parts}}" as="p" hint-placeholder-count="36"><sc-if value="{{p.isPath}}" hint-placeholder-val="{{ true }}"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{p.op}}" filter="{{p.filter}}"></path></sc-if><sc-if value="{{p.isText}}" hint-placeholder-val="{{ false }}"><text x="{{p.x}}" y="{{p.y}}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="{{p.size}}" fill="{{p.fill}}" opacity="{{p.op}}">{{p.text}}</text></sc-if></sc-for></svg><span style="{{dockLabelStyle}}">{{a.name}}</span></div></sc-for></div>
+        <span class="mono" style="{{capStyle}}">Beside the apps drawn so far</span>
+      </div>
+    </div>
+    <div role="status" class="mono" style="color:#a4acc0;height:14px">{{status}}</div>
+  </section>
+
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 26px">
+    <div class="pt"><b>1</b><div><strong>A plate, as Apple’s</strong><span>A white glyph on the system’s blue plate, as Apple draws its store. The light, the rim and the shadow are the shell’s (D76).</span></div></div>
+    <div class="pt"><b>2</b><div><strong>A parcel, not a bag</strong><span>Apple’s A of tools is its own mark, and a bag or a shop front says buying. Apps and their updates come as packages, so a taped box says what Software brings.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>It reads small</strong><span>Three faces in three flat whites hold the box’s shape without the light; at 16 px the tape fades and a white box on blue is left, a box without colour too.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Proposed as D88</strong><span>A taped parcel in three whites on the system’s blue plate, and its appearances from the same layers. Logged on board 05.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1420}}'>
+const circle = (cx, cy, r) => 'M' + (cx - r) + ' ' + cy + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0';
+const rr = (x, y, w, h, r) => 'M' + (x + r) + ' ' + y + 'h' + (w - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + r + 'v' + (h - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + -r + ' ' + r + 'h' + -(w - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + -r + ' ' + -r + 'v' + -(h - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + -r + 'z';
+const gear = (cx, cy, ro, ri, n) => {
+  let d = '';
+  for (let i = 0; i < n * 2; i++) {
+    const a0 = (i / (n * 2)) * Math.PI * 2, a1 = ((i + 1) / (n * 2)) * Math.PI * 2;
+    const r = i % 2 ? ri : ro;
+    const pt = (a, rad) => (cx + Math.cos(a) * rad).toFixed(2) + ' ' + (cy + Math.sin(a) * rad).toFixed(2);
+    d += (i ? 'L' : 'M') + pt(a0 + 0.06, r) + 'L' + pt(a1 - 0.06, r);
+  }
+  return d + 'z';
+};
+// The plate of board 43: a rounded square, radius 14 on the 64 grid (22 %).
+const PLATE = 'M14 0h36a14 14 0 0 1 14 14v36a14 14 0 0 1-14 14H14A14 14 0 0 1 0 50V14A14 14 0 0 1 14 0z';
+// A part: its layer, what it is, its path and its paint, and what it sits on. The file's layers are flat colours; what the shell adds is in the Shell layer.
+const p = (layer, part, d, fill, o) => Object.assign({ layer, part, d, fill: fill || 'none', stroke: 'none', sw: 0, op: 1, filter: 'none', on: 'plate', isPath: true, isText: false }, o || {});
+// A word or a number, with the box it covers so the keylines can be checked.
+const t = (layer, part, text, x, y, size, fill, box, o) => Object.assign({ layer, part, text, x, y, size, fill, stroke: 'none', op: 1, filter: 'none', on: 'plate', isPath: false, isText: true, box, d: '' }, o || {});
+const SHADOW = { filter: 'url(#bShadow)' };
+const TINT = '#66A9EA';
+
+// Each appearance gives the same parts other colours (D79): the plate, the box's three faces and its tape.
+const LOOKS = {
+  default: { name: 'Default', plate: '#1F6FD1', light: 1, roles: { top: '#FFFFFF', left: '#E3ECF9', right: '#C7D9F2', tape: '#1F6FD1', mark: '#FFFFFF' } },
+  dark: { name: 'Dark', plate: '#0B0F1C', light: 0.6, roles: { top: '#A9CDF3', left: '#66A9EA', right: '#3F80CC', tape: '#0B0F1C', mark: '#66A9EA' } },
+  clear: { name: 'Clear', plate: 'rgba(255,255,255,.16)', light: 0.4, roles: { top: 'rgba(255,255,255,.95)', left: 'rgba(255,255,255,.8)', right: 'rgba(255,255,255,.65)', tape: 'rgba(14,19,36,.35)', mark: 'rgba(255,255,255,.95)' } },
+  tinted: { name: 'Tinted', plate: '#141B2E', light: 0.6, roles: { top: TINT, left: 'rgba(102,169,234,.8)', right: 'rgba(102,169,234,.6)', tape: '#141B2E', mark: TINT } }
+};
+const C = 32;
+// A box seen from above, its three faces in three flat colours: the light is the shell's, so the faces alone give it depth.
+const TOP = 'M32 12L50 21L32 30L14 21Z', LEFT = 'M14 21L32 30V52L14 43Z', RIGHT = 'M50 21L32 30V52L50 43Z';
+// The tape runs across the top and down the side facing the light's far edge: a parcel, not a cube.
+const TAPE = 'M23 16.5L41 25.5V47.5';
+const GLYPHS = {
+  bag: (c) => [p('Foreground 1', 'Bag', 'M16 24H48L45 52H19Z', c.mark, SHADOW), p('Foreground 1', 'Handle', 'M25 24V20A7 7 0 0 1 39 20V24', 'none', { stroke: c.mark, sw: 3.5 })],
+  download: (c) => [p('Foreground 1', 'Arrow', 'M32 12V38M22 28L32 38L42 28', 'none', { stroke: c.mark, sw: 5 }), p('Foreground 1', 'Tray', 'M14 40V50H50V40', 'none', { stroke: c.mark, sw: 5 })],
+  parcel: (c) => [p('Foreground 1', 'Top', TOP, c.top, SHADOW), p('Foreground 1', 'Left side', LEFT, c.left, SHADOW), p('Foreground 1', 'Right side', RIGHT, c.right, SHADOW), p('Foreground 2', 'Tape', TAPE, 'none', { stroke: c.tape, sw: 3, on: c.right, onName: 'the box’s side' })]
+};
+const icon = (glyph, look) => {
+  const L = LOOKS[look];
+  const g = GLYPHS[glyph](L.roles);
+  // The background first, then what the shell lays over it, then the foreground.
+  return [p('Background', 'Plate', PLATE, L.plate)].concat(g.filter((q) => q.layer === 'Background'), [p('Shell', 'Light from above', PLATE, 'url(#bLight)', { op: L.light }), p('Shell', 'Rim', PLATE, 'none', { stroke: 'url(#bRim)', sw: 1.5 })], g.filter((q) => q.layer !== 'Background'));
+};
+const SKETCHES = [
+  { key: 'bag', name: 'A shopping bag', stays: false, says: 'the bag', why: 'A bag says buying, and Software installs and updates. GNOME and KDE draw it; next to Acervo’s folder it is one more white shape with a handle.' },
+  { key: 'download', name: 'An arrow into a tray', stays: false, says: 'the arrow and the tray', why: 'It says download: the sign of a browser’s downloads and of the Downloads folder. Installing an app is more than fetching a file.' },
+  { key: 'parcel', name: 'A parcel', stays: true, says: 'the box, then the tape', why: 'Apps and their updates come as packages: a taped box, white on the system’s blue, as Apple draws its store in its system blue.' }
+];
+// Read in each icon's source, or for macOS in the icon the system ships: described, never drawn.
+const PEERS = [
+  { who: 'macOS · App Store', draws: 'A white letter A built of a pencil, a brush and a ruler on a blue plate' },
+  { who: 'GNOME · Software', draws: 'A white shopping bag holding three coloured app shapes' },
+  { who: 'KDE · Discover', draws: 'A blue shopping bag with a white arrow on it' },
+  { who: 'elementary · AppCenter', draws: 'A shop front with a purple awning and a wooden door' }
+];
+// The dock's neighbours as boards 56 and 58 draw apps (B).
+const NEIGHBOURS = [
+  { name: 'Acervo', parts: [p('Background', '', PLATE, '#B97A10'), p('Shell', '', PLATE, 'url(#bLight)'), p('Shell', '', PLATE, 'none', { stroke: 'url(#bRim)', sw: 1.5 }), p('Foreground 1', '', 'M13 20a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1h4a2 2 0 0 1 2 2v10H13z', '#123A6B', SHADOW), p('Foreground 1', '', rr(29, 23, 8, 10, 1.5), '#FBF8F1', SHADOW), p('Foreground 1', '', 'M40 24a2 2 0 0 1 2-2h3v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v13H40z', '#E4F0FD', SHADOW), p('Foreground 2', '', rr(10, 31, 44, 21, 5), '#FFFFFF', SHADOW), p('Foreground 2', '', rr(25, 38, 14, 5, 2.5), '#8E5A0A')] },
+  { name: 'Calculator', parts: [p('Background', '', PLATE, '#E4E8F0'), p('Shell', '', PLATE, 'url(#bLight)'), p('Shell', '', PLATE, 'none', { stroke: 'url(#bRim)', sw: 1.5 }), p('Foreground 1', '', rr(17, 8, 30, 48, 6), '#1B2236', SHADOW), p('Foreground 2', '', rr(21, 12, 22, 10, 2), '#8F98AE')].concat([0, 1, 2].flatMap((r) => [0, 1, 2].map((k) => p('Foreground 2', '', rr(21 + k * 8, 26 + r * 8, 6, 6, 2), k < 2 ? '#C9D0E2' : r < 2 ? '#3F80CC' : '#1F6FD1')))) },
+  { name: 'Calendar', parts: [p('Background', '', PLATE, '#F7F8FB'), p('Background', '', 'M14 0h36a14 14 0 0 1 14 14v6H0v-6A14 14 0 0 1 14 0z', '#0050A0'), p('Shell', '', PLATE, 'url(#bLight)'), p('Shell', '', PLATE, 'none', { stroke: 'url(#bRim)', sw: 1.5 })].concat(Array.from({ length: 31 }, (_, d) => { const i = 3 + d; return d === 16 ? p('Foreground 1', '', rr(10.75 + (i % 7) * 6.5 - 1.25, 26 + Math.floor(i / 7) * 6.5 - 1.25, 6, 6, 1.75), '#3F80CC') : p('Foreground 1', '', rr(10.75 + (i % 7) * 6.5, 26 + Math.floor(i / 7) * 6.5, 3.5, 3.5, 1), '#3A4256'); })) },
+  { name: 'Clock', parts: [p('Background', '', PLATE, '#0E1324'), p('Shell', '', PLATE, 'url(#bLight)'), p('Shell', '', PLATE, 'none', { stroke: 'url(#bRim)', sw: 1.5 }), p('Foreground 1', '', circle(32, 32, 24), '#F7F8FB', SHADOW), p('Foreground 2', '', 'M32 32L26.70 28.06', 'none', { stroke: '#0E1324', sw: 3.4 }), p('Foreground 2', '', 'M32 32L46.29 23.75', 'none', { stroke: '#0E1324', sw: 2.4 }), p('Foreground 2', '', 'M32 32L22.50 48.45', 'none', { stroke: '#E5484D', sw: 1.2 }), p('Foreground 2', '', circle(32, 32, 2.2), '#0E1324')] },
+  { name: 'Settings', parts: [p('Background', '', PLATE, '#5D6680'), p('Shell', '', PLATE, 'url(#bLight)'), p('Shell', '', PLATE, 'none', { stroke: 'url(#bRim)', sw: 1.5 }), p('Foreground 1', '', gear(32, 32, 20, 15, 10), '#FFFFFF', SHADOW), p('Foreground 2', '', circle(32, 32, 7.5), '#5D6680'), p('Foreground 2', '', circle(32, 32, 3.5), '#FFFFFF')] },
+  { name: 'Monitor', parts: [p('Background', '', PLATE, '#0E1324'), p('Shell', '', PLATE, 'url(#bLight)'), p('Shell', '', PLATE, 'none', { stroke: 'url(#bRim)', sw: 1.5 }), p('Foreground 1', '', 'M10 20H54M10 32H54M10 44H54M21 12V52M32 12V52M43 12V52', 'none', { stroke: '#3A4256', sw: 0.8 }), p('Foreground 2', '', 'M11 42L17 39L21 31L25 35L30 23L34 29L38 19L42 26L46 22L53 27', 'none', { stroke: '#66A9EA', sw: 3.2 })] },
+  { name: 'Terminal', parts: [p('Background', '', PLATE, '#0E1324'), p('Shell', '', PLATE, 'url(#bLight)'), p('Shell', '', PLATE, 'none', { stroke: 'url(#bRim)', sw: 1.5 }), p('Foreground 1', '', 'M15 17L24 24L15 31', 'none', { stroke: '#ACF27F', sw: 4 }), p('Foreground 2', '', 'M29 31H40', 'none', { stroke: '#ACF27F', sw: 4 })] },
+  { name: 'Images', parts: [p('Background', '', PLATE, '#9A6BF0'), p('Shell', '', PLATE, 'url(#bLight)'), p('Shell', '', PLATE, 'none', { stroke: 'url(#bRim)', sw: 1.5 }), p('Foreground 1', '', 'M28 46l12-15 12 15z', '#FFFFFF', { op: 0.62 }), p('Foreground 1', '', 'M12 46l13-16 13 16z', '#FFFFFF', SHADOW), p('Foreground 1', '', circle(43, 21, 5.5), '#FFD36B', SHADOW)] }
+];
+const GROUNDS = { wallpaper: ['Wallpaper', 'background:linear-gradient(140deg,#0b1f45,#3a1f5c)'], light: ['Light', 'background:#e7ecf5'], dock: ['Dock glass', 'background:linear-gradient(140deg,#0b1f45,#3a1f5c);box-shadow:inset 0 0 0 999px rgba(255,255,255,.10)'] };
+const CHECKS = { none: 'None', squint: 'Squint', grey: 'Greyscale', deutan: 'Colour-blind' };
+const CHECK_SAYS = { none: 'No check: the icons as drawn', squint: 'Squint: blurred, as in the corner of the eye', grey: 'Greyscale: only lightness tells the parts apart', deutan: 'Deuteranopia, simulated as Machado et al. (2009)' };
+
+const lum = (h) => { const rgb = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const f = (c) => (c /= 255) <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]); };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+const solid = (c) => /^#[0-9a-fA-F]{6}$/.test(c);
+// The box a set of paths covers, read from their numbers: absolute moves and the relative steps of rr().
+const bounds = (parts) => {
+  let x0 = 99, y0 = 99, x1 = -99, y1 = -99;
+  parts.forEach((q) => {
+    if (q.box) { x0 = Math.min(x0, q.box[0]); y0 = Math.min(y0, q.box[1]); x1 = Math.max(x1, q.box[2]); y1 = Math.max(y1, q.box[3]); return; }
+    let x = 0, y = 0, cmd = '', i = 0;
+    const toks = q.d.match(/[a-zA-Z]|-?\d*\.?\d+/g);
+    const num = () => Number(toks[i++]);
+    while (i < toks.length) {
+      if (/[a-zA-Z]/.test(toks[i])) cmd = toks[i++];
+      if (cmd === 'z' || cmd === 'Z') continue;
+      if (cmd === 'M' || cmd === 'L') { x = num(); y = num(); } else if (cmd === 'm' || cmd === 'l') { x += num(); y += num(); } else if (cmd === 'h') x += num(); else if (cmd === 'v') y += num(); else if (cmd === 'H') x = num(); else if (cmd === 'V') y = num();
+      // An arc's ends, and for a half circle (a circle() is two) the top and bottom between them.
+      else if (cmd === 'a' || cmd === 'A') { const rx = num(); i += 2; const large = num(); i += 1; const dx = num(), dy = num(); if (large === 1 && cmd === 'a') { const mx = x + dx / 2; x0 = Math.min(x0, mx); x1 = Math.max(x1, mx); y0 = Math.min(y0, y - rx); y1 = Math.max(y1, y + rx); } if (cmd === 'a') { x += dx; y += dy; } else { x = dx; y = dy; } } else { i++; }
+      x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+    }
+  });
+  return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 };
+};
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: 'parcel', grid: false, ground: 'wallpaper', check: 'none', status: 'The parcel stays; pick another glyph to test it' };
+  }
+  // Moves the keyboard focus once the next render is on screen; the tests read lastFocus.
+  focusLater(id) { this.lastFocus = id; if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById(id); if (el) el.focus(); }, 30); }
+  renderVals() {
+    const st = this.state;
+    const light = st.ground === 'light';
+    const sk = SKETCHES.find((k) => k.key === st.sel);
+    const parts = icon(sk.key, 'default');
+    const ON = 'background:#1F6FD1;color:#fff', OFF = 'background:transparent;color:#eef1f8';
+    const group = (map, cur, set, prefix) => Object.entries(map).map(([id, label]) => ({ id: prefix + id, label, tab: cur === id ? '0' : '-1', checked: cur === id ? 'true' : 'false', style: cur === id ? ON : OFF, pick: () => set(id) }));
+    // A radio group is one Tab stop; the arrows move and select inside it (WAI-ARIA radio group).
+    const arrows = (ids, cur, set, prefix) => (e) => {
+      const i = ids.indexOf(cur), n = ids.length, k = e.key;
+      const j = k === 'ArrowRight' || k === 'ArrowDown' ? (i + 1) % n : k === 'ArrowLeft' || k === 'ArrowUp' ? (i + n - 1) % n : -1;
+      if (j < 0) return;
+      if (e.preventDefault) e.preventDefault();
+      set(ids[j]); this.focusLater(prefix + ids[j]);
+    };
+    const setSel = (key) => { const k = SKETCHES.find((x) => x.key === key); this.setState({ sel: key, status: k.name + (k.stays ? ': the glyph that stays' : ': a glyph that goes, tested for comparison') }); };
+    const setGround = (id) => this.setState({ ground: id, status: GROUNDS[id][0] + ' behind the icons' });
+    const setCheck = (id) => this.setState({ check: id, status: CHECK_SAYS[id] });
+    const filter = st.check === 'squint' ? 'filter:blur(1.5px)' : st.check === 'grey' ? 'filter:grayscale(1)' : st.check === 'deutan' ? 'filter:url(#deutan)' : '';
+    const L = LOOKS.default;
+    const b = bounds(parts.filter((q) => q.layer.startsWith('Foreground')));
+    const inside = b.x0 >= 8 && b.y0 >= 8 && b.x1 <= 56 && b.y1 <= 56;
+    const order = ['Background', 'Foreground 1', 'Foreground 2', 'Shell'];
+    return {
+      peers: PEERS,
+      sketches: SKETCHES.map((k) => ({ id: 'is-sketch-' + k.key, name: k.name, why: k.why, parts: icon(k.key, 'default'), verdict: k.stays ? 'Stays' : 'Goes', verdictStyle: 'font-size:12px;font-weight:600;color:' + (k.stays ? '#2FBF5B' : '#FF6A62'), tab: st.sel === k.key ? '0' : '-1', checked: st.sel === k.key ? 'true' : 'false', style: st.sel === k.key ? 'background:rgba(31,111,209,.18);border-color:#1F6FD1' : '', pick: () => setSel(k.key) })),
+      sketchKey: arrows(SKETCHES.map((k) => k.key), st.sel, setSel, 'is-sketch-'),
+      selName: sk.name, selParts: parts,
+      grid: st.grid, gridStr: st.grid ? 'true' : 'false', gridStyle: st.grid ? ON : 'background:rgba(255,255,255,.08);color:#eef1f8',
+      toggleGrid: () => this.setState({ grid: !st.grid }),
+      layers: order.filter((n) => parts.some((q) => q.layer === n)).map((name) => ({ name: name === 'Shell' ? 'Shell: light, rim, shadow' : name, parts: parts.filter((q) => q.layer === name) })),
+      // One row a kind of part, each measured on what it sits on: the box on the plate, the tape on the box's side.
+      rows: parts.filter((q, i, all) => q.layer !== 'Shell' && all.findIndex((o) => o.part === q.part) === i).map((q) => { const c = solid(q.fill) ? q.fill : q.stroke; const on = q.part === 'Plate' ? null : q.on === 'plate' ? L.plate : q.on; return { layer: q.layer, part: q.part, colour: c, swatch: 'width:12px;height:12px;border-radius:3px;flex:none;background:' + c + ';border:1px solid rgba(255,255,255,.2)', against: on ? ratio(c, on).toFixed(1) + ' : 1 on ' + (q.onName || 'the plate') : 'the plate' }; }),
+      fitSays: 'The glyph covers ' + b.w.toFixed(1) + ' × ' + b.h.toFixed(1) + ' units from ' + b.x0.toFixed(1) + ',' + b.y0.toFixed(1) + (inside ? ', inside the square keyline, 48 × 48' : ', outside the square keyline') + '. A flat background, then ' + sk.says + '; the light, the rim and the shadow are the shell’s (D76).',
+      looks: Object.entries(LOOKS).map(([id, Lk]) => ({ name: Lk.name, label: sk.name + ', ' + Lk.name.toLowerCase() + ' appearance', parts: icon(sk.key, id), style: 'display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;border-radius:12px;' + (id === 'clear' ? 'background:linear-gradient(140deg,#0b1f45,#3a1f5c)' : id === 'default' ? 'background:#e7ecf5' : 'background:#0b1220'), captionStyle: 'font-size:11px;color:' + (id === 'default' ? '#0E1324' : '#c9d0e2') })),
+      grounds: group(Object.fromEntries(Object.entries(GROUNDS).map(([k, v]) => [k, v[0]])), st.ground, setGround, 'is-ground-'),
+      checks: group(CHECKS, st.check, setCheck, 'is-check-'),
+      groundKey: arrows(Object.keys(GROUNDS), st.ground, setGround, 'is-ground-'),
+      checkKey: arrows(Object.keys(CHECKS), st.check, setCheck, 'is-check-'),
+      groundStyle: 'border-radius:16px;padding:20px;display:flex;align-items:flex-end;justify-content:space-around;gap:20px;' + GROUNDS[st.ground][1],
+      iconFilter: filter,
+      capStyle: 'color:' + (light ? 'rgba(14,19,36,.6)' : 'rgba(238,241,248,.7)'),
+      ramp: [128, 64, 48, 32, 24, 16].map((px) => ({ px: String(px), label: sk.name + ' at ' + px + ' px', parts })),
+      dock: [{ name: 'Software', parts }].concat(NEIGHBOURS),
+      dockStyle: 'display:flex;gap:12px;padding:8px 12px;border-radius:18px;' + (light ? 'background:rgba(255,255,255,.72);border:1px solid rgba(14,19,36,.10)' : 'background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22)'),
+      dockLabelStyle: 'font-size:10.5px;color:' + (light ? '#0E1324' : '#eef1f8'),
+      status: st.status
+    };
+  }
+}
+</script>
+</body>
+</html>
