@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Icons · style research</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a4acc0}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:20px 22px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card strong{font-size:14px}.card .src{font-size:11.5px;color:#a4acc0}.card .says{font-size:12.5px;line-height:18px;color:#c9d0e2}.card .so{font-size:12.5px;line-height:18px;color:#66A9EA}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px}
+.t th,.t td{text-align:left;vertical-align:top;padding:7px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0;background:#141a2c}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="width:1440px;height:1600px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Icons · style research</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">What freedesktop and Flathub already expect of an app icon, how GNOME, KDE, Apple, Google, Microsoft and elementary draw theirs, what research measured, and decisions D76 to D79, taken when style C was chosen on board 56.</p>
+  </div>
+
+  <section class="panel" aria-label="Prior art">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Prior art</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:17%">Who</th><th scope="col" style="width:47%">What they provide or do</th><th scope="col">What eQuanticOS takes, or does differently</th></tr></thead>
+      <tbody>
+        <sc-for list="{{prior}}" as="r" hint-placeholder-count="8"><tr><th scope="row" style="font-weight:600">{{r.who}}</th><td>{{r.does}}</td><td>{{r.takes}}</td></tr></sc-for>
+      </tbody>
+    </table>
+  </section>
+
+  <div style="display:flex;gap:24px">
+    <section class="panel" aria-label="How a C icon is built" style="flex:1">
+      <h2 style="margin:0;font-size:17px;font-weight:600">How a C icon is built</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:30%">Part</th><th scope="col">Value</th></tr></thead>
+        <tbody><sc-for list="{{build}}" as="r" hint-placeholder-count="7"><tr><th scope="row" style="font-weight:500">{{r.k}}</th><td>{{r.v}}</td></tr></sc-for></tbody>
+      </table>
+    </section>
+    <section aria-label="Theory" style="flex:1.3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+      <sc-for list="{{theory}}" as="c" hint-placeholder-count="4"><div class="card"><strong>{{c.title}}</strong><span class="src">{{c.src}}</span><span class="says">{{c.says}}</span><span class="so">{{c.so}}</span></div></sc-for>
+    </section>
+  </div>
+
+  <section class="panel" aria-label="Decisions">
+    <h2 style="margin:0;font-size:17px;font-weight:600">Decisions · continue the log on board 05</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width:6%">#</th><th scope="col" style="width:54%">Decision</th><th scope="col" style="width:24%">Because</th><th scope="col" style="width:16%">Status</th></tr></thead>
+      <tbody><sc-for list="{{decisions}}" as="d" hint-placeholder-count="4"><tr><th scope="row">{{d.n}}</th><td>{{d.text}}</td><td>{{d.why}}</td><td style="{{d.statusStyle}}">{{d.status}}</td></tr></sc-for></tbody>
+    </table>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
+const row = (who, does, takes) => ({ who, does, takes });
+const PRIOR = [
+  row('freedesktop · Icon Theme Specification', 'Icons looked up by name in folders by size, a chain of themes ending in hicolor, and the -symbolic suffix for one-colour icons the toolkit recolours. Nothing for a dark or tinted version of a full-colour icon.', 'Our icons in the “eqos” theme over hicolor (D61). The tinted appearance draws the -symbolic icons apps already ship, so nothing new is asked of them.'),
+  row('GNOME · HIG, app icons', 'Drawn in 128 px without filling it; simple geometric objects that are not flat: a top and a front, the front darker, light from directly above, no shadow outside the silhouette; a base palette; a symbolic version of every app icon.', 'Style C follows it: a face and the body below it, light from above, no outside shadow, a symbolic icon for tinted. Our grid stays 64 with board 43’s keylines.'),
+  row('KDE · Breeze colourful icons', 'App icons are always colourful and not flat: elevation, shadows and lighting, the Breeze palette, 48 px as the baseline, 4 px margins (2 px at 32).', 'Depth, as in C; the margins are our keylines.'),
+  row('Flathub · quality guidelines', 'A square SVG or a 256 px PNG; it must work on light and dark backgrounds and read small; no baked-in shadows or glows; in line with contemporary styles, GNOME’s and KDE’s named; a custom style may sit inside a square or a circle.', 'The icons apps arrive with are objects already, so C lets them stand as shipped. Every C icon holds on light and on dark, as Flathub asks.'),
+  row('Apple · macOS 26', 'A background and foreground layers rendered with Liquid Glass; default, dark, clear and tinted appearances, generated when not supplied. Every app icon is fitted to one rounded square, and one of another shape shrinks onto a grey square.', 'The layers are the idea behind B. Not the forced shape, which practitioners blame for icons that are harder to tell apart; Rogue Amoeba reports the first macOS 27 betas drop Liquid Glass from Apple’s own icons, and calls them sharper.'),
+  row('Google · Android adaptive icons', 'A background and a foreground of 108 dp that the launcher masks; a monochrome layer for themed icons since Android 13, themed automatically since Android 16 QPR 2.', 'One colour per app as the tinted source. On Linux that layer exists already: the symbolic icon.'),
+  row('Microsoft · Windows 11 app icons', 'Each icon its own silhouette, seen straight on; gradients subtle, in one or two steps, as a hint of light from the top left; layers flat and facing the viewer; no gradients in high contrast.', 'Straight-on objects with their own outline, as C, with subtle light; ours comes from directly above, as GNOME’s.'),
+  row('elementary OS · HIG', 'Six sizes, each drawn for the size it is seen at; a thin outline 30 % darker than the icon’s colour; light and shadow where a part is inset or raised.', 'Small sizes drawn (D63). No outline: the body below the face gives the edge.')
+];
+const BUILD = [
+  { k: 'Grid', v: '64 units with board 43’s keylines: circle 52, square 48, portrait 44 × 56, landscape 56 × 44' },
+  { k: 'Face and body', v: 'The body shows 3 units below the face: about 2 px at the dock’s 44 px, where GNOME’s 4 px at 128 shows 1.4' },
+  { k: 'Light', v: 'From directly above: the face whitens by 22 % at its top, fading out by 60 % of its height' },
+  { k: 'Shadow, glass', v: 'None outside the outline; no blur, glass or translucency in the icon' },
+  { k: 'Contrast', v: 'Some part holds 3 : 1 on light (#E7ECF5), and some part on dark (#0E1324)' },
+  { k: 'Tinted', v: 'The symbolic icon, in one colour: on the 24 grid of D61, 3.2 units on 64' },
+  { k: 'Sizes', v: '16 and 24 drawn for their size; 32 to 256 from the 64 drawing, in hicolor’s folders' }
+];
+const THEORY = [
+  { title: 'Realistic icons were found faster', src: 'Burmistrov, Zlokazova, Izmalkova and Leonova, INTERACT 2015', says: 'A search for flat icons took about twice as long as for realistic ones, with a higher cognitive load in the eye tracking. Twenty participants: a direction more than a measure.', so: 'So the icons get depth: B or C, not A.' },
+  { title: 'Detail slows search; contrast sets icons apart', src: 'McDougall, de Bruijn and Curry, 2000', says: 'Concreteness helps people grasp an icon at first; complexity keeps slowing search after the icons are learnt; icons stand apart through visual and semantic contrast together.', so: 'So simple objects with their own outline, not illustrations.' },
+  { title: 'One shape leaves colour to do the work', src: 'Rogue Amoeba, 2026; Kafasis, 2025, as Engst summed it up in TidBITS: practice, not a controlled study', says: 'With every macOS 26 icon fitted to one rounded square, colour became the main cue, which fails for colour-blind people and for apps with similar palettes, and icons were harder to tell apart small.', so: 'So the outline carries identity, and board 56 checks without colour.' },
+  { title: 'Simulating colour vision', src: 'Machado, Oliveira and Fernandes, IEEE TVCG 2009', says: 'A physiological model of colour vision deficiency, with a matrix per type and severity, applied in linear RGB.', so: 'Board 56’s Colour-blind check uses its deuteranopia matrix, one of the red–green deficiencies, the most common kind.' }
+];
+// Style C was chosen on 2026-12-19: these four are decided, and D60’s plate is replaced.
+const WAITS = 'Decided';
+const DECISIONS = [
+  { n: 'D76', text: 'App icons are simple objects, each with its own outline inside board 43’s keylines, a face and the body below it, seen straight on. It replaces D60’s single plate; the glyphs keep their metaphors.', why: 'The outline tells apps apart, and shipped icons already look this way', status: WAITS },
+  { n: 'D77', text: 'Light from directly above, the body 3 units below the face, no shadow outside the outline, and no glass, blur or translucency in an icon; each icon holds 3 : 1 with some part on light and with some part on dark.', why: 'Opaque icons read on the glass of the bars', status: WAITS },
+  { n: 'D78', text: 'No dark variant: an object holds on both. The tinted appearance draws each app’s symbolic icon in the accent, ours on D61’s grid; an app that ships none keeps its colours.', why: 'freedesktop already has -symbolic, and GNOME asks every app for one', status: WAITS },
+  { n: 'D79', text: 'Shipped icons are shown as they come, never shrunk onto a plate; an app that ships none gets its initial on a tile, in a colour drawn from its name (D60’s rule).', why: 'No “icon jail”, and every app keeps its identity', status: WAITS }
+];
+
+class Component extends DCLogic {
+  renderVals() { return { prior: PRIOR, build: BUILD, theory: THEORY, decisions: DECISIONS.map((d) => Object.assign({ statusStyle: 'color:' + (d.status === 'Decided' ? '#7ee2a8' : '#F5B83D') }, d)) }; }
+}
+</script>
+</body>
+</html>

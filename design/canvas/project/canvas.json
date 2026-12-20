@@ -281,7 +281,7 @@
       "y": 0
     },
     "Theory.dc.html": {
-      "h": 2480,
+      "h": 2560,
       "page": "research",
       "title": "05 · Theory and decisions",
       "w": 1440,
@@ -599,7 +599,7 @@
       "y": 4560
     },
     "IconsResearch.dc.html": {
-      "h": 1540,
+      "h": 1580,
       "page": "system",
       "title": "45 · Icons · research",
       "w": 1440,
@@ -692,6 +692,23 @@
       "w": 1440,
       "x": 1520,
       "y": 1920
+    },
+    "IconsStyle.dc.html": {
+      "h": 1200,
+      "is_interactive": true,
+      "page": "icons-study",
+      "title": "56 · Icons · style",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "IconsStyleResearch.dc.html": {
+      "h": 1600,
+      "page": "icons-study",
+      "title": "57 · Icons · style research",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -907,6 +924,14 @@
       "x": 0,
       "y": 1620,
       "page": "app-images"
+    },
+    "t23": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "Icons · style",
+      "x": 0,
+      "y": -300,
+      "page": "icons-study"
     }
   },
   "order": [
@@ -919,6 +944,8 @@
     "IconsApps.dc.html",
     "IconsSymbols.dc.html",
     "IconsResearch.dc.html",
+    "IconsStyle.dc.html",
+    "IconsStyleResearch.dc.html",
     "Main.dc.html",
     "Titlebar.dc.html",
     "Controls.dc.html",
@@ -996,6 +1023,10 @@
     {
       "id": "system",
       "name": "Design system"
+    },
+    {
+      "id": "icons-study",
+      "name": "Icons · study"
     },
     {
       "id": "windows",
