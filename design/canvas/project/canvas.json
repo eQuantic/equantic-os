@@ -281,7 +281,7 @@
       "y": 0
     },
     "Theory.dc.html": {
-      "h": 2860,
+      "h": 2960,
       "page": "research",
       "title": "05 · Theory and decisions",
       "w": 1440,
@@ -727,6 +727,15 @@
       "w": 1440,
       "x": 1520,
       "y": 2160
+    },
+    "IconCalendar.dc.html": {
+      "h": 1500,
+      "is_interactive": true,
+      "page": "icons-study",
+      "title": "60 · Icons · Calendar",
+      "w": 1440,
+      "x": 3040,
+      "y": 2160
     }
   },
   "createdOnFiles": {
@@ -974,6 +983,7 @@
     "IconsStyleResearch.dc.html",
     "IconAcervo.dc.html",
     "IconCalculator.dc.html",
+    "IconCalendar.dc.html",
     "Main.dc.html",
     "Titlebar.dc.html",
     "Controls.dc.html",
