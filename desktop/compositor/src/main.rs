@@ -8,6 +8,7 @@ mod apps;
 mod cursor;
 mod dock;
 mod frame;
+mod glass;
 mod grabs;
 mod handlers;
 mod input;

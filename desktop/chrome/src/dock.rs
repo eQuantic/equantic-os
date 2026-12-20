@@ -2,15 +2,16 @@
 //! one 52 px tile per app, 10 px in from its ends and 10 px apart, with a 4 px dot under the tile of
 //! a running app. The tile under the pointer rises 6 px, and its name shows above it in a label.
 //!
-//! Until the glass comes, the dock is the design's own fallback for reduced transparency: solid, as
-//! the top bar is, inside the glass's 1 px edge, which is static and stays.
+//! The dock and its label are Thin glass: the compositor blurs and saturates what is behind them,
+//! and their pictures hold the fill, the 1 px edge, the rim and the tiles, or the solid fallback
+//! without the blur.
 //!
 //! No app ships an icon yet, so a tile is the first letter of the app's name on one of the board's
 //! own tile colours, chosen by the app's id so that it keeps it.
 
 use crate::picture::{self, Colour, Picture};
 use crate::text::{self, Style, Text, Weight};
-use crate::topbar;
+use crate::glass::{self, Surface};
 
 /// The dock's height.
 pub const HEIGHT: i32 = 72;
@@ -18,7 +19,7 @@ pub const HEIGHT: i32 = 72;
 /// where a maximised window stops (board 09).
 pub const MARGIN: i32 = 14;
 /// The dock's corners: the tiles' radius and the inset, so that they share a centre.
-const RADIUS: f32 = 24.0;
+pub const RADIUS: f32 = 24.0;
 /// A tile, and its corners.
 pub const TILE: i32 = 52;
 const TILE_RADIUS: f32 = 14.0;
@@ -31,8 +32,8 @@ pub const LIFT: i32 = 6;
 const DOT: f32 = 4.0;
 const DOT_BELOW: f32 = 8.0;
 const DOT_COLOUR: Colour = Colour::rgba(238, 241, 248, 0.8);
-/// The glass's edge, over the solid fallback.
-const EDGE: Colour = Colour::rgba(255, 255, 255, 0.18);
+/// The dock's glass, and its label's.
+pub const MATERIAL: glass::Material = glass::THIN;
 /// A pressed tile compresses, and darkens.
 const PRESSED_SCALE: f32 = 0.92;
 const PRESSED_DIM: f32 = 0.85;
@@ -43,7 +44,7 @@ const LETTER_RGB: [u8; 3] = [0xff; 3];
 /// The label above the tile under the pointer: 16 px above the tile, 12 px text in thin glass with
 /// corners of 10, padded 4 and 10.
 pub const LABEL_GAP: i32 = 16;
-const LABEL_RADIUS: f32 = 10.0;
+pub const LABEL_RADIUS: f32 = 10.0;
 const LABEL_PAD: (i32, i32) = (10, 4);
 const LABEL_SIZE: f32 = 12.0;
 const LABEL_RGB: [u8; 3] = [0xee, 0xf1, 0xf8];
@@ -78,6 +79,8 @@ pub struct Look {
     pub hover: Option<usize>,
     /// The tile the button is down on, compressed.
     pub pressed: Option<usize>,
+    /// Glass, or the solid fallback.
+    pub glass: bool,
 }
 
 /// The dock's width with `tiles` tiles; none without.
@@ -127,11 +130,7 @@ pub fn draw(look: &Look, fonts: &mut Text) -> Picture {
     if look.tiles.is_empty() {
         return dock;
     }
-    let (fw, fh) = (w as f32, HEIGHT as f32);
-    let outer = picture::rounded_rect(0.0, 0.0, fw, fh, [RADIUS; 4]);
-    dock.paint(topbar::BACKGROUND, &outer);
-    let inner = picture::rounded_rect(1.0, 1.0, fw - 1.0, fh - 1.0, [RADIUS - 1.0; 4]);
-    dock.paint(EDGE, picture::minus(&outer, &inner));
+    glass::paint(&mut dock, &Surface { material: MATERIAL, fill: None, radius: RADIUS, edge: true, glass: look.glass });
 
     for (i, tile) in look.tiles.iter().enumerate() {
         let raised = look.hover == Some(i) || look.pressed == Some(i);
@@ -168,19 +167,15 @@ pub fn draw(look: &Look, fonts: &mut Text) -> Picture {
     dock
 }
 
-/// The label that names the tile under the pointer: its text in thin glass, solid until the glass
-/// comes, like the dock, cut with an ellipsis past `LABEL_MAX`.
-pub fn label(name: &str, fonts: &mut Text) -> Picture {
+/// The label that names the tile under the pointer: its text in thin glass, or solid without the
+/// blur, like the dock, cut with an ellipsis past `LABEL_MAX`.
+pub fn label(name: &str, fonts: &mut Text, glass: bool) -> Picture {
     let style = Style { family: "Inter", weight: Weight::NORMAL, size: LABEL_SIZE, rgb: LABEL_RGB, tabular: false };
     let text = fonts.render(name, style, Some(LABEL_MAX)).picture;
     let (ink_w, line) = (text.width - 2 * text::PAD, text.height - 2 * text::PAD);
     let (w, h) = (ink_w + 2 * LABEL_PAD.0 + 2, line + 2 * LABEL_PAD.1 + 2);
     let mut label = Picture::new(w, h);
-    let (fw, fh) = (w as f32, h as f32);
-    let outer = picture::rounded_rect(0.0, 0.0, fw, fh, [LABEL_RADIUS; 4]);
-    label.paint(topbar::BACKGROUND, &outer);
-    let inner = picture::rounded_rect(1.0, 1.0, fw - 1.0, fh - 1.0, [LABEL_RADIUS - 1.0; 4]);
-    label.paint(EDGE, picture::minus(&outer, &inner));
+    glass::paint(&mut label, &Surface { material: MATERIAL, fill: None, radius: LABEL_RADIUS, edge: true, glass });
     label.draw(&text, 1 + LABEL_PAD.0 - text::PAD, 1 + LABEL_PAD.1 - text::PAD, 1.0);
     label
 }
@@ -212,7 +207,8 @@ mod tests {
     }
 
     fn look(n: usize) -> Look {
-        Look { tiles: tiles(n), hover: None, pressed: None }
+        // The solid fallback, whose colours the tests read as they are.
+        Look { tiles: tiles(n), hover: None, pressed: None, glass: false }
     }
 
     /// A pixel as straight RGB, from the picture's premultiplied BGRA.
@@ -253,6 +249,16 @@ mod tests {
     }
 
     #[test]
+    fn on_glass_the_dock_lets_what_is_behind_show_between_its_tiles() {
+        let dock = draw(&Look { glass: true, ..look(2) }, &mut no_text());
+        // White at 8 %, premultiplied: the compositor's blur shows through the rest.
+        assert_eq!(dock.pixel(66, 36), [20, 20, 20, 20], "between the tiles");
+        assert!(dock.pixel(66, 1)[3] > dock.pixel(66, 36)[3], "the rim's highlight inside the edge");
+        let label = label("", &mut no_text(), true);
+        assert_eq!(label.pixel(label.width / 2, label.height / 2)[3], 20);
+    }
+
+    #[test]
     fn a_tile_has_its_colour_and_a_dot_under_it() {
         let dock = draw(&look(2), &mut no_text());
         assert_eq!(rgb(&dock, 20, 30), [0x1f, 0x6f, 0xd1]);
@@ -263,7 +269,7 @@ mod tests {
         assert_ne!(rgb(&dock, 36, 67), background);
         assert_eq!(rgb(&dock, 36, 64), background);
         assert_eq!(rgb(&dock, 36, 71), [0x23u8, 0x28, 0x38].map(|v| (f32::from(v) * 0.82 + 255.0 * 0.18).round() as u8));
-        let idle = Look { tiles: vec![Tile { running: false, ..tiles(1)[0].clone() }], hover: None, pressed: None };
+        let idle = Look { tiles: vec![Tile { running: false, ..tiles(1)[0].clone() }], ..look(1) };
         assert_eq!(rgb(&draw(&idle, &mut no_text()), 36, 67), background, "no dot when not running");
     }
 
@@ -306,7 +312,7 @@ mod tests {
 
     #[test]
     fn the_label_is_solid_and_padded() {
-        let label = label("", &mut no_text());
+        let label = label("", &mut no_text(), false);
         // No font: the text is the empty picture's line, padded 4 and 10, inside the edge.
         assert_eq!(label.width, 1 + 2 * LABEL_PAD.0 + 2);
         assert_eq!(rgb(&label, label.width / 2, label.height / 2), [0x23, 0x28, 0x38]);

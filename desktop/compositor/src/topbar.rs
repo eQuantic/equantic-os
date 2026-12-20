@@ -16,7 +16,7 @@ use std::{
     os::fd::{AsFd, AsRawFd, BorrowedFd, FromRawFd, OwnedFd},
 };
 
-pub use topbar::{HEIGHT, Look};
+pub use topbar::{HEIGHT, Look, MATERIAL};
 
 unsafe extern "C" {
     /// glibc's: reads the time zone again, so a new /etc/localtime is followed.

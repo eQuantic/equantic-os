@@ -1,17 +1,19 @@
 //! The top bar, as the design canvas draws it (board 07): 28 px across the top of the screen, the
 //! eQuantic symbol in its corner, the active app's name, and the clock on the right.
 //!
-//! Until the glass comes, the bar is the design's own fallback for reduced transparency: solid.
+//! The bar is Regular glass: the compositor blurs and saturates what is behind it, and the bar's
+//! picture holds the fill, the rim and what the bar shows, or the solid fallback without the blur.
 
-use crate::picture::{Colour, Picture};
+use crate::glass::{self, Surface};
+use crate::picture::Picture;
 use crate::symbol::Symbol;
 use crate::text::{self, Style, Text, Weight};
 
 /// The bar's height.
 pub const HEIGHT: i32 = 28;
 
-/// Solid, the glass's fallback for reduced transparency.
-pub const BACKGROUND: Colour = Colour::rgb(0x23, 0x28, 0x38);
+/// The bar's glass.
+pub const MATERIAL: glass::Material = glass::REGULAR;
 const INK: [u8; 3] = [0xee, 0xf1, 0xf8];
 
 /// The symbol: 22 px, its box 11 px from the left (the bar's 14 px margin less the 3 px the design
@@ -33,12 +35,14 @@ pub struct Look {
     /// The active app's name, or nothing.
     pub app: String,
     pub clock: String,
+    /// Glass, or the solid fallback.
+    pub glass: bool,
 }
 
 /// The bar, drawn.
 pub fn draw(look: &Look, fonts: &mut Text, symbol: &Symbol) -> Picture {
     let mut bar = Picture::new(look.width, HEIGHT);
-    bar.paint(BACKGROUND, |_, _| 1.0);
+    glass::paint(&mut bar, &Surface { material: MATERIAL, fill: None, radius: 0.0, edge: false, glass: look.glass });
     symbol.draw(&mut bar, SYMBOL_X, (HEIGHT as f32 - SYMBOL_SIZE) / 2.0, SYMBOL_SIZE);
 
     let clock = fonts.render(
@@ -79,16 +83,25 @@ mod tests {
         draw(look, &mut Text::new("/nonexistent"), &Symbol::new())
     }
 
+    fn plain(glass: bool) -> Look {
+        Look { width: 400, app: String::new(), clock: String::new(), glass }
+    }
+
     #[test]
-    fn the_bar_is_solid_where_nothing_is_drawn() {
-        let bar = draw_plain(&Look { width: 400, app: String::new(), clock: String::new() });
-        assert_eq!(bar.pixel(200, 14), [0x38, 0x28, 0x23, 0xff]);
-        assert_eq!(bar.pixel(399, 27), [0x38, 0x28, 0x23, 0xff]);
+    fn the_bar_is_its_glass_where_nothing_is_drawn() {
+        // White at 12 %, premultiplied, with the highlight on top and the shade below.
+        let bar = draw_plain(&plain(true));
+        assert_eq!(bar.pixel(200, 14), [31, 31, 31, 31]);
+        assert_ne!(bar.pixel(200, 0), bar.pixel(200, 14), "the rim's highlight");
+        assert_ne!(bar.pixel(200, 27), bar.pixel(200, 14), "the rim's shade");
+        // Without the blur, solid.
+        let solid = draw_plain(&plain(false));
+        assert_eq!(solid.pixel(200, 14), [0x38, 0x28, 0x23, 0xff]);
     }
 
     #[test]
     fn the_symbol_sits_in_the_corner() {
-        let bar = draw_plain(&Look { width: 400, app: String::new(), clock: String::new() });
+        let bar = draw_plain(&plain(true));
         let background = bar.pixel(200, 14);
         let inked = (11..33).flat_map(|x| (3..25).map(move |y| (x, y))).filter(|&(x, y)| bar.pixel(x, y) != background).count();
         assert!(inked > 60, "the symbol is drawn in its box: {inked} pixels");

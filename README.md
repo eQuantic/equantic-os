@@ -323,4 +323,7 @@ of them ships in the image.
   assist offers the other windows for the free half, and a side two windows
   share resizes both.
 
+- Milestone 8j: the shell's controls stand on glass: the top bar, the dock
+  and the snap assist's card blur and saturate what is behind them.
+
 Next: the rest of the shell (the launcher, the glass).
