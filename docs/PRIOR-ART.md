@@ -1016,6 +1016,24 @@ what the apps people install already ship. Here: nothing is built yet; the desig
   in [breeze-icons](https://invent.kde.org/frameworks/breeze-icons)); elementary's Files a blue folder
   with a magnifier (`apps/128/system-file-manager.svg` in [icons](https://github.com/elementary/icons));
   Windows' File Explorer a yellow folder; Finder a face.
+- Calculators, for Calculator's icon (board 59): macOS 27 ships a dark calculator with a display
+  and round keys, its operator column orange, on a light grey plate (`AppIcon.icns` in
+  `/System/Applications/Calculator.app`, looked at on macOS 27.2); GNOME's Calculator draws a light
+  grey calculator with a green display (`data/icons/hicolor/scalable/apps/org.gnome.Calculator.svg` in
+  [gnome-calculator](https://gitlab.gnome.org/GNOME/gnome-calculator)); KDE's KCalc takes Breeze's
+  `accessories-calculator`, a dark calculator whose display reads 0 (`icons/apps/48/accessories-calculator.svg`
+  in [breeze-icons](https://invent.kde.org/frameworks/breeze-icons)); elementary's Calculator four keys,
+  plus, minus, times and equals (`apps/128/accessories-calculator.svg` in
+  [icons](https://github.com/elementary/icons)).
+- Calendars, for Calendar's icon (board 60): macOS 27 ships a white page under a red band, the
+  month as black dots and today a red one, with no number (`AppIcon.icns` in
+  `/System/Applications/Calendar.app`, looked at on macOS 27.2); GNOME's Calendar the same page under
+  a purple band, today a purple disc (`data/icons/hicolor/scalable/apps/org.gnome.Calendar.svg` in
+  [gnome-calendar](https://gitlab.gnome.org/GNOME/gnome-calendar)); Breeze's `office-calendar`, a link
+  to `plan.svg`, a planner held by two rings with coloured event bars (`icons/apps/48/plan.svg` in
+  [breeze-icons](https://invent.kde.org/frameworks/breeze-icons)); elementary's Calendar a page under a
+  red band with two rings, today a red dot (`data/icons/128.svg` in
+  [calendar](https://github.com/elementary/calendar)).
 - Microsoft: [app icon design](https://learn.microsoft.com/windows/apps/design/iconography/app-icon-design)
   gives each icon its own silhouette, seen straight on, with subtle gradients in one or two steps
   hinting at light from the top left, and none in high contrast.
