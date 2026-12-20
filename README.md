@@ -319,4 +319,8 @@ of them ships in the image.
 - Milestone 8h: a dragged window is pulled onto the edges near it, with a
   guide, and Alt drags it freely.
 
+- Milestone 8i: two windows share the screen: after a half snap, the snap
+  assist offers the other windows for the free half, and a side two windows
+  share resizes both.
+
 Next: the rest of the shell (the launcher, the glass).
