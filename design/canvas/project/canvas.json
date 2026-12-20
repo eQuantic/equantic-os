@@ -281,7 +281,7 @@
       "y": 0
     },
     "Theory.dc.html": {
-      "h": 3220,
+      "h": 3280,
       "page": "research",
       "title": "05 · Theory and decisions",
       "w": 1440,
@@ -763,6 +763,15 @@
       "w": 1440,
       "x": 7600,
       "y": 2160
+    },
+    "IconTerminal.dc.html": {
+      "h": 1420,
+      "is_interactive": true,
+      "page": "icons-study",
+      "title": "64 · Icons · Terminal",
+      "w": 1440,
+      "x": 9120,
+      "y": 2160
     }
   },
   "createdOnFiles": {
@@ -1014,6 +1023,7 @@
     "IconClock.dc.html",
     "IconSettings.dc.html",
     "IconMonitor.dc.html",
+    "IconTerminal.dc.html",
     "Main.dc.html",
     "Titlebar.dc.html",
     "Controls.dc.html",
