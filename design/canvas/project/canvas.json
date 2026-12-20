@@ -281,7 +281,7 @@
       "y": 0
     },
     "Theory.dc.html": {
-      "h": 3060,
+      "h": 3120,
       "page": "research",
       "title": "05 · Theory and decisions",
       "w": 1440,
@@ -745,6 +745,15 @@
       "w": 1440,
       "x": 4560,
       "y": 2160
+    },
+    "IconSettings.dc.html": {
+      "h": 1420,
+      "is_interactive": true,
+      "page": "icons-study",
+      "title": "62 · Icons · Settings",
+      "w": 1440,
+      "x": 6080,
+      "y": 2160
     }
   },
   "createdOnFiles": {
@@ -994,6 +1003,7 @@
     "IconCalculator.dc.html",
     "IconCalendar.dc.html",
     "IconClock.dc.html",
+    "IconSettings.dc.html",
     "Main.dc.html",
     "Titlebar.dc.html",
     "Controls.dc.html",

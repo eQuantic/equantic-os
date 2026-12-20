@@ -1040,6 +1040,14 @@ what the apps people install already ship. Here: nothing is built yet; the desig
   rim with a red seconds hand (`data/icons/hicolor/scalable/apps/org.gnome.clocks.svg` in
   [gnome-clocks](https://gitlab.gnome.org/GNOME/gnome-clocks)); KDE's Clock a blue face in a light rim
   with a red seconds hand (`org.kde.kclock.svg` in [kclock](https://invent.kde.org/utilities/kclock)).
+- Settings apps, for Settings' icon (board 62): macOS 27 ships a white gear with many fine teeth
+  and three spokes, a fainter gear behind it, on a grey plate (`Settings.icns` in
+  `/System/Applications/System Settings.app`, looked at on macOS 27.2); GNOME's Settings a light grey
+  gear on its own (`data/icons/hicolor/scalable/apps/org.gnome.Settings.svg` in
+  [gnome-control-center](https://gitlab.gnome.org/GNOME/gnome-control-center)); KDE's System Settings
+  two sliders on a dark panel (`icons/apps/48/systemsettings.svg` in
+  [breeze-icons](https://invent.kde.org/frameworks/breeze-icons)); elementary's Settings silver gears
+  on a dark plate (`data/icons/128.svg` in [settings](https://github.com/elementary/settings)).
 - Microsoft: [app icon design](https://learn.microsoft.com/windows/apps/design/iconography/app-icon-design)
   gives each icon its own silhouette, seen straight on, with subtle gradients in one or two steps
   hinting at light from the top left, and none in high contrast.
