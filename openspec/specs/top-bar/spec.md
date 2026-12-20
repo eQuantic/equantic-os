@@ -9,15 +9,15 @@ it holds the area windows are placed and maximised in.
 ### Requirement: The compositor draws a top bar
 
 The compositor SHALL draw a bar 28 px tall across the top of the screen, above every window: the
-eQuantic symbol on the left, the active app's name in Inter 13/600, and the clock on the right. Until
-the glass comes, its background SHALL be solid `#232838` and its ink `#EEF1F8`.
+eQuantic symbol on the left, the active app's name in Inter 13/600, and the clock on the right. The
+bar SHALL be Regular glass, its ink `#EEF1F8`.
 
 #### Scenario: The bar is read back from the screen
 
 - **WHEN** the desktop image boots in a test boot and the GL window is active
 - **THEN** the bar's left part, the symbol and the name `GL Probe`, matches its committed reference
   picture
-- **AND** the bar's background reads `#232838` where nothing is drawn
+- **AND** the bar reads `#1f416c` where nothing is drawn, its glass over the desktop
 
 #### Scenario: The symbol drifts from the design
 
