@@ -1,9 +1,37 @@
 #!/usr/bin/env bash
 # Runs forge inside the toolbox container, so the host needs only Docker.
 #   ./eqos list | build <recipe>... | image <image> | run <image> [--display] | test <image>
+#   ./eqos screen [--url]   opens the screen a run --display is serving
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# `screen` runs on the host alone: it opens the screen of the boot that `run --display` serves on
+# EQOS_VNC_PORT, with the password forge made for it, read from that boot's container. The address
+# forge printed before the boot is soon far up the console's scroll, and the password changes with
+# every boot. With --url it prints the address instead of opening it.
+if [ "${1:-}" = screen ]; then
+    vnc_port="${EQOS_VNC_PORT:-5901}"
+    # The toolbox's container that publishes the port: another program's container may hold it.
+    container="$(docker ps --filter "publish=$vnc_port" --format '{{.ID}} {{.Image}}' \
+        | awk '$2 ~ /^equanticos-toolbox:/ { print $1; exit }')"
+    if [ -z "$container" ]; then
+        echo "eqos: no ./eqos run --display is serving a screen on port $vnc_port" >&2
+        exit 1
+    fi
+    password="$(docker exec "$container" sh -c 'cat /tmp/forge-vnc-*.secret 2>/dev/null' || true)"
+    if [ -z "$password" ]; then
+        echo "eqos: the run on port $vnc_port has not started its boot yet" >&2
+        exit 1
+    fi
+    url="vnc://:$password@localhost:$vnc_port"
+    if [ "${2:-}" = --url ] || ! command -v open >/dev/null || [ "$(uname)" != Darwin ]; then
+        echo "$url"
+    else
+        open "$url"
+    fi
+    exit 0
+fi
 
 # The toolbox tag follows its Containerfile, so editing it rebuilds the image.
 hash="$(shasum -a 256 "$root/toolbox/Containerfile" | cut -c1-12)"

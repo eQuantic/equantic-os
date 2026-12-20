@@ -21,6 +21,9 @@ window by hand. The person building eQuanticOS on a Mac has no way to try the de
   `run --display`: every other command starts its container as before, with no port, so two tests or
   a test and a run never compete for one. macOS opens the screen in Screen Sharing:
   `open 'vnc://:<password>@localhost:5901'`.
+- **`./eqos screen` opens it again**, from another terminal, once the boot's log has scrolled the
+  printed address away: it finds the toolbox's container that publishes the port, reads the boot's
+  password there, and opens the screen in Screen Sharing (`--url` prints the address instead).
 - **Outside a test boot, the desktop session opens its autostart apps.** Once the compositor is
   ready, a unit of the desktop image hands its Wayland socket to the session's user manager and
   starts `xdg-desktop-autostart.target`, whose apps systemd's XDG autostart generator makes from

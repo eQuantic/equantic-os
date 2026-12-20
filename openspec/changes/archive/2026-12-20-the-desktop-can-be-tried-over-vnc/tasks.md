@@ -9,6 +9,9 @@
   the password's alphabet and length, and the file's mode
 - [x] 1.3 `./eqos` publishes the port on `127.0.0.1:${EQOS_VNC_PORT:-5901}` for `run --display` only,
   and passes `EQOS_VNC_PORT` to forge
+- [x] 1.3a `./eqos screen` opens the running boot's screen from another terminal, with its password
+  read from the container; `--url` prints it. Check: it gives the running boot's address, and refuses
+  a free port and a port another program's container holds
 - [x] 1.4 Check: `cargo test` passes; with the password option dropped from the VNC server, the unit
   test fails
 

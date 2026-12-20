@@ -51,3 +51,21 @@ SHALL start its container with no published port.
 
 - **WHEN** `./eqos test <image>` runs
 - **THEN** its container publishes no port, as `docker ps` shows
+
+### Requirement: The screen of a running boot can be opened again
+
+`./eqos screen` SHALL open, from the host, the screen of the boot that `./eqos run --display` serves
+on `EQOS_VNC_PORT`, with that boot's password read from its toolbox container, and with `--url`
+SHALL print the address with the password instead. It SHALL fail with a message when no toolbox
+container publishes the port.
+
+#### Scenario: The address is found again
+
+- **WHEN** `scripts/check-desktop-over-vnc.py` runs `./eqos screen --url` during its boot
+- **THEN** it prints `vnc://:<password>@localhost:<port>` with the password forge printed
+
+#### Scenario: Nothing to open
+
+- **WHEN** `./eqos screen` runs with no toolbox container publishing the port, or with another
+  program's container on it
+- **THEN** it says no `./eqos run --display` is serving a screen there, and exits with status 1

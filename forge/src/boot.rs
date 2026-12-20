@@ -132,6 +132,8 @@ pub fn run(image: &Assembled, display: bool) -> Result<()> {
         let port = std::env::var("EQOS_VNC_PORT").unwrap_or_else(|_| (5900 + VNC_DISPLAY).to_string());
         println!("  screen  vnc://localhost:{port}  password {password}");
         println!("          macOS: open 'vnc://:{password}@localhost:{port}'");
+        // The boot's log soon buries these lines; `./eqos screen` reads the password again.
+        println!("          later, from another terminal: ./eqos screen");
     }
     println!("  boot    (Ctrl-A X quits QEMU)");
     let boot = Boot {

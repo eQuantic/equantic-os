@@ -45,9 +45,13 @@ Before the boot, forge prints the screen's address and a password made for this 
 ```text
   screen  vnc://localhost:5901  password k7mq2xae
           macOS: open 'vnc://:k7mq2xae@localhost:5901'
+          later, from another terminal: ./eqos screen
 ```
 
-The `open` line opens it in macOS's Screen Sharing; any VNC viewer will do. The image gets a
+The `open` line opens it in macOS's Screen Sharing; any VNC viewer will do. The boot's log soon
+scrolls those lines away: `./eqos screen`, from another terminal, opens the screen of the boot that is
+running, reading its password from the toolbox's container (`./eqos screen --url` prints the
+address instead). The image gets a
 virtio-gpu screen, a keyboard and a tablet, and QEMU serves the screen over VNC inside the toolbox.
 `./eqos` publishes that port on the host's `127.0.0.1` alone, at `EQOS_VNC_PORT` (5901 by default,
 since Screen Sharing itself holds 5900), and only for `run --display`. The serial console stays in

@@ -125,6 +125,13 @@ with the address, and with the `vnc://:<password>@localhost:<port>` form that `o
 Sharing. VNC's password authentication is DES over a challenge: it keeps others out of a screen on the
 loopback, and is no protection on a network, which this port never reaches.
 
+The boot's log follows those lines on the same terminal and buries them in seconds: the first person
+to try it had to look for them. `./eqos screen` finds them again without keeping the password
+anywhere else: on the host, it takes the container that publishes `EQOS_VNC_PORT` and runs the
+toolbox's image (another program may hold the port), reads the password from the file QEMU reads, and
+opens `vnc://:<password>@localhost:<port>`, or prints it with `--url`. It needs no toolbox build, and
+works only while the boot runs, since the file goes with the container.
+
 ## 5. The host's loopback, port 5901, for `run --display` only
 
 `./eqos` publishes the port as `127.0.0.1:5901:5900`: on the host's loopback alone, never its other

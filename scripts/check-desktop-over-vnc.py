@@ -6,8 +6,8 @@ with a password made for that boot. This runs it in a terminal of its own (a pse
 serial console is interactive, as in a person's terminal), reads the address and the password forge
 prints, and then, as a VNC client on the host:
 
-1. requires the server to refuse a wrong password, and the port to be closed on the host's other
-   addresses;
+1. requires the server to refuse a wrong password, the port to be closed on the host's other
+   addresses, and `./eqos screen --url` to give the address and password forge printed;
 2. waits for the session as it starts outside a test boot: the top bar, the software probe's window,
    the dma-buf probe's window on top of it, and the dock with their two apps, read from the screen;
 3. drags the dma-buf window by its bar to the left edge and holds it there until the left half's
@@ -401,6 +401,18 @@ def main():
                 fail(f"the VNC port answers on {address}, not on the loopback alone")
             except OSError:
                 print(f"  vnc     closed on {address}")
+
+        # ./eqos screen finds the boot's password again, from another terminal, once the boot log has
+        # buried the lines forge printed.
+        again = subprocess.run(
+            [str(ROOT / "eqos"), "screen", "--url"],
+            capture_output=True,
+            text=True,
+            env={**os.environ, "EQOS_VNC_PORT": str(port)},
+        )
+        if again.stdout.strip() != f"vnc://:{password}@localhost:{port}":
+            fail(f"./eqos screen --url gave {again.stdout.strip()!r} {again.stderr.strip()!r}, not this boot's address")
+        print("  vnc     ./eqos screen --url gives this boot's address")
 
         vnc = Vnc(port, password)
         if not vnc.accepted:
