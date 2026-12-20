@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Icons · Calculator</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0}
+.opt{height:28px;padding:0 12px;border:0;border-radius:14px;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.grp{display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(255,255,255,.08)}
+.panel{background:#141a2c;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:18px 20px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel h2{margin:0;font-size:17px;font-weight:600}
+.sk{display:flex;flex-direction:column;gap:8px;border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:12px;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer;min-width:0}
+.opt:focus-visible,.sk:focus-visible,.tg:focus-visible{outline:2px solid #66A9EA;outline-offset:2px}
+.tg{height:28px;padding:0 12px;border:0;border-radius:14px;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.t{width:100%;border-collapse:separate;border-spacing:0;border-radius:12px;border:1px solid rgba(255,255,255,.10);font-size:12.5px;line-height:17px;overflow:clip}
+.t th,.t td{text-align:left;vertical-align:top;padding:6px 10px;border-bottom:1px solid rgba(255,255,255,.07)}
+.t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a4acc0}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.pt{display:flex;gap:12px}.pt b{width:20px;height:20px;border-radius:50%;background:#1F6FD1;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.pt div{display:flex;flex-direction:column;gap:3px}.pt strong{font-size:13px}.pt span{font-size:12.5px;line-height:18px;color:#c9d0e2}
+</style>
+</helmet>
+<div style="width:1440px;height:1560px;box-sizing:border-box;padding:48px 56px;background:#0e1324;color:#eef1f8;display:flex;flex-direction:column;gap:18px">
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+    <defs>
+      <linearGradient id="bLight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".30"></stop><stop offset=".5" stop-color="#ffffff" stop-opacity="0"></stop><stop offset="1" stop-color="#000000" stop-opacity=".16"></stop></linearGradient>
+      <linearGradient id="bRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"></stop><stop offset=".35" stop-color="#ffffff" stop-opacity="0"></stop></linearGradient>
+      <linearGradient id="bShade" x1="0" y1="0" x2="0" y2="1"><stop offset=".4" stop-color="#0E1324" stop-opacity="0"></stop><stop offset="1" stop-color="#0E1324" stop-opacity=".14"></stop></linearGradient>
+      <linearGradient id="cTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".22"></stop><stop offset=".6" stop-color="#ffffff" stop-opacity="0"></stop></linearGradient>
+      <filter id="bShadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.2" flood-color="#0E1324" flood-opacity=".35"></feDropShadow></filter>
+      <filter id="deutan" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.367 0.861 -0.228 0 0  0.280 0.673 0.047 0 0  -0.012 0.043 0.969 0 0  0 0 0 1 0"></feColorMatrix></filter>
+    </defs>
+  </svg>
+
+  <div style="display:flex;align-items:baseline;gap:20px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap">Icons · Calculator</h1>
+    <p style="margin:0;font-size:14px;color:#a4acc0">Live. Calculator’s app icon as a layered plate (D76), after Apple’s own: a calculator with its display, on a light plate. What it must say and how others draw theirs, three glyphs, its layers and appearances, and how it reads. Pick a glyph to test it.</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:20px">
+    <section class="panel" aria-label="What it must say">
+      <h2>What it must say</h2>
+      <span style="font-size:12.5px;line-height:18px;color:#c9d0e2">Calculator does sums in the order people write them, with a history beside the keys. The icon must say “it gives you the answer” at a glance, not only “numbers”, look like our Calculator app, and still read at 16 px.</span>
+      <table class="t">
+        <thead><tr><th scope="col" style="width:30%">Who</th><th scope="col">Draws its calculator as</th></tr></thead>
+        <tbody><sc-for list="{{peers}}" as="r" hint-placeholder-count="4"><tr><th scope="row" style="font-weight:600">{{r.who}}</th><td>{{r.draws}}</td></tr></sc-for></tbody>
+      </table>
+      <span style="font-size:12.5px;line-height:18px;color:#66A9EA">Three of four draw the whole calculator, its display included: the display is what says it gives an answer. Apple puts a dark one on a light plate, and so does this icon (Rules of the design); its keys are rounded squares, as eQuanticOS’s controls (D1), and its operators blue, as in our Calculator app.</span>
+    </section>
+
+    <section class="panel" aria-label="Glyphs">
+      <h2>Three glyphs on its plate</h2>
+      <div role="radiogroup" aria-label="Glyph to test" onKeyDown="{{sketchKey}}" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+        <sc-for list="{{sketches}}" as="k" hint-placeholder-count="3">
+          <button class="sk" role="radio" id="{{k.id}}" tabindex="{{k.tab}}" aria-checked="{{k.checked}}" onClick="{{k.pick}}" style="{{k.style}}">
+            <div style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"><sc-for list="{{k.parts}}" as="p" hint-placeholder-count="8"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{p.op}}" filter="{{p.filter}}"></path></sc-for></svg><div style="display:flex;flex-direction:column;gap:4px"><strong style="font-size:14px">{{k.name}}</strong><span style="{{k.verdictStyle}}">{{k.verdict}}</span></div></div>
+            <span style="font-size:12px;line-height:17px;color:#c9d0e2">{{k.why}}</span>
+          </button>
+        </sc-for>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel" aria-label="Layers and appearances">
+    <div style="display:flex;align-items:center;gap:12px"><h2>Layers · {{selName}}</h2><button class="tg" aria-pressed="{{gridStr}}" onClick="{{toggleGrid}}" style="{{gridStyle}}">Show grid and keylines</button></div>
+    <div style="display:flex;gap:24px;align-items:flex-start">
+      <div style="position:relative;width:256px;height:256px;flex:none;border-radius:14px;background:#e7ecf5">
+        <svg viewBox="0 0 64 64" width="256" height="256" role="img" aria-label="{{selName}} at 256 px"><sc-for list="{{selParts}}" as="p" hint-placeholder-count="10"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{p.op}}" filter="{{p.filter}}"></path></sc-for></svg>
+        <sc-if value="{{grid}}" hint-placeholder-val="{{ false }}">
+          <svg viewBox="0 0 64 64" width="256" height="256" aria-hidden="true" style="position:absolute;inset:0"><path d="M0 8H64M0 16H64M0 24H64M0 32H64M0 40H64M0 48H64M0 56H64M8 0V64M16 0V64M24 0V64M32 0V64M40 0V64M48 0V64M56 0V64" stroke="rgba(255,90,82,.30)" stroke-width=".15" fill="none"></path><path d="M6 32a26 26 0 1 0 52 0a26 26 0 1 0 -52 0" stroke="#FF5A52" stroke-width=".3" fill="none"></path><path d="M8 8h48v48H8z" stroke="#FF5A52" stroke-width=".3" fill="none"></path><path d="M10 4h44v56H10z" stroke="#1F6FD1" stroke-width=".3" fill="none"></path><path d="M4 10h56v44H4z" stroke="#1F6FD1" stroke-width=".3" fill="none"></path></svg>
+        </sc-if>
+      </div>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;gap:12px">
+          <sc-for list="{{layers}}" as="l" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:92px"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" style="background:repeating-conic-gradient(#20283c 0 25%,#171d2e 0 50%) 0 0/12px 12px;border-radius:10px"><sc-for list="{{l.parts}}" as="p" hint-placeholder-count="4"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{p.op}}" filter="{{p.filter}}"></path></sc-for></svg><span style="font-size:11px;color:#a4acc0;text-align:center">{{l.name}}</span></div></sc-for>
+        </div>
+        <table class="t">
+          <thead><tr><th scope="col" style="width:20%">Layer</th><th scope="col" style="width:30%">Part</th><th scope="col" style="width:22%">Colour</th><th scope="col">Against</th></tr></thead>
+          <tbody><sc-for list="{{rows}}" as="r" hint-placeholder-count="7"><tr><td>{{r.layer}}</td><td>{{r.part}}</td><td><span style="display:inline-flex;align-items:center;gap:6px"><span aria-hidden="true" style="{{r.swatch}}"></span><span class="mono" style="color:#c9d0e2">{{r.colour}}</span></span></td><td class="mono" style="color:#c9d0e2">{{r.against}}</td></tr></sc-for></tbody>
+        </table>
+        <span style="font-size:12.5px;line-height:18px;color:#c9d0e2">{{fitSays}}</span>
+      </div>
+      <div style="width:300px;flex:none;display:flex;flex-direction:column;gap:10px">
+        <strong style="font-size:13px">Its appearances, from the same layers</strong>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+          <sc-for list="{{looks}}" as="a" hint-placeholder-count="4"><div style="{{a.style}}"><svg viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="{{a.label}}"><sc-for list="{{a.parts}}" as="p" hint-placeholder-count="10"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{p.op}}" filter="{{p.filter}}"></path></sc-for></svg><span style="{{a.captionStyle}}">{{a.name}}</span></div></sc-for>
+        </div>
+        <span style="font-size:12px;line-height:17px;color:#c9d0e2">The layers stay the same, only their colours change, as Apple asks: dark keeps the foreground on a dark plate, clear puts it in white on glass, tinted in one colour (D79).</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Reading tests">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 style="margin-right:8px">Reading tests</h2>
+      <span class="lbl">Behind</span>
+      <div class="grp" role="radiogroup" aria-label="Background" onKeyDown="{{groundKey}}"><sc-for list="{{grounds}}" as="o" hint-placeholder-count="3"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+      <span class="lbl" style="margin-left:6px">Check</span>
+      <div class="grp" role="radiogroup" aria-label="Check" onKeyDown="{{checkKey}}"><sc-for list="{{checks}}" as="o" hint-placeholder-count="4"><button class="opt" role="radio" id="{{o.id}}" tabindex="{{o.tab}}" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+    </div>
+    <div style="{{groundStyle}}">
+      <div style="display:flex;align-items:flex-end;gap:18px">
+        <sc-for list="{{ramp}}" as="r" hint-placeholder-count="6"><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><svg viewBox="0 0 64 64" width="{{r.px}}" height="{{r.px}}" role="img" aria-label="{{r.label}}" style="{{iconFilter}}"><sc-for list="{{r.parts}}" as="p" hint-placeholder-count="10"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{p.op}}" filter="{{p.filter}}"></path></sc-for></svg><span class="mono" style="{{capStyle}}">{{r.px}}</span></div></sc-for>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+        <div role="list" aria-label="Dock" style="{{dockStyle}}"><sc-for list="{{dock}}" as="a" hint-placeholder-count="4"><div role="listitem" style="display:flex;flex-direction:column;align-items:center;gap:3px"><svg viewBox="0 0 64 64" width="44" height="44" role="img" aria-label="{{a.name}}" style="{{iconFilter}}"><sc-for list="{{a.parts}}" as="p" hint-placeholder-count="10"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{p.op}}" filter="{{p.filter}}"></path></sc-for></svg><span style="{{dockLabelStyle}}">{{a.name}}</span></div></sc-for></div>
+        <span class="mono" style="{{capStyle}}">Beside the apps drawn so far</span>
+      </div>
+    </div>
+    <div role="status" class="mono" style="color:#a4acc0;height:14px">{{status}}</div>
+  </section>
+
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 26px">
+    <div class="pt"><b>1</b><div><strong>A calculator, as Apple’s</strong><span>The whole device on a light plate: a display that says it answers, keys below it. A flat background and two foreground groups; the light, the rim and the shadow are the shell’s (D76).</span></div></div>
+    <div class="pt"><b>2</b><div><strong>Our keys, our colours</strong><span>Rounded-square keys, as every eQuanticOS control (D1); digits light, operators in the accent tint and equals in brand blue, as the Calculator app paints them.</span></div></div>
+    <div class="pt"><b>3</b><div><strong>It reads small</strong><span>Nine keys in three columns, the operator column in colour: at 16 px the device, its display and one coloured column are what is left, and they still say calculator.</span></div></div>
+    <div class="pt"><b>4</b><div><strong>Proposed as D82</strong><span>The light plate with the dark calculator, its display and nine rounded keys, and its appearances from the same layers. Logged on board 05.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1560}}'>
+const circle = (cx, cy, r) => 'M' + (cx - r) + ' ' + cy + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0';
+const rr = (x, y, w, h, r) => 'M' + (x + r) + ' ' + y + 'h' + (w - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + r + 'v' + (h - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + -r + ' ' + r + 'h' + -(w - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + -r + ' ' + -r + 'v' + -(h - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + -r + 'z';
+const gear = (cx, cy, ro, ri, n) => {
+  let d = '';
+  for (let i = 0; i < n * 2; i++) {
+    const a0 = (i / (n * 2)) * Math.PI * 2, a1 = ((i + 1) / (n * 2)) * Math.PI * 2;
+    const r = i % 2 ? ri : ro;
+    const pt = (a, rad) => (cx + Math.cos(a) * rad).toFixed(2) + ' ' + (cy + Math.sin(a) * rad).toFixed(2);
+    d += (i ? 'L' : 'M') + pt(a0 + 0.06, r) + 'L' + pt(a1 - 0.06, r);
+  }
+  return d + 'z';
+};
+// The plate of board 43: a rounded square, radius 14 on the 64 grid (22 %).
+const PLATE = 'M14 0h36a14 14 0 0 1 14 14v36a14 14 0 0 1-14 14H14A14 14 0 0 1 0 50V14A14 14 0 0 1 14 0z';
+// A part: its layer, what it is, its path and its paint, and what it sits on. The file's layers are flat colours; what the shell adds is in the Shell layer.
+const p = (layer, part, d, fill, o) => Object.assign({ layer, part, d, fill: fill || 'none', stroke: 'none', sw: 0, op: 1, filter: 'none', on: 'plate' }, o || {});
+const SHADOW = { filter: 'url(#bShadow)' };
+const TINT = '#66A9EA';
+
+// Each appearance gives the same parts other colours (D79): the plate and each role of the glyph.
+const LOOKS = {
+  default: { name: 'Default', plate: '#E4E8F0', light: 1, roles: { device: '#1B2236', display: '#8F98AE', digit: '#C9D0E2', op: '#66A9EA', eq: '#1F6FD1' } },
+  dark: { name: 'Dark', plate: '#1B2236', light: 0.6, roles: { device: '#8F98AE', display: '#3A4256', digit: '#1B2236', op: '#123A6B', eq: '#0B2E5E' } },
+  clear: { name: 'Clear', plate: 'rgba(255,255,255,.16)', light: 0.4, roles: { device: 'rgba(255,255,255,.9)', display: 'rgba(14,19,36,.35)', digit: 'rgba(14,19,36,.28)', op: 'rgba(14,19,36,.5)', eq: 'rgba(14,19,36,.7)' } },
+  tinted: { name: 'Tinted', plate: '#141B2E', light: 0.6, roles: { device: TINT, display: 'rgba(20,27,46,.55)', digit: 'rgba(20,27,46,.35)', op: 'rgba(20,27,46,.6)', eq: 'rgba(20,27,46,.8)' } }
+};
+// Nine keys in three columns, the last one the operators, with equals at its foot.
+const keys = (c, x0, y0, s, g, on) => {
+  const out = [];
+  for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) {
+    const role = k < 2 ? 'digit' : r < 2 ? 'op' : 'eq';
+    out.push(p('Foreground 2', role === 'digit' ? 'Digit key' : role === 'op' ? 'Operator key' : 'Equals key', rr(x0 + k * (s + g), y0 + r * (s + g), s, s, 2), c[role], { on }));
+  }
+  return out;
+};
+const GLYPHS = {
+  keypad: (c) => {
+    const out = [];
+    for (let r = 0; r < 4; r++) for (let k = 0; k < 3; k++) out.push(p('Foreground 1', k < 2 ? 'Key' : r < 3 ? 'Operator key' : 'Equals key', rr(12 + k * 14, 10 + r * 11.5, 12, 9.5, 3), k < 2 ? c.device : r < 3 ? c.op : c.eq, SHADOW));
+    return out;
+  },
+  signs: (c) => [
+    p('Foreground 1', 'Tile', rr(10, 10, 20, 20, 5), c.device, SHADOW), p('Foreground 1', 'Tile', rr(34, 10, 20, 20, 5), c.device, SHADOW),
+    p('Foreground 1', 'Tile', rr(10, 34, 20, 20, 5), c.device, SHADOW), p('Foreground 1', 'Equals tile', rr(34, 34, 20, 20, 5), c.eq, SHADOW),
+    p('Foreground 2', 'Signs', 'M20 14v12M14 20h12M38 20h12M16 38l8 8M24 38l-8 8M38 41h12M38 47h12', 'none', { stroke: c.digit, sw: 3, on: 'device' })
+  ],
+  calculator: (c) => [
+    p('Foreground 1', 'Calculator', rr(17, 8, 30, 48, 6), c.device, SHADOW),
+    p('Shell', 'Shading', rr(17, 8, 30, 48, 6), 'url(#bShade)'),
+    p('Foreground 2', 'Display', rr(21, 12, 22, 10, 2), c.display, { on: 'device' })
+  ].concat(keys(c, 21, 26, 6, 2, 'device'))
+};
+const icon = (glyph, look) => {
+  const L = LOOKS[look];
+  return [p('Background', 'Plate', PLATE, L.plate), p('Shell', 'Light from above', PLATE, 'url(#bLight)', { op: L.light }), p('Shell', 'Rim', PLATE, 'none', { stroke: 'url(#bRim)', sw: 1.5 })].concat(GLYPHS[glyph](L.roles));
+};
+const SKETCHES = [
+  { key: 'keypad', name: 'A keypad', stays: false, why: 'Twelve keys and no display read as a phone’s dial pad or a PIN entry: numbers, not an answer. Board 43 drew this.' },
+  { key: 'signs', name: 'Four signs', stays: false, why: 'Plus, minus, times and equals say maths, not a tool; at 16 px the four marks blur together. elementary draws this.' },
+  { key: 'calculator', name: 'A calculator', stays: true, why: 'The whole device, its display above the keys: it says it gives an answer, as Apple’s, GNOME’s and KDE’s do.' }
+];
+// Read in each icon's source, or for macOS in the icon the system ships: described, never drawn.
+const PEERS = [
+  { who: 'macOS · Calculator', draws: 'A dark calculator with a display and round keys, its operator column orange, on a light grey plate' },
+  { who: 'GNOME · Calculator', draws: 'A light grey calculator with a green display, dark round keys and one orange key' },
+  { who: 'KDE · KCalc', draws: 'A dark calculator whose display reads 0, with operator keys and a blue equals' },
+  { who: 'elementary · Calculator', draws: 'Four keys: plus, minus, times and a teal equals' }
+];
+// The dock's neighbours as boards 56 and 58 draw apps (B).
+const NEIGHBOURS = [
+  { name: 'Acervo', parts: [p('Background', '', PLATE, '#B97A10'), p('Shell', '', PLATE, 'url(#bLight)'), p('Shell', '', PLATE, 'none', { stroke: 'url(#bRim)', sw: 1.5 }), p('Foreground 1', '', 'M13 20a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1h4a2 2 0 0 1 2 2v10H13z', '#123A6B', SHADOW), p('Foreground 1', '', rr(29, 23, 8, 10, 1.5), '#FBF8F1', SHADOW), p('Foreground 1', '', 'M40 24a2 2 0 0 1 2-2h3v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v13H40z', '#E4F0FD', SHADOW), p('Foreground 2', '', rr(10, 31, 44, 21, 5), '#FFFFFF', SHADOW), p('Foreground 2', '', rr(25, 38, 14, 5, 2.5), '#8E5A0A')] },
+  { name: 'Settings', parts: [p('Background', '', PLATE, '#5D6680'), p('Shell', '', PLATE, 'url(#bLight)'), p('Shell', '', PLATE, 'none', { stroke: 'url(#bRim)', sw: 1.5 }), p('Foreground 1', '', gear(32, 32, 20, 15, 10), '#FFFFFF', SHADOW), p('Foreground 1', '', circle(32, 32, 7), '#5D6680'), p('Foreground 1', '', circle(32, 32, 2.6), '#FFFFFF', { op: 0.85 })] },
+  { name: 'Images', parts: [p('Background', '', PLATE, '#9A6BF0'), p('Shell', '', PLATE, 'url(#bLight)'), p('Shell', '', PLATE, 'none', { stroke: 'url(#bRim)', sw: 1.5 }), p('Foreground 1', '', 'M28 46l12-15 12 15z', '#FFFFFF', { op: 0.62 }), p('Foreground 1', '', 'M12 46l13-16 13 16z', '#FFFFFF', SHADOW), p('Foreground 1', '', circle(43, 21, 5.5), '#FFD36B', SHADOW)] }
+];
+const GROUNDS = { wallpaper: ['Wallpaper', 'background:linear-gradient(140deg,#0b1f45,#3a1f5c)'], light: ['Light', 'background:#e7ecf5'], dock: ['Dock glass', 'background:linear-gradient(140deg,#0b1f45,#3a1f5c);box-shadow:inset 0 0 0 999px rgba(255,255,255,.10)'] };
+const CHECKS = { none: 'None', squint: 'Squint', grey: 'Greyscale', deutan: 'Colour-blind' };
+const CHECK_SAYS = { none: 'No check: the icons as drawn', squint: 'Squint: blurred, as in the corner of the eye', grey: 'Greyscale: only lightness tells the parts apart', deutan: 'Deuteranopia, simulated as Machado et al. (2009)' };
+
+const lum = (h) => { const rgb = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const f = (c) => (c /= 255) <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]); };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+const solid = (c) => /^#[0-9a-fA-F]{6}$/.test(c);
+// The box a set of paths covers, read from their numbers: absolute moves and the relative steps of rr().
+const bounds = (parts) => {
+  let x0 = 99, y0 = 99, x1 = -99, y1 = -99;
+  parts.forEach((q) => {
+    let x = 0, y = 0, cmd = '', i = 0;
+    const toks = q.d.match(/[a-zA-Z]|-?\d*\.?\d+/g);
+    const num = () => Number(toks[i++]);
+    while (i < toks.length) {
+      if (/[a-zA-Z]/.test(toks[i])) cmd = toks[i++];
+      if (cmd === 'z' || cmd === 'Z') continue;
+      if (cmd === 'M' || cmd === 'L') { x = num(); y = num(); } else if (cmd === 'm' || cmd === 'l') { x += num(); y += num(); } else if (cmd === 'h') x += num(); else if (cmd === 'v') y += num(); else if (cmd === 'H') x = num(); else if (cmd === 'V') y = num();
+      else if (cmd === 'a' || cmd === 'A') { i += 5; const dx = num(), dy = num(); if (cmd === 'a') { x += dx; y += dy; } else { x = dx; y = dy; } } else { i++; }
+      x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+    }
+  });
+  return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 };
+};
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: 'calculator', grid: false, ground: 'wallpaper', check: 'none', status: 'The calculator stays; pick another glyph to test it' };
+  }
+  // Moves the keyboard focus once the next render is on screen; the tests read lastFocus.
+  focusLater(id) { this.lastFocus = id; if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById(id); if (el) el.focus(); }, 30); }
+  renderVals() {
+    const st = this.state;
+    const light = st.ground === 'light';
+    const sk = SKETCHES.find((k) => k.key === st.sel);
+    const parts = icon(sk.key, 'default');
+    const ON = 'background:#1F6FD1;color:#fff', OFF = 'background:transparent;color:#eef1f8';
+    const group = (map, cur, set, prefix) => Object.entries(map).map(([id, label]) => ({ id: prefix + id, label, tab: cur === id ? '0' : '-1', checked: cur === id ? 'true' : 'false', style: cur === id ? ON : OFF, pick: () => set(id) }));
+    // A radio group is one Tab stop; the arrows move and select inside it (WAI-ARIA radio group).
+    const arrows = (ids, cur, set, prefix) => (e) => {
+      const i = ids.indexOf(cur), n = ids.length, k = e.key;
+      const j = k === 'ArrowRight' || k === 'ArrowDown' ? (i + 1) % n : k === 'ArrowLeft' || k === 'ArrowUp' ? (i + n - 1) % n : -1;
+      if (j < 0) return;
+      if (e.preventDefault) e.preventDefault();
+      set(ids[j]); this.focusLater(prefix + ids[j]);
+    };
+    const setSel = (key) => { const k = SKETCHES.find((x) => x.key === key); this.setState({ sel: key, status: k.name + (k.stays ? ': the glyph that stays' : ': a glyph that goes, tested for comparison') }); };
+    const setGround = (id) => this.setState({ ground: id, status: GROUNDS[id][0] + ' behind the icons' });
+    const setCheck = (id) => this.setState({ check: id, status: CHECK_SAYS[id] });
+    const filter = st.check === 'squint' ? 'filter:blur(1.5px)' : st.check === 'grey' ? 'filter:grayscale(1)' : st.check === 'deutan' ? 'filter:url(#deutan)' : '';
+    const L = LOOKS.default;
+    const b = bounds(parts.filter((q) => q.layer.startsWith('Foreground')));
+    const inside = b.x0 >= 8 && b.y0 >= 8 && b.x1 <= 56 && b.y1 <= 56;
+    const order = ['Background', 'Foreground 1', 'Foreground 2', 'Shell'];
+    return {
+      peers: PEERS,
+      sketches: SKETCHES.map((k) => ({ id: 'ic-sketch-' + k.key, name: k.name, why: k.why, parts: icon(k.key, 'default'), verdict: k.stays ? 'Stays' : 'Goes', verdictStyle: 'font-size:12px;font-weight:600;color:' + (k.stays ? '#2FBF5B' : '#FF6A62'), tab: st.sel === k.key ? '0' : '-1', checked: st.sel === k.key ? 'true' : 'false', style: st.sel === k.key ? 'background:rgba(31,111,209,.18);border-color:#1F6FD1' : '', pick: () => setSel(k.key) })),
+      sketchKey: arrows(SKETCHES.map((k) => k.key), st.sel, setSel, 'ic-sketch-'),
+      selName: sk.name, selParts: parts,
+      grid: st.grid, gridStr: st.grid ? 'true' : 'false', gridStyle: st.grid ? ON : 'background:rgba(255,255,255,.08);color:#eef1f8',
+      toggleGrid: () => this.setState({ grid: !st.grid }),
+      layers: order.filter((n) => parts.some((q) => q.layer === n)).map((name) => ({ name: name === 'Shell' ? 'Shell: light, rim, shadow' : name, parts: parts.filter((q) => q.layer === name) })),
+      // One row a kind of part: the nine keys are three kinds.
+      rows: parts.filter((q, i, all) => q.layer !== 'Shell' && all.findIndex((o) => o.part === q.part) === i).map((q) => { const c = solid(q.fill) ? q.fill : q.stroke; const on = q.layer === 'Background' ? null : q.on === 'device' ? L.roles.device : L.plate; return { layer: q.layer, part: q.part, colour: c, swatch: 'width:12px;height:12px;border-radius:3px;flex:none;background:' + c + ';border:1px solid rgba(255,255,255,.2)', against: on ? ratio(c, on).toFixed(1) + ' : 1 on the ' + (q.on === 'device' ? 'device' : 'plate') : 'the plate' }; }),
+      fitSays: 'The glyph covers ' + b.w + ' × ' + b.h + ' units from ' + b.x0 + ',' + b.y0 + (inside ? ', inside the square keyline, 48 × 48' : ', outside the square keyline') + '. Two foreground groups of flat colour; the light, the rim and the shadow are the shell’s (D76).',
+      looks: Object.entries(LOOKS).map(([id, Lk]) => ({ name: Lk.name, label: sk.name + ', ' + Lk.name.toLowerCase() + ' appearance', parts: icon(sk.key, id), style: 'display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;border-radius:12px;' + (id === 'clear' ? 'background:linear-gradient(140deg,#0b1f45,#3a1f5c)' : id === 'default' ? 'background:#e7ecf5' : 'background:#0b1220'), captionStyle: 'font-size:11px;color:' + (id === 'default' ? '#0E1324' : '#c9d0e2') })),
+      grounds: group(Object.fromEntries(Object.entries(GROUNDS).map(([k, v]) => [k, v[0]])), st.ground, setGround, 'ic-ground-'),
+      checks: group(CHECKS, st.check, setCheck, 'ic-check-'),
+      groundKey: arrows(Object.keys(GROUNDS), st.ground, setGround, 'ic-ground-'),
+      checkKey: arrows(Object.keys(CHECKS), st.check, setCheck, 'ic-check-'),
+      groundStyle: 'border-radius:16px;padding:20px;display:flex;align-items:flex-end;justify-content:space-around;gap:20px;' + GROUNDS[st.ground][1],
+      iconFilter: filter,
+      capStyle: 'color:' + (light ? 'rgba(14,19,36,.6)' : 'rgba(238,241,248,.7)'),
+      ramp: [128, 64, 48, 32, 24, 16].map((px) => ({ px: String(px), label: sk.name + ' at ' + px + ' px', parts })),
+      dock: [{ name: 'Calculator', parts }].concat(NEIGHBOURS),
+      dockStyle: 'display:flex;gap:12px;padding:8px 12px;border-radius:18px;' + (light ? 'background:rgba(255,255,255,.72);border:1px solid rgba(14,19,36,.10)' : 'background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22)'),
+      dockLabelStyle: 'font-size:10.5px;color:' + (light ? '#0E1324' : '#eef1f8'),
+      status: st.status
+    };
+  }
+}
+</script>
+</body>
+</html>

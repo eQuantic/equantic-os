@@ -1016,6 +1016,15 @@ what the apps people install already ship. Here: nothing is built yet; the desig
   in [breeze-icons](https://invent.kde.org/frameworks/breeze-icons)); elementary's Files a blue folder
   with a magnifier (`apps/128/system-file-manager.svg` in [icons](https://github.com/elementary/icons));
   Windows' File Explorer a yellow folder; Finder a face.
+- Calculators, for Calculator's icon (board 59): macOS 27 ships a dark calculator with a display
+  and round keys, its operator column orange, on a light grey plate (`AppIcon.icns` in
+  `/System/Applications/Calculator.app`, looked at on macOS 27.2); GNOME's Calculator draws a light
+  grey calculator with a green display (`data/icons/hicolor/scalable/apps/org.gnome.Calculator.svg` in
+  [gnome-calculator](https://gitlab.gnome.org/GNOME/gnome-calculator)); KDE's KCalc takes Breeze's
+  `accessories-calculator`, a dark calculator whose display reads 0 (`icons/apps/48/accessories-calculator.svg`
+  in [breeze-icons](https://invent.kde.org/frameworks/breeze-icons)); elementary's Calculator four keys,
+  plus, minus, times and equals (`apps/128/accessories-calculator.svg` in
+  [icons](https://github.com/elementary/icons)).
 - Microsoft: [app icon design](https://learn.microsoft.com/windows/apps/design/iconography/app-icon-design)
   gives each icon its own silhouette, seen straight on, with subtle gradients in one or two steps
   hinting at light from the top left, and none in high contrast.
