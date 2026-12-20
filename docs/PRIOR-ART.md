@@ -1034,6 +1034,12 @@ what the apps people install already ship. Here: nothing is built yet; the desig
   [breeze-icons](https://invent.kde.org/frameworks/breeze-icons)); elementary's Calendar a page under a
   red band with two rings, today a red dot (`data/icons/128.svg` in
   [calendar](https://github.com/elementary/calendar)).
+- Clocks, for Clock's icon (board 61): macOS 27 ships a white face with the twelve numerals on a
+  black plate, black hands at ten past ten and an orange seconds hand (`AppIcon.icns` in
+  `/System/Applications/Clock.app`, looked at on macOS 27.2); GNOME's Clocks a dark face in a white
+  rim with a red seconds hand (`data/icons/hicolor/scalable/apps/org.gnome.clocks.svg` in
+  [gnome-clocks](https://gitlab.gnome.org/GNOME/gnome-clocks)); KDE's Clock a blue face in a light rim
+  with a red seconds hand (`org.kde.kclock.svg` in [kclock](https://invent.kde.org/utilities/kclock)).
 - Microsoft: [app icon design](https://learn.microsoft.com/windows/apps/design/iconography/app-icon-design)
   gives each icon its own silhouette, seen straight on, with subtle gradients in one or two steps
   hinting at light from the top left, and none in high contrast.
