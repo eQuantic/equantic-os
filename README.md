@@ -365,4 +365,8 @@ of them ships in the image.
 - Milestone 8k: the glass's tint follows what is under the bars: their ink
   turns dark over light content, and the fill keeps it at 4.5 : 1.
 
+- Milestone 8l: the window menu: resting on a window's maximise control
+  offers its halves and arrangements with the windows behind it, each
+  outlined before it is chosen, and Super's keys do the same.
+
 Next: the rest of the shell (the launcher, the glass).

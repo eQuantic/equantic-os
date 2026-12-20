@@ -31,6 +31,8 @@ pub struct Elevation {
 pub const INACTIVE: Elevation = Elevation { offset: 18.0, blur: 40.0, opacity: 0.35 };
 /// e2, the active window: `0 40px 90px rgba(0, 0, 0, .55)`.
 pub const ACTIVE: Elevation = Elevation { offset: 40.0, blur: 90.0, opacity: 0.55 };
+/// A menu, board 20's: `0 18px 48px rgba(0, 0, 0, .5)`.
+pub const MENU: Elevation = Elevation { offset: 18.0, blur: 48.0, opacity: 0.5 };
 
 /// The rows sampled in each band of corners: the nodes and weights of the four-point Gauss-Legendre
 /// rule on [-1, 1]. The bands are as tall as the corners' radius, a fraction of the blur, so four

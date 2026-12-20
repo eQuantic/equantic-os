@@ -49,6 +49,9 @@ cmdline = "equanticos.test=1"
 # through its close control, snaps the software window to the left half and to
 # the top-right quarter and drags it back out, minimises it and brings it back
 # from the dock, maximises it and restores it with a double-click on its bar.
+# Before the minimise, it opens the window menu on the maximise control, snaps
+# the window left from it and returns it to its previous size, then does the
+# same with Super ← and Super ↓.
 # Between the snaps and the minimise, it is dragged near the left side, pulled
 # onto it with a guide shown, and dragged off it with Alt held, unpulled.
 # The screen is 1280x800, with the 28 px top bar across its top and the dock
@@ -482,10 +485,65 @@ golden = { at = [604, 714], size = [72, 72], file = "images/desktop/golden/dock-
 pointer = [0.5, 0.83]
 drag_to = [0.5, 0.205]
 
+# Back at 320,180, the pointer rests on the window's maximise control, at
+# (387, 164): after 400 ms the window menu opens under it.
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_MOVED app_id=eqos-probe-client geometry=320,180,640x400"
+pointer = [0.3023, 0.205]
+
+# The menu hangs 26 px left of the control and 6 px under it, at (354, 177),
+# 308 x 260, on Thick glass over the window: held to a reference picture. The
+# pointer goes to its first tile, the left half.
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_MENU app_id=eqos-probe-client shown"
+golden = { at = [354, 177], size = [308, 260], file = "images/desktop/golden/window-menu.ppm" }
+pointer = [0.3109375, 0.28875]
+
+# Over the left half's tile: the left half of the work area is outlined in
+# accent, 4 px in, and the foot names it. A click there snaps the window.
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_MENU app_id=eqos-probe-client hover=left"
+pixels = [
+    { at = [0.0, 0.0], offset = [5, 500], rgb = "#66a9ea" },   # the outline's left side, below the menu
+    { at = [0.0, 0.0], offset = [634, 650], rgb = "#66a9ea" }, # its right side, clear of the menu's shadow
+]
+tolerance = 2
+click = "left"
+
+# Snapped left from the menu. The pointer rests on its maximise control again,
+# at (67, 44): the menu opens, Return to previous size first.
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_SNAPPED app_id=eqos-probe-client target=left geometry=0,60,640x640"
+pointer = [0.05234375, 0.055]
+
+# The menu hangs at (34, 57); its first row, Return to previous size, is at
+# (188, 80).
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_MENU app_id=eqos-probe-client shown"
+pointer = [0.146875, 0.1]
+click = "left"
+
+# Back at 320,180. Super goes down, and once the compositor has seen it, the
+# left arrow: Super ← snaps the window to the left half.
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_UNSNAPPED app_id=eqos-probe-client geometry=320,180,640x400"
+keys_down = ["meta_l"]
+
+[[test.display]]
+wait = "EQUANTICOS_MODIFIERS alt=up ctrl=up shift=up logo=down"
+keys_down = ["left"]
+
+# Super ↓ returns it to its previous size.
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_SNAPPED app_id=eqos-probe-client target=left geometry=0,60,640x640"
+keys_up = ["left"]
+keys_down = ["down"]
+
 # Minimise it through its minimise control, the middle one, 37 px in from its
 # bar's left.
 [[test.display]]
-wait = "EQUANTICOS_WINDOW_MOVED app_id=eqos-probe-client geometry=320,180,640x400"
+wait = "EQUANTICOS_WINDOW_UNSNAPPED app_id=eqos-probe-client geometry=320,180,640x400"
+keys_up = ["down", "meta_l"]
 pointer = [0.28359375, 0.205]
 click = "left"
 

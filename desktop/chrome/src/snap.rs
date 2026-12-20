@@ -45,6 +45,9 @@ pub enum Target {
     Maximise,
     Left,
     Right,
+    /// The top and bottom halves: the window menu and the keyboard offer them, no edge does.
+    Top,
+    Bottom,
     TopLeft,
     TopRight,
     BottomLeft,
@@ -67,6 +70,8 @@ impl Target {
             Target::Maximise => "maximise",
             Target::Left => "left",
             Target::Right => "right",
+            Target::Top => "top",
+            Target::Bottom => "bottom",
             Target::TopLeft => "top-left",
             Target::TopRight => "top-right",
             Target::BottomLeft => "bottom-left",
@@ -83,6 +88,8 @@ impl Target {
             Target::Maximise => area,
             Target::Left => [x, y, hw, h],
             Target::Right => [x + hw, y, w - hw, h],
+            Target::Top => [x, y, w, hh],
+            Target::Bottom => [x, y + hh, w, h - hh],
             Target::TopLeft => [x, y, hw, hh],
             Target::TopRight => [x + hw, y, w - hw, hh],
             Target::BottomLeft => [x, y + hh, hw, h - hh],
@@ -95,11 +102,11 @@ impl Target {
         let (left, right) = match self {
             Target::Left | Target::TopLeft | Target::BottomLeft => (true, false),
             Target::Right | Target::TopRight | Target::BottomRight => (false, true),
-            Target::Maximise => (true, true),
+            Target::Maximise | Target::Top | Target::Bottom => (true, true),
         };
         let (top, bottom) = match self {
-            Target::TopLeft | Target::TopRight => (true, false),
-            Target::BottomLeft | Target::BottomRight => (false, true),
+            Target::Top | Target::TopLeft | Target::TopRight => (true, false),
+            Target::Bottom | Target::BottomLeft | Target::BottomRight => (false, true),
             Target::Left | Target::Right | Target::Maximise => (true, true),
         };
         Sides { left, right, top, bottom }
