@@ -84,8 +84,8 @@ assert(Math.max(...fparts.map((q) => ratio(q.fill, '#E7ECF5'))) >= 3 && Math.max
 assert(fparts.find((q) => q.part === 'Cover').fill === '#4A90DD', 'a blue folder, as the Mac’s');
 
 // The dock: apps are plates, the Downloads folder an object.
-assert(v().dock.map((a) => a.name).join() === 'Acervo,Settings,Images,Downloads', 'the dock holds Acervo, Settings, Images and the Downloads folder');
-assert(v().dock.slice(0, 3).every((a) => a.parts[0].d === PLATE) && v().dock[3].parts[0].d !== PLATE, 'three plates and one object: an app and a folder are never confused');
+assert(v().dock.map((a) => a.name).join() === 'Acervo,Calculator,Calendar,Clock,Settings,Monitor,Terminal,Software,Text Editor,Images,Downloads', 'the dock holds the ten app icons and the Downloads folder');
+assert(v().dock.slice(0, 10).every((a) => a.parts[0].d === PLATE) && v().dock[10].parts[0].d !== PLATE, 'ten plates and one object: an app and a folder are never confused');
 sketch('folder').pick();
 assert(v().dock[0].parts === v().selParts || shape(v().dock[0].parts) === shape(sketch('folder').parts), 'the dock shows the glyph picked');
 assert(c.state.status.includes('goes'), 'and the status says a glyph that goes is shown for comparison');

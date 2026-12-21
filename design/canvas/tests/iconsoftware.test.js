@@ -33,8 +33,8 @@ const wrap = wrapFor(c);
 const v = () => wrap(c.renderVals());
 const ev = (key) => ({ key, preventDefault: () => {} });
 const sketch = (key) => v().sketches.find((k) => k.id === 'is-sketch-' + key);
-const pts = (d) => [...d.matchAll(/([MLHV])(-?[\d.]+)(?: (-?[\d.]+))?/g)].reduce((acc, m) => { const last = acc[acc.length - 1] || [0, 0]; const x = m[1] === 'V' ? last[0] : +m[2], y = m[1] === 'H' ? last[1] : m[1] === 'V' ? +m[2] : +m[3]; acc.push([x, y]); return acc; }, []);
-const bbox = (d) => { const P = pts(d), xs = P.map((p) => p[0]), ys = P.map((p) => p[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; };
+// A path's box, read through points(), which follows relative moves and arcs as rr() draws them.
+const bbox = (d) => box([{ d }]);
 const BLUE = '#1F6FD1';
 
 assert(v().peers.length === 4 && v().peers.map((r) => r.who.split(' ·')[0]).join() === 'macOS,GNOME,KDE,elementary', 'four stores read first, Apple’s from the icon the system ships, described and not drawn');
@@ -51,40 +51,42 @@ assert(v().sketches.map((k) => k.verdict).join() === 'Goes,Goes,Stays' && sketch
 });
 assert(read('Controls.dc.html').includes(BLUE), 'the plate is the system’s accent, the blue of the window controls, as Apple’s store is its system blue');
 
-// The parcel: three faces that meet on one corner, and the tape across the top and down one side.
+// The parcel, seen from the front as every icon is (D91): a lid over the box, and the tape down from the lid onto the box.
 const parts = sketch('parcel').parts, face = (n) => parts.find((q) => q.part === n);
-const top = bbox(face('Top').d), left = bbox(face('Left side').d), right = bbox(face('Right side').d), tape = bbox(face('Tape').d);
-assert(top.x0 === left.x0 && top.x1 === right.x1 && left.x1 === right.x0 && left.y1 === right.y1, 'three faces of one box: the sides meet on the front edge, under the top');
-assert([top, left, right].every((b) => b.x0 >= 8 && b.y0 >= 8 && b.x1 <= 56 && b.y1 <= 56), 'inside the square keyline');
-assert(Math.abs((top.x0 + top.x1) / 2 - 32) < 0.01 && Math.abs((top.y0 + left.y1) / 2 - 32) < 0.01, 'centred on the plate');
-assert(tape.x0 > top.x0 && tape.x1 < top.x1 && tape.y0 > top.y0 && tape.y1 < right.y1 && pts(face('Tape').d).length === 3, 'the tape runs across the top and down the side, inside the box');
+const lid = bbox(face('Lid').d), body = bbox(face('Box').d), tape = bbox(face('Tape').d);
+assert(['Box', 'Lid', 'Tape'].every((n) => !/[LlCcQqSsTt]/.test(face(n).d)), 'every edge level or upright: no slanted edge, so no perspective');
+assert(lid.x0 < body.x0 && lid.x1 > body.x1 && lid.y0 < body.y0 && lid.y1 > body.y0, 'the lid wider than the box, over its top');
+assert([lid, body, tape].every((b) => b.x0 >= 8 && b.y0 >= 8 && b.x1 <= 56 && b.y1 <= 56), 'inside the square keyline');
+assert(Math.abs((lid.x0 + lid.x1) / 2 - 32) < 0.01 && Math.abs((body.x0 + body.x1) / 2 - 32) < 0.01 && Math.abs((tape.x0 + tape.x1) / 2 - 32) < 0.01 && Math.abs((lid.y0 + body.y1) / 2 - 32) <= 0.5, 'centred on the plate');
+assert(tape.y0 === lid.y0 && tape.y1 > lid.y1 && tape.y1 < body.y1 - 10, 'the tape runs from the top of the lid onto the box and stops: a parcel’s tape, not a present’s ribbon');
 const L = (h) => { const rgb = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)); return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]; };
-assert(L(face('Top').fill) > L(face('Left side').fill) && L(face('Left side').fill) > L(face('Right side').fill), 'the top lightest, then the side under the light, then the far side: the faces alone give it depth');
+assert(L(face('Lid').fill) > L(face('Box').fill), 'the lid lighter than the box under it');
+assert(face('Lid').filter !== 'none' && face('Box').filter !== 'none' && face('Tape').filter === 'none', 'the box and its lid are an object and lift; the tape is a mark on them and lies flat (D91)');
 
-// Contrast: every face on the plate, and the tape on both faces it crosses, in default and dark.
+// Contrast: the box and its lid on the plate, and the tape on the lid, in default and dark.
 v().looks.filter((l) => l.name === 'Default' || l.name === 'Dark').forEach((l) => {
   const plate = l.parts[0].fill, f = (n) => l.parts.find((q) => q.part === n);
-  ['Top', 'Left side', 'Right side'].forEach((n) => assert(ratio(f(n).fill, plate) >= 3, l.name + ' · ' + n + ': ' + ratio(f(n).fill, plate).toFixed(1) + ' : 1 on the plate'));
-  ['Top', 'Right side'].forEach((n) => assert(ratio(f('Tape').stroke, f(n).fill) >= 3, l.name + ' · the tape: ' + ratio(f('Tape').stroke, f(n).fill).toFixed(1) + ' : 1 on the ' + n.toLowerCase()));
+  ['Box', 'Lid'].forEach((n) => assert(ratio(f(n).fill, plate) >= 3, l.name + ' · ' + n + ': ' + ratio(f(n).fill, plate).toFixed(1) + ' : 1 on the plate'));
+  assert(ratio(f('Tape').fill, f('Lid').fill) >= 3, l.name + ' · the tape: ' + ratio(f('Tape').fill, f('Lid').fill).toFixed(1) + ' : 1 on the lid');
 });
 
 // Layers and appearances.
 assert(v().layers.map((l) => l.name).join() === 'Background,Foreground 1,Foreground 2,Shell: light, rim, shadow', 'a background, the box, the tape, and what the shell adds');
 assert(v().layers.reduce((n, l) => n + l.parts.length, 0) === v().selParts.length, 'every part is in one layer');
-assert(v().rows.map((r) => r.part).join() === 'Plate,Top,Left side,Right side,Tape', 'one row a kind of part');
-assert(v().rows.slice(1, 4).every((r) => /^\d+\.\d : 1 on the plate$/.test(r.against)) && /^\d+\.\d : 1 on the box’s side$/.test(v().rows[4].against) && parseFloat(v().rows[4].against) >= 3, 'each measured on what it sits on: the box on the plate, the tape on the box’s side');
-assert(/inside the square keyline/.test(v().fitSays) && /then the box, then the tape/.test(v().fitSays), 'the board says what the glyph covers and what its layers are');
+assert(v().rows.map((r) => r.part).join() === 'Plate,Box,Lid,Tape', 'one row a kind of part');
+assert(v().rows.slice(1, 3).every((r) => /^\d+\.\d : 1 on the plate$/.test(r.against)) && /^\d+\.\d : 1 on the lid$/.test(v().rows[3].against) && parseFloat(v().rows[3].against) >= 3, 'each measured on what it sits on: the box on the plate, the tape on the lid');
+assert(/inside the square keyline/.test(v().fitSays) && /then the box and its lid, then the tape/.test(v().fitSays), 'the board says what the glyph covers and what its layers are');
 sketch('bag').pick();
 assert(/then the bag;/.test(v().fitSays), 'and says it for the glyph picked');
 sketch('parcel').pick();
 assert(v().looks.map((l) => l.name).join() === 'Default,Dark,Clear,Tinted', 'four appearances, as Apple’s');
 const shape = (ps) => ps.map((q) => q.d).join('|');
 assert(v().looks.every((l) => shape(l.parts) === shape(v().selParts)), 'the same layers in every appearance: only their colours change');
-assert(v().looks.find((l) => l.name === 'Tinted').parts.find((q) => q.part === 'Top').fill === '#66A9EA', 'tinted draws the box in the accent');
+assert(v().looks.find((l) => l.name === 'Tinted').parts.find((q) => q.part === 'Lid').fill === '#66A9EA', 'tinted draws the lid in the accent');
 assert(/^rgba\(255,255,255,/.test(v().looks.find((l) => l.name === 'Clear').parts[0].fill), 'clear puts it on glass');
 
 // The dock and the checks.
-assert(v().dock.map((a) => a.name).join() === 'Software,Acervo,Calculator,Calendar,Clock,Settings,Monitor,Terminal,Images' && v().dock.every((a) => a.parts[0].d === PLATE), 'the dock: Software beside every app drawn so far, each a plate');
+assert(v().dock.map((a) => a.name).join() === 'Software,Acervo,Calculator,Calendar,Clock,Settings,Monitor,Terminal,Text Editor,Images' && v().dock.every((a) => a.parts[0].d === PLATE), 'the dock: Software beside the other nine app icons, each a plate');
 sketch('download').pick();
 assert(shape(v().dock[0].parts) === shape(sketch('download').parts) && c.state.status.includes('goes'), 'the dock shows the glyph picked, and the status says a glyph that goes is shown for comparison');
 sketch('parcel').pick();
@@ -107,6 +109,6 @@ assert([...urls].every((u) => ids.has(u)) && ['bLight', 'bRim', 'bShadow', 'deut
   assert(v()[list].find((o) => o.checked === 'true').id === first.id, list + ': other keys leave it');
 });
 
-assert(markup.includes('Proposed as D88') && /D88<\/th>[\s\S]*?taped parcel[\s\S]*?Board 65/.test(read('Theory.dc.html')), 'D88 is proposed on the board and logged on board 05');
+assert(markup.includes('Proposed as D88') && /D88<\/th>[\s\S]*?taped parcel seen from the front[\s\S]*?Board 65/.test(read('Theory.dc.html')), 'D88 is proposed on the board and logged on board 05');
 if (!BATCHED) require('child_process').execFileSync(process.execPath, [__filename], { env: Object.assign({}, process.env, { BATCHED: '1' }), stdio: 'inherit' });
 if (!BATCHED) console.log('ALL PASS');

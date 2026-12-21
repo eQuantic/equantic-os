@@ -56,7 +56,8 @@ assert(/M38 10V18H46/.test(sketch('page').parts.find((q) => q.part === 'Fold').d
 const parts = sketch('paper').parts, part = (n) => parts.find((q) => q.part === n);
 assert(part('Rules').layer === 'Background' && part('Margin').layer === 'Background' && part('Rules').decor && part('Margin').decor, 'the rules and the margin are the paper: background, and guides');
 const rules = segs(part('Rules').d), lines = segs(part('Lines written').d), caret = bbox(part('Caret').d);
-assert(rules.every((r) => r.x0 === 0 && r.x1 === 64 && r.y0 >= 14 && r.y0 <= 50), 'the rules run edge to edge, between the plate’s corners');
+const margin = bbox(part('Margin').d), cap = part('Rules').sw / 2;
+assert(rules.every((r) => r.x0 - cap >= 0 && r.x1 + cap <= 64 && r.x0 - cap < 1 && r.y0 >= 14 && r.y0 <= 50) && margin.y0 - cap >= 0 && margin.y1 + cap <= 64, 'the rules run side to side between the plate’s corners, and their round ends, like the margin’s, stay inside the plate');
 assert(lines.length === 3 && lines.every((l) => rules.some((r) => r.y0 - l.y0 === 4)) && lines[2].x1 < lines[0].x1, 'three lines written, each just above a rule, the last one short');
 assert(caret.x0 === caret.x1 && caret.x0 > lines[2].x1 && caret.y0 < lines[2].y0 && caret.y1 === rules.find((r) => r.y0 - lines[2].y0 === 4).y0, 'the caret stands after the last line, from above the letters down to its rule');
 assert(lines.every((l) => l.x0 >= 8 && l.x1 <= 56 && l.y0 >= 8 && l.y1 <= 56) && caret.y1 <= 56, 'the writing inside the square keyline');
@@ -84,7 +85,7 @@ assert(v().looks.find((l) => l.name === 'Tinted').parts.find((q) => q.part === '
 assert(/^rgba\(255,255,255,/.test(v().looks.find((l) => l.name === 'Clear').parts[0].fill), 'clear puts it on glass');
 
 // The dock and the checks.
-assert(v().dock.map((a) => a.name).join() === 'Text Editor,Acervo,Calculator,Calendar,Clock,Settings,Monitor,Terminal,Software,Images' && v().dock.every((a) => a.parts[0].d === PLATE), 'the dock: Text Editor beside every app drawn so far, each a plate');
+assert(v().dock.map((a) => a.name).join() === 'Text Editor,Acervo,Calculator,Calendar,Clock,Settings,Monitor,Terminal,Software,Images' && v().dock.every((a) => a.parts[0].d === PLATE), 'the dock: Text Editor beside the other nine app icons, each a plate');
 sketch('page').pick();
 assert(shape(v().dock[0].parts) === shape(sketch('page').parts) && c.state.status.includes('goes'), 'the dock shows the glyph picked, and the status says a glyph that goes is shown for comparison');
 sketch('paper').pick();

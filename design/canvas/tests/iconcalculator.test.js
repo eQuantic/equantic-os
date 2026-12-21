@@ -42,7 +42,7 @@ assert(v().sketches.map((k) => k.verdict).join() === 'Goes,Goes,Stays' && sketch
 // Every glyph sits on board 43's plate, inside the square keyline, in flat colours (D76).
 ['keypad', 'signs', 'calculator'].forEach((key) => {
   const parts = sketch(key).parts;
-  assert(parts[0].d === PLATE && parts[0].layer === 'Background' && parts[0].fill === '#E4E8F0', key + ': on board 43’s plate, light, as Apple’s calculator');
+  assert(parts[0].d === PLATE && parts[0].layer === 'Background' && parts[0].fill === '#F7F8FB', key + ': on the paper every light plate uses (D91), light as Apple’s calculator');
   const b = box(fg(parts));
   assert(b.x0 >= 8 && b.y0 >= 8 && b.x1 <= 56 && b.y1 <= 56, key + ': its glyph inside the square keyline, ' + (b.x1 - b.x0) + ' × ' + (b.y1 - b.y0));
   assert(parts.filter((q) => q.layer !== 'Shell').every((q) => !/url\(/.test(q.fill) && !/url\(/.test(q.stroke)), key + ': the file’s layers are flat colours; light, rim and shading are the shell’s');
@@ -79,7 +79,7 @@ assert(/^rgba\(255,255,255,/.test(v().looks.find((l) => l.name === 'Clear').part
 assert(!v().grid && (v().toggleGrid(), v().grid && v().gridStr === 'true'), 'the grid and keylines can be shown');
 
 // The dock and the checks.
-assert(v().dock.map((a) => a.name).join() === 'Calculator,Acervo,Settings,Images' && v().dock.every((a) => a.parts[0].d === PLATE), 'the dock: Calculator beside the apps drawn so far, every one a plate');
+assert(v().dock.map((a) => a.name).join() === 'Calculator,Acervo,Calendar,Clock,Settings,Monitor,Terminal,Software,Text Editor,Images' && v().dock.every((a) => a.parts[0].d === PLATE), 'the dock: Calculator beside the other nine app icons, each a plate');
 sketch('keypad').pick();
 assert(shape(v().dock[0].parts) === shape(sketch('keypad').parts) && c.state.status.includes('goes'), 'the dock shows the glyph picked, and the status says a glyph that goes is shown for comparison');
 sketch('calculator').pick();

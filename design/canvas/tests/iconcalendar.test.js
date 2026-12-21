@@ -71,7 +71,7 @@ v().looks.filter((l) => l.name === 'Default' || l.name === 'Dark').forEach((l) =
   assert(ratio(f('Day'), page) >= 3 && ratio(f('Today'), page) >= 3, l.name + ': days and today hold 3 : 1 on the page');
   assert(ratio(f('Today'), f('Day')) >= 2, l.name + ': today stands ' + ratio(f('Today'), f('Day')).toFixed(1) + ' : 1 apart from the other days, so it survives greyscale');
 });
-assert(sketch('month').parts.find((q) => q.part === 'Band').fill === '#0050A0' && sketch('month').parts.find((q) => q.part === 'Today').fill === '#3F80CC', 'the band in brand blue and today in blue, as the Calendar app marks it');
+assert(sketch('month').parts.find((q) => q.part === 'Band').fill === '#1F6FD1' && sketch('month').parts.find((q) => q.part === 'Today').fill === '#1F6FD1' && sketch('month').parts.find((q) => q.part === 'Today').filter === 'none', 'the band and today in the system’s blue, the one accent every app icon shares, and today a mark that lies flat (D91)');
 
 // Layers and appearances.
 assert(v().layers.map((l) => l.name).join() === 'Background,Foreground 1,Shell: light, rim, shadow', 'a background (page and band), one foreground group of days, and what the shell adds');
@@ -89,7 +89,7 @@ assert(sketch('date').parts.filter((q) => q.isText).map((q) => q.text).join() ==
 assert(/isText/.test(markup) && (markup.match(/<text x="\{\{p\.x\}\}"/g) || []).length >= 5, 'and every parts loop can draw a word or a number');
 
 // The dock and the checks.
-assert(v().dock.map((a) => a.name).join() === 'Calendar,Acervo,Settings,Calculator,Images' && v().dock.every((a) => a.parts[0].d === PLATE), 'the dock: Calendar beside the apps drawn so far, every one a plate');
+assert(v().dock.map((a) => a.name).join() === 'Calendar,Acervo,Calculator,Clock,Settings,Monitor,Terminal,Software,Text Editor,Images' && v().dock.every((a) => a.parts[0].d === PLATE), 'the dock: Calendar beside the other nine app icons, each a plate');
 sketch('planner').pick();
 assert(shape(v().dock[0].parts) === shape(sketch('planner').parts) && c.state.status.includes('goes'), 'the dock shows the glyph picked, and the status says a glyph that goes is shown for comparison');
 sketch('month').pick();
@@ -112,6 +112,6 @@ assert([...urls].every((u) => ids.has(u)) && ['bLight', 'bRim', 'bShadow', 'deut
   assert(v()[list].find((o) => o.checked === 'true').id === first.id, list + ': other keys leave it');
 });
 
-assert(markup.includes('Proposed as D83') && /D83<\/th>[\s\S]*?brand-blue band[\s\S]*?Board 60/.test(read('Theory.dc.html')), 'D83 is proposed on the board and logged on board 05');
+assert(markup.includes('Proposed as D83') && /D83<\/th>[\s\S]*?band in the system’s blue[\s\S]*?Board 60/.test(read('Theory.dc.html')), 'D83 is proposed on the board and logged on board 05');
 if (!BATCHED) require('child_process').execFileSync(process.execPath, [__filename], { env: Object.assign({}, process.env, { BATCHED: '1' }), stdio: 'inherit' });
 if (!BATCHED) console.log('ALL PASS');
