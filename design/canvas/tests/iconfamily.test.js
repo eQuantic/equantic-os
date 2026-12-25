@@ -25,17 +25,19 @@ const points = (d) => {
 };
 const box = (parts) => { const pts = parts.flatMap((q) => points(q.d)); const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; };
 
-// The ten app icons drawn as layered plates (boards 58 to 67) are one family (D91). Each board's dock shows the other nine,
-// and every copy must be the icon its own board keeps; and the family's rules hold on all ten.
-const APPS = [['Acervo', 'IconAcervo'], ['Calculator', 'IconCalculator'], ['Calendar', 'IconCalendar'], ['Clock', 'IconClock'], ['Settings', 'IconSettings'], ['Monitor', 'IconMonitor'], ['Terminal', 'IconTerminal'], ['Software', 'IconSoftware'], ['Text Editor', 'IconTextEditor'], ['Images', 'IconImages']];
+// The app icons drawn as layered plates (boards 58 on) are one family (D91). Each board's dock shows the others, and every
+// copy must be the icon its own board keeps (tools/sync-docks.js writes them); and the family's rules hold on them all.
+const { APPS } = require('../tools/sync-docks.js');
+const drawn = fs.readdirSync(path.join(__dirname, '..', 'project')).filter((f) => /^Icon[A-Z].*\.dc\.html$/.test(f)).map((f) => f.replace('.dc.html', '')).sort();
+assert(drawn.length > 0 && drawn.join() === APPS.map((a) => a[1]).sort().join(), 'every icon board is in the family: ' + drawn.length + ' of them');
 const boards = APPS.map(([name, b]) => { const C = new Function('DCLogic', load(b + '.dc.html') + '\nreturn Component;')(DCLogic); const v = new C({}).renderVals(); return { name, b, v, icon: v.selParts }; });
 const paint = (ps) => ps.map((q) => [q.layer, q.d, q.fill, q.stroke, q.sw || 0, q.op == null ? 1 : q.op, q.filter || 'none'].join(' ')).join('|');
 const own = Object.fromEntries(boards.map((x) => [x.name, x.icon]));
 
-// Every dock: its own icon first, then the other nine in one order, each exactly as its own board draws it.
+// Every dock: its own icon first, then the others in one order, each exactly as its own board draws it.
 boards.forEach((x) => {
   const apps = x.v.dock.filter((a) => a.name !== 'Downloads');
-  assert(apps.map((a) => a.name).join() === [x.name].concat(APPS.map((a) => a[0]).filter((n) => n !== x.name)).join(), x.b + ': its dock holds the ten app icons, itself first');
+  assert(apps.map((a) => a.name).join() === [x.name].concat(APPS.map((a) => a[0]).filter((n) => n !== x.name)).join(), x.b + ': its dock holds every app icon, itself first');
   apps.slice(1).forEach((a) => assert(paint(a.parts) === paint(own[a.name]), x.b + ': ' + a.name + ' in its dock is the icon board ' + a.name + ' keeps'));
 });
 
@@ -72,5 +74,5 @@ boards.forEach((x) => x.icon.filter((q) => q.layer !== 'Shell' && q.d).forEach((
   assert(b.x0 - r >= 0 && b.y0 - r >= 0 && b.x1 + r <= 64 && b.y1 + r <= 64, x.name + ' · ' + (q.part || q.layer) + ': inside the plate');
 }));
 
-assert(/D91<\/th>[\s\S]*?one family[\s\S]*?Boards 58 to 67/.test(read('Theory.dc.html')), 'the family’s rules are logged on board 05 as D91');
+assert(/D91<\/th>[\s\S]*?one family[\s\S]*?Boards 58 on/.test(read('Theory.dc.html')), 'the family’s rules are logged on board 05 as D91');
 if (!BATCHED) console.log('ALL PASS');

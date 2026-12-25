@@ -281,7 +281,7 @@
       "y": 0
     },
     "Theory.dc.html": {
-      "h": 3640,
+      "h": 3760,
       "page": "research",
       "title": "05 · Theory and decisions",
       "w": 1440,
@@ -799,6 +799,15 @@
       "w": 1440,
       "x": 13680,
       "y": 2160
+    },
+    "IconScreenshot.dc.html": {
+      "h": 1460,
+      "is_interactive": true,
+      "page": "icons-study",
+      "title": "68 · Icons · Screenshot",
+      "w": 1440,
+      "x": 15200,
+      "y": 2160
     }
   },
   "createdOnFiles": {
@@ -1054,6 +1063,7 @@
     "IconSoftware.dc.html",
     "IconTextEditor.dc.html",
     "IconImages.dc.html",
+    "IconScreenshot.dc.html",
     "Main.dc.html",
     "Titlebar.dc.html",
     "Controls.dc.html",

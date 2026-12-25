@@ -88,11 +88,8 @@ assert(v().looks.every((l) => shape(l.parts) === shape(v().selParts)), 'the same
 assert(v().looks.find((l) => l.name === 'Tinted').parts.find((q) => q.part === 'Sun').fill === '#66A9EA', 'tinted draws the sun in the accent');
 assert(/^rgba\(255,255,255,/.test(v().looks.find((l) => l.name === 'Clear').parts[0].fill), 'clear puts it on glass');
 
-// The dock, with Text Editor as board 66 draws it.
-assert(v().dock.map((a) => a.name).join() === 'Images,Acervo,Calculator,Calendar,Clock,Settings,Monitor,Terminal,Software,Text Editor' && v().dock.every((a) => a.parts[0].d === PLATE), 'the dock: Images beside every app drawn so far, each a plate');
-const B = new Function('DCLogic', load('IconTextEditor.dc.html') + '\nreturn Component;')(DCLogic);
-const paint = (ps) => ps.map((q) => [q.d, q.fill, q.stroke, q.sw].join(' ')).join('|');
-assert(paint(v().dock[9].parts) === paint(new B({}).renderVals().selParts), 'Text Editor in the dock is the icon board 66 keeps');
+// The dock and the checks.
+assert(v().dock[0].name === 'Images' && v().dock.length > 1 && v().dock.every((a) => a.parts[0].d === PLATE), 'the dock: Images first, then the other apps, each a plate (iconfamily.test.js holds the list and every copy)');
 sketch('print').pick();
 assert(shape(v().dock[0].parts) === shape(sketch('print').parts) && c.state.status.includes('goes'), 'the dock shows the glyph picked, and the status says a glyph that goes is shown for comparison');
 sketch('picture').pick();

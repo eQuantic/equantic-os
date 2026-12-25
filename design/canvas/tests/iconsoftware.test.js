@@ -86,7 +86,7 @@ assert(v().looks.find((l) => l.name === 'Tinted').parts.find((q) => q.part === '
 assert(/^rgba\(255,255,255,/.test(v().looks.find((l) => l.name === 'Clear').parts[0].fill), 'clear puts it on glass');
 
 // The dock and the checks.
-assert(v().dock.map((a) => a.name).join() === 'Software,Acervo,Calculator,Calendar,Clock,Settings,Monitor,Terminal,Text Editor,Images' && v().dock.every((a) => a.parts[0].d === PLATE), 'the dock: Software beside the other nine app icons, each a plate');
+assert(v().dock[0].name === 'Software' && v().dock.length > 1 && v().dock.every((a) => a.parts[0].d === PLATE), 'the dock: Software first, then the other apps, each a plate (iconfamily.test.js holds the list and every copy)');
 sketch('download').pick();
 assert(shape(v().dock[0].parts) === shape(sketch('download').parts) && c.state.status.includes('goes'), 'the dock shows the glyph picked, and the status says a glyph that goes is shown for comparison');
 sketch('parcel').pick();

@@ -79,7 +79,7 @@ assert(/^rgba\(255,255,255,/.test(v().looks.find((l) => l.name === 'Clear').part
 assert(!v().grid && (v().toggleGrid(), v().grid && v().gridStr === 'true'), 'the grid and keylines can be shown');
 
 // The dock and the checks.
-assert(v().dock.map((a) => a.name).join() === 'Calculator,Acervo,Calendar,Clock,Settings,Monitor,Terminal,Software,Text Editor,Images' && v().dock.every((a) => a.parts[0].d === PLATE), 'the dock: Calculator beside the other nine app icons, each a plate');
+assert(v().dock[0].name === 'Calculator' && v().dock.length > 1 && v().dock.every((a) => a.parts[0].d === PLATE), 'the dock: Calculator first, then the other apps, each a plate (iconfamily.test.js holds the list and every copy)');
 sketch('keypad').pick();
 assert(shape(v().dock[0].parts) === shape(sketch('keypad').parts) && c.state.status.includes('goes'), 'the dock shows the glyph picked, and the status says a glyph that goes is shown for comparison');
 sketch('calculator').pick();
