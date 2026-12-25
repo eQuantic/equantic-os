@@ -89,7 +89,7 @@ assert(sketch('date').parts.filter((q) => q.isText).map((q) => q.text).join() ==
 assert(/isText/.test(markup) && (markup.match(/<text x="\{\{p\.x\}\}"/g) || []).length >= 5, 'and every parts loop can draw a word or a number');
 
 // The dock and the checks.
-assert(v().dock.map((a) => a.name).join() === 'Calendar,Acervo,Calculator,Clock,Settings,Monitor,Terminal,Software,Text Editor,Images' && v().dock.every((a) => a.parts[0].d === PLATE), 'the dock: Calendar beside the other nine app icons, each a plate');
+assert(v().dock[0].name === 'Calendar' && v().dock.length > 1 && v().dock.every((a) => a.parts[0].d === PLATE), 'the dock: Calendar first, then the other apps, each a plate (iconfamily.test.js holds the list and every copy)');
 sketch('planner').pick();
 assert(shape(v().dock[0].parts) === shape(sketch('planner').parts) && c.state.status.includes('goes'), 'the dock shows the glyph picked, and the status says a glyph that goes is shown for comparison');
 sketch('month').pick();

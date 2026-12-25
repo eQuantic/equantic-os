@@ -1088,6 +1088,17 @@ what the apps people install already ship. Here: nothing is built yet; the desig
   [breeze-icons](https://invent.kde.org/frameworks/breeze-icons)); elementary's Photos a stack of
   prints, the front one a picture of a purple dusk with a palm and a low sun (`data/icons/128.svg` in
   [photos](https://github.com/elementary/photos)).
+- Screenshot tools, for Screenshot's icon (board 68): macOS 27 ships a black camera between the grey
+  corners of a selection on a white plate (`AppIcon.icns` in
+  `/System/Applications/Utilities/Screenshot.app`, looked at on macOS 27.3); GNOME has no app since its
+  shell captures the screen (`js/ui/screenshot.js` in
+  [gnome-shell](https://gitlab.gnome.org/GNOME/gnome-shell)), and its theme's symbol is a camera before a
+  screen's frame (`Adwaita/symbolic/legacy/applets-screenshooter-symbolic.svg` in
+  [adwaita-icon-theme](https://gitlab.gnome.org/GNOME/adwaita-icon-theme)); Breeze's `spectacle` a
+  monitor with a white camera between a selection's corners (`icons/apps/48/ksnapshot.svg`, which
+  `spectacle.svg` links to, in [breeze-icons](https://invent.kde.org/frameworks/breeze-icons));
+  elementary's Screenshot a dashed selection on a dark plate with red scissors at its corner
+  (`data/icons/128.svg` in [screenshot](https://github.com/elementary/screenshot)).
 - Microsoft: [app icon design](https://learn.microsoft.com/windows/apps/design/iconography/app-icon-design)
   gives each icon its own silhouette, seen straight on, with subtle gradients in one or two steps
   hinting at light from the top left, and none in high contrast.
